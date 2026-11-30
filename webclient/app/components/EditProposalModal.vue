@@ -10,6 +10,7 @@ import {
   hasWeeklyHours,
   type OpeningHoursDraft,
 } from "~/utils/openingHoursEditor";
+import { classifyProposedName, stripOwnRoomCode } from "~/utils/proposedName";
 
 // Source and link URLs must be real http(s) URLs. `URL.canParse` alone also
 // accepts file:, data:, mailto:, etc., so the scheme is checked against the
@@ -84,7 +85,20 @@ function injectOpeningHours(): boolean {
   return true;
 }
 
+const proposedName = computed(() =>
+  classifyProposedName(
+    editProposal.value.selected?.id ?? "",
+    editProposal.value.selected?.name ?? null,
+    editProposal.value.propertyFields.name
+  )
+);
+const namePlaceholder = computed(() => {
+  const { id, name } = editProposal.value.selected ?? {};
+  return id && name ? stripOwnRoomCode(id, name) : (name ?? "");
+});
+
 function savePropertiesAndClose() {
+  if (proposedName.value.kind === "room_code_prefix") return;
   injectPropertyEdits();
   if (!injectOpeningHours()) return;
   propertiesModalOpen.value = false;
@@ -145,14 +159,12 @@ function buildPropertyEdits(): PropertyEdit[] {
   const original = editProposal.value.originalPropertyFields;
   const edits: PropertyEdit[] = [];
 
-  // Name changed?
-  if (
-    (fields.name !== original.name || fields.shortName !== original.shortName) &&
-    (fields.name || fields.shortName)
-  ) {
+  const name = proposedName.value.kind === "changed" ? proposedName.value.name : null;
+  const shortNameChanged = fields.shortName !== original.shortName && fields.shortName !== "";
+  if (name || shortNameChanged) {
     edits.push({
       type: "name",
-      name: fields.name || null,
+      name,
       short_name: fields.shortName || null,
     });
   }
@@ -405,10 +417,15 @@ function getEditTypeDisplay(roomId: string): string {
                 id="edit-name"
                 v-model="editProposal.propertyFields.name"
                 type="text"
-                :placeholder="editProposal.selected.name ?? ''"
+                :placeholder="namePlaceholder"
+                :aria-invalid="proposedName.kind === 'room_code_prefix'"
+                aria-describedby="edit-name-help"
                 class="focusable input-field rounded border px-2 py-1 w-full text-sm"
               />
-              <p class="text-zinc-500 dark:text-zinc-400 text-xs mt-1">{{ t("field_name_help") }}</p>
+              <p v-if="proposedName.kind === 'room_code_prefix'" id="edit-name-help" class="text-red-600 dark:text-red-300 text-xs mt-1" role="alert">
+                {{ t("field_name_room_code_error") }}
+              </p>
+              <p v-else id="edit-name-help" class="text-zinc-500 dark:text-zinc-400 text-xs mt-1">{{ t("field_name_help") }}</p>
             </div>
 
             <!-- Short Name -->
@@ -580,6 +597,7 @@ de:
   opening_hours_invalid_range: Bitte korrigiere die ungültigen Zeiträume (Ende muss nach dem Anfang liegen).
   field_name: Name
   field_name_help: Nur der Name des Raums, ohne die Raumnummer (z.B. 'Hörsaal 1 Friedrich L. Bauer'). Leer lassen, um den aktuellen Namen zu behalten.
+  field_name_room_code_error: Bitte gib nur den Namen ohne Raumnummer davor ein. Die Raumnummer wird automatisch ergänzt.
   field_short_name: Kurzname
   field_short_name_help: Der Kurzname wird in Suchergebnissen angezeigt (z.B. „Hörsaal 1" oder „5602.EG.001")
   field_category: Kategorie
@@ -627,6 +645,7 @@ en:
   opening_hours_invalid_range: Please fix the invalid time ranges (the end must be after the start).
   field_name: Name
   field_name_help: Only the room's name, without its room number (e.g. 'Lecture Hall 1 Friedrich L. Bauer'). Leave empty to keep the current name.
+  field_name_room_code_error: Please enter only the name, without a room number in front. The room number is added automatically.
   field_short_name: Short name
   field_short_name_help: The short name is shown in search results (e.g. "Lecture Hall 1" or "5602.EG.001")
   field_category: Category

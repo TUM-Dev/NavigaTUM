@@ -10,12 +10,18 @@ use serde::{Deserialize, Serialize};
 use super::AppliableEdit;
 use super::csv_edit::{Field, apply_csv_upsert, apply_csv_upsert_fields};
 
-/// The data pipeline renders entries without a curated name as `{id} ({type})`
-/// (e.g. `0507.01.767 (Besprechungsraum)`). A human name never starts with a
-/// room/building code followed by ` (`, so this pattern reliably flags a
-/// generated display name that leaked back through the edit form (#3181).
-static GENERATED_NAME_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^[0-9][0-9A-Za-z@.]*\s+\(").expect("valid static regex"));
+/// The data pipeline renders room names as `{room code} ({name or type})`
+/// (e.g. `0507.01.767 (Besprechungsraum)`), and prepends the room code itself
+/// when merging `names.csv`. A name that starts with a room code followed by
+/// `(` is therefore a display name leaking back through the edit form (#3181),
+/// not a name. The pattern matches only room-code shapes, such as room codes
+/// like `5402.EG.230D` or `4503.EG.03-43` and Roomfinder ids like `01.05.033@5605`,
+/// so that real names starting with a digit, such as `800MHz (Bruker)`, stay
+/// accepted (#3863).
+static GENERATED_NAME_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^(?:[0-9]{4}\.[0-9A-Za-z-]+\.[0-9A-Za-z-]+|[0-9A-Za-z.-]+@[0-9A-Za-z]+)\s*\(")
+        .expect("valid static regex")
+});
 
 #[derive(Deserialize, Debug, Clone, utoipa::ToSchema)]
 #[serde(tag = "type", rename_all = "lowercase")]
@@ -78,9 +84,13 @@ impl PropertyEdit {
         } = self
         {
             let name = name.trim();
-            if name.starts_with(&format!("{key} (")) || GENERATED_NAME_RE.is_match(name) {
+            let has_own_key_prefix = name
+                .strip_prefix(key)
+                .is_some_and(|rest| rest.trim_start().starts_with('('));
+            if has_own_key_prefix || GENERATED_NAME_RE.is_match(name) {
+                // Shown verbatim to the person submitting the form, so it says what to fix.
                 anyhow::bail!(
-                    "the name {name:?} looks like an auto-generated display name (`<id> (<type>)`), not a human-entered name; refusing to launder it into names.csv"
+                    "the name {name:?} starts with a room code in the format `<room code> (<name>)`; please enter only the name without the room code, which is added automatically"
                 );
             }
         }
@@ -287,38 +297,78 @@ mod tests {
         ");
     }
 
-    #[test]
-    fn test_validate_rejects_generated_display_name() {
-        // The exact #3181 payload: the entry's own decorated display name.
+    #[rstest::rstest]
+    #[case::own_display_name_from_3181("0507.01.767", "0507.01.767 (Besprechungsraum)")]
+    #[case::own_room_code_with_a_new_name("5402.EG.230D", "5402.EG.230D (NMR-Labor)")]
+    #[case::own_room_code_without_space("5402.EG.230D", "5402.EG.230D(NMR-Labor)")]
+    #[case::own_room_code_with_extra_whitespace("5402.EG.230D", "  5402.EG.230D  (NMR-Labor) ")]
+    #[case::tweaked_room_code_from_3181("0507.01.767", "0507.01.765 (Besprechungsraum)")]
+    #[case::room_code_with_dash("0507.01.767", "4503.EG.03-43 (Labor)")]
+    #[case::roomfinder_id("5605.01.033", "01.05.033@5605 (Labor)")]
+    fn test_validate_rejects_name_starting_with_room_code_and_parenthesis(
+        #[case] entry_key: &str,
+        #[case] proposed_name: &str,
+    ) {
         let edit = PropertyEdit::Name {
-            name: Some("0507.01.767 (Besprechungsraum)".to_string()),
+            name: Some(proposed_name.to_string()),
             short_name: None,
         };
-        let err = edit.validate("0507.01.767").unwrap_err();
-        assert!(
-            err.to_string().contains("auto-generated display name"),
-            "{err}"
+        assert!(edit.validate(entry_key).is_err());
+    }
+
+    #[test]
+    fn test_validate_rejection_tells_the_submitter_what_to_fix() {
+        // The message is shown verbatim in the edit form.
+        let edit = PropertyEdit::Name {
+            name: Some("5402.EG.230D (NMR-Labor)".to_string()),
+            short_name: None,
+        };
+        let err = edit.validate("5402.EG.230D").unwrap_err();
+        assert_eq!(
+            err.to_string(),
+            "the name \"5402.EG.230D (NMR-Labor)\" starts with a room code in the format `<room code> (<name>)`; please enter only the name without the room code, which is added automatically"
         );
     }
 
-    #[test]
-    fn test_validate_rejects_mangled_id_prefix() {
-        // The user tweaked the id prefix the form offered them (767 -> 765); the
-        // result still looks like a generated `<id> (...)` string, not a name.
+    #[rstest::rstest]
+    #[case::plain_human_name("0206.EG.003", "Besprechungsraum Studentische Vertretung / SV")]
+    #[case::digit_then_parenthesis_from_3863("5402.EG.230D", "800MHz (Bruker Avance)")]
+    #[case::digit_then_space_then_parenthesis("5402.EG.230D", "800 MHz NMR (Bruker)")]
+    #[case::architect_number_then_parenthesis("5402.EG.230D", "12300 (NMR-Spektrometer)")]
+    #[case::floor_ordinal_then_parenthesis("5402.EG.230D", "2. Stock (Ost)")]
+    #[case::bare_room_code_as_in_names_csv("0101.02.147", "0101.02.047")]
+    #[case::own_room_code_without_parenthesis("5402.EG.230D", "5402.EG.230D NMR-Labor")]
+    fn test_validate_accepts_name(#[case] entry_key: &str, #[case] proposed_name: &str) {
         let edit = PropertyEdit::Name {
-            name: Some("0507.01.765 (Besprechungsraum)".to_string()),
+            name: Some(proposed_name.to_string()),
             short_name: None,
         };
-        assert!(edit.validate("0507.01.767").is_err());
+        assert!(edit.validate(entry_key).is_ok());
     }
 
     #[test]
-    fn test_validate_accepts_human_name() {
-        let edit = PropertyEdit::Name {
-            name: Some("Besprechungsraum Studentische Vertretung / SV".to_string()),
-            short_name: Some("SV".to_string()),
-        };
-        assert!(edit.validate("0206.EG.003").is_ok());
+    fn test_validate_accepts_every_name_already_in_names_csv() {
+        #[derive(Deserialize)]
+        struct NamesCsvRow {
+            id: String,
+            name: Option<String>,
+        }
+        let names_csv = Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/sources/names.csv");
+        let mut reader = csv::Reader::from_path(names_csv).unwrap();
+        for row in reader.deserialize::<NamesCsvRow>() {
+            let NamesCsvRow { id, name } = row.unwrap();
+            let Some(curated_name) = name else {
+                continue;
+            };
+            let edit = PropertyEdit::Name {
+                name: Some(curated_name.clone()),
+                short_name: None,
+            };
+            assert!(
+                edit.validate(&id).is_ok(),
+                "the curated name {curated_name:?} of {id} is rejected"
+            );
+        }
     }
 
     #[test]
