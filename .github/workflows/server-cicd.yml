@@ -36,14 +36,24 @@ jobs:
         run: |
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git config --global user.name "github-actions[bot]"
-      - run: cargo test --no-run --locked
+      - name: Install cargo-nextest
+        uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: cargo-nextest
+      - run: cargo nextest run --no-run --locked
         env:
           CARGO_INCREMENTAL: 0
           CARGO_NET_RETRY: 10
           # See server/Dockerfile - disabling HTTP/2 multiplexing avoids the
           # framing-layer flake when cargo refreshes the registry.
           CARGO_HTTP_MULTIPLEXING: false
-      - run: cargo test -- --nocapture --quiet
+      - run: cargo nextest run --locked --profile ci
+        env:
+          CARGO_INCREMENTAL: 0
+          CARGO_NET_RETRY: 10
+          CARGO_HTTP_MULTIPLEXING: false
+      # nextest does not run doctests.
+      - run: cargo test --doc --locked
         env:
           CARGO_INCREMENTAL: 0
           CARGO_NET_RETRY: 10

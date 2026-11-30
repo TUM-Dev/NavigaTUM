@@ -1,0 +1,4 @@
+test:
+  runner: nextest
+  # No doctest in the workspace takes snapshots, and the server crate has no library target to run them on.
+  disable_nextest_doctest: true
