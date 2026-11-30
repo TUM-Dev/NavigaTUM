@@ -24,13 +24,6 @@ Please review https://github.com/TUM-Dev/NavigaTUM/blob/main/CLAUDE.md#for-human
 
 NavigaTUM is a navigation and room finding tool for TUM, built by students for students.
 
-Components:
-
-- `/data` - Python data acquisition and processing (polars, pydantic, ruff)
-- `/server` - Rust backend (Rust 2024, actix-web, sqlx + Postgres, Meilisearch, utoipa OpenAPI, rstest + insta + testcontainers)
-- `/webclient` - Nuxt 4 + Vue 3 frontend (TypeScript strict, Tailwind + nightwind, MapLibre GL, pnpm 10.14.0, Biome)
-- `/map` - custom map styling
-
 ## Conventions
 
 ### Prose and comments
@@ -58,25 +51,9 @@ Components:
 
 - Local dev: `docker compose -f compose.local.yml up --build` (skips heavy geodata services).
 - Pre-commit: `pre-commit install`, then `pre-commit run --all-files`.
-- Server tests: `cargo test --manifest-path server/Cargo.toml`.
-- Webclient type-check: `pnpm --dir webclient type-check`.
 - API type regen (after server API changes): `pnpm --dir webclient type-refresh`.
 - E2E tests live in `.github/workflows/e2e-tests.yml` (expensive locally).
-
-## Dependencies
-
-- **Rust**: add to workspace deps in root `Cargo.toml` where possible.
-- **Node**: `pnpm add` in `webclient`.
-- **Python**: `uv add <pkg>` or `uv add --group dev <pkg>` - updates `pyproject.toml` and `uv.lock` together.
-- Renovate handles routine updates.
-
-## Key files
-
-- `openapi.yaml` - API spec, CI-synced from the server (source of truth).
-- `compose.yml`, `compose.local.yml` - Docker orchestration.
-- `Cargo.toml` (root) - Rust workspace.
-- `pyproject.toml`, `.pre-commit-config.yaml`.
-- `DEPLOYMENT.md` - deployment docs.
+- `openapi.yaml` is CI-synced from the server, which is the source of truth - never edit it by hand.
 
 ## Agent skills
 
