@@ -4,9 +4,11 @@ import {
   mdiChevronDown,
   mdiChevronRight,
   mdiChevronUp,
+  mdiDoorOpen,
   mdiMapMarker,
   mdiMapSearchOutline,
 } from "@mdi/js";
+import { FILTER_QUERY_PARAM, FREE_ROOMS_FILTER_ID } from "~/composables/mapLayers";
 import { type EntityType, entityPath } from "~/utils/entityPath";
 
 /** A linkable card: its `type` + `id` resolve to a canonical `/{type}/{id}` path via {@link entityPath}. */
@@ -120,12 +122,37 @@ const openPanels = ref<(boolean | undefined)[]>([]);
 </script>
 
 <template>
-  <div class="flex flex-col justify-between gap-3 pt-6">
+  <div class="flex flex-col gap-3 pt-6">
     <AppToasts />
-    <h1 class="text-zinc-600 dark:text-zinc-300 !text-lg font-semibold">{{ t("sites") }}</h1>
+    <!-- One entry to the map; the free-room filter is the task most visitors come for, so it is one tap. -->
+    <div
+      class="bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-900 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border px-4 py-3"
+    >
+      <NuxtLink
+        :to="localePath('/map')"
+        :aria-label="t('explore_map_aria')"
+        class="focusable text-zinc-800 dark:text-zinc-100 group flex min-w-0 grow basis-64 items-center gap-3 rounded-sm !no-underline"
+      >
+        <MdiIcon :path="mdiMapSearchOutline" :size="24" class="text-blue-600 dark:text-blue-300 shrink-0" />
+        <span class="flex min-w-0 flex-col">
+          <span class="font-semibold group-hover:text-blue-700 dark:group-hover:text-blue-300">{{ t("explore_map") }}</span>
+          <span class="text-zinc-600 dark:text-zinc-300 text-sm">{{ t("explore_map_subtitle") }}</span>
+        </span>
+      </NuxtLink>
+      <NuxtLink
+        :to="localePath({ path: '/map', query: { [FILTER_QUERY_PARAM]: FREE_ROOMS_FILTER_ID } })"
+        :aria-label="t('free_rooms_aria')"
+        class="focusable bg-blue-600 dark:bg-blue-500 hover:bg-blue-700 dark:hover:bg-blue-400 text-white dark:text-zinc-950 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md px-4 text-sm font-semibold !no-underline sm:min-h-10"
+      >
+        <MdiIcon :path="mdiDoorOpen" :size="18" />
+        {{ t("free_rooms") }}
+        <MdiIcon :path="mdiArrowRight" :size="16" />
+      </NuxtLink>
+    </div>
+    <h1 class="text-zinc-600 dark:text-zinc-300 mt-3 !text-lg font-semibold">{{ t("sites") }}</h1>
     <!-- <NuxtLink :to="localePath('#')" class="flex flex-row"><MdiIcon :path="mdiMapMarker" :size="16" /> {{ t("overview_map") }}</NuxtLink> -->
   </div>
-  <div class="mt-5">
+  <div class="mt-4">
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div
         v-for="(site, siteIndex) in sites_overview"
@@ -177,20 +204,6 @@ const openPanels = ref<(boolean | undefined)[]>([]);
       </div>
     </div>
   </div>
-  <NuxtLink
-    :to="localePath('/map')"
-    :aria-label="t('explore_map_aria')"
-    class="focusable border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 mt-4 flex flex-row items-center justify-between gap-4 rounded-lg border-2 p-5 !no-underline hover:text-blue-500 dark:hover:text-blue-400"
-  >
-    <div class="flex flex-row items-center gap-3">
-      <MdiIcon :path="mdiMapSearchOutline" :size="28" class="shrink-0" />
-      <div class="flex flex-col">
-        <span class="text-md font-semibold">{{ t("explore_map") }}</span>
-        <span class="text-zinc-500 dark:text-zinc-400 text-sm">{{ t("explore_map_subtitle") }}</span>
-      </div>
-    </div>
-    <MdiIcon :path="mdiArrowRight" :size="24" class="my-auto hidden h-6 w-6 shrink-0 md:block" />
-  </NuxtLink>
 </template>
 
 <i18n lang="yaml">
@@ -205,8 +218,10 @@ de:
   show_details_for_building: Details für das Gebäude '{0}' anzeigen
   description: Finde Räume, Gebäude und andere Orte an der TUM mit Exzellenz. Eine moderne Alternative zum RoomFinder, entwickelt von Studierenden.
   explore_map: Karte erkunden
-  explore_map_subtitle: Stöbere auf der Karte und filtere nach Orten wie Toiletten und Duschen.
+  explore_map_subtitle: Freie Räume, Toiletten & Duschen, Veranstaltungen
   explore_map_aria: Die interaktive Karte erkunden
+  free_rooms: Freien Raum finden
+  free_rooms_aria: Freie Räume in der Nähe finden
   sites_overview:
     others: Sonstige
 en:
@@ -220,8 +235,10 @@ en:
   show_details_for_building: show the details for the building '{0}'
   description: Find rooms, buildings and other places at TUM with excellence. A modern alternative to RoomFinder, developed by students.
   explore_map: Explore the map
-  explore_map_subtitle: Browse the map and filter for places such as toilets and showers.
+  explore_map_subtitle: Free rooms, toilets & showers, events
   explore_map_aria: Explore the interactive map
+  free_rooms: Find a free room
+  free_rooms_aria: Find free rooms nearby
   sites_overview:
     others: Others
 </i18n>

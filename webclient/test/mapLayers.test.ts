@@ -117,6 +117,11 @@ describe("the shipped registry", () => {
     expect(events && "styleLayers" in events).toBe(false);
   });
 
+  it("lists free rooms last, so their room list expands below the other toggles", () => {
+    expect(FILTER_REGISTRY.at(-1)?.id).toBe("free_rooms");
+    expect(FILTER_REGISTRY.at(-1)?.kind).toBe("free_rooms");
+  });
+
   it("models card validators as an overlay flipping the baked card-validators layer", () => {
     const validators = FILTER_REGISTRY.find((f) => f.id === "card_validator");
     expect(validators?.kind).toBe("overlay");
@@ -294,6 +299,18 @@ describe("categoriesForQuery", () => {
   it("returns multiple matches in registry order regardless of token order", () => {
     expect(categoriesForQuery("veranstaltung toilette")).toEqual(["wcs", "events"]);
     expect(categoriesForQuery("toilette veranstaltung")).toEqual(["wcs", "events"]);
+  });
+
+  it("fires the free-rooms shortcut on free-room queries in both languages", () => {
+    for (const query of ["freier raum", "free room", "Freie Räume", "lernraum", "Lernplätze"]) {
+      expect(categoriesForQuery(query)).toEqual(["free_rooms"]);
+    }
+  });
+
+  it("does not fire the free-rooms shortcut on plain room searches", () => {
+    for (const query of ["raum", "room 101", "MW 0001", "Hörsaal"]) {
+      expect(categoriesForQuery(query)).toEqual([]);
+    }
   });
 
   it("fires the card-validators shortcut on validator queries", () => {

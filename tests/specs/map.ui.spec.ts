@@ -257,6 +257,29 @@ test.describe("Browse map (/map)", () => {
     await expect(page).not.toHaveURL(/[?&]filter=wcs/);
   });
 
+  test("the old /free-rooms page lands on the map with the free-rooms filter on", async ({
+    page,
+  }) => {
+    await stubBasemap(page, EMPTY_STYLE);
+    await page.goto("/free-rooms", { waitUntil: "networkidle" });
+
+    await expect(page).toHaveURL(/\/map\?filter=free_rooms/);
+    await expect(page.getByRole("checkbox", { name: "Freie Räume" })).toBeChecked();
+    await expect(page.getByRole("group", { name: "Filter für freie Räume" })).toBeVisible();
+  });
+
+  test("switching free rooms on unfolds a collapsed panel to show the list", async ({ page }) => {
+    await stubBasemap(page, EMPTY_STYLE);
+    await page.goto("/map", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Filter" }).click();
+    await expect(page.getByRole("checkbox", { name: "Freie Räume" })).toBeHidden();
+
+    await page.goto("/map?filter=free_rooms", { waitUntil: "networkidle" });
+
+    await expect(page.getByRole("checkbox", { name: "Freie Räume" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Filter für freie Räume" })).toBeVisible();
+  });
+
   test("shows a zoom-in hint only below zoom 17 while the filter is active", async ({ page }) => {
     await stubBasemap(page, EMPTY_STYLE);
 
