@@ -54,10 +54,20 @@ Components:
 - Reuse existing test facilities; cover edge cases.
 - Prefer specific composable logic over abstract frameworks. Iterate.
 
+### Commits and pull requests
+
+- **Write every PR with the `pr` skill** (`.claude/skills/pr/SKILL.md`) - it holds the title, body, and evidence rules below.
+- **AI attribution**: credit AI tools with an `Assisted-by: <tool> <email>` trailer, never as author, committer, or `Co-authored-by:`. `scripts/check-commit-authors.sh` checks the branch; CI and the commit-msg hook enforce it.
+- **No tool advertising**: no "🤖 Generated with ..." lines or similar tool plugs in commits, PR descriptions, comments, or docs.
+- **Title**: Conventional Commits in plain language, e.g. `fix(webclient): the search no longer drops results while typing`.
+- **Body**: the problem in a sentence or two, then how you fixed it. End with the model and harness that did the work, e.g. `Claude Opus 5.5 in Claude Code`.
+- **Evidence**: webclient UI changes need before/after screenshots, motion or timing changes need a short video. Upload them to the PR on GitHub - never commit PR-only screenshots or assets.
+
 ## Workflow
 
 - Local dev: `docker compose -f compose.local.yml up --build` (skips heavy geodata services).
-- Pre-commit: `pre-commit install`, then `pre-commit run --all-files`.
+- Pre-commit: `pre-commit install` (also installs the commit-msg hook), then `pre-commit run --all-files`.
+- Commit authorship: `scripts/check-commit-authors.sh` checks the commits not yet on main.
 - Server tests: `cargo test --manifest-path server/Cargo.toml`.
 - Webclient type-check: `pnpm --dir webclient type-check`.
 - API type regen (after server API changes): `pnpm --dir webclient type-refresh`.
@@ -83,3 +93,4 @@ Components:
 - **Issue tracker** - `docs/agents/issue-tracker.md`
 - **Triage labels** - `docs/agents/triage-labels.md`
 - **Domain docs** - `docs/agents/domain.md`
+- **Pull requests** - `.claude/skills/pr/SKILL.md`
