@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use chroma_forge::Color;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use motis_openapi_progenitor::types::{
     Alert, AlertCause, AlertEffect, AlertSeverityLevel, Direction, Itinerary, Leg, Mode, Place,
     PlanResponse, Rental, RentalFormFactor, StepInstruction, VertexType,
@@ -64,11 +64,11 @@ pub struct ItineraryResponse {
     ///journey duration in seconds
     pub duration: i64,
     ///journey arrival time
-    pub end_time: DateTime<Utc>,
+    pub end_time: Timestamp,
     ///Journey legs
     pub legs: Vec<MotisLegResponse>,
     ///journey departure time
-    pub start_time: DateTime<Utc>,
+    pub start_time: Timestamp,
     ///The number of transfers this trip has.
     pub transfer_count: i64,
 }
@@ -117,7 +117,7 @@ pub struct MotisLegResponse {
     ///  provided in the query.
     pub duration: i64,
     ///leg arrival time
-    pub end_time: DateTime<Utc>,
+    pub end_time: Timestamp,
     pub from: PlaceResponse,
     pub to: PlaceResponse,
 
@@ -179,13 +179,13 @@ pub struct MotisLegResponse {
     pub route_type: Option<i64>,
 
     ///scheduled leg arrival time
-    pub scheduled_end_time: DateTime<Utc>,
+    pub scheduled_end_time: Timestamp,
     ///scheduled leg departure time
-    pub scheduled_start_time: DateTime<Utc>,
+    pub scheduled_start_time: Timestamp,
     ///Filename and line number where this trip is from
     pub source: Option<String>,
     ///leg departure time
-    pub start_time: DateTime<Utc>,
+    pub start_time: Timestamp,
 
     /// Identifies a trip
     pub trip_id: Option<String>,
@@ -630,15 +630,15 @@ pub struct PlaceResponse {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub alerts: Vec<AlertResponse>,
     ///arrival time
-    pub arrival: Option<DateTime<Utc>>,
+    pub arrival: Option<Timestamp>,
     ///scheduled arrival time
-    pub scheduled_arrival: Option<DateTime<Utc>>,
+    pub scheduled_arrival: Option<Timestamp>,
     ///scheduled departure time
-    pub scheduled_departure: Option<DateTime<Utc>>,
+    pub scheduled_departure: Option<Timestamp>,
     ///Whether this stop is cancelled due to the realtime situation
     pub cancelled: Option<bool>,
     ///departure time
-    pub departure: Option<DateTime<Utc>>,
+    pub departure: Option<Timestamp>,
 
     pub lat: f64,
     pub level: f64,

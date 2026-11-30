@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use meilisearch_sdk::client::Client;
 use parser::TextToken;
 use serde::Serialize;
@@ -97,7 +97,7 @@ pub struct LectureEntry {
     title_en: String,
     /// The next time this lecture takes place, as an RFC 3339 timestamp.
     #[schema(example = "2024-10-15T08:00:00Z")]
-    next_occurrence_at: DateTime<Utc>,
+    next_occurrence_at: Timestamp,
     /// The upcoming occurrences of this lecture, in chronological order.
     ///
     /// The first element's `start_at` matches `next_occurrence_at`. The list is
@@ -125,10 +125,10 @@ pub struct EventEntry {
     description: String,
     /// When the event starts, as an RFC 3339 timestamp.
     #[schema(example = "2026-06-15T14:00:00Z")]
-    starts_at: DateTime<Utc>,
+    starts_at: Timestamp,
     /// When the event ends, as an RFC 3339 timestamp.
     #[schema(example = "2026-06-19T21:59:00Z")]
-    ends_at: DateTime<Utc>,
+    ends_at: Timestamp,
     /// Latitude of the event location.
     #[schema(example = 48.262908)]
     lat: f64,
@@ -1155,7 +1155,7 @@ mod test {
         assert_eq!(top.title_en, "Foundations of Navigatum Teaching");
         assert_eq!(
             top.next_occurrence_at,
-            "2024-10-15T08:00:00Z".parse::<DateTime<Utc>>().unwrap()
+            "2024-10-15T08:00:00Z".parse::<Timestamp>().unwrap()
         );
         // The human `stp_type` label is surfaced as the subtext.
         assert_eq!(top.subtext, "Vorlesung");
@@ -1243,11 +1243,11 @@ mod test {
         assert_eq!(top.description, "Open-air student festival.");
         assert_eq!(
             top.starts_at,
-            "2026-06-15T14:00:00Z".parse::<DateTime<Utc>>().unwrap()
+            "2026-06-15T14:00:00Z".parse::<Timestamp>().unwrap()
         );
         assert_eq!(
             top.ends_at,
-            "2026-06-19T21:59:00Z".parse::<DateTime<Utc>>().unwrap()
+            "2026-06-19T21:59:00Z".parse::<Timestamp>().unwrap()
         );
         assert!((top.lat - 48.262908).abs() < f64::EPSILON);
         assert!((top.lon - 11.669102).abs() < f64::EPSILON);
@@ -1630,8 +1630,8 @@ mod test {
             pool: &sqlx::PgPool,
             room_code: &str,
             id: i32,
-            start: DateTime<Utc>,
-            end: DateTime<Utc>,
+            start: Timestamp,
+            end: Timestamp,
         ) {
             // Same title/stp_type across rows so they collapse to one identity.
             sqlx::query(
@@ -1641,8 +1641,8 @@ mod test {
             )
             .bind(id)
             .bind(room_code)
-            .bind(start)
-            .bind(end)
+            .bind(jiff_sqlx::Timestamp::from(start))
+            .bind(jiff_sqlx::Timestamp::from(end))
             .bind("Quantenfeldtheorie im Teststand")
             .bind("Quantum Field Theory on a Test Bench")
             .bind(Some("Vorlesung"))
@@ -1704,8 +1704,8 @@ mod test {
             .await
             .unwrap();
 
-        let now = Utc::now().timestamp();
-        let at = |secs: i64| DateTime::from_timestamp(now + secs, 0).unwrap();
+        let now = Timestamp::now().as_second();
+        let at = |secs: i64| Timestamp::from_second(now + secs).unwrap();
         // Two future occurrences (the earliest at +1h) and one already-ended row
         // that the `end_at >= NOW()` filter must drop from `next_occurrence_at`.
         insert_event(&pg.pool, room_code, 1, at(3_600), at(7_200)).await;
@@ -1877,12 +1877,12 @@ mod test {
             .await
             .unwrap();
 
-        let now = Utc::now().timestamp();
+        let now = Timestamp::now().as_second();
         let mut id = 0;
         let mut insert = async |title: &str, start_secs: i64| {
             id += 1;
-            let start = DateTime::from_timestamp(now + start_secs, 0).unwrap();
-            let end = start + chrono::Duration::hours(1);
+            let start = Timestamp::from_second(now + start_secs).unwrap();
+            let end = start + jiff::SignedDuration::from_hours(1);
             sqlx::query(
                 "INSERT INTO calendar \
                  (id, room_code, start_at, end_at, title_de, title_en, stp_type, entry_type, detailed_entry_type) \
@@ -1890,8 +1890,8 @@ mod test {
             )
             .bind(id)
             .bind(room_code)
-            .bind(start)
-            .bind(end)
+            .bind(jiff_sqlx::Timestamp::from(start))
+            .bind(jiff_sqlx::Timestamp::from(end))
             .bind(title)
             .bind(title)
             .bind(Some("Vorlesung"))

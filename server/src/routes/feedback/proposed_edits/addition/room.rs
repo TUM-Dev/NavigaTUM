@@ -225,7 +225,7 @@ mod tests {
             usage_ids: HashSet::from([12]),
             org_ids: HashSet::new(),
             event_row_counts: HashMap::new(),
-            now: chrono::Utc::now(),
+            now: jiff::Timestamp::now(),
         }
     }
 

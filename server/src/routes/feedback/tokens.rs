@@ -47,7 +47,7 @@ pub struct Claims {
 
 impl Default for Claims {
     fn default() -> Self {
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
         Self {
             exp: now + TOKEN_MAX_AGE,
             iat: now,
@@ -103,7 +103,7 @@ impl RecordedTokens {
         // - neither synced across multiple feedback instances, nor
         // - persisted between reboots
 
-        let now = chrono::Utc::now().timestamp();
+        let now = jiff::Timestamp::now().as_second();
         let mut tokens = self.0.lock().await;
         // remove outdated tokens (no longer relevant for rate limit)
         tokens.retain(|t| t.next_reset > now);
@@ -182,7 +182,7 @@ pub async fn get_token() -> HttpResponse {
 
     match token {
         Ok(token) => {
-            let created_at = chrono::Utc::now().timestamp();
+            let created_at = jiff::Timestamp::now().as_second();
             HttpResponse::Created().json(TokenResponse { created_at, token })
         }
         Err(e) => {

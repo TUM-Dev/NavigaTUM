@@ -464,7 +464,7 @@ export type components = {
        * Format: date-time
        * @description The last allowed time the calendar would like to display
        * @example 2039-01-19T03:14:07+01:00
-       * @example 2042-01-07T00:00:00 UTC
+       * @example 2042-01-07T00:00:00Z
        */
       readonly end_before: string;
       /**
@@ -483,7 +483,7 @@ export type components = {
        * Format: date-time
        * @description The first allowed time the calendar would like to display
        * @example 2039-01-19T03:14:07+01:00
-       * @example 2042-01-07T00:00:00 UTC
+       * @example 2042-01-07T00:00:00Z
        */
       readonly start_after: string;
     };
@@ -537,7 +537,7 @@ export type components = {
        * Format: date-time
        * @description last time the calendar was scraped for this room
        * @example 2039-01-19T03:14:07+01:00
-       * @example 2042-01-07T00:00:00 UTC
+       * @example 2042-01-07T00:00:00Z
        */
       readonly last_calendar_scrape_at: string;
       /**

@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::ensure;
-use chrono::Utc;
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use url::Url;
 
@@ -62,7 +62,7 @@ impl OpeningHoursEdit {
 
 impl AppliableEdit for OpeningHoursEdit {
     fn apply(&self, key: &str, base_dir: &Path, _branch: &str) -> anyhow::Result<String> {
-        let today = Utc::now().date_naive().format("%Y-%m-%d").to_string();
+        let today = Timestamp::now().strftime("%Y-%m-%d").to_string();
         self.apply_with_date(key, base_dir, &today)?;
         Ok(format!(
             "`{}` ([source]({}))",

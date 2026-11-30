@@ -219,7 +219,7 @@ mod tests {
             usage_ids: HashSet::new(),
             org_ids: HashSet::new(),
             event_row_counts: HashMap::new(),
-            now: chrono::Utc::now(),
+            now: jiff::Timestamp::now(),
         }
     }
 

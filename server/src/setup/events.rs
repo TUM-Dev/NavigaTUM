@@ -1,4 +1,5 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
+use jiff_sqlx::ToSqlx as _;
 use parquet::record::Field;
 use sqlx::{PgPool, Postgres, Transaction};
 
@@ -48,9 +49,9 @@ impl Loader for Events {
         if r.name.is_empty() {
             return Ok(());
         }
-        let starts_at = DateTime::parse_from_rfc3339(&r.starts_at)?.with_timezone(&Utc);
-        let ends_at = DateTime::parse_from_rfc3339(&r.ends_at)?.with_timezone(&Utc);
-        let appears_at = DateTime::parse_from_rfc3339(&r.appears_at)?.with_timezone(&Utc);
+        let starts_at: Timestamp = r.starts_at.parse()?;
+        let ends_at: Timestamp = r.ends_at.parse()?;
+        let appears_at: Timestamp = r.appears_at.parse()?;
         sqlx::query!(
             "INSERT INTO events(name, description, image, image_author, coordinate, starts_at, ends_at, appears_at, organising_org_id) \
              VALUES ($1, $2, $3, $4, POINT($5, $6), $7, $8, $9, $10)",
@@ -60,9 +61,9 @@ impl Loader for Events {
             r.image_author,
             r.lat,
             r.lon,
-            starts_at,
-            ends_at,
-            appears_at,
+            starts_at.to_sqlx(),
+            ends_at.to_sqlx(),
+            appears_at.to_sqlx(),
             r.organising_org_id,
         )
         .execute(&mut **tx)

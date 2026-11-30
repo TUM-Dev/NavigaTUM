@@ -1,5 +1,5 @@
 use actix_web::{HttpResponse, post, web};
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use tracing::error;
@@ -21,11 +21,11 @@ pub struct Arguments {
     #[schema(max_items=10,min_items=1,example=json!(["5605.EG.011","5510.02.001","5606.EG.036","5304"]))]
     ids: Vec<String>,
     /// The first allowed time the calendar would like to display
-    #[schema(examples("2039-01-19T03:14:07+01:00", "2042-01-07T00:00:00 UTC"))]
-    start_after: DateTime<Utc>,
+    #[schema(examples("2039-01-19T03:14:07+01:00", "2042-01-07T00:00:00Z"))]
+    start_after: Timestamp,
     /// The last allowed time the calendar would like to display
-    #[schema(examples("2039-01-19T03:14:07+01:00", "2042-01-07T00:00:00 UTC"))]
-    end_before: DateTime<Utc>,
+    #[schema(examples("2039-01-19T03:14:07+01:00", "2042-01-07T00:00:00Z"))]
+    end_before: Timestamp,
 }
 
 impl Arguments {
@@ -189,8 +189,8 @@ pub struct CalendarLocationResponse {
     ))]
     name: String,
     /// last time the calendar was scraped for this room
-    #[schema(examples("2039-01-19T03:14:07+01:00", "2042-01-07T00:00:00 UTC"))]
-    last_calendar_scrape_at: DateTime<Utc>,
+    #[schema(examples("2039-01-19T03:14:07+01:00", "2042-01-07T00:00:00Z"))]
+    last_calendar_scrape_at: Timestamp,
     /// Link to the calendar of the room
     #[schema(examples(
         "https://campus.tum.de/tumonline/tvKalender.wSicht?cOrg=19691&cRes=12543&cReadonly=J",
@@ -241,10 +241,10 @@ struct EventResponse {
     room_code: String,
     /// start of the entry
     #[schema(examples("2018-01-01T00:00:00"))]
-    start_at: DateTime<Utc>,
+    start_at: Timestamp,
     /// end of the entry
     #[schema(examples("2019-01-01T00:00:00"))]
-    end_at: DateTime<Utc>,
+    end_at: Timestamp,
     /// German title of the Entry
     #[schema(examples("Quantenteleportation"))]
     title_de: String,
@@ -311,7 +311,9 @@ mod db_tests {
     use actix_web::App;
     use actix_web::http::header::ContentType;
     use actix_web::test;
-    use chrono::{NaiveDate, NaiveDateTime, NaiveTime};
+    use std::sync::LazyLock;
+
+    use jiff::tz::TimeZone;
     use pretty_assertions::assert_eq;
     use serde_json::Value;
 
@@ -319,26 +321,18 @@ mod db_tests {
     use crate::AppData;
     use crate::setup::tests::PostgresTestContainer;
 
-    /// Workaround because [`Option::unwrap()`] is not (yet) available in const context.
-    /// See <https://github.com/rust-lang/rust/issues/67441> for further context
-    const fn unwrap<T: Copy>(opt: Option<T>) -> T {
-        match opt {
-            Some(val) => val,
-            None => panic!("unwrapped None"),
-        }
+    fn datetime_from_ymd(year: i16, month: i8, day: i8) -> Timestamp {
+        jiff::civil::date(year, month, day)
+            .to_zoned_datetime(TimeZone::UTC)
+            .unwrap()
+            .timestamp()
     }
-    const fn datetime_from_ymd(year: i32, month: u32, day: u32) -> DateTime<Utc> {
-        let date = unwrap(NaiveDate::from_ymd_opt(year, month, day));
-        let time = unwrap(NaiveTime::from_num_seconds_from_midnight_opt(0, 0));
-        let naive_datetime = NaiveDateTime::new(date, time);
-        DateTime::from_naive_utc_and_offset(naive_datetime, Utc)
-    }
-    const TIME_Y2K: DateTime<Utc> = datetime_from_ymd(2000, 1, 1);
-    const TIME_2010: DateTime<Utc> = datetime_from_ymd(2010, 1, 1);
-    const TIME_2012: DateTime<Utc> = datetime_from_ymd(2012, 1, 1);
-    const TIME_2014: DateTime<Utc> = datetime_from_ymd(2014, 1, 1);
-    const TIME_2016: DateTime<Utc> = datetime_from_ymd(2016, 1, 1);
-    const TIME_2020: DateTime<Utc> = datetime_from_ymd(2020, 1, 1);
+    static TIME_Y2K: LazyLock<Timestamp> = LazyLock::new(|| datetime_from_ymd(2000, 1, 1));
+    static TIME_2010: LazyLock<Timestamp> = LazyLock::new(|| datetime_from_ymd(2010, 1, 1));
+    static TIME_2012: LazyLock<Timestamp> = LazyLock::new(|| datetime_from_ymd(2012, 1, 1));
+    static TIME_2014: LazyLock<Timestamp> = LazyLock::new(|| datetime_from_ymd(2014, 1, 1));
+    static TIME_2016: LazyLock<Timestamp> = LazyLock::new(|| datetime_from_ymd(2016, 1, 1));
+    static TIME_2020: LazyLock<Timestamp> = LazyLock::new(|| datetime_from_ymd(2020, 1, 1));
 
     fn sample_data() -> (Vec<(String, Value)>, Vec<Event>) {
         (
@@ -360,8 +354,8 @@ mod db_tests {
                 Event {
                     id: 1,
                     room_code: "5121.EG.003".into(),
-                    start_at: TIME_2012,
-                    end_at: TIME_2014,
+                    start_at: *TIME_2012,
+                    end_at: *TIME_2014,
                     title_de: "Quantenteleportation".into(),
                     title_en: "Quantum teleportation".into(),
                     stp_type: Some("Vorlesung mit Zentralübung".into()),
@@ -371,8 +365,8 @@ mod db_tests {
                 Event {
                     id: 2,
                     room_code: "5121.EG.003".into(),
-                    start_at: TIME_2014,
-                    end_at: TIME_2016,
+                    start_at: *TIME_2014,
+                    end_at: *TIME_2016,
                     title_de: "Quantenteleportation 2".into(),
                     title_en: "Quantum teleportation 2".into(),
                     stp_type: Some("Vorlesung mit Zentralübung".into()),
@@ -382,8 +376,8 @@ mod db_tests {
                 Event {
                     id: 3,
                     room_code: "5121.EG.001".into(),
-                    start_at: TIME_2014,
-                    end_at: TIME_2016,
+                    start_at: *TIME_2014,
+                    end_at: *TIME_2016,
                     title_de: "Wartung".into(),
                     title_en: "maintenance".into(),
                     stp_type: Some("Vorlesung mit Zentralübung".into()),
@@ -393,8 +387,8 @@ mod db_tests {
                 Event {
                     id: 4,
                     room_code: "5121.EG.001".into(),
-                    start_at: TIME_Y2K,
-                    end_at: TIME_2020,
+                    start_at: *TIME_Y2K,
+                    end_at: *TIME_2020,
                     title_de: "Quantenteleportation 3".into(),
                     title_en: "Quantum teleportation 3".into(),
                     stp_type: Some("Vorlesung".into()),
@@ -404,8 +398,8 @@ mod db_tests {
                 Event {
                     id: 5,
                     room_code: "5121.EG.001".into(),
-                    start_at: TIME_Y2K,
-                    end_at: TIME_2010,
+                    start_at: *TIME_Y2K,
+                    end_at: *TIME_2010,
                     title_de: "Quantenteleportation 3".into(),
                     title_en: "Quantum teleportation 3".into(),
                     stp_type: Some("Vorlesung".into()),
@@ -450,8 +444,8 @@ mod db_tests {
     async fn test_index_get() {
         // setup + load data into postgis
         let pg = PostgresTestContainer::new().await;
-        let now = Utc::now();
-        let now = now.to_rfc3339_opts(chrono::SecondsFormat::Secs, true); // throwing away accuracy for simpler testing
+        let now = Timestamp::now();
+        let now = Timestamp::from_second(now.as_second()).unwrap().to_string(); // throwing away accuracy for simpler testing
         load_sample_data(&pg.pool, &now).await;
         // set up the http service/api/calendar
         let app = test::init_service(
@@ -476,8 +470,8 @@ mod db_tests {
         {
             // missing required query parameters
             let args = Arguments {
-                end_before: Utc::now(),
-                start_after: Utc::now(),
+                end_before: Timestamp::now(),
+                start_after: Timestamp::now(),
                 ids: vec![],
             };
             let req = test::TestRequest::post()
@@ -494,8 +488,8 @@ mod db_tests {
         {
             // way too many parameters
             let args = Arguments {
-                end_before: Utc::now(),
-                start_after: Utc::now(),
+                end_before: Timestamp::now(),
+                start_after: Timestamp::now(),
                 ids: (0..10_000).map(|i| i.to_string()).collect(),
             };
             let req = test::TestRequest::post()
@@ -512,8 +506,8 @@ mod db_tests {
         {
             // room without a calendar
             let args = Arguments {
-                end_before: Utc::now(),
-                start_after: Utc::now(),
+                end_before: Timestamp::now(),
+                start_after: Timestamp::now(),
                 ids: vec!["5121.EG.002".into()],
             };
             let req = test::TestRequest::post()
@@ -530,8 +524,8 @@ mod db_tests {
         {
             // show all entries of 5121.EG.003
             let args = Arguments {
-                start_after: TIME_Y2K,
-                end_before: TIME_2020,
+                start_after: *TIME_Y2K,
+                end_before: *TIME_2020,
                 ids: vec!["5121.EG.003".into()],
             };
             let req = test::TestRequest::post()
@@ -548,8 +542,8 @@ mod db_tests {
         {
             // show both rooms, but a limited timeframe
             let args = Arguments {
-                start_after: TIME_2012,
-                end_before: TIME_2014,
+                start_after: *TIME_2012,
+                end_before: *TIME_2014,
                 ids: vec!["5121.EG.003".into(), "5121.EG.001".into()],
             };
             let req = test::TestRequest::post()

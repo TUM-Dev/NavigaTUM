@@ -11,7 +11,7 @@ use std::collections::HashMap;
 use std::collections::HashSet;
 use std::time::Duration;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use meilisearch_sdk::client::Client;
 use meilisearch_sdk::documents::DocumentsQuery;
 use meilisearch_sdk::tasks::Task;
@@ -96,8 +96,8 @@ pub(crate) async fn refresh_once(pool: &PgPool, client: &Client) -> anyhow::Resu
 /// geo room documents when the stored [`UpcomingEvent`] is built.
 #[derive(Deserialize)]
 struct UpcomingEventRaw {
-    start_at: DateTime<Utc>,
-    end_at: DateTime<Utc>,
+    start_at: Timestamp,
+    end_at: Timestamp,
     room_code: String,
 }
 
@@ -116,7 +116,7 @@ struct LectureGroup {
     /// The raw `stp_type`, if any, surfaced as the human type label.
     stp_type: Option<String>,
     /// Earliest `start_at` among rows that have not yet ended.
-    next_occurrence_at: DateTime<Utc>,
+    next_occurrence_at: Timestamp,
     /// Distinct rooms hosting upcoming occurrences of this lecture.
     room_codes: Vec<String>,
     /// The next occurrences in chronological order, capped at whichever covers
@@ -311,7 +311,7 @@ struct LectureDocument {
     rank: i32,
     parent_building_names: Vec<String>,
     parent_keywords: Vec<String>,
-    next_occurrence_at: DateTime<Utc>,
+    next_occurrence_at: Timestamp,
     upcoming: Vec<UpcomingEvent>,
 }
 
@@ -429,7 +429,7 @@ mod test {
             title_de: title_de.to_string(),
             title_en: title_en.to_string(),
             stp_type: stp_type.map(str::to_string),
-            next_occurrence_at: DateTime::from_timestamp(0, 0).unwrap(),
+            next_occurrence_at: Timestamp::UNIX_EPOCH,
             room_codes: vec![],
             upcoming: Json(vec![]),
         }
