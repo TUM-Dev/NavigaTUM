@@ -15,6 +15,16 @@
     "enabled": true
   },
   "postUpdateOptions": ["pnpmDedupe"],
+  "customManagers": [
+    {
+      "description": "Versions pinned in Rust source, annotated with a `// renovate: datasource=... depName=...` comment on the line above a string constant.",
+      "customType": "regex",
+      "managerFilePatterns": ["/\\.rs$/"],
+      "matchStrings": [
+        "//\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(\\s+extractVersion=(?<extractVersion>\\S+))?\\s*\\n\\s*(pub(\\([^)]*\\))?\\s+)?const\\s+\\w+\\s*:\\s*&(\\s*'static)?\\s*str\\s*=\\s*\"(?<currentValue>[^\"]+)\"\\s*;"
+      ]
+    }
+  ],
   "lockFileMaintenance": {
     "enabled": true,
     "automerge": true,
@@ -36,6 +46,14 @@
     },
     {
       "matchManagers": ["docker-compose", "dockerfile"],
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "groupName": "docker",
+      "automerge": true
+    },
+    {
+      "description": "Docker images pinned in Rust source (test containers) move in the same PR as the compose images they mirror.",
+      "matchManagers": ["custom.regex"],
+      "matchDatasources": ["docker"],
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
       "groupName": "docker",
       "automerge": true

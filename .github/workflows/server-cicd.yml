@@ -17,9 +17,9 @@ jobs:
         uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
           tool: cargo-shear
-      
-      - run: rustup default nightly-2026-11-21 && rustup update
-      - run: cargo shear --expand
+      # Without --expand, which type-checks every dependency on nightly, this takes a second instead
+      # of minutes. Dependencies used only inside macro strings are listed in server/Cargo.toml.
+      - run: cargo shear
   tests:
     runs-on: ubuntu-latest
     permissions:

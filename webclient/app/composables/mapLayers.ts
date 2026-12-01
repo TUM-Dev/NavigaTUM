@@ -1,4 +1,4 @@
-import { mdiCalendarStar, mdiCreditCardCheckOutline, mdiToilet } from "@mdi/js";
+import { mdiCalendarStar, mdiCreditCardCheckOutline, mdiDoorOpen, mdiToilet } from "@mdi/js";
 
 interface FilterDefBase {
   /** Stable key used in the `?filter=` query and in `localStorage`. */
@@ -37,7 +37,17 @@ export interface OverlayFilterDef extends FilterDefBase {
   readonly styleLayers: readonly string[];
 }
 
-export type FilterDef = IndoorFilterDef | EventsFilterDef | OverlayFilterDef;
+/**
+ * Free rooms: building pins plus a ranked list in the panel, fed by TUMonline bookings (see
+ * `FreeRoomsPanel`). Nothing in the tiles, so it never needs a zoom hint.
+ */
+export interface FreeRoomsFilterDef extends FilterDefBase {
+  readonly kind: "free_rooms";
+}
+
+export type FilterDef = IndoorFilterDef | EventsFilterDef | OverlayFilterDef | FreeRoomsFilterDef;
+
+export const FREE_ROOMS_FILTER_ID = "free_rooms";
 
 /** The events entry in the filter registry; its time window only applies while it is active. */
 export const EVENTS_FILTER_ID = "events";
@@ -109,6 +119,30 @@ export const FILTER_REGISTRY = [
       "validator",
       "validators",
       "validate",
+    ],
+  },
+  // Last, so its list expands below the other toggles instead of pushing them out of reach.
+  {
+    id: FREE_ROOMS_FILTER_ID,
+    kind: "free_rooms",
+    labelKey: "filters.free_rooms",
+    icon: mdiDoorOpen,
+    hintBelowZoom: 0,
+    // No bare "raum"/"room": every room search would fire the shortcut.
+    keywords: [
+      "free",
+      "frei",
+      "freie",
+      "freier",
+      "freien",
+      "unbelegt",
+      "available",
+      "lernraum",
+      "lernräume",
+      "lernraeume",
+      "lernplatz",
+      "lernplätze",
+      "lernplaetze",
     ],
   },
 ] as const satisfies readonly FilterDef[];

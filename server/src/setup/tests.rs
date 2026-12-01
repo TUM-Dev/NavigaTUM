@@ -67,6 +67,10 @@ impl PostgresTestContainer {
     }
 }
 
+/// The image production runs (see `compose.yml`), so the snapshots describe the engine users get.
+// renovate: datasource=docker depName=getmeili/meilisearch
+const MEILISEARCH_TAG: &str = "v1.58.0";
+
 pub struct MeiliSearchTestContainer {
     _container: ContainerAsync<GenericImage>,
     pub client: Client,
@@ -75,7 +79,7 @@ pub struct MeiliSearchTestContainer {
 impl MeiliSearchTestContainer {
     /// Create a meilisearch instance for testing against
     pub async fn new() -> Self {
-        let container = GenericImage::new("getmeili/meilisearch", "v1.29.0")
+        let container = GenericImage::new("getmeili/meilisearch", MEILISEARCH_TAG)
             .with_exposed_port(MEILISEARCH_PORT)
             .with_wait_for(WaitFor::http(
                 HttpWaitStrategy::new("/health")
