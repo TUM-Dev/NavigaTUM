@@ -3445,14 +3445,14 @@
       "type": "fill",
       "source": "nav",
       "source-layer": "buildings",
-      "minzoom": 13.5,
+      "minzoom": 13,
       "paint": {
         "fill-color": "rgba(152, 198, 234, 1)",
         "fill-opacity": [
           "interpolate",
           ["linear"],
           ["zoom"],
-          13.5,
+          13,
           0,
           13.8,
           1
@@ -3616,9 +3616,9 @@
         "text-optional": true
       },
       "paint": {
-        "text-color": "#4898FF",
+        "text-color": "#1c71d4",
         "text-halo-color": "#fff",
-        "icon-color": "#4898FF",
+        "icon-color": "#1c71d4",
         "icon-halo-color": "#fff",
         "icon-halo-blur": 1,
         "text-halo-width": 1,
@@ -3818,9 +3818,9 @@
         "visibility": "visible"
       },
       "paint": {
-        "text-color": "#4898FF",
+        "text-color": "#1c71d4",
         "text-halo-color": "#fff",
-        "icon-color": "#4898FF",
+        "icon-color": "#1c71d4",
         "icon-halo-color": "#fff",
         "icon-halo-blur": 1,
         "text-halo-width": 1,
