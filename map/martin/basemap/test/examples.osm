@@ -1,0 +1,1988 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="NavigaTUM basemap examples">
+  <!-- address point with house name -->
+  <node id="21" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="addr:housename" v="the 123 house"/>
+  </node>
+  <!-- motorway junction -->
+  <node id="39" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="highway" v="motorway_junction"/>
+    <tag k="name" v="Name"/>
+    <tag k="ref" v="ref"/>
+  </node>
+  <!-- pois can have names and adresses -->
+  <node id="45" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="leisure" v="pitch"/>
+    <tag k="sport" v="some sport"/>
+    <tag k="surface" v="tartan"/>
+    <tag k="name" v="Name"/>
+    <tag k="addr:housename" v="Housename"/>
+    <tag k="addr:housenumber" v="Housenumber"/>
+  </node>
+  <!-- arts_centre poi with invalid tag (man_made=beauty) is not emmitted as such -->
+  <node id="46" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="amenity" v="cafe"/>
+    <tag k="man_made" v="tasty"/>
+  </node>
+  <!-- place_of_worship poi -->
+  <node id="47" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="amenity" v="place_of_worship"/>
+    <tag k="religion" v="some_religion"/>
+    <tag k="denomination" v="some_denomination"/>
+  </node>
+  <!-- recycling poi with invalid tag does not cause this to be emmitted -->
+  <node id="48" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="amenity" v="recycling"/>
+    <tag k="recycling:glass_bottles" v="yes"/>
+    <tag k="recycling:paper" v="yes"/>
+    <tag k="recycling:clothes" v="yes"/>
+    <tag k="recycling:scrap_metal" v="yes"/>
+  </node>
+  <!-- recycling poi without recycling tags set -->
+  <node id="49" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="amenity" v="recycling"/>
+  </node>
+  <!-- poi bank without atm -->
+  <node id="50" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="atm" v="yes"/>
+    <tag k="amenity" v="bank"/>
+  </node>
+  <!-- poi bank with atm -->
+  <node id="51" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="atm" v="no"/>
+    <tag k="amenity" v="bank"/>
+  </node>
+  <!-- train station point -->
+  <node id="53" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="railway" v="station"/>
+    <tag k="name" v="Name"/>
+  </node>
+  <!-- aerialway=station -->
+  <node id="55" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="aerialway" v="station"/>
+  </node>
+  <!-- railway=station -->
+  <node id="56" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="railway" v="station"/>
+  </node>
+  <!-- unnamed hamlet -->
+  <node id="57" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="place" v="hamlet"/>
+  </node>
+  <!-- hamlet -->
+  <node id="67" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="place" v="hamlet"/>
+    <tag k="name" v="Name"/>
+  </node>
+  <!-- city with population -->
+  <node id="68" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="place" v="city"/>
+    <tag k="name" v="Name"/>
+    <tag k="population" v="1300"/>
+  </node>
+  <!-- state capital -->
+  <node id="69" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="place" v="city"/>
+    <tag k="capital" v="4"/>
+    <tag k="name" v="Name"/>
+  </node>
+  <!-- capital -->
+  <node id="70" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="place" v="city"/>
+    <tag k="capital" v="yes"/>
+    <tag k="name" v="Name"/>
+  </node>
+  <!-- population with comma -->
+  <node id="71" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="place" v="city"/>
+    <tag k="population" v="123,123"/>
+    <tag k="name" v="Name"/>
+  </node>
+  <!-- barrier=full-height_turnstile point -->
+  <node id="90" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="barrier" v="full-height_turnstile"/>
+  </node>
+  <!-- barrier=turnstile point -->
+  <node id="91" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="barrier" v="turnstile"/>
+  </node>
+  <!-- barrier=bollard point -->
+  <node id="92" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="barrier" v="bollard"/>
+  </node>
+  <!-- barrier=lift_gate point -->
+  <node id="93" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="barrier" v="lift_gate"/>
+  </node>
+  <!-- barrier=sliding_beam point -->
+  <node id="94" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="barrier" v="sliding_beam"/>
+  </node>
+  <!-- barrier=sliding_gate point -->
+  <node id="95" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="barrier" v="sliding_gate"/>
+  </node>
+  <!-- barrier=swing_gate point -->
+  <node id="96" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="barrier" v="swing_gate"/>
+  </node>
+  <!-- barrier=gate point -->
+  <node id="97" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="barrier" v="gate"/>
+  </node>
+  <!-- barrier=cycle_barrier point -->
+  <node id="98" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="barrier" v="cycle_barrier"/>
+  </node>
+  <!-- barrier=wicket_gate point -->
+  <node id="99" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="barrier" v="wicket_gate"/>
+  </node>
+  <!-- barrier=bar point -->
+  <node id="100" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="barrier" v="bar"/>
+  </node>
+  <!-- barrier=barrier_board point -->
+  <node id="101" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="barrier" v="barrier_board"/>
+  </node>
+  <!-- barrier=chain point -->
+  <node id="102" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="barrier" v="chain"/>
+  </node>
+  <!-- barrier=jersey_barrier point -->
+  <node id="103" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="barrier" v="jersey_barrier"/>
+  </node>
+  <!-- barrier=log point -->
+  <node id="104" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="barrier" v="log"/>
+  </node>
+  <!-- barrier=rope point -->
+  <node id="105" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="barrier" v="rope"/>
+  </node>
+  <!-- barrier=tyres point -->
+  <node id="106" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="barrier" v="tyres"/>
+  </node>
+  <!-- barrier=tank_trap point -->
+  <node id="107" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="barrier" v="tank_trap"/>
+  </node>
+  <!-- barrier=block point -->
+  <node id="108" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="barrier" v="block"/>
+  </node>
+  <!-- barrier=debris point -->
+  <node id="109" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="barrier" v="debris"/>
+  </node>
+  <!-- barrier=fence point is no barrier point -->
+  <node id="110" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="barrier" v="fence"/>
+  </node>
+  <!-- railway=station with subway=yes -->
+  <node id="149" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="railway" v="station"/>
+    <tag k="subway" v="yes"/>
+    <tag k="name" v="Marienplatz"/>
+  </node>
+  <!-- railway=halt -->
+  <node id="150" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="railway" v="halt"/>
+  </node>
+  <!-- railway=tram_stop -->
+  <node id="151" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="railway" v="tram_stop"/>
+  </node>
+  <!-- aerialway=station -->
+  <node id="152" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="aerialway" v="station"/>
+  </node>
+  <!-- highway=bus_stop -->
+  <node id="153" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="highway" v="bus_stop"/>
+  </node>
+  <!-- amenity=ferry_terminal -->
+  <node id="155" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="amenity" v="ferry_terminal"/>
+  </node>
+  <!-- aeroway=helipad -->
+  <node id="156" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="aeroway" v="helipad"/>
+  </node>
+  <!-- parking capacity 12 -->
+  <node id="157" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="amenity" v="parking"/>
+    <tag k="capacity" v="12"/>
+  </node>
+  <!-- parking capacity 1,234 -->
+  <node id="158" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="amenity" v="parking"/>
+    <tag k="capacity" v="1,234"/>
+  </node>
+  <!-- parking capacity 12 Stellplätze -->
+  <node id="159" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="amenity" v="parking"/>
+    <tag k="capacity" v="12 Stellplätze"/>
+  </node>
+  <!-- parking capacity ca. 20 -->
+  <node id="160" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="amenity" v="parking"/>
+    <tag k="capacity" v="ca. 20"/>
+  </node>
+  <!-- bicycle_parking capacity -->
+  <node id="161" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="amenity" v="bicycle_parking"/>
+    <tag k="capacity" v="8"/>
+  </node>
+  <!-- cafe capacity is no attribute -->
+  <node id="162" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="amenity" v="cafe"/>
+    <tag k="capacity" v="8"/>
+  </node>
+  <!-- village population 1,234 -->
+  <node id="163" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="place" v="village"/>
+    <tag k="name" v="Dorf"/>
+    <tag k="population" v="1,234"/>
+  </node>
+  <!-- village population 12.5k -->
+  <node id="164" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="place" v="village"/>
+    <tag k="name" v="Dorf"/>
+    <tag k="population" v="12.5k"/>
+  </node>
+  <!-- city without population -->
+  <node id="165" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="place" v="city"/>
+    <tag k="name" v="Ort"/>
+  </node>
+  <!-- town without population -->
+  <node id="166" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="place" v="town"/>
+    <tag k="name" v="Ort"/>
+  </node>
+  <!-- village without population -->
+  <node id="167" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="place" v="village"/>
+    <tag k="name" v="Ort"/>
+  </node>
+  <!-- hamlet without population -->
+  <node id="168" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="place" v="hamlet"/>
+    <tag k="name" v="Ort"/>
+  </node>
+  <!-- suburb without population -->
+  <node id="169" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="place" v="suburb"/>
+    <tag k="name" v="Ort"/>
+  </node>
+  <!-- quarter without population -->
+  <node id="170" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="place" v="quarter"/>
+    <tag k="name" v="Ort"/>
+  </node>
+  <!-- neighbourhood without population -->
+  <node id="171" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="place" v="neighbourhood"/>
+    <tag k="name" v="Ort"/>
+  </node>
+  <!-- isolated_dwelling without population -->
+  <node id="172" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="place" v="isolated_dwelling"/>
+    <tag k="name" v="Ort"/>
+  </node>
+  <!-- farm without population -->
+  <node id="173" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="place" v="farm"/>
+    <tag k="name" v="Ort"/>
+  </node>
+  <!-- island without population -->
+  <node id="174" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="place" v="island"/>
+    <tag k="name" v="Ort"/>
+  </node>
+  <!-- locality without population -->
+  <node id="175" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="place" v="locality"/>
+    <tag k="name" v="Ort"/>
+  </node>
+  <!-- town state capital -->
+  <node id="176" version="1" lat="1.0000000" lon="1.0000000">
+    <tag k="place" v="town"/>
+    <tag k="capital" v="4"/>
+    <tag k="name" v="Ort"/>
+  </node>
+  <!-- natural=glacier -->
+  <node id="1000020" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000021" version="1" lat="1.0000000" lon="1.7031250"/>
+  <node id="1000022" version="1" lat="1.7031250" lon="1.7031250"/>
+  <node id="1000023" version="1" lat="1.7031250" lon="1.0000000"/>
+  <!-- waterway=dock -->
+  <node id="1000030" version="1" lat="-0.5000000" lon="-0.5000000"/>
+  <node id="1000031" version="1" lat="-0.5000000" lon="0.5000000"/>
+  <node id="1000032" version="1" lat="0.5000000" lon="0.5000000"/>
+  <node id="1000033" version="1" lat="0.5000000" lon="-0.5000000"/>
+  <!-- waterway=canal linestring -->
+  <node id="1000040" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000041" version="1" lat="1.0000000" lon="1.0219727"/>
+  <!-- waterway=stream linestring -->
+  <node id="1000050" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000051" version="1" lat="1.0000000" lon="1.0006866"/>
+  <!-- waterway=dam line -->
+  <node id="1000060" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000061" version="1" lat="1.0000000" lon="1.0027466"/>
+  <!-- waterway=dam polygon -->
+  <node id="1000070" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000071" version="1" lat="1.0000000" lon="1.0027466"/>
+  <node id="1000072" version="1" lat="1.0027466" lon="1.0027466"/>
+  <node id="1000073" version="1" lat="1.0027466" lon="1.0000000"/>
+  <!-- dykes are not dams -->
+  <node id="1000080" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000081" version="1" lat="1.0000000" lon="1.0006866"/>
+  <node id="1000082" version="1" lat="1.0006866" lon="1.0006866"/>
+  <node id="1000083" version="1" lat="1.0006866" lon="1.0000000"/>
+  <!-- man_made=pier polygon -->
+  <node id="1000090" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000091" version="1" lat="1.0000000" lon="1.0027466"/>
+  <node id="1000092" version="1" lat="1.0027466" lon="1.0027466"/>
+  <node id="1000093" version="1" lat="1.0027466" lon="1.0000000"/>
+  <!-- man_made=pier line -->
+  <node id="1000100" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000101" version="1" lat="1.0000000" lon="1.0027466"/>
+  <!-- landuse=grass -->
+  <node id="1000110" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000111" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1000112" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1000113" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- natural=wood -->
+  <node id="1000120" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000121" version="1" lat="1.0000000" lon="1.0878906"/>
+  <node id="1000122" version="1" lat="1.0878906" lon="1.0878906"/>
+  <node id="1000123" version="1" lat="1.0878906" lon="1.0000000"/>
+  <!-- landuse=forest override kind to wood -->
+  <node id="1000130" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000131" version="1" lat="1.0000000" lon="1.0878906"/>
+  <node id="1000132" version="1" lat="1.0878906" lon="1.0878906"/>
+  <node id="1000133" version="1" lat="1.0878906" lon="1.0000000"/>
+  <!-- amenity=parking -->
+  <node id="1000140" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000141" version="1" lat="1.0000000" lon="1.0006866"/>
+  <node id="1000142" version="1" lat="1.0006866" lon="1.0006866"/>
+  <node id="1000143" version="1" lat="1.0006866" lon="1.0000000"/>
+  <!-- building=yes -->
+  <node id="1000150" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000151" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1000152" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1000153" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- building=house -->
+  <node id="1000160" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000161" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1000162" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1000163" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- building:part=yes -->
+  <node id="1000170" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000171" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1000172" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1000173" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- building:part with levels derives height and min_height -->
+  <node id="1000180" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000181" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1000182" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1000183" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- building:part=no is excluded -->
+  <node id="1000190" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000191" version="1" lat="1.0000000" lon="1.0006866"/>
+  <node id="1000192" version="1" lat="1.0006866" lon="1.0006866"/>
+  <node id="1000193" version="1" lat="1.0006866" lon="1.0000000"/>
+  <!-- address polygon with house number -->
+  <node id="1000200" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000201" version="1" lat="1.0000000" lon="1.0003433"/>
+  <node id="1000202" version="1" lat="1.0003433" lon="1.0003433"/>
+  <node id="1000203" version="1" lat="1.0003433" lon="1.0000000"/>
+  <!-- B27 highway -->
+  <node id="1000220" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000221" version="1" lat="1.0000000" lon="1.0439453"/>
+  <!-- B39A link -->
+  <node id="1000230" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000231" version="1" lat="1.0000000" lon="1.0439453"/>
+  <!-- rail with service -->
+  <node id="1000240" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000241" version="1" lat="1.0000000" lon="1.0439453"/>
+  <!-- narrow_gauge without service -->
+  <node id="1000250" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000251" version="1" lat="1.0000000" lon="1.0109863"/>
+  <!-- track with grade -->
+  <node id="1000260" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000261" version="1" lat="1.0000000" lon="1.0013733"/>
+  <!-- named path -->
+  <node id="1000270" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000271" version="1" lat="1.0000000" lon="12.2500000"/>
+  <!-- motorway attributes drop below z11 -->
+  <node id="1000280" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000281" version="1" lat="1.0000000" lon="1.3515625"/>
+  <!-- rail attributes drop below z11 -->
+  <node id="1000290" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000291" version="1" lat="1.0000000" lon="1.0439453"/>
+  <!-- path bridge -->
+  <node id="1000300" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000301" version="1" lat="1.0000000" lon="1.0013733"/>
+  <!-- pedestrian tunnel -->
+  <node id="1000310" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000311" version="1" lat="1.0000000" lon="12.2500000"/>
+  <!-- horse -->
+  <node id="1000320" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000321" version="1" lat="1.0000000" lon="12.2500000"/>
+  <!-- bicycle -->
+  <node id="1000330" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000331" version="1" lat="1.0000000" lon="12.2500000"/>
+  <!-- aeroway=taxiway -->
+  <node id="1000340" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000341" version="1" lat="1.0000000" lon="1.0013733"/>
+  <!-- aeroway=runway -->
+  <node id="1000350" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000351" version="1" lat="1.0000000" lon="1.0054932"/>
+  <!-- pedestrian polygon -->
+  <node id="1000360" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000361" version="1" lat="1.0000000" lon="1.0006866"/>
+  <node id="1000362" version="1" lat="1.0006866" lon="1.0006866"/>
+  <node id="1000363" version="1" lat="1.0006866" lon="1.0000000"/>
+  <!-- ignore pedestrian polygon without area=yes -->
+  <node id="1000370" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000371" version="1" lat="1.0000000" lon="1.0006866"/>
+  <node id="1000372" version="1" lat="1.0006866" lon="1.0006866"/>
+  <node id="1000373" version="1" lat="1.0006866" lon="1.0000000"/>
+  <!-- pedestrian polygon bridge -->
+  <node id="1000380" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000381" version="1" lat="1.0000000" lon="1.0006866"/>
+  <node id="1000382" version="1" lat="1.0006866" lon="1.0006866"/>
+  <node id="1000383" version="1" lat="1.0006866" lon="1.0000000"/>
+  <!-- bridge as polygon -->
+  <node id="1000400" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000401" version="1" lat="1.0000000" lon="1.0027466"/>
+  <node id="1000402" version="1" lat="1.0027466" lon="1.0027466"/>
+  <node id="1000403" version="1" lat="1.0027466" lon="1.0000000"/>
+  <!-- gondola -->
+  <node id="1000410" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000411" version="1" lat="1.0000000" lon="1.0027466"/>
+  <!-- ferry without motor at z12 -->
+  <node id="1000420" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000421" version="1" lat="1.0000000" lon="1.0027466"/>
+  <!-- ferry without motor at z11 -->
+  <node id="1000430" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000431" version="1" lat="1.0000000" lon="12.2500000"/>
+  <!-- ferry with motor at z11 -->
+  <node id="1000440" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000441" version="1" lat="1.0000000" lon="1.0109863"/>
+  <!-- poi on polygon -->
+  <node id="1000520" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000521" version="1" lat="1.0000000" lon="12.2500000"/>
+  <node id="1000522" version="1" lat="12.2500000" lon="12.2500000"/>
+  <node id="1000523" version="1" lat="12.2500000" lon="1.0000000"/>
+  <!-- airport polygon -->
+  <node id="1000540" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000541" version="1" lat="1.0000000" lon="1.0054932"/>
+  <node id="1000542" version="1" lat="1.0054932" lon="1.0054932"/>
+  <node id="1000543" version="1" lat="1.0054932" lon="1.0000000"/>
+  <!-- non administrative boundarys are not boundary labels -->
+  <node id="1000580" version="1" lat="-0.5000000" lon="-0.5000000"/>
+  <node id="1000581" version="1" lat="-0.5000000" lon="0.5000000"/>
+  <node id="1000582" version="1" lat="0.5000000" lon="0.5000000"/>
+  <node id="1000583" version="1" lat="0.5000000" lon="-0.5000000"/>
+  <!-- boundary_labels -->
+  <node id="1000590" version="1" lat="-0.5000000" lon="-0.5000000"/>
+  <node id="1000591" version="1" lat="-0.5000000" lon="0.5000000"/>
+  <node id="1000592" version="1" lat="0.5000000" lon="0.5000000"/>
+  <node id="1000593" version="1" lat="0.5000000" lon="-0.5000000"/>
+  <!-- boundary_labels admin_level=2 z4 -->
+  <node id="1000600" version="1" lat="-1.5000000" lon="-1.5000000"/>
+  <node id="1000601" version="1" lat="-1.5000000" lon="1.5000000"/>
+  <node id="1000602" version="1" lat="1.5000000" lon="1.5000000"/>
+  <node id="1000603" version="1" lat="1.5000000" lon="-1.5000000"/>
+  <!-- boundary_labels admin_level=2 z3 -->
+  <node id="1000610" version="1" lat="-4.0000000" lon="-4.0000000"/>
+  <node id="1000611" version="1" lat="-4.0000000" lon="4.0000000"/>
+  <node id="1000612" version="1" lat="4.0000000" lon="4.0000000"/>
+  <node id="1000613" version="1" lat="4.0000000" lon="-4.0000000"/>
+  <!-- boundary_labels admin_level=2 z2 -->
+  <node id="1000620" version="1" lat="-10.0000000" lon="-10.0000000"/>
+  <node id="1000621" version="1" lat="-10.0000000" lon="10.0000000"/>
+  <node id="1000622" version="1" lat="10.0000000" lon="10.0000000"/>
+  <node id="1000623" version="1" lat="10.0000000" lon="-10.0000000"/>
+  <!-- boundary_labels admin_level=4 z3 -->
+  <node id="1000630" version="1" lat="-10.0000000" lon="-10.0000000"/>
+  <node id="1000631" version="1" lat="-10.0000000" lon="10.0000000"/>
+  <node id="1000632" version="1" lat="10.0000000" lon="10.0000000"/>
+  <node id="1000633" version="1" lat="10.0000000" lon="-10.0000000"/>
+  <!-- country boundary -->
+  <node id="1000640" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000641" version="1" lat="1.0000000" lon="12.2500000"/>
+  <!-- country coastline -->
+  <node id="1000650" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000651" version="1" lat="1.0000000" lon="12.2500000"/>
+  <!-- state boundary -->
+  <node id="1000660" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000661" version="1" lat="1.0000000" lon="1.3515625"/>
+  <!-- barrier=hedge line -->
+  <node id="1000720" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000721" version="1" lat="1.0000000" lon="1.0003433"/>
+  <!-- barrier=log line -->
+  <node id="1000730" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000731" version="1" lat="1.0000000" lon="1.0003433"/>
+  <!-- barrier=block line -->
+  <node id="1000740" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000741" version="1" lat="1.0000000" lon="1.0003433"/>
+  <!-- barrier=cable_barrier line -->
+  <node id="1000750" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000751" version="1" lat="1.0000000" lon="1.0003433"/>
+  <!-- barrier=chain line -->
+  <node id="1000760" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000761" version="1" lat="1.0000000" lon="1.0003433"/>
+  <!-- barrier=ditch line -->
+  <node id="1000770" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000771" version="1" lat="1.0000000" lon="1.0003433"/>
+  <!-- barrier=jersey_barrier line -->
+  <node id="1000780" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000781" version="1" lat="1.0000000" lon="1.0003433"/>
+  <!-- barrier=rope line -->
+  <node id="1000790" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000791" version="1" lat="1.0000000" lon="1.0003433"/>
+  <!-- barrier=fence line -->
+  <node id="1000800" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000801" version="1" lat="1.0000000" lon="1.0003433"/>
+  <!-- barrier=guard_rail line -->
+  <node id="1000810" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000811" version="1" lat="1.0000000" lon="1.0003433"/>
+  <!-- barrier=handrail line -->
+  <node id="1000820" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000821" version="1" lat="1.0000000" lon="1.0003433"/>
+  <!-- barrier=retaining_wall line -->
+  <node id="1000830" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000831" version="1" lat="1.0000000" lon="1.0003433"/>
+  <!-- barrier=wall line -->
+  <node id="1000840" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000841" version="1" lat="1.0000000" lon="1.0003433"/>
+  <!-- barrier=tank_trap line -->
+  <node id="1000850" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000851" version="1" lat="1.0000000" lon="1.0003433"/>
+  <!-- barrier=tyres line -->
+  <node id="1000860" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000861" version="1" lat="1.0000000" lon="1.0003433"/>
+  <!-- barrier=delineators line -->
+  <node id="1000870" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000871" version="1" lat="1.0000000" lon="1.0003433"/>
+  <!-- natural=hedge line -->
+  <node id="1000880" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000881" version="1" lat="1.0000000" lon="1.0003433"/>
+  <!-- barrier=kerb line is no barrier line -->
+  <node id="1000890" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1000891" version="1" lat="1.0000000" lon="1.0006866"/>
+  <!-- building without height -->
+  <node id="1001110" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001111" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1001112" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1001113" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- building height 12 -->
+  <node id="1001120" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001121" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1001122" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1001123" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- building height 12 m -->
+  <node id="1001130" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001131" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1001132" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1001133" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- building height 12m -->
+  <node id="1001140" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001141" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1001142" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1001143" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- building height 12.5 is not whole -->
+  <node id="1001150" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001151" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1001152" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1001153" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- building height wins over levels -->
+  <node id="1001160" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001161" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1001162" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1001163" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- building levels 3 -->
+  <node id="1001170" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001171" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1001172" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1001173" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- building levels 3.5 is not whole -->
+  <node id="1001180" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001181" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1001182" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1001183" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- building min_height 6 -->
+  <node id="1001190" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001191" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1001192" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1001193" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- building min_height 6 m -->
+  <node id="1001200" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001201" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1001202" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1001203" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- building min_height 2.5 is not whole -->
+  <node id="1001210" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001211" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1001212" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1001213" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- building min_level 2 -->
+  <node id="1001220" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001221" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1001222" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1001223" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- building min_level 1.5 is not whole -->
+  <node id="1001230" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001231" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1001232" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1001233" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- building min_height wins over min_level -->
+  <node id="1001240" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001241" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1001242" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1001243" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- building:part alone -->
+  <node id="1001250" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001251" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1001252" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1001253" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- building=no is excluded -->
+  <node id="1001260" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001261" version="1" lat="1.0000000" lon="1.0006866"/>
+  <node id="1001262" version="1" lat="1.0006866" lon="1.0006866"/>
+  <node id="1001263" version="1" lat="1.0006866" lon="1.0000000"/>
+  <!-- building=no excludes its building:part -->
+  <node id="1001270" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001271" version="1" lat="1.0000000" lon="1.0006866"/>
+  <node id="1001272" version="1" lat="1.0006866" lon="1.0006866"/>
+  <node id="1001273" version="1" lat="1.0006866" lon="1.0000000"/>
+  <!-- trunk -->
+  <node id="1001280" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001281" version="1" lat="1.0000000" lon="1.1757812"/>
+  <!-- trunk_link -->
+  <node id="1001290" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001291" version="1" lat="1.0000000" lon="1.1757812"/>
+  <!-- secondary -->
+  <node id="1001300" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001301" version="1" lat="1.0000000" lon="1.0219727"/>
+  <!-- secondary_link -->
+  <node id="1001310" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001311" version="1" lat="1.0000000" lon="1.0219727"/>
+  <!-- tertiary -->
+  <node id="1001320" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001321" version="1" lat="1.0000000" lon="1.0109863"/>
+  <!-- tertiary_link -->
+  <node id="1001330" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001331" version="1" lat="1.0000000" lon="1.0013733"/>
+  <!-- residential -->
+  <node id="1001340" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001341" version="1" lat="1.0000000" lon="1.0027466"/>
+  <!-- unclassified -->
+  <node id="1001350" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001351" version="1" lat="1.0000000" lon="1.0027466"/>
+  <!-- service road -->
+  <node id="1001360" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001361" version="1" lat="1.0000000" lon="1.0013733"/>
+  <!-- rail without service -->
+  <node id="1001370" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001371" version="1" lat="1.0000000" lon="1.0109863"/>
+  <!-- rail with service=siding -->
+  <node id="1001380" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001381" version="1" lat="1.0000000" lon="1.0439453"/>
+  <!-- tram -->
+  <node id="1001390" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001391" version="1" lat="1.0000000" lon="1.0109863"/>
+  <!-- subway -->
+  <node id="1001400" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001401" version="1" lat="1.0000000" lon="1.0109863"/>
+  <!-- runway -->
+  <node id="1001410" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001411" version="1" lat="1.0000000" lon="1.0054932"/>
+  <!-- taxiway -->
+  <node id="1001420" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001421" version="1" lat="1.0000000" lon="1.0013733"/>
+  <!-- street tunnel building_passage -->
+  <node id="1001430" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001431" version="1" lat="1.0000000" lon="1.0027466"/>
+  <!-- street covered -->
+  <node id="1001440" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001441" version="1" lat="1.0000000" lon="1.0027466"/>
+  <!-- street bridge -->
+  <node id="1001450" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001451" version="1" lat="1.0000000" lon="1.0027466"/>
+  <!-- motorway with ref A 9;E 45 -->
+  <node id="1001460" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001461" version="1" lat="1.0000000" lon="1.3515625"/>
+  <!-- trunk_link with name and ref -->
+  <node id="1001470" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001471" version="1" lat="1.0000000" lon="1.1757812"/>
+  <!-- residential with only a name -->
+  <node id="1001480" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001481" version="1" lat="1.0000000" lon="1.0027466"/>
+  <!-- amenity=bus_station polygon -->
+  <node id="1001540" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001541" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1001542" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1001543" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- ferry with motor_vehicle=no -->
+  <node id="1001770" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001771" version="1" lat="1.0000000" lon="1.0027466"/>
+  <!-- ferry with motor_vehicle=yes -->
+  <node id="1001780" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001781" version="1" lat="1.0000000" lon="1.0109863"/>
+  <!-- land landuse=forest -->
+  <node id="1001790" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001791" version="1" lat="1.0000000" lon="1.0878906"/>
+  <node id="1001792" version="1" lat="1.0878906" lon="1.0878906"/>
+  <node id="1001793" version="1" lat="1.0878906" lon="1.0000000"/>
+  <!-- land natural=wood -->
+  <node id="1001800" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001801" version="1" lat="1.0000000" lon="1.0878906"/>
+  <node id="1001802" version="1" lat="1.0878906" lon="1.0878906"/>
+  <node id="1001803" version="1" lat="1.0878906" lon="1.0000000"/>
+  <!-- land barrier=hedge -->
+  <node id="1001810" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001811" version="1" lat="1.0000000" lon="1.0003433"/>
+  <node id="1001812" version="1" lat="1.0003433" lon="1.0003433"/>
+  <node id="1001813" version="1" lat="1.0003433" lon="1.0000000"/>
+  <!-- land barrier=wall -->
+  <node id="1001820" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001821" version="1" lat="1.0000000" lon="1.0003433"/>
+  <node id="1001822" version="1" lat="1.0003433" lon="1.0003433"/>
+  <node id="1001823" version="1" lat="1.0003433" lon="1.0000000"/>
+  <!-- land wetland=marsh -->
+  <node id="1001830" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001831" version="1" lat="1.0000000" lon="1.0027466"/>
+  <node id="1001832" version="1" lat="1.0027466" lon="1.0027466"/>
+  <node id="1001833" version="1" lat="1.0027466" lon="1.0000000"/>
+  <!-- land wetland=bog -->
+  <node id="1001840" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001841" version="1" lat="1.0000000" lon="1.0027466"/>
+  <node id="1001842" version="1" lat="1.0027466" lon="1.0027466"/>
+  <node id="1001843" version="1" lat="1.0027466" lon="1.0000000"/>
+  <!-- land landuse=residential -->
+  <node id="1001850" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001851" version="1" lat="1.0000000" lon="1.0109863"/>
+  <node id="1001852" version="1" lat="1.0109863" lon="1.0109863"/>
+  <node id="1001853" version="1" lat="1.0109863" lon="1.0000000"/>
+  <!-- land natural=sand -->
+  <node id="1001860" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001861" version="1" lat="1.0000000" lon="1.0109863"/>
+  <node id="1001862" version="1" lat="1.0109863" lon="1.0109863"/>
+  <node id="1001863" version="1" lat="1.0109863" lon="1.0000000"/>
+  <!-- land amenity=grave_yard -->
+  <node id="1001870" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001871" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1001872" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1001873" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- land landuse=grass -->
+  <node id="1001880" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001881" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1001882" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1001883" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- land natural=scrub -->
+  <node id="1001890" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001891" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1001892" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1001893" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- land leisure=park -->
+  <node id="1001900" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001901" version="1" lat="1.0000000" lon="1.0027466"/>
+  <node id="1001902" version="1" lat="1.0027466" lon="1.0027466"/>
+  <node id="1001903" version="1" lat="1.0027466" lon="1.0000000"/>
+  <!-- land landuse=meadow -->
+  <node id="1001910" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001911" version="1" lat="1.0000000" lon="1.0027466"/>
+  <node id="1001912" version="1" lat="1.0027466" lon="1.0027466"/>
+  <node id="1001913" version="1" lat="1.0027466" lon="1.0000000"/>
+  <!-- land landuse=farmland natural=wood -->
+  <node id="1001920" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001921" version="1" lat="1.0000000" lon="1.0878906"/>
+  <node id="1001922" version="1" lat="1.0878906" lon="1.0878906"/>
+  <node id="1001923" version="1" lat="1.0878906" lon="1.0000000"/>
+  <!-- pitch with surface -->
+  <node id="1001930" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001931" version="1" lat="1.0000000" lon="1.0006866"/>
+  <node id="1001932" version="1" lat="1.0006866" lon="1.0006866"/>
+  <node id="1001933" version="1" lat="1.0006866" lon="1.0000000"/>
+  <!-- pitch with another surface -->
+  <node id="1001940" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001941" version="1" lat="1.0000000" lon="1.0006866"/>
+  <node id="1001942" version="1" lat="1.0006866" lon="1.0006866"/>
+  <node id="1001943" version="1" lat="1.0006866" lon="1.0000000"/>
+  <!-- university -->
+  <node id="1001950" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001951" version="1" lat="1.0000000" lon="1.0109863"/>
+  <node id="1001952" version="1" lat="1.0109863" lon="1.0109863"/>
+  <node id="1001953" version="1" lat="1.0109863" lon="1.0000000"/>
+  <!-- construction site with surface -->
+  <node id="1001960" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001961" version="1" lat="1.0000000" lon="1.0006866"/>
+  <node id="1001962" version="1" lat="1.0006866" lon="1.0006866"/>
+  <node id="1001963" version="1" lat="1.0006866" lon="1.0000000"/>
+  <!-- maritime state boundary -->
+  <node id="1001970" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001971" version="1" lat="1.0000000" lon="1.3515625"/>
+  <!-- disputed country boundary -->
+  <node id="1001980" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001981" version="1" lat="1.0000000" lon="12.2500000"/>
+  <!-- maritime=no still counts as maritime -->
+  <node id="1001990" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1001991" version="1" lat="1.0000000" lon="12.2500000"/>
+  <!-- admin_level 6 is no boundary -->
+  <node id="1002000" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1002001" version="1" lat="1.0000000" lon="1.0006866"/>
+  <!-- natural=glacier -->
+  <way id="2" version="1">
+    <nd ref="1000020"/>
+    <nd ref="1000021"/>
+    <nd ref="1000022"/>
+    <nd ref="1000023"/>
+    <nd ref="1000020"/>
+    <tag k="natural" v="glacier"/>
+    <tag k="name" v="The glacier"/>
+    <tag k="name:en" v="The glacier (en)"/>
+    <tag k="name:de" v="The glacier (de)"/>
+  </way>
+  <!-- waterway=dock -->
+  <way id="3" version="1">
+    <nd ref="1000030"/>
+    <nd ref="1000031"/>
+    <nd ref="1000032"/>
+    <nd ref="1000033"/>
+    <nd ref="1000030"/>
+    <tag k="waterway" v="dock"/>
+  </way>
+  <!-- waterway=canal linestring -->
+  <way id="4" version="1">
+    <nd ref="1000040"/>
+    <nd ref="1000041"/>
+    <tag k="waterway" v="canal"/>
+    <tag k="tunnel" v="yes"/>
+    <tag k="name" v="The Canal"/>
+    <tag k="name:en" v="The Canal (en)"/>
+    <tag k="name:de" v="The Canal (de)"/>
+  </way>
+  <!-- waterway=stream linestring -->
+  <way id="5" version="1">
+    <nd ref="1000050"/>
+    <nd ref="1000051"/>
+    <tag k="waterway" v="stream"/>
+    <tag k="name" v="The Stream"/>
+    <tag k="name:en" v="The Stream (en)"/>
+    <tag k="name:de" v="The Stream (de)"/>
+  </way>
+  <!-- waterway=dam line -->
+  <way id="6" version="1">
+    <nd ref="1000060"/>
+    <nd ref="1000061"/>
+    <tag k="waterway" v="dam"/>
+  </way>
+  <!-- waterway=dam polygon -->
+  <way id="7" version="1">
+    <nd ref="1000070"/>
+    <nd ref="1000071"/>
+    <nd ref="1000072"/>
+    <nd ref="1000073"/>
+    <nd ref="1000070"/>
+    <tag k="waterway" v="dam"/>
+  </way>
+  <!-- dykes are not dams -->
+  <way id="8" version="1">
+    <nd ref="1000080"/>
+    <nd ref="1000081"/>
+    <nd ref="1000082"/>
+    <nd ref="1000083"/>
+    <nd ref="1000080"/>
+    <tag k="man_made" v="dyke"/>
+    <tag k="embankment" v="dyke"/>
+    <tag k="geological" v="dyke"/>
+  </way>
+  <!-- man_made=pier polygon -->
+  <way id="9" version="1">
+    <nd ref="1000090"/>
+    <nd ref="1000091"/>
+    <nd ref="1000092"/>
+    <nd ref="1000093"/>
+    <nd ref="1000090"/>
+    <tag k="man_made" v="pier"/>
+  </way>
+  <!-- man_made=pier line -->
+  <way id="10" version="1">
+    <nd ref="1000100"/>
+    <nd ref="1000101"/>
+    <tag k="man_made" v="pier"/>
+  </way>
+  <!-- landuse=grass -->
+  <way id="11" version="1">
+    <nd ref="1000110"/>
+    <nd ref="1000111"/>
+    <nd ref="1000112"/>
+    <nd ref="1000113"/>
+    <nd ref="1000110"/>
+    <tag k="landuse" v="grass"/>
+  </way>
+  <!-- natural=wood -->
+  <way id="12" version="1">
+    <nd ref="1000120"/>
+    <nd ref="1000121"/>
+    <nd ref="1000122"/>
+    <nd ref="1000123"/>
+    <nd ref="1000120"/>
+    <tag k="natural" v="wood"/>
+  </way>
+  <!-- landuse=forest override kind to wood -->
+  <way id="13" version="1">
+    <nd ref="1000130"/>
+    <nd ref="1000131"/>
+    <nd ref="1000132"/>
+    <nd ref="1000133"/>
+    <nd ref="1000130"/>
+    <tag k="landuse" v="forest"/>
+  </way>
+  <!-- amenity=parking -->
+  <way id="14" version="1">
+    <nd ref="1000140"/>
+    <nd ref="1000141"/>
+    <nd ref="1000142"/>
+    <nd ref="1000143"/>
+    <nd ref="1000140"/>
+    <tag k="amenity" v="parking"/>
+    <tag k="capacity" v="100"/>
+  </way>
+  <!-- building=yes -->
+  <way id="15" version="1">
+    <nd ref="1000150"/>
+    <nd ref="1000151"/>
+    <nd ref="1000152"/>
+    <nd ref="1000153"/>
+    <nd ref="1000150"/>
+    <tag k="building" v="yes"/>
+  </way>
+  <!-- building=house -->
+  <way id="16" version="1">
+    <nd ref="1000160"/>
+    <nd ref="1000161"/>
+    <nd ref="1000162"/>
+    <nd ref="1000163"/>
+    <nd ref="1000160"/>
+    <tag k="building" v="house"/>
+  </way>
+  <!-- building:part=yes -->
+  <way id="17" version="1">
+    <nd ref="1000170"/>
+    <nd ref="1000171"/>
+    <nd ref="1000172"/>
+    <nd ref="1000173"/>
+    <nd ref="1000170"/>
+    <tag k="building:part" v="yes"/>
+  </way>
+  <!-- building:part with levels derives height and min_height -->
+  <way id="18" version="1">
+    <nd ref="1000180"/>
+    <nd ref="1000181"/>
+    <nd ref="1000182"/>
+    <nd ref="1000183"/>
+    <nd ref="1000180"/>
+    <tag k="building:part" v="yes"/>
+    <tag k="building:levels" v="5"/>
+    <tag k="building:min_level" v="2"/>
+  </way>
+  <!-- building:part=no is excluded -->
+  <way id="19" version="1">
+    <nd ref="1000190"/>
+    <nd ref="1000191"/>
+    <nd ref="1000192"/>
+    <nd ref="1000193"/>
+    <nd ref="1000190"/>
+    <tag k="building:part" v="no"/>
+  </way>
+  <!-- address polygon with house number -->
+  <way id="20" version="1">
+    <nd ref="1000200"/>
+    <nd ref="1000201"/>
+    <nd ref="1000202"/>
+    <nd ref="1000203"/>
+    <nd ref="1000200"/>
+    <tag k="addr:housenumber" v="123"/>
+  </way>
+  <!-- B27 highway -->
+  <way id="22" version="1">
+    <nd ref="1000220"/>
+    <nd ref="1000221"/>
+    <tag k="change:lanes:backward" v="no"/>
+    <tag k="change:lanes:forward" v="not_left|not_right"/>
+    <tag k="embankment" v="yes"/>
+    <tag k="highway" v="primary"/>
+    <tag k="lanes" v="3"/>
+    <tag k="lanes:backward" v="1"/>
+    <tag k="lanes:forward" v="2"/>
+    <tag k="maxspeed" v="100"/>
+    <tag k="overtaking:backward" v="no"/>
+    <tag k="priority_road" v="designated"/>
+    <tag k="ref" v="B 27"/>
+    <tag k="sidewalk" v="no"/>
+    <tag k="source:maxspeed" v="DE:rural"/>
+    <tag k="surface" v="asphalt"/>
+    <tag k="zone:traffic" v="DE:rural"/>
+  </way>
+  <!-- B39A link -->
+  <way id="23" version="1">
+    <nd ref="1000230"/>
+    <nd ref="1000231"/>
+    <tag k="cycleway:right" v="no"/>
+    <tag k="destination" v="Löwenstein;Obersulm;Ellhofen;Breitenauer See"/>
+    <tag k="destination:colour" v=";;;brown"/>
+    <tag k="foot" v="no"/>
+    <tag k="hazard" v="traffic_signals"/>
+    <tag k="highway" v="primary_link"/>
+    <tag k="lanes" v="1"/>
+    <tag k="lit" v="no"/>
+    <tag k="maxspeed" v="50"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="ref" v="B 39;B 39A"/>
+    <tag k="sidewalk" v="no"/>
+    <tag k="surface" v="asphalt"/>
+    <tag k="turn" v="right"/>
+  </way>
+  <!-- rail with service -->
+  <way id="24" version="1">
+    <nd ref="1000240"/>
+    <nd ref="1000241"/>
+    <tag k="railway" v="rail"/>
+    <tag k="service" v="service_value"/>
+  </way>
+  <!-- narrow_gauge without service -->
+  <way id="25" version="1">
+    <nd ref="1000250"/>
+    <nd ref="1000251"/>
+    <tag k="railway" v="narrow_gauge"/>
+  </way>
+  <!-- track with grade -->
+  <way id="26" version="1">
+    <nd ref="1000260"/>
+    <nd ref="1000261"/>
+    <tag k="highway" v="track"/>
+    <tag k="tracktype" v="grade2"/>
+  </way>
+  <!-- named path -->
+  <way id="27" version="1">
+    <nd ref="1000270"/>
+    <nd ref="1000271"/>
+    <tag k="highway" v="path"/>
+    <tag k="name" v="Name"/>
+    <tag k="name:en" v="English Name"/>
+    <tag k="name:de" v="German Name"/>
+  </way>
+  <!-- motorway attributes drop below z11 -->
+  <way id="28" version="1">
+    <nd ref="1000280"/>
+    <nd ref="1000281"/>
+    <tag k="highway" v="motorway"/>
+    <tag k="tracktype" v="grade2"/>
+  </way>
+  <!-- rail attributes drop below z11 -->
+  <way id="29" version="1">
+    <nd ref="1000290"/>
+    <nd ref="1000291"/>
+    <tag k="railway" v="rail"/>
+    <tag k="service" v="primary"/>
+  </way>
+  <!-- path bridge -->
+  <way id="30" version="1">
+    <nd ref="1000300"/>
+    <nd ref="1000301"/>
+    <tag k="highway" v="path"/>
+    <tag k="bridge" v="yes"/>
+  </way>
+  <!-- pedestrian tunnel -->
+  <way id="31" version="1">
+    <nd ref="1000310"/>
+    <nd ref="1000311"/>
+    <tag k="highway" v="pedestrian"/>
+    <tag k="tunnel" v="yes"/>
+  </way>
+  <!-- horse -->
+  <way id="32" version="1">
+    <nd ref="1000320"/>
+    <nd ref="1000321"/>
+    <tag k="highway" v="track"/>
+    <tag k="horse" v="definitely"/>
+  </way>
+  <!-- bicycle -->
+  <way id="33" version="1">
+    <nd ref="1000330"/>
+    <nd ref="1000331"/>
+    <tag k="highway" v="track"/>
+    <tag k="bicycle" v="definitely"/>
+  </way>
+  <!-- aeroway=taxiway -->
+  <way id="34" version="1">
+    <nd ref="1000340"/>
+    <nd ref="1000341"/>
+    <tag k="aeroway" v="taxiway"/>
+    <tag k="ref" v="N"/>
+  </way>
+  <!-- aeroway=runway -->
+  <way id="35" version="1">
+    <nd ref="1000350"/>
+    <nd ref="1000351"/>
+    <tag k="aeroway" v="runway"/>
+    <tag k="ref" v="07/25"/>
+    <tag k="surface" v="concrete:lanes"/>
+  </way>
+  <!-- pedestrian polygon -->
+  <way id="36" version="1">
+    <nd ref="1000360"/>
+    <nd ref="1000361"/>
+    <nd ref="1000362"/>
+    <nd ref="1000363"/>
+    <nd ref="1000360"/>
+    <tag k="area" v="yes"/>
+    <tag k="highway" v="pedestrian"/>
+    <tag k="lit" v="yes"/>
+    <tag k="surface" v="paving_stones"/>
+    <tag k="name" v="Name"/>
+    <tag k="name:en" v="Name (en)"/>
+  </way>
+  <!-- ignore pedestrian polygon without area=yes -->
+  <way id="37" version="1">
+    <nd ref="1000370"/>
+    <nd ref="1000371"/>
+    <nd ref="1000372"/>
+    <nd ref="1000373"/>
+    <nd ref="1000370"/>
+    <tag k="highway" v="pedestrian"/>
+    <tag k="name" v="Name"/>
+    <tag k="name:en" v="Name (en)"/>
+  </way>
+  <!-- pedestrian polygon bridge -->
+  <way id="38" version="1">
+    <nd ref="1000380"/>
+    <nd ref="1000381"/>
+    <nd ref="1000382"/>
+    <nd ref="1000383"/>
+    <nd ref="1000380"/>
+    <tag k="area" v="yes"/>
+    <tag k="highway" v="service"/>
+    <tag k="bridge" v="yes"/>
+  </way>
+  <!-- bridge as polygon -->
+  <way id="40" version="1">
+    <nd ref="1000400"/>
+    <nd ref="1000401"/>
+    <nd ref="1000402"/>
+    <nd ref="1000403"/>
+    <nd ref="1000400"/>
+    <tag k="man_made" v="bridge"/>
+  </way>
+  <!-- gondola -->
+  <way id="41" version="1">
+    <nd ref="1000410"/>
+    <nd ref="1000411"/>
+    <tag k="aerialway" v="gondola"/>
+    <tag k="name" v="Name"/>
+  </way>
+  <!-- ferry without motor at z12 -->
+  <way id="42" version="1">
+    <nd ref="1000420"/>
+    <nd ref="1000421"/>
+    <tag k="route" v="ferry"/>
+    <tag k="motor_vehicle" v="no"/>
+    <tag k="name" v="Name"/>
+    <tag k="name:en" v="Name (en)"/>
+    <tag k="name:de" v="Name (de)"/>
+  </way>
+  <!-- ferry without motor at z11 -->
+  <way id="43" version="1">
+    <nd ref="1000430"/>
+    <nd ref="1000431"/>
+    <tag k="route" v="ferry"/>
+    <tag k="motor_vehicle" v="no"/>
+    <tag k="name" v="Name"/>
+  </way>
+  <!-- ferry with motor at z11 -->
+  <way id="44" version="1">
+    <nd ref="1000440"/>
+    <nd ref="1000441"/>
+    <tag k="route" v="ferry"/>
+    <tag k="name" v="Name"/>
+  </way>
+  <!-- poi on polygon -->
+  <way id="52" version="1">
+    <nd ref="1000520"/>
+    <nd ref="1000521"/>
+    <nd ref="1000522"/>
+    <nd ref="1000523"/>
+    <nd ref="1000520"/>
+    <tag k="amenity" v="cafe"/>
+  </way>
+  <!-- airport polygon -->
+  <way id="54" version="1">
+    <nd ref="1000540"/>
+    <nd ref="1000541"/>
+    <nd ref="1000542"/>
+    <nd ref="1000543"/>
+    <nd ref="1000540"/>
+    <tag k="aeroway" v="aerodrome"/>
+    <tag k="name" v="Name"/>
+    <tag k="iata" v="eye eight a"/>
+  </way>
+  <!-- non administrative boundarys are not boundary labels -->
+  <way id="58" version="1">
+    <nd ref="1000580"/>
+    <nd ref="1000581"/>
+    <nd ref="1000582"/>
+    <nd ref="1000583"/>
+    <nd ref="1000580"/>
+    <tag k="admin_level" v="4"/>
+    <tag k="government" v="transportation"/>
+    <tag k="short_name" v="DMV"/>
+    <tag k="name" v="New York State Department of Motor Vehicles"/>
+  </way>
+  <!-- country boundary -->
+  <way id="64" version="1">
+    <nd ref="1000640"/>
+    <nd ref="1000641"/>
+    <tag k="boundary" v="administrative"/>
+    <tag k="admin_level" v="2"/>
+    <tag k="maritime" v="yes"/>
+  </way>
+  <!-- country coastline -->
+  <way id="65" version="1">
+    <nd ref="1000650"/>
+    <nd ref="1000651"/>
+    <tag k="boundary" v="administrative"/>
+    <tag k="admin_level" v="2"/>
+    <tag k="natural" v="coastline"/>
+  </way>
+  <!-- state boundary -->
+  <way id="66" version="1">
+    <nd ref="1000660"/>
+    <nd ref="1000661"/>
+    <tag k="boundary" v="administrative"/>
+    <tag k="admin_level" v="4"/>
+  </way>
+  <!-- barrier=hedge line -->
+  <way id="72" version="1">
+    <nd ref="1000720"/>
+    <nd ref="1000721"/>
+    <tag k="barrier" v="hedge"/>
+  </way>
+  <!-- barrier=log line -->
+  <way id="73" version="1">
+    <nd ref="1000730"/>
+    <nd ref="1000731"/>
+    <tag k="barrier" v="log"/>
+  </way>
+  <!-- barrier=block line -->
+  <way id="74" version="1">
+    <nd ref="1000740"/>
+    <nd ref="1000741"/>
+    <tag k="barrier" v="block"/>
+  </way>
+  <!-- barrier=cable_barrier line -->
+  <way id="75" version="1">
+    <nd ref="1000750"/>
+    <nd ref="1000751"/>
+    <tag k="barrier" v="cable_barrier"/>
+  </way>
+  <!-- barrier=chain line -->
+  <way id="76" version="1">
+    <nd ref="1000760"/>
+    <nd ref="1000761"/>
+    <tag k="barrier" v="chain"/>
+  </way>
+  <!-- barrier=ditch line -->
+  <way id="77" version="1">
+    <nd ref="1000770"/>
+    <nd ref="1000771"/>
+    <tag k="barrier" v="ditch"/>
+  </way>
+  <!-- barrier=jersey_barrier line -->
+  <way id="78" version="1">
+    <nd ref="1000780"/>
+    <nd ref="1000781"/>
+    <tag k="barrier" v="jersey_barrier"/>
+  </way>
+  <!-- barrier=rope line -->
+  <way id="79" version="1">
+    <nd ref="1000790"/>
+    <nd ref="1000791"/>
+    <tag k="barrier" v="rope"/>
+  </way>
+  <!-- barrier=fence line -->
+  <way id="80" version="1">
+    <nd ref="1000800"/>
+    <nd ref="1000801"/>
+    <tag k="barrier" v="fence"/>
+  </way>
+  <!-- barrier=guard_rail line -->
+  <way id="81" version="1">
+    <nd ref="1000810"/>
+    <nd ref="1000811"/>
+    <tag k="barrier" v="guard_rail"/>
+  </way>
+  <!-- barrier=handrail line -->
+  <way id="82" version="1">
+    <nd ref="1000820"/>
+    <nd ref="1000821"/>
+    <tag k="barrier" v="handrail"/>
+  </way>
+  <!-- barrier=retaining_wall line -->
+  <way id="83" version="1">
+    <nd ref="1000830"/>
+    <nd ref="1000831"/>
+    <tag k="barrier" v="retaining_wall"/>
+  </way>
+  <!-- barrier=wall line -->
+  <way id="84" version="1">
+    <nd ref="1000840"/>
+    <nd ref="1000841"/>
+    <tag k="barrier" v="wall"/>
+  </way>
+  <!-- barrier=tank_trap line -->
+  <way id="85" version="1">
+    <nd ref="1000850"/>
+    <nd ref="1000851"/>
+    <tag k="barrier" v="tank_trap"/>
+  </way>
+  <!-- barrier=tyres line -->
+  <way id="86" version="1">
+    <nd ref="1000860"/>
+    <nd ref="1000861"/>
+    <tag k="barrier" v="tyres"/>
+  </way>
+  <!-- barrier=delineators line -->
+  <way id="87" version="1">
+    <nd ref="1000870"/>
+    <nd ref="1000871"/>
+    <tag k="barrier" v="delineators"/>
+  </way>
+  <!-- natural=hedge line -->
+  <way id="88" version="1">
+    <nd ref="1000880"/>
+    <nd ref="1000881"/>
+    <tag k="natural" v="hedge"/>
+  </way>
+  <!-- barrier=kerb line is no barrier line -->
+  <way id="89" version="1">
+    <nd ref="1000890"/>
+    <nd ref="1000891"/>
+    <tag k="barrier" v="kerb"/>
+  </way>
+  <!-- building without height -->
+  <way id="111" version="1">
+    <nd ref="1001110"/>
+    <nd ref="1001111"/>
+    <nd ref="1001112"/>
+    <nd ref="1001113"/>
+    <nd ref="1001110"/>
+    <tag k="building" v="yes"/>
+  </way>
+  <!-- building height 12 -->
+  <way id="112" version="1">
+    <nd ref="1001120"/>
+    <nd ref="1001121"/>
+    <nd ref="1001122"/>
+    <nd ref="1001123"/>
+    <nd ref="1001120"/>
+    <tag k="building" v="yes"/>
+    <tag k="height" v="12"/>
+  </way>
+  <!-- building height 12 m -->
+  <way id="113" version="1">
+    <nd ref="1001130"/>
+    <nd ref="1001131"/>
+    <nd ref="1001132"/>
+    <nd ref="1001133"/>
+    <nd ref="1001130"/>
+    <tag k="building" v="yes"/>
+    <tag k="height" v="12 m"/>
+  </way>
+  <!-- building height 12m -->
+  <way id="114" version="1">
+    <nd ref="1001140"/>
+    <nd ref="1001141"/>
+    <nd ref="1001142"/>
+    <nd ref="1001143"/>
+    <nd ref="1001140"/>
+    <tag k="building" v="yes"/>
+    <tag k="height" v="12m"/>
+  </way>
+  <!-- building height 12.5 is not whole -->
+  <way id="115" version="1">
+    <nd ref="1001150"/>
+    <nd ref="1001151"/>
+    <nd ref="1001152"/>
+    <nd ref="1001153"/>
+    <nd ref="1001150"/>
+    <tag k="building" v="yes"/>
+    <tag k="height" v="12.5"/>
+  </way>
+  <!-- building height wins over levels -->
+  <way id="116" version="1">
+    <nd ref="1001160"/>
+    <nd ref="1001161"/>
+    <nd ref="1001162"/>
+    <nd ref="1001163"/>
+    <nd ref="1001160"/>
+    <tag k="building" v="yes"/>
+    <tag k="height" v="7"/>
+    <tag k="building:levels" v="5"/>
+  </way>
+  <!-- building levels 3 -->
+  <way id="117" version="1">
+    <nd ref="1001170"/>
+    <nd ref="1001171"/>
+    <nd ref="1001172"/>
+    <nd ref="1001173"/>
+    <nd ref="1001170"/>
+    <tag k="building" v="yes"/>
+    <tag k="building:levels" v="3"/>
+  </way>
+  <!-- building levels 3.5 is not whole -->
+  <way id="118" version="1">
+    <nd ref="1001180"/>
+    <nd ref="1001181"/>
+    <nd ref="1001182"/>
+    <nd ref="1001183"/>
+    <nd ref="1001180"/>
+    <tag k="building" v="yes"/>
+    <tag k="building:levels" v="3.5"/>
+  </way>
+  <!-- building min_height 6 -->
+  <way id="119" version="1">
+    <nd ref="1001190"/>
+    <nd ref="1001191"/>
+    <nd ref="1001192"/>
+    <nd ref="1001193"/>
+    <nd ref="1001190"/>
+    <tag k="building" v="yes"/>
+    <tag k="min_height" v="6"/>
+  </way>
+  <!-- building min_height 6 m -->
+  <way id="120" version="1">
+    <nd ref="1001200"/>
+    <nd ref="1001201"/>
+    <nd ref="1001202"/>
+    <nd ref="1001203"/>
+    <nd ref="1001200"/>
+    <tag k="building" v="yes"/>
+    <tag k="min_height" v="6 m"/>
+  </way>
+  <!-- building min_height 2.5 is not whole -->
+  <way id="121" version="1">
+    <nd ref="1001210"/>
+    <nd ref="1001211"/>
+    <nd ref="1001212"/>
+    <nd ref="1001213"/>
+    <nd ref="1001210"/>
+    <tag k="building" v="yes"/>
+    <tag k="min_height" v="2.5"/>
+  </way>
+  <!-- building min_level 2 -->
+  <way id="122" version="1">
+    <nd ref="1001220"/>
+    <nd ref="1001221"/>
+    <nd ref="1001222"/>
+    <nd ref="1001223"/>
+    <nd ref="1001220"/>
+    <tag k="building" v="yes"/>
+    <tag k="building:min_level" v="2"/>
+  </way>
+  <!-- building min_level 1.5 is not whole -->
+  <way id="123" version="1">
+    <nd ref="1001230"/>
+    <nd ref="1001231"/>
+    <nd ref="1001232"/>
+    <nd ref="1001233"/>
+    <nd ref="1001230"/>
+    <tag k="building" v="yes"/>
+    <tag k="building:min_level" v="1.5"/>
+  </way>
+  <!-- building min_height wins over min_level -->
+  <way id="124" version="1">
+    <nd ref="1001240"/>
+    <nd ref="1001241"/>
+    <nd ref="1001242"/>
+    <nd ref="1001243"/>
+    <nd ref="1001240"/>
+    <tag k="building" v="yes"/>
+    <tag k="min_height" v="5"/>
+    <tag k="building:min_level" v="3"/>
+  </way>
+  <!-- building:part alone -->
+  <way id="125" version="1">
+    <nd ref="1001250"/>
+    <nd ref="1001251"/>
+    <nd ref="1001252"/>
+    <nd ref="1001253"/>
+    <nd ref="1001250"/>
+    <tag k="building:part" v="roof"/>
+  </way>
+  <!-- building=no is excluded -->
+  <way id="126" version="1">
+    <nd ref="1001260"/>
+    <nd ref="1001261"/>
+    <nd ref="1001262"/>
+    <nd ref="1001263"/>
+    <nd ref="1001260"/>
+    <tag k="building" v="no"/>
+  </way>
+  <!-- building=no excludes its building:part -->
+  <way id="127" version="1">
+    <nd ref="1001270"/>
+    <nd ref="1001271"/>
+    <nd ref="1001272"/>
+    <nd ref="1001273"/>
+    <nd ref="1001270"/>
+    <tag k="building" v="no"/>
+    <tag k="building:part" v="yes"/>
+  </way>
+  <!-- trunk -->
+  <way id="128" version="1">
+    <nd ref="1001280"/>
+    <nd ref="1001281"/>
+    <tag k="highway" v="trunk"/>
+  </way>
+  <!-- trunk_link -->
+  <way id="129" version="1">
+    <nd ref="1001290"/>
+    <nd ref="1001291"/>
+    <tag k="highway" v="trunk_link"/>
+  </way>
+  <!-- secondary -->
+  <way id="130" version="1">
+    <nd ref="1001300"/>
+    <nd ref="1001301"/>
+    <tag k="highway" v="secondary"/>
+  </way>
+  <!-- secondary_link -->
+  <way id="131" version="1">
+    <nd ref="1001310"/>
+    <nd ref="1001311"/>
+    <tag k="highway" v="secondary_link"/>
+  </way>
+  <!-- tertiary -->
+  <way id="132" version="1">
+    <nd ref="1001320"/>
+    <nd ref="1001321"/>
+    <tag k="highway" v="tertiary"/>
+  </way>
+  <!-- tertiary_link -->
+  <way id="133" version="1">
+    <nd ref="1001330"/>
+    <nd ref="1001331"/>
+    <tag k="highway" v="tertiary_link"/>
+  </way>
+  <!-- residential -->
+  <way id="134" version="1">
+    <nd ref="1001340"/>
+    <nd ref="1001341"/>
+    <tag k="highway" v="residential"/>
+  </way>
+  <!-- unclassified -->
+  <way id="135" version="1">
+    <nd ref="1001350"/>
+    <nd ref="1001351"/>
+    <tag k="highway" v="unclassified"/>
+  </way>
+  <!-- service road -->
+  <way id="136" version="1">
+    <nd ref="1001360"/>
+    <nd ref="1001361"/>
+    <tag k="highway" v="service"/>
+  </way>
+  <!-- rail without service -->
+  <way id="137" version="1">
+    <nd ref="1001370"/>
+    <nd ref="1001371"/>
+    <tag k="railway" v="rail"/>
+  </way>
+  <!-- rail with service=siding -->
+  <way id="138" version="1">
+    <nd ref="1001380"/>
+    <nd ref="1001381"/>
+    <tag k="railway" v="rail"/>
+    <tag k="service" v="siding"/>
+  </way>
+  <!-- tram -->
+  <way id="139" version="1">
+    <nd ref="1001390"/>
+    <nd ref="1001391"/>
+    <tag k="railway" v="tram"/>
+  </way>
+  <!-- subway -->
+  <way id="140" version="1">
+    <nd ref="1001400"/>
+    <nd ref="1001401"/>
+    <tag k="railway" v="subway"/>
+  </way>
+  <!-- runway -->
+  <way id="141" version="1">
+    <nd ref="1001410"/>
+    <nd ref="1001411"/>
+    <tag k="aeroway" v="runway"/>
+  </way>
+  <!-- taxiway -->
+  <way id="142" version="1">
+    <nd ref="1001420"/>
+    <nd ref="1001421"/>
+    <tag k="aeroway" v="taxiway"/>
+  </way>
+  <!-- street tunnel building_passage -->
+  <way id="143" version="1">
+    <nd ref="1001430"/>
+    <nd ref="1001431"/>
+    <tag k="highway" v="residential"/>
+    <tag k="tunnel" v="building_passage"/>
+  </way>
+  <!-- street covered -->
+  <way id="144" version="1">
+    <nd ref="1001440"/>
+    <nd ref="1001441"/>
+    <tag k="highway" v="residential"/>
+    <tag k="covered" v="yes"/>
+  </way>
+  <!-- street bridge -->
+  <way id="145" version="1">
+    <nd ref="1001450"/>
+    <nd ref="1001451"/>
+    <tag k="highway" v="residential"/>
+    <tag k="bridge" v="yes"/>
+  </way>
+  <!-- motorway with ref A 9;E 45 -->
+  <way id="146" version="1">
+    <nd ref="1001460"/>
+    <nd ref="1001461"/>
+    <tag k="highway" v="motorway"/>
+    <tag k="ref" v="A 9;E 45"/>
+  </way>
+  <!-- trunk_link with name and ref -->
+  <way id="147" version="1">
+    <nd ref="1001470"/>
+    <nd ref="1001471"/>
+    <tag k="highway" v="trunk_link"/>
+    <tag k="ref" v="B 1"/>
+    <tag k="name" v="Ring"/>
+  </way>
+  <!-- residential with only a name -->
+  <way id="148" version="1">
+    <nd ref="1001480"/>
+    <nd ref="1001481"/>
+    <tag k="highway" v="residential"/>
+    <tag k="name" v="Straße"/>
+  </way>
+  <!-- amenity=bus_station polygon -->
+  <way id="154" version="1">
+    <nd ref="1001540"/>
+    <nd ref="1001541"/>
+    <nd ref="1001542"/>
+    <nd ref="1001543"/>
+    <nd ref="1001540"/>
+    <tag k="amenity" v="bus_station"/>
+  </way>
+  <!-- ferry with motor_vehicle=no -->
+  <way id="177" version="1">
+    <nd ref="1001770"/>
+    <nd ref="1001771"/>
+    <tag k="route" v="ferry"/>
+    <tag k="motor_vehicle" v="no"/>
+    <tag k="name" v="Fähre"/>
+  </way>
+  <!-- ferry with motor_vehicle=yes -->
+  <way id="178" version="1">
+    <nd ref="1001780"/>
+    <nd ref="1001781"/>
+    <tag k="route" v="ferry"/>
+    <tag k="motor_vehicle" v="yes"/>
+  </way>
+  <!-- land landuse=forest -->
+  <way id="179" version="1">
+    <nd ref="1001790"/>
+    <nd ref="1001791"/>
+    <nd ref="1001792"/>
+    <nd ref="1001793"/>
+    <nd ref="1001790"/>
+    <tag k="landuse" v="forest"/>
+  </way>
+  <!-- land natural=wood -->
+  <way id="180" version="1">
+    <nd ref="1001800"/>
+    <nd ref="1001801"/>
+    <nd ref="1001802"/>
+    <nd ref="1001803"/>
+    <nd ref="1001800"/>
+    <tag k="natural" v="wood"/>
+  </way>
+  <!-- land barrier=hedge -->
+  <way id="181" version="1">
+    <nd ref="1001810"/>
+    <nd ref="1001811"/>
+    <nd ref="1001812"/>
+    <nd ref="1001813"/>
+    <nd ref="1001810"/>
+    <tag k="barrier" v="hedge"/>
+  </way>
+  <!-- land barrier=wall -->
+  <way id="182" version="1">
+    <nd ref="1001820"/>
+    <nd ref="1001821"/>
+    <nd ref="1001822"/>
+    <nd ref="1001823"/>
+    <nd ref="1001820"/>
+    <tag k="barrier" v="wall"/>
+  </way>
+  <!-- land wetland=marsh -->
+  <way id="183" version="1">
+    <nd ref="1001830"/>
+    <nd ref="1001831"/>
+    <nd ref="1001832"/>
+    <nd ref="1001833"/>
+    <nd ref="1001830"/>
+    <tag k="wetland" v="marsh"/>
+  </way>
+  <!-- land wetland=bog -->
+  <way id="184" version="1">
+    <nd ref="1001840"/>
+    <nd ref="1001841"/>
+    <nd ref="1001842"/>
+    <nd ref="1001843"/>
+    <nd ref="1001840"/>
+    <tag k="wetland" v="bog"/>
+  </way>
+  <!-- land landuse=residential -->
+  <way id="185" version="1">
+    <nd ref="1001850"/>
+    <nd ref="1001851"/>
+    <nd ref="1001852"/>
+    <nd ref="1001853"/>
+    <nd ref="1001850"/>
+    <tag k="landuse" v="residential"/>
+  </way>
+  <!-- land natural=sand -->
+  <way id="186" version="1">
+    <nd ref="1001860"/>
+    <nd ref="1001861"/>
+    <nd ref="1001862"/>
+    <nd ref="1001863"/>
+    <nd ref="1001860"/>
+    <tag k="natural" v="sand"/>
+  </way>
+  <!-- land amenity=grave_yard -->
+  <way id="187" version="1">
+    <nd ref="1001870"/>
+    <nd ref="1001871"/>
+    <nd ref="1001872"/>
+    <nd ref="1001873"/>
+    <nd ref="1001870"/>
+    <tag k="amenity" v="grave_yard"/>
+  </way>
+  <!-- land landuse=grass -->
+  <way id="188" version="1">
+    <nd ref="1001880"/>
+    <nd ref="1001881"/>
+    <nd ref="1001882"/>
+    <nd ref="1001883"/>
+    <nd ref="1001880"/>
+    <tag k="landuse" v="grass"/>
+  </way>
+  <!-- land natural=scrub -->
+  <way id="189" version="1">
+    <nd ref="1001890"/>
+    <nd ref="1001891"/>
+    <nd ref="1001892"/>
+    <nd ref="1001893"/>
+    <nd ref="1001890"/>
+    <tag k="natural" v="scrub"/>
+  </way>
+  <!-- land leisure=park -->
+  <way id="190" version="1">
+    <nd ref="1001900"/>
+    <nd ref="1001901"/>
+    <nd ref="1001902"/>
+    <nd ref="1001903"/>
+    <nd ref="1001900"/>
+    <tag k="leisure" v="park"/>
+  </way>
+  <!-- land landuse=meadow -->
+  <way id="191" version="1">
+    <nd ref="1001910"/>
+    <nd ref="1001911"/>
+    <nd ref="1001912"/>
+    <nd ref="1001913"/>
+    <nd ref="1001910"/>
+    <tag k="landuse" v="meadow"/>
+  </way>
+  <!-- land landuse=farmland natural=wood -->
+  <way id="192" version="1">
+    <nd ref="1001920"/>
+    <nd ref="1001921"/>
+    <nd ref="1001922"/>
+    <nd ref="1001923"/>
+    <nd ref="1001920"/>
+    <tag k="landuse" v="farmland"/>
+    <tag k="natural" v="wood"/>
+  </way>
+  <!-- pitch with surface -->
+  <way id="193" version="1">
+    <nd ref="1001930"/>
+    <nd ref="1001931"/>
+    <nd ref="1001932"/>
+    <nd ref="1001933"/>
+    <nd ref="1001930"/>
+    <tag k="leisure" v="pitch"/>
+    <tag k="surface" v="tartan"/>
+  </way>
+  <!-- pitch with another surface -->
+  <way id="194" version="1">
+    <nd ref="1001940"/>
+    <nd ref="1001941"/>
+    <nd ref="1001942"/>
+    <nd ref="1001943"/>
+    <nd ref="1001940"/>
+    <tag k="leisure" v="pitch"/>
+    <tag k="surface" v="asphalt"/>
+  </way>
+  <!-- university -->
+  <way id="195" version="1">
+    <nd ref="1001950"/>
+    <nd ref="1001951"/>
+    <nd ref="1001952"/>
+    <nd ref="1001953"/>
+    <nd ref="1001950"/>
+    <tag k="amenity" v="university"/>
+  </way>
+  <!-- construction site with surface -->
+  <way id="196" version="1">
+    <nd ref="1001960"/>
+    <nd ref="1001961"/>
+    <nd ref="1001962"/>
+    <nd ref="1001963"/>
+    <nd ref="1001960"/>
+    <tag k="landuse" v="construction"/>
+    <tag k="surface" v="sand"/>
+  </way>
+  <!-- maritime state boundary -->
+  <way id="197" version="1">
+    <nd ref="1001970"/>
+    <nd ref="1001971"/>
+    <tag k="boundary" v="administrative"/>
+    <tag k="admin_level" v="4"/>
+    <tag k="maritime" v="yes"/>
+  </way>
+  <!-- disputed country boundary -->
+  <way id="198" version="1">
+    <nd ref="1001980"/>
+    <nd ref="1001981"/>
+    <tag k="boundary" v="administrative"/>
+    <tag k="admin_level" v="2"/>
+    <tag k="disputed" v="yes"/>
+  </way>
+  <!-- maritime=no still counts as maritime -->
+  <way id="199" version="1">
+    <nd ref="1001990"/>
+    <nd ref="1001991"/>
+    <tag k="boundary" v="administrative"/>
+    <tag k="admin_level" v="2"/>
+    <tag k="maritime" v="no"/>
+  </way>
+  <!-- admin_level 6 is no boundary -->
+  <way id="200" version="1">
+    <nd ref="1002000"/>
+    <nd ref="1002001"/>
+    <tag k="boundary" v="administrative"/>
+    <tag k="admin_level" v="6"/>
+  </way>
+  <!-- boundary_labels -->
+  <way id="100059" version="1">
+    <nd ref="1000590"/>
+    <nd ref="1000591"/>
+    <nd ref="1000592"/>
+    <nd ref="1000593"/>
+    <nd ref="1000590"/>
+  </way>
+  <!-- boundary_labels admin_level=2 z4 -->
+  <way id="100060" version="1">
+    <nd ref="1000600"/>
+    <nd ref="1000601"/>
+    <nd ref="1000602"/>
+    <nd ref="1000603"/>
+    <nd ref="1000600"/>
+  </way>
+  <!-- boundary_labels admin_level=2 z3 -->
+  <way id="100061" version="1">
+    <nd ref="1000610"/>
+    <nd ref="1000611"/>
+    <nd ref="1000612"/>
+    <nd ref="1000613"/>
+    <nd ref="1000610"/>
+  </way>
+  <!-- boundary_labels admin_level=2 z2 -->
+  <way id="100062" version="1">
+    <nd ref="1000620"/>
+    <nd ref="1000621"/>
+    <nd ref="1000622"/>
+    <nd ref="1000623"/>
+    <nd ref="1000620"/>
+  </way>
+  <!-- boundary_labels admin_level=4 z3 -->
+  <way id="100063" version="1">
+    <nd ref="1000630"/>
+    <nd ref="1000631"/>
+    <nd ref="1000632"/>
+    <nd ref="1000633"/>
+    <nd ref="1000630"/>
+  </way>
+  <!-- boundary_labels -->
+  <relation id="59" version="1">
+    <member type="way" ref="100059" role="outer"/>
+    <tag k="admin_level" v="2"/>
+    <tag k="boundary" v="administrative"/>
+    <tag k="name" v="Name"/>
+    <tag k="name:en" v=""/>
+    <tag k="name:de" v="Name (de)"/>
+    <tag k="type" v="boundary"/>
+  </relation>
+  <!-- boundary_labels admin_level=2 z4 -->
+  <relation id="60" version="1">
+    <member type="way" ref="100060" role="outer"/>
+    <tag k="admin_level" v="2"/>
+    <tag k="boundary" v="administrative"/>
+    <tag k="name" v="Name"/>
+    <tag k="type" v="boundary"/>
+  </relation>
+  <!-- boundary_labels admin_level=2 z3 -->
+  <relation id="61" version="1">
+    <member type="way" ref="100061" role="outer"/>
+    <tag k="admin_level" v="2"/>
+    <tag k="boundary" v="administrative"/>
+    <tag k="name" v="Name"/>
+    <tag k="type" v="boundary"/>
+  </relation>
+  <!-- boundary_labels admin_level=2 z2 -->
+  <relation id="62" version="1">
+    <member type="way" ref="100062" role="outer"/>
+    <tag k="admin_level" v="2"/>
+    <tag k="boundary" v="administrative"/>
+    <tag k="name" v="Name"/>
+    <tag k="type" v="boundary"/>
+  </relation>
+  <!-- boundary_labels admin_level=4 z3 -->
+  <relation id="63" version="1">
+    <member type="way" ref="100063" role="outer"/>
+    <tag k="admin_level" v="4"/>
+    <tag k="boundary" v="administrative"/>
+    <tag k="name" v="Name"/>
+    <tag k="type" v="boundary"/>
+  </relation>
+</osm>

@@ -7,7 +7,7 @@ permissions: {}
 
 jobs:
   test-basemap:
-    # Renders the spec's OSM examples through map/martin/basemap/shortbread.yaml and fails on any changed feature.
+    # Renders the OSM examples through map/martin/basemap/shortbread.yaml and fails on any changed feature.
     # Reading the config also fails on unknown keys, tags, or invalid expressions. See map/martin/basemap/test/README.md.
     runs-on: ubuntu-latest
     permissions:
@@ -27,16 +27,17 @@ jobs:
           wget -q -O- "https://github.com/maplibre/martin/releases/download/martin-v${version}/martin-x86_64-unknown-linux-musl.tar.gz" \
             | tar -xz -C "$RUNNER_TEMP/martin" martin
           echo "$RUNNER_TEMP/martin" >> "$GITHUB_PATH"
-      - name: Setup | Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: Setup | Build the examples
+        # martin reads only PBF; the examples are kept as OSM XML so they can be reviewed and edited.
+        run: |
+          sudo apt-get update && sudo apt-get install --no-install-recommends --yes osmium-tool
+          osmium cat map/martin/basemap/test/examples.osm -o "$RUNNER_TEMP/examples.osm.pbf"
       - name: Test basemap layers against the spec
         env:
-          OSM_PBF: map/martin/basemap/test/examples.osm.pbf
           OCEAN_ZIP: map/martin/basemap/test/ocean.zip
-        run: martin test run --config map/martin/basemap/shortbread.yaml map/martin/basemap/test/shortbread.spec.yaml
-      - name: Test basemap layers against every example
-        # The spec keeps one example per path; this checks all of them against their expected features.
-        run: uv run --no-project --with osmium --with pyyaml --with pyshp python -I map/martin/basemap/test/spec_examples.py check
+        run: |
+          OSM_PBF="$RUNNER_TEMP/examples.osm.pbf" \
+            martin test run --config map/martin/basemap/shortbread.yaml map/martin/basemap/test/shortbread.spec.yaml
 
   validate-style:
     runs-on: ubuntu-latest

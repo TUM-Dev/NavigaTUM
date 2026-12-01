@@ -1,12 +1,9 @@
 # The basemap (martin source `shortbread`), rendered by `martin cp --mode bulk`, see build.sh.
 # Layers follow the Shortbread schema (https://shortbread-tiles.org/), with NavigaTUM's additions
 # (indoor-friendly buildings, finer POIs, barriers, trees, and platforms).
-# It started as a port of Planetiler's `shortbread.yml` and produces the same features as our former
-# Planetiler config, except where the comments say otherwise.
 #
-# Simplification and minimum size follow Planetiler's defaults as we configured them:
-# 1 px below and 0.05 px at the max zoom (15). Layers with a per-tile merge keep every feature until
-# the merge, which then drops the small ones (Planetiler does the same with `tile_post_process`).
+# Simplification and minimum size are 1 px below and 0.05 px at the max zoom (15). Layers with a per-tile
+# merge keep every feature until the merge, which then drops the small ones.
 #
 # MLT: an attribute is left out (null) rather than written as an empty string.
 
@@ -94,9 +91,9 @@ osm:
         water_polygons:
           <<: *defaults
           geometry: polygon
-          # The second argument of `max` is the first zoom at which the polygon covers min_size² (4 px²): Planetiler drops
-          # polygons by area, while martin's `min_size` only drops those whose bounding box is smaller, which shows thin
-          # ponds, dams, and piers from lower zooms. Drop it here and below once martin measures polygons by area too.
+          # The second argument of `max` is the first zoom at which the polygon covers min_size² (4 px²). martin's
+          # `min_size` only drops polygons whose bounding box is smaller, which would show thin ponds, dams, and piers
+          # from lower zooms. Drop it here and below once martin measures polygons by area.
           minzoom: >-
             max(waterway in ['dock', 'canal'] ? 10 : 4,
             [area('z0 px2')].map(a, size([4.0, 1.0, 0.25, 0.0625, 0.015625, 0.00390625, 0.0009765625,
@@ -253,7 +250,7 @@ osm:
               : place in ['city', 'town', 'village', 'hamlet'] && capital == '4' ? 'state_capital'
               : place
             name: *name
-            # A `population` tag that is not a number leaves the attribute out, as Planetiler did.
+            # A `population` tag that is not a number leaves the attribute out.
             population: *population
 
         ## Land use, land cover, and buildings
@@ -423,7 +420,7 @@ osm:
             bridge:
               expr: &street_bridge "bridge == 'yes'"
               minzoom: 11
-          # Planetiler's merge also joined through junctions; this one only joins where two ends meet.
+          # Joins only where two line ends meet, not through junctions.
           merge_lines:
             - { maxzoom: 14, min_length: 0.1, tolerance: 1, buffer: 1 }
             - { minzoom: 15, min_length: 0.05, tolerance: 0.05, buffer: 1 }
@@ -489,7 +486,7 @@ osm:
           merge_polygons: *merge_polygons_1
 
         aerialways:
-          # No minimum size, as Planetiler had through its (line-less) polygon merge.
+          # No minimum size, so short lift sections stay.
           <<: *merged
           geometry: line
           minzoom: 12
@@ -566,7 +563,7 @@ osm:
             vending: "amenity == 'vending_machine' ? vending : null"
             information: "tourism == 'information' ? information : null"
             atm: "amenity == 'bank' ? atm == 'yes' : null"
-            # The leading number, as Planetiler parsed it; left out when there is none.
+            # The leading number, such as 12 of `12 (+2 disabled)`; left out when there is none.
             capacity: >-
               amenity in ['bicycle_parking', 'bicycle_rental', 'motorcycle_parking', 'parking'] && capacity != null &&
               capacity.matches('^-?[0-9]')
