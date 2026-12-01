@@ -294,10 +294,6 @@ async fn refresh_single(
 
 #[cfg(test)]
 mod tests {
-    #![allow(
-        clippy::unwrap_used,
-        reason = "tests assert via unwrap on fixtures and infallible metric setup"
-    )]
     use super::*;
     use crate::setup::tests::PostgresTestContainer;
     use jiff::{SignedDuration, Timestamp};

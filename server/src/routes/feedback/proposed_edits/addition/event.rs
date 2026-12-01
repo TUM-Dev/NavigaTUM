@@ -294,12 +294,9 @@ impl AppliableAddition for NewEvent {
 #[cfg(test)]
 mod tests {
     #![allow(
-        clippy::unwrap_used,
-        clippy::panic,
         clippy::panic_in_result_fn,
-        clippy::indexing_slicing,
         clippy::needless_pass_by_value,
-        reason = "tests assert via panic/unwrap and index into known-shape JSON fixtures"
+        reason = "tests assert inside `Result`-returning functions and take test inputs by value for brevity"
     )]
     use std::collections::{HashMap, HashSet};
     use std::io::Cursor;

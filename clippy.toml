@@ -1,0 +1,6 @@
+# Tests assert via `unwrap`, `panic!`, and indexing, so these workspace-wide restriction lints only target production code.
+allow-unwrap-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+# Tests are built with the same toolchain as production code, so they must respect the MSRV too.
+check-incompatible-msrv-in-tests = true
