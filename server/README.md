@@ -149,12 +149,26 @@ some fuzzing-goals are automatically tested in our CI.
 You can exchange `--base-url=http://localhost:3003` to `--base-url=https://nav.tum.de` for the full public API, or
 restrict your scope using an option like `--endpoint=/api/search`.
 
+### Running tests
+
+We run tests with [cargo-nextest](https://nexte.st), which runs every test in its own process.
+Many tests start Postgres and Meilisearch via testcontainers, so Docker needs to be running.
+
+```bash
+cargo install --locked cargo-nextest
+cargo nextest run
+```
+
+`.config/nextest.toml` holds the test-runner settings. CI uses its `ci` profile (`--profile ci`).
+nextest does not run doctests, so CI runs them separately via `cargo test --doc`.
+
 ### Approval tests
 
 Some of our tests are approval tests.
 Please install [insta](https://insta.rs/docs/quickstart/) to have a working environment.
 
-You can then run `cargo insta test` instead of `cargo test` to review the needed changes.
+You can then run `cargo insta test` instead of `cargo nextest run` to review the needed changes.
+`.config/insta.yaml` makes `cargo insta` use nextest as its test runner.
 If you don't want to do this, using the version we provide via CI is fine, but the DX is way better with the correct
 tooling.
 

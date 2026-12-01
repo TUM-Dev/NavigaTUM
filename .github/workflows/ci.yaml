@@ -143,14 +143,91 @@ jobs:
     permissions:
       contents: read
 
+  # That no commit credits an AI tool as its author, committer or co-author
+  # (scripts/check-commit-authors.sh): a pull request's own commits, whose
+  # authors a squash merge makes co-authors, and its author, whom the squash
+  # commit may credit; on main, the pushed commits, whose messages the merge
+  # dialog may have changed. `ci-passed` checks auto-merge's saved message.
+  commits:
+    name: Check commit authorship
+    if: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      # Every commit, without their files' contents.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+
+      - name: Test the author check
+        run: scripts/test-check-commit-authors.sh
+
+      - name: Check the pull request's author
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          LOGIN: ${{ github.event.pull_request.user.login }}
+          ID: ${{ github.event.pull_request.user.id }}
+        run: |
+          scripts/check-commit-authors.sh --author \
+            "<$ID+$LOGIN@users.noreply.github.com>" || {
+            echo "::error::A person should open this pull request, so that its squash merge credits them."
+            exit 1
+          }
+
+      - name: Check the commits
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            # The merge commit's parents: the base and the pull request.
+            range=HEAD^1..HEAD^2
+          elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            range=$BEFORE..HEAD
+          else
+            range=HEAD^!
+          fi
+          scripts/check-commit-authors.sh "$range"
+
   # Don't change its name - it is used by the merge protection rules.
   ci-passed:
     name: Finished CI
     runs-on: ubuntu-latest
-    needs: [ changes, server, webclient, server-image, webclient-image, data, map, e2e ]
+    needs: [ changes, server, webclient, server-image, webclient-image, data, map, e2e, commits ]
     if: always()
-    permissions: {}
+    permissions:
+      contents: read # check out scripts/check-commit-authors.sh
+      pull-requests: read # read the message auto-merge saved
     steps:
+      # GitHub fixes a squash commit's message when auto-merge is enabled,
+      # from the commits and description of that moment, and merges with it
+      # once this check passes. Read it live in the last job, so that one
+      # saved before commits it lists were rewritten is checked too. One
+      # saved after this step reads it goes unchecked.
+      - name: Check out the author check
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/check-commit-authors.sh
+          sparse-checkout-cone-mode: false
+      - name: Check auto-merge's squash message
+        if: ${{ github.event_name == 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          message=$(mktemp)
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" \
+            --jq '.auto_merge // empty | "\(.commit_title)\n\n\(.commit_message)"' \
+            >"$message"
+          scripts/check-commit-authors.sh --squash-message "$message" || {
+            echo "::error::Disable auto-merge, enable it again with a message that credits AI tools with Assisted-by: trailers, then rerun this job."
+            exit 1
+          }
       - name: Result of the needed jobs
         run: echo "${{ toJSON(needs) }}" # zizmor: ignore[template-injection]
       - if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}

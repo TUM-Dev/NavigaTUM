@@ -3,3 +3,7 @@ __pycache__
 .idea
 *.pbf
 target
+
+# Claude Code: worktrees and personal settings stay local, shared skills are committed.
+.claude/worktrees/
+.claude/settings.local.json

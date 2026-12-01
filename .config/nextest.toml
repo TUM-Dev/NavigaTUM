@@ -1,0 +1,13 @@
+[profile.default]
+# `setup::tests::test_db_setup` downloads and imports the full dataset, which takes minutes.
+# Report anything slower than a minute, but only kill tests that are clearly hung.
+slow-timeout = { period = "60s", terminate-after = 15 }
+
+# The ignored details snapshot test takes ~10 minutes on its own, too close to the limit above.
+[[profile.default.overrides]]
+filter = "test(=routes::locations::details::tests::test_get_handler_unchanged)"
+slow-timeout = { period = "60s", terminate-after = 60 }
+
+[profile.ci]
+# A CI run should surface every failing test at once instead of stopping at the first one.
+fail-fast = false

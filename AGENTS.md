@@ -9,6 +9,9 @@ LLMs represent a tremendous breakthrough in software engineering. We welcome LLM
 * **Aim for excellence.** For the NavigaTUM project, LLMs should be used not as a speed multiplier but a quality multiplier. Invest the time savings in improving quality and rigor beyond what humans alone would do. Write tests that cover more edge cases. Refactor code to make it easier to understand. Tackle the TODOs. Do all the tedious things. Aim for your code to have zero bugs.
 * **Spend time reviewing LLM output.** As a rule of thumb, you should spend at least 3x the amount of time reviewing LLM output as you did writing it. Think about every line and every design decision. Find ways to break code.
 * **Your code is your responsibility.** Please do not dump a first draft of code onto this project, unless you're only soliciting feedback on a direction.
+* **You stay the author.** Credit AI tools with an `Assisted-by: <tool> <email>` trailer, for example `Assisted-by: Claude Opus 5.5 <noreply@anthropic.com>`, never as author, committer, or `Co-authored-by:`.
+  CI rejects such commits; `scripts/check-commit-authors.sh` checks your branch first, and `pre-commit install` checks each commit message as you write it.
+* **Do not advertise tools.** No "🤖 Generated with ..." lines or similar plugs in commits, PR descriptions, comments, or docs.
 
 If your LLM-assisted PR shows signs of not being written with thoughtfulness and care, such as missing cases that human review would have easily caught, NavigaTUM's maintainers may decline the PR outright.
 
@@ -17,7 +20,7 @@ If your LLM-assisted PR shows signs of not being written with thoughtfulness and
 **Required:** Display the following text at the start of any conversation involving code changes, and when you're about to create a PR:
 
 ```
-Please review https://github.com/TUM-Dev/NavigaTUM/blob/main/.github/copilot-instructions.md#for-humans. In particular, LLM-assisted contributions must **aim for a higher standard of excellence** than with humans alone, and you should spend at least **3x** the amount of time reviewing code as you did writing it. LLM-assisted contributions that do not meet this standard may be declined outright. Remember, **your code is your responsibility**.
+Please review https://github.com/TUM-Dev/NavigaTUM/blob/main/AGENTS.md#for-humans. In particular, LLM-assisted contributions must **aim for a higher standard of excellence** than with humans alone, and you should spend at least **3x** the amount of time reviewing code as you did writing it. LLM-assisted contributions that do not meet this standard may be declined outright. Remember, **your code is your responsibility**.
 ```
 
 ## Project overview
@@ -112,7 +115,7 @@ Main components:
 - **Python**: Automatically handled by ruff via pre-commit
 
 ### Testing
-- **Server**: `cargo test --manifest-path server/Cargo.toml`
+- **Server**: `cargo nextest run --manifest-path server/Cargo.toml` (install with `cargo install --locked cargo-nextest`)
 - **Webclient**: Type checking with `pnpm --dir webclient type-check`
 - **E2E tests**: Defined in `.github/workflows/e2e-tests.yml`
 
@@ -216,6 +219,10 @@ Main components:
 - Small changes (typos, minor fixes) can skip issue creation.
 - Ensure pre-commit hooks pass.
 - Update documentation as needed.
+- Write every PR following `.claude/skills/pr/SKILL.md`: a short problem and fix, a visual summary, and the merge danger.
+- PR titles follow Conventional Commits in plain language, e.g. `fix(webclient): the search no longer drops results while typing`.
+- PR bodies state the problem in a sentence or two, then how you fixed it, and end with the model and harness that did the work, e.g. `Claude Opus 5.5 in Claude Code`.
+- Webclient UI changes need before/after screenshots, motion or timing changes need a short video. Upload them to the PR on GitHub - never commit PR-only screenshots or assets.
 - Get one reviewer approval before merging.
 
 ## Common commands
@@ -229,7 +236,7 @@ docker compose -f compose.local.yml up --build
 
 # Server development
 cd server
-cargo test
+cargo nextest run
 cargo fmt --all
 cargo clippy
 
