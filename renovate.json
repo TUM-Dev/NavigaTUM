@@ -51,8 +51,8 @@
       "automerge": true
     },
     {
-      "description": "Docker images pinned in Rust source (test containers) move in the same PR as the compose images they mirror.",
-      "matchManagers": ["custom.regex"],
+      "description": "Docker images pinned outside compose (test containers in Rust source, workflow service containers) move in the same PR as the compose images they mirror.",
+      "matchManagers": ["custom.regex", "github-actions"],
       "matchDatasources": ["docker"],
       "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
       "groupName": "docker",
