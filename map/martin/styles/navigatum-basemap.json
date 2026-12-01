@@ -248,6 +248,86 @@
       }
     },
     {
+      "id": "land_commercial",
+      "type": "fill",
+      "source": "nav",
+      "source-layer": "land",
+      "minzoom": 10,
+      "filter": [
+        "match",
+        ["get", "kind"],
+        ["commercial", "retail"],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-color": "rgb(243, 225, 228)",
+        "fill-opacity": {
+          "stops": [[10, 0], [11, 1]]
+        }
+      }
+    },
+    {
+      "id": "land_industrial",
+      "type": "fill",
+      "source": "nav",
+      "source-layer": "land",
+      "minzoom": 10,
+      "filter": [
+        "match",
+        ["get", "kind"],
+        ["industrial", "railway", "quarry", "garages"],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-color": "rgb(240, 232, 205)",
+        "fill-opacity": {
+          "stops": [[10, 0], [11, 1]]
+        }
+      }
+    },
+    {
+      "id": "land_waste",
+      "type": "fill",
+      "source": "nav",
+      "source-layer": "land",
+      "minzoom": 10,
+      "filter": [
+        "match",
+        ["get", "kind"],
+        ["landfill", "brownfield", "greenfield"],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-color": "rgb(226, 220, 196)",
+        "fill-opacity": {
+          "stops": [[10, 0], [11, 1]]
+        }
+      }
+    },
+    {
+      "id": "land_agriculture",
+      "type": "fill",
+      "source": "nav",
+      "source-layer": "land",
+      "minzoom": 10,
+      "filter": [
+        "match",
+        ["get", "kind"],
+        ["farmyard", "orchard", "vineyard", "greenhouse_horticulture"],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-color": "rgb(225, 228, 190)",
+        "fill-opacity": {
+          "stops": [[10, 0], [11, 1]]
+        }
+      }
+    },
+    {
       "id": "land_glacier",
       "type": "fill",
       "source": "nav",
@@ -348,6 +428,13 @@
           "==",
           ["get", "kind"],
           "flowerbed"
+        ],
+        [
+          "match",
+          ["get", "kind"],
+          ["village_green", "golf_course", "miniature_golf"],
+          true,
+          false
         ]
       ],
       "layout": {
@@ -408,12 +495,54 @@
       "source-layer": "land",
       "minzoom": 10,
       "filter": [
-        "==",
+        "match",
         ["get", "kind"],
-        "sand"
+        ["sand", "beach"],
+        true,
+        false
       ],
       "paint": {
         "fill-color": "rgba(247, 239, 195, 1)"
+      }
+    },
+    {
+      "id": "land_rock",
+      "type": "fill",
+      "source": "nav",
+      "source-layer": "land",
+      "minzoom": 11,
+      "filter": [
+        "match",
+        ["get", "kind"],
+        ["bare_rock", "scree", "shingle"],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-color": "rgb(226, 225, 216)",
+        "fill-opacity": {
+          "stops": [[11, 0], [12, 1]]
+        }
+      }
+    },
+    {
+      "id": "land_wetland",
+      "type": "fill",
+      "source": "nav",
+      "source-layer": "land",
+      "minzoom": 11,
+      "filter": [
+        "match",
+        ["get", "kind"],
+        ["bog", "marsh", "string_bog", "swamp", "wet_meadow"],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-color": "rgb(205, 222, 205)",
+        "fill-opacity": {
+          "stops": [[11, 0], [12, 1]]
+        }
       }
     },
     {
