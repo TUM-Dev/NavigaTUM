@@ -665,13 +665,10 @@ async fn get_alias_and_redirect(pool: &PgPool, query: &str) -> Option<(String, S
 #[cfg(test)]
 mod tests {
     #![allow(
-        clippy::unwrap_used,
-        clippy::panic,
         clippy::panic_in_result_fn,
         clippy::cast_precision_loss,
         clippy::absolute_paths,
-        clippy::indexing_slicing,
-        reason = "tests assert via panic/unwrap, cast freely, index JSON by key, and reference absolute fixture paths"
+        reason = "tests assert inside `Result`-returning functions, cast freely, and reference absolute fixture paths"
     )]
     use tokio::task::LocalSet;
     use tracing::info;

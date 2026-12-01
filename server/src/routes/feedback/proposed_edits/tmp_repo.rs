@@ -170,11 +170,9 @@ impl Drop for Worktree {
 #[cfg(test)]
 mod tests {
     #![allow(
-        clippy::unwrap_used,
-        clippy::panic,
         clippy::panic_in_result_fn,
         clippy::let_underscore_must_use,
-        reason = "tests assert via panic/unwrap and ignore best-effort git command results"
+        reason = "tests assert inside `Result`-returning functions and ignore best-effort git command results"
     )]
     use std::fs;
 

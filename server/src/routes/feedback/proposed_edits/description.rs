@@ -240,11 +240,9 @@ fn escape_table_cell(value: &str) -> String {
 #[cfg(test)]
 mod tests {
     #![allow(
-        clippy::unwrap_used,
-        clippy::panic,
         clippy::panic_in_result_fn,
         clippy::zero_sized_map_values,
-        reason = "tests assert via panic/unwrap and use zero-sized test edits"
+        reason = "tests assert inside `Result`-returning functions and use zero-sized test edits"
     )]
     use std::collections::HashMap;
     use std::path::Path;

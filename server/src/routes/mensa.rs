@@ -387,12 +387,10 @@ pub async fn menu_handler(
 #[cfg(test)]
 mod tests {
     #![allow(
-        clippy::unwrap_used,
-        clippy::indexing_slicing,
         clippy::clone_on_ref_ptr,
         clippy::absolute_paths,
         clippy::unused_async,
-        reason = "tests assert via unwrap, index known-shape fixtures, clone the shared hit counter, reference absolute paths, and need an async signature for the actix mock handler"
+        reason = "tests clone the shared hit counter, reference absolute paths, and need an async signature for the actix mock handler"
     )]
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
