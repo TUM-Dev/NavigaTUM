@@ -17,33 +17,49 @@ jobs:
         uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
         with:
           tool: cargo-shear
-      
-      - run: rustup default nightly-2026-11-21 && rustup update
-      - run: cargo shear --expand
+      # Without --expand, which type-checks every dependency on nightly, this takes a second instead
+      # of minutes. Dependencies used only inside macro strings are listed in server/Cargo.toml.
+      - run: cargo shear
   tests:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    env:
+      # Debug info nearly doubles the cached target directory, and test failures report their
+      # location without it. autofix.yml shares this cache, so its value must stay the same there.
+      CARGO_PROFILE_DEV_DEBUG: 0
     steps:
       - run: rustup update stable && rustup default stable
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: |
-            server
+          # autofix.yml builds the same test profile and restores this cache.
+          shared-key: server-tests
+          # Pull request caches would only evict main's, which every pull request restores from.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Setup | Setup Git to run feedback unit-tests
         run: |
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
           git config --global user.name "github-actions[bot]"
-      - run: cargo test --no-run --locked
+      - name: Install cargo-nextest
+        uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
+        with:
+          tool: cargo-nextest
+      - run: cargo nextest run --no-run --locked
         env:
           CARGO_INCREMENTAL: 0
           CARGO_NET_RETRY: 10
           # See server/Dockerfile - disabling HTTP/2 multiplexing avoids the
           # framing-layer flake when cargo refreshes the registry.
           CARGO_HTTP_MULTIPLEXING: false
-      - run: cargo test -- --nocapture --quiet
+      - run: cargo nextest run --locked --profile ci
+        env:
+          CARGO_INCREMENTAL: 0
+          CARGO_NET_RETRY: 10
+          CARGO_HTTP_MULTIPLEXING: false
+      # nextest does not run doctests.
+      - run: cargo test --doc --locked
         env:
           CARGO_INCREMENTAL: 0
           CARGO_NET_RETRY: 10
@@ -52,14 +68,16 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    env:
+      # Clippy only type-checks, but build scripts and proc macros are still compiled with debug info.
+      CARGO_PROFILE_DEV_DEBUG: 0
     steps:
       - run: rustup update stable && rustup default stable
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: |
-            server
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: rustup component add clippy
       - run: cargo clippy --all-targets --all-features -- -D warnings
         env:

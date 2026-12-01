@@ -67,35 +67,29 @@ ENV     CARGO_HTTP_MULTIPLEXING=false
 ARG     PROFILE=release
 ENV     PROFILE=${PROFILE}
 
-# (probably cached) first run of the image build => only dependencies
 COPY    Cargo.* ./
 COPY    server/Cargo.* ./server/
 COPY    motis-openapi-progenitor/Cargo.* ./motis-openapi-progenitor/
-RUN     mkdir -p ./server/src/ \
-        && echo "fn main() { println!(\"Hello, world!\");}" > server/src/main.rs \
-        && mkdir -p ./motis-openapi-progenitor/src/ \
-        && : > motis-openapi-progenitor/src/lib.rs \
-        && if [ $PROFILE == "release" ]; then cargo build --release; else cargo build; fi \
-        && rm -fr target/${PROFILE}/deps/navigatum* target/${PROFILE}/deps/*motis_openapi_progenitor*
-
-# Declared only now, as the value changes with every commit and would invalidate the cached dependency build above.
-ARG     GIT_COMMIT_SHA=development
-ENV     GIT_COMMIT_SHA=${GIT_COMMIT_SHA}
-
-# second run of the image build (including our code)
 COPY    server/.sqlx server/.sqlx
 COPY    server/sqlx.toml server/sqlx.toml
-
 COPY    motis-openapi-progenitor/src motis-openapi-progenitor/src
 COPY    motis-openapi-progenitor/README.md motis-openapi-progenitor/README.md
 COPY    server/src server/src
 COPY    server/migrations server/migrations
-RUN     touch server/src/main.rs motis-openapi-progenitor/src/lib.rs \
-        && if [ $PROFILE == "release" ]; then \
-  cargo build --release; \
-  else \
-  cargo build; \
-  fi
+
+ARG     GIT_COMMIT_SHA=development
+ENV     GIT_COMMIT_SHA=${GIT_COMMIT_SHA}
+
+# The target directory and the registry are cache mounts, not layers. A layer is rebuilt in full
+# whenever Cargo.lock changes, while cargo only rebuilds the crates that changed. In CI,
+# _docker-build.yml saves these mounts to the Actions cache. The ids must match the cache-map there.
+# The touch rebuilds our own crates even when the restored artifacts are newer than the checkout.
+# The binary is copied out because the mount is not part of the image.
+RUN     --mount=type=cache,id=navigatum-cargo-registry,target=/usr/local/cargo/registry,sharing=locked \
+        --mount=type=cache,id=navigatum-cargo-target,target=/compiler/target,sharing=locked \
+        touch server/src/main.rs motis-openapi-progenitor/src/lib.rs \
+        && if [ $PROFILE == "release" ]; then cargo build --release --locked; else cargo build --locked; fi \
+        && cp target/${PROFILE}/navigatum-server /compiler/navigatum-server
 
 
 # RUN
@@ -115,7 +109,7 @@ RUN     apk update --quiet \
      && apk add --quiet --no-cache libgcc tini curl libpq-dev git
 
 # add `navigatum-*` to the `/bin` so we can run it from anywhere and it's easy to find.
-COPY    --from=compiler /compiler/target/${PROFILE}/navigatum-* /bin/
+COPY    --from=compiler /compiler/navigatum-server /bin/
 
 # after this point, we don't need the root user anymore
 RUN    adduser -D navigatum \

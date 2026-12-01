@@ -10,6 +10,11 @@ import type {
 import { GeolocateControl, Map as MapLibreMap, NavigationControl } from "maplibre-gl";
 import { FloorControl } from "~/composables/FloorControl";
 import {
+  type FreeRoomsMapPin,
+  type MapInsets,
+  useFreeRoomMarkers,
+} from "~/composables/freeRoomMarkers";
+import {
   ACTIVE_FILTERS_STORAGE_KEY,
   CARD_VALIDATORS_STYLE_LAYER,
   DEFAULT_EVENTS_WINDOW,
@@ -21,6 +26,7 @@ import {
   type EventsWindow,
   FILTER_QUERY_PARAM,
   FILTER_REGISTRY,
+  FREE_ROOMS_FILTER_ID,
   type JsonExpression,
   LEVEL_QUERY_PARAM,
   PANEL_COLLAPSED_STORAGE_KEY,
@@ -40,6 +46,7 @@ import {
 import { useEventMarkers } from "~/composables/useEventMarkers";
 import { INDOOR_INTERACTIVE_LAYERS, useIndoorRoomPopup } from "~/composables/useIndoorRoomPopup";
 import { useWebglGuard } from "~/composables/webglSupport";
+import type { LatLon } from "~/utils/freeRooms";
 
 definePageMeta({ layout: "browse-map" });
 
@@ -112,6 +119,66 @@ const { popupTarget, roomPopup, closeRoomPopup, openDomPopup, resolveRoomPopupFr
     getZoom: () => currentZoom.value,
     getLevel: () => currentLevel.value ?? 0,
   });
+
+/** What `FreeRoomsPanel` exposes: it owns the free-room data, the map only draws it. */
+interface FreeRoomsPanelHandle {
+  readonly pins: readonly FreeRoomsMapPin[];
+  readonly origin: LatLon | null;
+  readonly originLabel: string;
+  /** Rooms free now, or `null` while the first results load. */
+  readonly freeCount: number | null;
+  readonly night: boolean;
+  selectBuilding(building: string): Promise<void>;
+}
+const freeRoomsPanel = ref<FreeRoomsPanelHandle | null>(null);
+const freeRoomsHighlight = ref<string | null>(null);
+// The answer in the sheet's header, so it stays in view when the sheet is folded or scrolled.
+const panelStatus = computed(() => {
+  const panel = freeRoomsPanel.value;
+  if (!activeFilters.value.has(FREE_ROOMS_FILTER_ID) || panel?.freeCount == null) return null;
+  return panel.night
+    ? t("free_rooms_status.night", { n: panel.freeCount })
+    : t("free_rooms_status.day", { n: panel.freeCount });
+});
+
+/** The map area the filter panel covers: a side card on wide screens, a bottom sheet on phones. */
+function panelPadding(): MapInsets {
+  const padding = { top: 0, bottom: 0, left: 0, right: 0 };
+  const panel = document.getElementById("map-layer-panel")?.getBoundingClientRect();
+  const container = mapContainer.value?.getBoundingClientRect();
+  if (!panel || !container) return padding;
+  if (panel.width < container.width * 0.8) padding.left = panel.right - container.left;
+  else padding.bottom = container.bottom - panel.top;
+  // The zoom, locate, and floor controls stack down the right edge.
+  const controls = mapContainer.value?.querySelector(".maplibregl-ctrl-top-right");
+  if (controls) padding.right = container.right - controls.getBoundingClientRect().left;
+  // The legend floats over the map's top edge; pins under it would be unreadable.
+  const legend = document.getElementById("free-rooms-legend")?.getBoundingClientRect();
+  if (legend) padding.top = legend.bottom - container.top;
+  return padding;
+}
+
+useFreeRoomMarkers(
+  map,
+  () => {
+    const panel = freeRoomsPanel.value;
+    if (!initialLoaded.value || !panel) return null;
+    return {
+      pins: panel.pins,
+      origin: panel.origin,
+      originLabel: panel.originLabel,
+      highlight: freeRoomsHighlight.value,
+    };
+  },
+  {
+    onSelect: (building) => {
+      // On a phone the sheet may be folded away; the room the pin points to is in it.
+      panelCollapsed.value = false;
+      void freeRoomsPanel.value?.selectBuilding(building);
+    },
+    padding: panelPadding,
+  }
+);
 
 // Original paint values captured before the first dim, so toggling a filter off restores them.
 const originalPaint = new Map<string, OpacityValue | undefined>();
@@ -209,6 +276,8 @@ function toggleFilter(id: string): void {
   if (next.has(id)) next.delete(id);
   else next.add(id);
   activeFilters.value = next;
+  // Free rooms are a list first; switching them on must show it, not a folded sheet.
+  if (id === FREE_ROOMS_FILTER_ID && next.has(id)) panelCollapsed.value = false;
 }
 
 watch(activeFilters, (filters) => {
@@ -376,7 +445,9 @@ onMounted(async () => {
   eventsWindow.value = resolveEventsWindow(queryString(EVENTS_WINDOW_QUERY_PARAM));
   wcsWheelchair.value = parseWcsWheelchair(queryString(WCS_WHEELCHAIR_QUERY_PARAM));
   wcsGender.value = parseWcsGender(queryString(WCS_GENDER_QUERY_PARAM));
-  panelCollapsed.value = localStorage.getItem(PANEL_COLLAPSED_STORAGE_KEY) === "1";
+  panelCollapsed.value =
+    localStorage.getItem(PANEL_COLLAPSED_STORAGE_KEY) === "1" &&
+    !activeFilters.value.has(FREE_ROOMS_FILTER_ID);
   // <ClientOnly> mounts its slot after this hook fires, so wait for the container to exist.
   await until(mapContainer).toBeTruthy();
   map.value = await initMap();
@@ -389,7 +460,10 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="relative h-[calc(100vh-60px)] w-full">
+  <div
+    class="relative h-[calc(100vh-60px)] w-full"
+    :class="{ 'free-rooms-sheet-open': activeFilters.has(FREE_ROOMS_FILTER_ID) && !panelCollapsed }"
+  >
     <ClientOnly>
       <template v-if="webglSupport">
         <div v-if="!initialLoaded" class="absolute inset-0 z-10 flex items-center justify-center">
@@ -401,63 +475,56 @@ onBeforeUnmount(() => {
           :active="activeFilters"
           :collapsed="panelCollapsed"
           :zoom="currentZoom"
+          :list-filter-id="FREE_ROOMS_FILTER_ID"
+          :status="panelStatus"
           @toggle="toggleFilter"
           @update:collapsed="(v) => (panelCollapsed = v)"
         >
           <template #filter-wcs>
-            <fieldset class="px-2 pb-1">
-              <legend class="sr-only">{{ t("wcs_filters.legend") }}</legend>
-              <div class="flex flex-col gap-1 ps-7">
-                <label
-                  class="text-zinc-600 dark:text-zinc-300 flex cursor-pointer items-center gap-2 text-sm"
-                >
-                  <input
-                    type="checkbox"
-                    class="h-3.5 w-3.5 accent-blue-600 dark:accent-blue-400"
-                    :checked="wcsWheelchair"
-                    @change="wcsWheelchair = !wcsWheelchair"
-                  />
-                  {{ t("wcs_filters.wheelchair") }}
-                </label>
-                <label
+            <div class="flex flex-col gap-2 px-2" role="group" :aria-label="t('wcs_filters.legend')">
+              <div class="flex flex-wrap gap-2" role="group" :aria-label="t('wcs_filters.gender_legend')">
+                <MapFilterChip
                   v-for="gender in [null, ...WCS_GENDERS]"
                   :key="gender ?? 'all'"
-                  class="text-zinc-600 dark:text-zinc-300 flex cursor-pointer items-center gap-2 text-sm"
+                  type="radio"
+                  name="wcs-gender"
+                  :selected="wcsGender === gender"
+                  @change="wcsGender = gender"
                 >
-                  <input
-                    type="radio"
-                    name="wcs-gender"
-                    class="h-3.5 w-3.5 accent-blue-600 dark:accent-blue-400"
-                    :checked="wcsGender === gender"
-                    @change="wcsGender = gender"
-                  />
                   {{ gender === null ? t("wcs_filters.all_genders") : t(`gender.${gender}`) }}
-                </label>
+                </MapFilterChip>
               </div>
-            </fieldset>
+              <div class="flex flex-wrap gap-2">
+                <MapFilterChip :selected="wcsWheelchair" @change="wcsWheelchair = !wcsWheelchair">
+                  {{ t("wcs_filters.wheelchair") }}
+                </MapFilterChip>
+              </div>
+            </div>
+          </template>
+          <template #filter-free_rooms>
+            <FreeRoomsPanel ref="freeRoomsPanel" v-model:highlight="freeRoomsHighlight" />
           </template>
           <template #filter-events>
-            <fieldset class="px-2 pb-1">
-              <legend class="sr-only">{{ t("events_window.legend") }}</legend>
-              <div class="flex flex-col gap-1 ps-7">
-                <label
-                  v-for="window in EVENTS_WINDOWS"
-                  :key="window"
-                  class="text-zinc-600 dark:text-zinc-300 flex cursor-pointer items-center gap-2 text-sm"
-                >
-                  <input
-                    type="radio"
-                    name="events-window"
-                    class="h-3.5 w-3.5 accent-blue-600 dark:accent-blue-400"
-                    :checked="eventsWindow === window"
-                    @change="eventsWindow = window"
-                  />
-                  {{ t(`events_window.${window}`) }}
-                </label>
-              </div>
-            </fieldset>
+            <div class="flex flex-wrap gap-2 px-2" role="group" :aria-label="t('events_window.legend')">
+              <MapFilterChip
+                v-for="window in EVENTS_WINDOWS"
+                :key="window"
+                type="radio"
+                name="events-window"
+                :selected="eventsWindow === window"
+                @change="eventsWindow = window"
+              >
+                {{ t(`events_window.${window}`) }}
+              </MapFilterChip>
+            </div>
           </template>
         </MapLayerPanel>
+        <!-- Beside the panel on wide screens; over the map's top edge on phones. -->
+        <FreeRoomsLegend
+          v-if="activeFilters.has(FREE_ROOMS_FILTER_ID) && freeRoomsPanel"
+          :night="freeRoomsPanel.night"
+          class="absolute top-2 left-2 z-[5] me-16 md:top-4 md:left-[28rem]"
+        />
         <EventPopupOverlay
           :event="activeEvent"
           :screen-pos="markerScreenPos"
@@ -475,13 +542,14 @@ onBeforeUnmount(() => {
 <i18n lang="yaml">
 de:
   title: Karte
-  description: Durchsuche die TUM-Karte und filtere nach Orten wie Toiletten, Duschen und Veranstaltungen.
+  description: Durchsuche die TUM-Karte, finde freie Räume und filtere nach Orten wie Toiletten, Duschen und Veranstaltungen.
   events_window:
     legend: Zeitfenster für Veranstaltungen
     now: Gerade aktiv
     2weeks: Nächste 2 Wochen
   wcs_filters:
     legend: Filter für Toiletten & Duschen
+    gender_legend: Geschlecht
     wheelchair: Nur rollstuhlgerecht
     all_genders: Alle Geschlechter
   edit_in_osm: In OpenStreetMap bearbeiten
@@ -492,18 +560,25 @@ de:
     male: Herren
     female: Damen
     unisex: Geschlechtsneutral
+  free_rooms_status:
+    day: "{n} jetzt frei"
+    night: "{n} nicht gebucht"
 en:
   title: Map
-  description: Browse the TUM map and filter for places such as toilets, showers, and events.
+  description: Browse the TUM map, find free rooms, and filter for places such as toilets, showers, and events.
   events_window:
     legend: Time window for events
     now: Happening now
     2weeks: Next 2 weeks
   wcs_filters:
     legend: Filters for toilets & showers
+    gender_legend: Gender
     wheelchair: Wheelchair-accessible only
     all_genders: All genders
   edit_in_osm: Edit in OpenStreetMap
+  free_rooms_status:
+    day: "{n} free now"
+    night: "{n} not booked"
   validator:
     title: Card validator
     subtitle: Validate your student card
@@ -520,5 +595,16 @@ en:
 .maplibregl-popup-content {
   background: var(--color-white);
   color: var(--color-zinc-800);
+}
+
+/*
+ * On a phone the free-room sheet covers the lower floors of the floor control, leaving a stub that
+ * cannot reach the ground floor. Free rooms are pinned per building, so floors do not matter
+ * there; the control returns as soon as the sheet folds.
+ */
+@media (max-width: 767.98px) {
+  .free-rooms-sheet-open .floor-ctrl {
+    display: none;
+  }
 }
 </style>

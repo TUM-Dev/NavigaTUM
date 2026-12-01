@@ -115,7 +115,7 @@ Main components:
 - **Python**: Automatically handled by ruff via pre-commit
 
 ### Testing
-- **Server**: `cargo test --manifest-path server/Cargo.toml`
+- **Server**: `cargo nextest run --manifest-path server/Cargo.toml` (install with `cargo install --locked cargo-nextest`)
 - **Webclient**: Type checking with `pnpm --dir webclient type-check`
 - **E2E tests**: Defined in `.github/workflows/e2e-tests.yml`
 
@@ -236,7 +236,7 @@ docker compose -f compose.local.yml up --build
 
 # Server development
 cd server
-cargo test
+cargo nextest run
 cargo fmt --all
 cargo clippy
 
