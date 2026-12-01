@@ -383,20 +383,20 @@
   <node id="1000162" version="1" lat="1.0013733" lon="1.0013733"/>
   <node id="1000163" version="1" lat="1.0013733" lon="1.0000000"/>
   <!-- building:part=yes -->
-  <node id="1000170" version="1" lat="1.0000000" lon="1.0000000"/>
-  <node id="1000171" version="1" lat="1.0000000" lon="1.0013733"/>
-  <node id="1000172" version="1" lat="1.0013733" lon="1.0013733"/>
-  <node id="1000173" version="1" lat="1.0013733" lon="1.0000000"/>
+  <node id="1000170" version="1" lat="1.0000000" lon="1.1318359"/>
+  <node id="1000171" version="1" lat="1.0000000" lon="1.1332092"/>
+  <node id="1000172" version="1" lat="1.0013733" lon="1.1332092"/>
+  <node id="1000173" version="1" lat="1.0013733" lon="1.1318359"/>
   <!-- building:part with levels derives height and min_height -->
-  <node id="1000180" version="1" lat="1.0000000" lon="1.0000000"/>
-  <node id="1000181" version="1" lat="1.0000000" lon="1.0013733"/>
-  <node id="1000182" version="1" lat="1.0013733" lon="1.0013733"/>
-  <node id="1000183" version="1" lat="1.0013733" lon="1.0000000"/>
+  <node id="1000180" version="1" lat="1.0000000" lon="1.3076172"/>
+  <node id="1000181" version="1" lat="1.0000000" lon="1.3089905"/>
+  <node id="1000182" version="1" lat="1.0013733" lon="1.3089905"/>
+  <node id="1000183" version="1" lat="1.0013733" lon="1.3076172"/>
   <!-- building:part=no is excluded -->
-  <node id="1000190" version="1" lat="1.0000000" lon="1.0000000"/>
-  <node id="1000191" version="1" lat="1.0000000" lon="1.0006866"/>
-  <node id="1000192" version="1" lat="1.0006866" lon="1.0006866"/>
-  <node id="1000193" version="1" lat="1.0006866" lon="1.0000000"/>
+  <node id="1000190" version="1" lat="1.0000000" lon="1.4833984"/>
+  <node id="1000191" version="1" lat="1.0000000" lon="1.4840850"/>
+  <node id="1000192" version="1" lat="1.0006866" lon="1.4840850"/>
+  <node id="1000193" version="1" lat="1.0006866" lon="1.4833984"/>
   <!-- address polygon with house number -->
   <node id="1000200" version="1" lat="1.0000000" lon="1.0000000"/>
   <node id="1000201" version="1" lat="1.0000000" lon="1.0003433"/>
@@ -599,7 +599,7 @@
   <node id="1001141" version="1" lat="1.0000000" lon="1.0013733"/>
   <node id="1001142" version="1" lat="1.0013733" lon="1.0013733"/>
   <node id="1001143" version="1" lat="1.0013733" lon="1.0000000"/>
-  <!-- building height 12.5 is not whole -->
+  <!-- building height 12.5 rounds to 13 -->
   <node id="1001150" version="1" lat="1.0000000" lon="1.0000000"/>
   <node id="1001151" version="1" lat="1.0000000" lon="1.0013733"/>
   <node id="1001152" version="1" lat="1.0013733" lon="1.0013733"/>
@@ -629,7 +629,7 @@
   <node id="1001201" version="1" lat="1.0000000" lon="1.0013733"/>
   <node id="1001202" version="1" lat="1.0013733" lon="1.0013733"/>
   <node id="1001203" version="1" lat="1.0013733" lon="1.0000000"/>
-  <!-- building min_height 2.5 is not whole -->
+  <!-- building min_height 2.5 rounds to 3 -->
   <node id="1001210" version="1" lat="1.0000000" lon="1.0000000"/>
   <node id="1001211" version="1" lat="1.0000000" lon="1.0013733"/>
   <node id="1001212" version="1" lat="1.0013733" lon="1.0013733"/>
@@ -650,20 +650,20 @@
   <node id="1001242" version="1" lat="1.0013733" lon="1.0013733"/>
   <node id="1001243" version="1" lat="1.0013733" lon="1.0000000"/>
   <!-- building:part alone -->
-  <node id="1001250" version="1" lat="1.0000000" lon="1.0000000"/>
-  <node id="1001251" version="1" lat="1.0000000" lon="1.0013733"/>
-  <node id="1001252" version="1" lat="1.0013733" lon="1.0013733"/>
-  <node id="1001253" version="1" lat="1.0013733" lon="1.0000000"/>
+  <node id="1001250" version="1" lat="1.0000000" lon="1.6591797"/>
+  <node id="1001251" version="1" lat="1.0000000" lon="1.6605530"/>
+  <node id="1001252" version="1" lat="1.0013733" lon="1.6605530"/>
+  <node id="1001253" version="1" lat="1.0013733" lon="1.6591797"/>
   <!-- building=no is excluded -->
   <node id="1001260" version="1" lat="1.0000000" lon="1.0000000"/>
   <node id="1001261" version="1" lat="1.0000000" lon="1.0006866"/>
   <node id="1001262" version="1" lat="1.0006866" lon="1.0006866"/>
   <node id="1001263" version="1" lat="1.0006866" lon="1.0000000"/>
   <!-- building=no excludes its building:part -->
-  <node id="1001270" version="1" lat="1.0000000" lon="1.0000000"/>
-  <node id="1001271" version="1" lat="1.0000000" lon="1.0006866"/>
-  <node id="1001272" version="1" lat="1.0006866" lon="1.0006866"/>
-  <node id="1001273" version="1" lat="1.0006866" lon="1.0000000"/>
+  <node id="1001270" version="1" lat="1.0000000" lon="1.8349609"/>
+  <node id="1001271" version="1" lat="1.0000000" lon="1.8356475"/>
+  <node id="1001272" version="1" lat="1.0006866" lon="1.8356475"/>
+  <node id="1001273" version="1" lat="1.0006866" lon="1.8349609"/>
   <!-- trunk -->
   <node id="1001280" version="1" lat="1.0000000" lon="1.0000000"/>
   <node id="1001281" version="1" lat="1.0000000" lon="1.1757812"/>
@@ -710,8 +710,8 @@
   <node id="1001420" version="1" lat="1.0000000" lon="1.0000000"/>
   <node id="1001421" version="1" lat="1.0000000" lon="1.0013733"/>
   <!-- street tunnel building_passage -->
-  <node id="1001430" version="1" lat="1.0000000" lon="1.0000000"/>
-  <node id="1001431" version="1" lat="1.0000000" lon="1.0027466"/>
+  <node id="1001430" version="1" lat="1.0000000" lon="2.0107422"/>
+  <node id="1001431" version="1" lat="1.0000000" lon="2.0134888"/>
   <!-- street covered -->
   <node id="1001440" version="1" lat="1.0000000" lon="1.0000000"/>
   <node id="1001441" version="1" lat="1.0000000" lon="1.0027466"/>
@@ -840,6 +840,75 @@
   <!-- admin_level 6 is no boundary -->
   <node id="1002000" version="1" lat="1.0000000" lon="1.0000000"/>
   <node id="1002001" version="1" lat="1.0000000" lon="1.0006866"/>
+  <!-- building outline with a part inside hides in 3D -->
+  <node id="1002010" version="1" lat="1.0000000" lon="2.1865234"/>
+  <node id="1002011" version="1" lat="1.0000000" lon="2.1878967"/>
+  <node id="1002012" version="1" lat="1.0013733" lon="2.1878967"/>
+  <node id="1002013" version="1" lat="1.0013733" lon="2.1865234"/>
+  <!-- building:part inside an outline -->
+  <node id="1002020" version="1" lat="1.0003433" lon="2.1868668"/>
+  <node id="1002021" version="1" lat="1.0003433" lon="2.1875534"/>
+  <node id="1002022" version="1" lat="1.0010300" lon="2.1875534"/>
+  <node id="1002023" version="1" lat="1.0010300" lon="2.1868668"/>
+  <!-- building outline with a part across its edge does not hide -->
+  <node id="1002030" version="1" lat="1.0000000" lon="2.3623047"/>
+  <node id="1002031" version="1" lat="1.0000000" lon="2.3636780"/>
+  <node id="1002032" version="1" lat="1.0013733" lon="2.3636780"/>
+  <node id="1002033" version="1" lat="1.0013733" lon="2.3623047"/>
+  <!-- building:part across an outline edge, mostly outside -->
+  <node id="1002040" version="1" lat="1.0003433" lon="2.3633347"/>
+  <node id="1002041" version="1" lat="1.0003433" lon="2.3647079"/>
+  <node id="1002042" version="1" lat="1.0010300" lon="2.3647079"/>
+  <node id="1002043" version="1" lat="1.0010300" lon="2.3633347"/>
+  <!-- building that is also a building:part does not hide itself -->
+  <node id="1002050" version="1" lat="1.0000000" lon="2.5380859"/>
+  <node id="1002051" version="1" lat="1.0000000" lon="2.5394592"/>
+  <node id="1002052" version="1" lat="1.0013733" lon="2.5394592"/>
+  <node id="1002053" version="1" lat="1.0013733" lon="2.5380859"/>
+  <!-- building outline of a building relation hides in 3D -->
+  <node id="1002060" version="1" lat="1.0000000" lon="2.7138672"/>
+  <node id="1002061" version="1" lat="1.0000000" lon="2.7152405"/>
+  <node id="1002062" version="1" lat="1.0013733" lon="2.7152405"/>
+  <node id="1002063" version="1" lat="1.0013733" lon="2.7138672"/>
+  <!-- building with a footway passage -->
+  <node id="1002080" version="1" lat="1.0000000" lon="2.8896484"/>
+  <node id="1002081" version="1" lat="1.0000000" lon="2.8910217"/>
+  <node id="1002082" version="1" lat="1.0013733" lon="2.8910217"/>
+  <node id="1002083" version="1" lat="1.0013733" lon="2.8896484"/>
+  <!-- footway building_passage without width or maxheight -->
+  <node id="1002090" version="1" lat="1.0006866" lon="2.8893051"/>
+  <node id="1002091" version="1" lat="1.0006866" lon="2.8913651"/>
+  <!-- building with a service passage -->
+  <node id="1002100" version="1" lat="1.0000000" lon="3.0654297"/>
+  <node id="1002101" version="1" lat="1.0000000" lon="3.0668030"/>
+  <node id="1002102" version="1" lat="1.0013733" lon="3.0668030"/>
+  <node id="1002103" version="1" lat="1.0013733" lon="3.0654297"/>
+  <!-- service building_passage with width and maxheight -->
+  <node id="1002110" version="1" lat="1.0006866" lon="3.0650864"/>
+  <node id="1002111" version="1" lat="1.0006866" lon="3.0671463"/>
+  <!-- building with a corridor is not cut -->
+  <node id="1002120" version="1" lat="1.0000000" lon="3.2412109"/>
+  <node id="1002121" version="1" lat="1.0000000" lon="3.2425842"/>
+  <node id="1002122" version="1" lat="1.0013733" lon="3.2425842"/>
+  <node id="1002123" version="1" lat="1.0013733" lon="3.2412109"/>
+  <!-- corridor building_passage is no passage -->
+  <node id="1002130" version="1" lat="1.0006866" lon="3.2408676"/>
+  <node id="1002131" version="1" lat="1.0006866" lon="3.2429276"/>
+  <!-- building:part heights 18.5 and 8.5 round to 19 and 9 -->
+  <node id="1002140" version="1" lat="1.0000000" lon="3.4169922"/>
+  <node id="1002141" version="1" lat="1.0000000" lon="3.4183655"/>
+  <node id="1002142" version="1" lat="1.0013733" lon="3.4183655"/>
+  <node id="1002143" version="1" lat="1.0013733" lon="3.4169922"/>
+  <!-- building height 12,5 is no number -->
+  <node id="1002150" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1002151" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1002152" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1002153" version="1" lat="1.0013733" lon="1.0000000"/>
+  <!-- building min_height 2,5 is no number -->
+  <node id="1002160" version="1" lat="1.0000000" lon="1.0000000"/>
+  <node id="1002161" version="1" lat="1.0000000" lon="1.0013733"/>
+  <node id="1002162" version="1" lat="1.0013733" lon="1.0013733"/>
+  <node id="1002163" version="1" lat="1.0013733" lon="1.0000000"/>
   <!-- natural=glacier -->
   <way id="2" version="1">
     <nd ref="1000020"/>
@@ -1418,7 +1487,7 @@
     <tag k="building" v="yes"/>
     <tag k="height" v="12m"/>
   </way>
-  <!-- building height 12.5 is not whole -->
+  <!-- building height 12.5 rounds to 13 -->
   <way id="115" version="1">
     <nd ref="1001150"/>
     <nd ref="1001151"/>
@@ -1479,7 +1548,7 @@
     <tag k="building" v="yes"/>
     <tag k="min_height" v="6 m"/>
   </way>
-  <!-- building min_height 2.5 is not whole -->
+  <!-- building min_height 2.5 rounds to 3 -->
   <way id="121" version="1">
     <nd ref="1001210"/>
     <nd ref="1001211"/>
@@ -1943,6 +2012,145 @@
     <nd ref="1000633"/>
     <nd ref="1000630"/>
   </way>
+  <!-- building outline with a part inside hides in 3D -->
+  <way id="201" version="1">
+    <nd ref="1002010"/>
+    <nd ref="1002011"/>
+    <nd ref="1002012"/>
+    <nd ref="1002013"/>
+    <nd ref="1002010"/>
+    <tag k="building" v="yes"/>
+  </way>
+  <!-- building:part inside an outline -->
+  <way id="202" version="1">
+    <nd ref="1002020"/>
+    <nd ref="1002021"/>
+    <nd ref="1002022"/>
+    <nd ref="1002023"/>
+    <nd ref="1002020"/>
+    <tag k="building:part" v="yes"/>
+  </way>
+  <!-- building outline with a part across its edge does not hide -->
+  <way id="203" version="1">
+    <nd ref="1002030"/>
+    <nd ref="1002031"/>
+    <nd ref="1002032"/>
+    <nd ref="1002033"/>
+    <nd ref="1002030"/>
+    <tag k="building" v="yes"/>
+  </way>
+  <!-- building:part across an outline edge, mostly outside -->
+  <way id="204" version="1">
+    <nd ref="1002040"/>
+    <nd ref="1002041"/>
+    <nd ref="1002042"/>
+    <nd ref="1002043"/>
+    <nd ref="1002040"/>
+    <tag k="building:part" v="yes"/>
+  </way>
+  <!-- building that is also a building:part does not hide itself -->
+  <way id="205" version="1">
+    <nd ref="1002050"/>
+    <nd ref="1002051"/>
+    <nd ref="1002052"/>
+    <nd ref="1002053"/>
+    <nd ref="1002050"/>
+    <tag k="building" v="yes"/>
+    <tag k="building:part" v="yes"/>
+  </way>
+  <!-- building outline of a building relation hides in 3D -->
+  <way id="206" version="1">
+    <nd ref="1002060"/>
+    <nd ref="1002061"/>
+    <nd ref="1002062"/>
+    <nd ref="1002063"/>
+    <nd ref="1002060"/>
+    <tag k="building" v="yes"/>
+  </way>
+  <!-- building with a footway passage -->
+  <way id="208" version="1">
+    <nd ref="1002080"/>
+    <nd ref="1002081"/>
+    <nd ref="1002082"/>
+    <nd ref="1002083"/>
+    <nd ref="1002080"/>
+    <tag k="building" v="yes"/>
+    <tag k="height" v="10"/>
+  </way>
+  <!-- footway building_passage without width or maxheight -->
+  <way id="209" version="1">
+    <nd ref="1002090"/>
+    <nd ref="1002091"/>
+    <tag k="highway" v="footway"/>
+    <tag k="tunnel" v="building_passage"/>
+  </way>
+  <!-- building with a service passage -->
+  <way id="210" version="1">
+    <nd ref="1002100"/>
+    <nd ref="1002101"/>
+    <nd ref="1002102"/>
+    <nd ref="1002103"/>
+    <nd ref="1002100"/>
+    <tag k="building" v="yes"/>
+    <tag k="height" v="12"/>
+  </way>
+  <!-- service building_passage with width and maxheight -->
+  <way id="211" version="1">
+    <nd ref="1002110"/>
+    <nd ref="1002111"/>
+    <tag k="highway" v="service"/>
+    <tag k="tunnel" v="building_passage"/>
+    <tag k="width" v="5"/>
+    <tag k="maxheight" v="4.2"/>
+  </way>
+  <!-- building with a corridor is not cut -->
+  <way id="212" version="1">
+    <nd ref="1002120"/>
+    <nd ref="1002121"/>
+    <nd ref="1002122"/>
+    <nd ref="1002123"/>
+    <nd ref="1002120"/>
+    <tag k="building" v="yes"/>
+    <tag k="height" v="10"/>
+  </way>
+  <!-- corridor building_passage is no passage -->
+  <way id="213" version="1">
+    <nd ref="1002130"/>
+    <nd ref="1002131"/>
+    <tag k="highway" v="corridor"/>
+    <tag k="tunnel" v="building_passage"/>
+  </way>
+  <!-- building:part heights 18.5 and 8.5 round to 19 and 9 -->
+  <way id="214" version="1">
+    <nd ref="1002140"/>
+    <nd ref="1002141"/>
+    <nd ref="1002142"/>
+    <nd ref="1002143"/>
+    <nd ref="1002140"/>
+    <tag k="building:part" v="yes"/>
+    <tag k="height" v="18.5"/>
+    <tag k="min_height" v="8.5"/>
+  </way>
+  <!-- building height 12,5 is no number -->
+  <way id="215" version="1">
+    <nd ref="1002150"/>
+    <nd ref="1002151"/>
+    <nd ref="1002152"/>
+    <nd ref="1002153"/>
+    <nd ref="1002150"/>
+    <tag k="building" v="yes"/>
+    <tag k="height" v="12,5"/>
+  </way>
+  <!-- building min_height 2,5 is no number -->
+  <way id="216" version="1">
+    <nd ref="1002160"/>
+    <nd ref="1002161"/>
+    <nd ref="1002162"/>
+    <nd ref="1002163"/>
+    <nd ref="1002160"/>
+    <tag k="building" v="yes"/>
+    <tag k="min_height" v="2,5"/>
+  </way>
   <!-- boundary_labels -->
   <relation id="59" version="1">
     <member type="way" ref="100059" role="outer"/>
@@ -1984,5 +2192,10 @@
     <tag k="boundary" v="administrative"/>
     <tag k="name" v="Name"/>
     <tag k="type" v="boundary"/>
+  </relation>
+  <!-- building relation with its outline -->
+  <relation id="207" version="1">
+    <member type="way" ref="206" role="outline"/>
+    <tag k="type" v="building"/>
   </relation>
 </osm>
