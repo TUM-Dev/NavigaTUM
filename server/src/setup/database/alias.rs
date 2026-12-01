@@ -136,3 +136,56 @@ pub async fn load_all_to_db(
     }
     Ok(())
 }
+
+#[cfg(test)]
+#[expect(
+    clippy::unwrap_used,
+    reason = "test fixtures and assertions, consistent with the other setup tests"
+)]
+mod tests {
+    use super::{Alias, load_all_to_db};
+    use crate::limited::vec::LimitedVec;
+    use crate::setup::tests::PostgresTestContainer;
+
+    fn alias(alias: &str, key: &str) -> Alias {
+        Alias {
+            alias: alias.to_string(),
+            key: key.to_string(),
+            r#type: "room".to_string(),
+            visible_id: key.to_string(),
+        }
+    }
+
+    /// An alias of an entry that is not in `de` violates the foreign key. That must cost only
+    /// this alias, not the others stored in the same transaction.
+    #[tokio::test]
+    async fn aliases_of_missing_entries_do_not_drop_the_others() {
+        let pg = PostgresTestContainer::new().await;
+        let data = serde_json::json!({
+            "name": "present",
+            "type": "room",
+            "type_common_name": "room",
+            "coords": { "lat": 0.0, "lon": 0.0, "source": "inferred", "accuracy": "building" },
+        });
+        sqlx::query("INSERT INTO de(key, data, hash) VALUES ('present', $1, 0)")
+            .bind(&data)
+            .execute(&pg.pool)
+            .await
+            .unwrap();
+
+        let aliases = LimitedVec(vec![
+            alias("first", "present"),
+            alias("orphan", "missing"),
+            alias("second", "present"),
+        ]);
+        let mut tx = pg.pool.begin().await.unwrap();
+        load_all_to_db(aliases, &mut tx).await.unwrap();
+        tx.commit().await.unwrap();
+
+        let stored: Vec<String> = sqlx::query_scalar("SELECT alias FROM aliases ORDER BY alias")
+            .fetch_all(&pg.pool)
+            .await
+            .unwrap();
+        assert_eq!(stored, ["first", "second"]);
+    }
+}
