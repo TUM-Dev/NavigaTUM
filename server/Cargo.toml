@@ -9,6 +9,10 @@ license = "GPL-3.0"
 keywords = ["website", "navigation", "api-rest", "tum"]
 default-run = "navigatum-server"
 
+[package.metadata.cargo-shear]
+# Only used inside `wrap = "..."` route attribute strings, which cargo-shear does not parse.
+ignored = ["actix-middleware-etag"]
+
 [[bin]]
 name = "navigatum-server"
 path = "src/main.rs"
