@@ -58,6 +58,10 @@ impl PostgresTestContainer {
     }
 }
 
+/// The image production runs (see `compose.yml`), so the snapshots describe the engine users get.
+// renovate: datasource=docker depName=getmeili/meilisearch
+const MEILISEARCH_TAG: &str = "v1.58.0";
+
 pub struct MeiliSearchTestContainer {
     _container: ContainerAsync<meilisearch::Meilisearch>,
     pub client: Client,
@@ -67,7 +71,7 @@ impl MeiliSearchTestContainer {
     /// Create a meilisearch instance for testing against
     pub async fn new() -> Self {
         let container = meilisearch::Meilisearch::default()
-            .with_tag("v1.58.0")
+            .with_tag(MEILISEARCH_TAG)
             .start()
             .await
             .unwrap();
