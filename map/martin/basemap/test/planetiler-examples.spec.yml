@@ -1,3 +1,7 @@
+# The examples of our former Planetiler profile, unchanged: map/planetiler/shortbread_custom.spec.yml
+# as of commit e101aa8b, which started from Planetiler's shortbread.spec.yml (Apache License 2.0).
+# spec_examples.py turns them into examples.osm.pbf and checks what shortbread.yaml makes of them.
+
 examples:
 - name: ocean polygons
   input:

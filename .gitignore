@@ -2,6 +2,8 @@
 __pycache__
 .idea
 *.pbf
+# The basemap's test examples, a 5 KB file written by map/martin/basemap/test/spec_examples.py.
+!map/martin/basemap/test/examples.osm.pbf
 target
 
 # Claude Code: worktrees and personal settings stay local, shared skills are committed.

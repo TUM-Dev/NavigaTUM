@@ -1,0 +1,640 @@
+# The basemap (martin source `shortbread`), rendered by `martin cp --mode bulk`, see build.sh.
+# Layers follow the Shortbread schema (https://shortbread-tiles.org/), with NavigaTUM's additions
+# (indoor-friendly buildings, finer POIs, barriers, trees, and platforms).
+# It started as a port of Planetiler's `shortbread.yml` and produces the same features as our former
+# Planetiler config, except where the comments say otherwise.
+#
+# Simplification and minimum size follow Planetiler's defaults as we configured them:
+# 1 px below and 0.05 px at the max zoom (15). Layers with a per-tile merge keep every feature until
+# the merge, which then drops the small ones (Planetiler does the same with `tile_post_process`).
+#
+# MLT: an attribute is left out (null) rather than written as an empty string.
+
+shapefile:
+  sources:
+    ocean:
+      path: ${OCEAN_ZIP:-water-polygons-split-3857.zip}
+      maxzoom: 15
+      layers:
+        ocean:
+          <<: &defaults
+            simplify: 1
+            simplify_at_maxzoom: 0.05
+            min_size: 2
+            min_size_at_maxzoom: 0.05
+          geometry: polygon
+          attributes: []
+
+osm:
+  sources:
+    shortbread:
+      path: ${OSM_PBF:-extract.osm.pbf}
+      maxzoom: 15
+      # Every tag a layer reads; reading one not listed here fails the run.
+      tags:
+        - "addr:housenumber"
+        - admin_level
+        - aerialway
+        - aeroway
+        - amenity
+        - area
+        - atm
+        - barrier
+        - boundary
+        - bridge
+        - building
+        - "building:levels"
+        - "building:min_level"
+        - "building:part"
+        - capacity
+        - capital
+        - covered
+        - disputed
+        - emergency
+        - height
+        - highway
+        - information
+        - landuse
+        - layer
+        - leisure
+        - man_made
+        - maritime
+        - military
+        - min_height
+        - motor_vehicle
+        - name
+        - "name:de"
+        - "name:en"
+        - natural
+        - place
+        - population
+        - public_transport
+        - railway
+        - ref
+        - route
+        - service
+        - shop
+        - sport
+        - subway
+        - surface
+        - tourism
+        - tunnel
+        - vending
+        - waterway
+        - wetland
+      relations:
+        # Many border ways carry no tags of their own; they are drawn through their relations.
+        admin:
+          where: "type == 'boundary' && boundary == 'administrative' && admin_level in ['2', '4']"
+          tags: [admin_level]
+      layers:
+
+        ## Water
+
+        water_polygons:
+          <<: *defaults
+          geometry: polygon
+          # The second argument of `max` is the first zoom at which the polygon covers min_size² (4 px²): Planetiler drops
+          # polygons by area, while martin's `min_size` only drops those whose bounding box is smaller, which shows thin
+          # ponds, dams, and piers from lower zooms. Drop it here and below once martin measures polygons by area too.
+          minzoom: >-
+            max(waterway in ['dock', 'canal'] ? 10 : 4,
+            [area('z0 px2')].map(a, size([4.0, 1.0, 0.25, 0.0625, 0.015625, 0.00390625, 0.0009765625,
+            0.000244140625, 6.103515625e-05, 1.52587890625e-05, 3.814697265625e-06, 9.5367431640625e-07,
+            2.384185791015625e-07, 5.960464477539063e-08, 1.4901161193847656e-08].filter(t, a < t)))[0])
+          where: >-
+            natural in ['glacier', 'water'] || waterway in ['riverbank', 'dock', 'canal'] ||
+            landuse in ['reservoir', 'basin']
+          attributes:
+            kind: &water_kind >-
+              natural in ['glacier', 'water'] ? natural
+              : waterway in ['riverbank', 'dock', 'canal'] ? waterway
+              : landuse
+
+        water_polygons_labels:
+          <<: *defaults
+          geometry: polygon_centroid
+          minzoom: "waterway in ['dock', 'canal'] ? 10 : 14"
+          where: >-
+            name != null && (natural in ['glacier', 'water'] || waterway in ['riverbank', 'dock', 'canal'] ||
+            landuse in ['reservoir', 'basin'])
+          attributes:
+            kind: *water_kind
+            name: &name "coalesce(feature['name:de'], name, feature['name:en'])"
+
+        water_lines:
+          <<: *defaults
+          geometry: line
+          minzoom: "waterway in ['stream', 'ditch'] ? 14 : 9"
+          where: "waterway in ['canal', 'river', 'stream', 'ditch']"
+          attributes:
+            kind: waterway
+            tunnel: &water_tunnel "tunnel in ['yes', 'building_passage'] || covered == 'yes'"
+            bridge: &water_bridge >-
+              bridge in ['yes', 'viaduct', 'boardwalk', 'cantilever', 'covered', 'low_water_crossing',
+              'movable', 'trestle']
+
+        water_lines_labels:
+          <<: *defaults
+          geometry: line
+          minzoom: "waterway in ['stream', 'ditch'] ? 14 : 12"
+          where: "name != null && waterway in ['canal', 'river', 'stream', 'ditch']"
+          attributes:
+            kind: waterway
+            name: *name
+            tunnel: *water_tunnel
+            bridge: *water_bridge
+
+        dam_lines:
+          <<: *defaults
+          geometry: line
+          minzoom: 12
+          # Dykes are not dams.
+          where: &dam_where "waterway == 'dam'"
+          attributes: &dam_attributes
+            kind: { value: dam }
+
+        dam_polygons:
+          <<: *defaults
+          geometry: polygon
+          minzoom: >-
+            max(12,
+            [area('z0 px2')].map(a, size([4.0, 1.0, 0.25, 0.0625, 0.015625, 0.00390625, 0.0009765625,
+            0.000244140625, 6.103515625e-05, 1.52587890625e-05, 3.814697265625e-06, 9.5367431640625e-07,
+            2.384185791015625e-07, 5.960464477539063e-08, 1.4901161193847656e-08].filter(t, a < t)))[0])
+          where: *dam_where
+          attributes: *dam_attributes
+
+        pier_lines:
+          <<: *defaults
+          geometry: line
+          minzoom: 12
+          where: &pier_where "man_made in ['pier', 'breakwater', 'groyne']"
+          attributes: &pier_attributes
+            kind: man_made
+
+        pier_polygons:
+          <<: *defaults
+          geometry: polygon
+          minzoom: >-
+            max(12,
+            [area('z0 px2')].map(a, size([4.0, 1.0, 0.25, 0.0625, 0.015625, 0.00390625, 0.0009765625,
+            0.000244140625, 6.103515625e-05, 1.52587890625e-05, 3.814697265625e-06, 9.5367431640625e-07,
+            2.384185791015625e-07, 5.960464477539063e-08, 1.4901161193847656e-08].filter(t, a < t)))[0])
+          where: *pier_where
+          attributes: *pier_attributes
+
+        ## Countries, states, and cities
+
+        boundaries:
+          <<: *defaults
+          geometry: line
+          min_size: 0
+          # A way draws a border when it is tagged as one or is a member of an admin_level 2 or 4 relation,
+          # at the lowest admin_level of the two.
+          minzoom: >-
+            admin_level == '2' && boundary == 'administrative' || relations.admin.exists(r, r.admin_level == '2')
+            ? 0 : 5
+          where: "boundary == 'administrative' && admin_level in ['2', '4'] || size(relations.admin) > 0"
+          attributes:
+            maritime: "maritime != null || natural == 'coastline'"
+            admin_level: >-
+              ((boundary == 'administrative' && admin_level in ['2', '4'] ? [int(admin_level)] : []) +
+              relations.admin.map(r, int(r.admin_level))).min()
+            # TODO: also a member of a relation with boundary=disputed and admin_level unset or between 2 and 4,
+            # see https://github.com/shortbread-tiles/shortbread-docs/issues/43.
+            disputed: "disputed == 'yes'"
+
+        boundary_labels:
+          <<: *defaults
+          geometry: polygon_point_on_surface
+          minzoom: >-
+            admin_level == '2' && area('km2') >= 2e6 ? 2
+            : area('km2') >= 7e5 ? 3
+            : area('km2') >= 1e5 ? 4
+            : 5
+          where: "boundary == 'administrative' && admin_level in ['2', '4']"
+          # The largest area first, so it wins label collisions.
+          sort_by:
+            - { expr: "area('ha')", desc: true }
+          attributes:
+            admin_level: "int(admin_level)"
+            name: *name
+            way_area: "area('ha')"
+
+        place_labels:
+          <<: *defaults
+          geometry: point
+          minzoom: >-
+            place in ['city', 'town', 'village', 'hamlet'] && capital in ['yes', '4'] ? 4
+            : place == 'city' ? 6
+            : place == 'town' ? 7
+            : 10
+          where: >-
+            name != null && place in ['city', 'town', 'village', 'hamlet', 'suburb', 'quarter', 'neighbourhood',
+            'isolated_dwelling', 'farm', 'island', 'locality']
+          # The most populous place first, so it wins label collisions.
+          sort_by:
+            - expr: &population >-
+                population != null ? (population.matches('^-?[0-9]') ? int(double(regex.replace(regex.replace(
+                population, '^(-?[0-9][0-9,]*(\\.[0-9]*)?).*$', '\\1'), ',', ''))) : null)
+                : place == 'city' ? 100000
+                : place == 'town' ? 5000
+                : place == 'suburb' ? 1000
+                : place == 'quarter' ? 500
+                : place in ['village', 'neighborhood'] ? 100
+                : place == 'hamlet' ? 50
+                : place in ['isolated_dwelling', 'farm'] ? 5
+                : 0
+              desc: true
+          attributes:
+            kind: >-
+              place in ['city', 'town', 'village', 'hamlet'] && capital == 'yes' ? 'capital'
+              : place in ['city', 'town', 'village', 'hamlet'] && capital == '4' ? 'state_capital'
+              : place
+            name: *name
+            # A `population` tag that is not a number leaves the attribute out, as Planetiler did.
+            population: *population
+
+        ## Land use, land cover, and buildings
+
+        land:
+          <<: &merged
+            simplify: 1
+            simplify_at_maxzoom: 0.05
+            min_size: 0
+            min_size_at_maxzoom: 0
+          geometry: polygon
+          minzoom: >-
+            natural == 'wood' || landuse == 'forest' ? 7
+            : landuse in ['brownfield', 'commercial', 'farmland', 'farmyard', 'garages', 'greenfield', 'industrial',
+            'landfill', 'railway', 'residential', 'retail'] || natural in ['beach', 'sand'] ? 10
+            : amenity == 'grave_yard' || landuse in ['grass', 'cemetery', 'flowerbed'] || natural == 'scrub' ? 13
+            : barrier in ['hedge', 'wall'] ? 15
+            : 12
+          where: >-
+            amenity == 'grave_yard' ||
+            landuse in ['allotments', 'brownfield', 'cemetery', 'commercial', 'farmland', 'farmyard', 'forest',
+            'flowerbed', 'garages', 'grass', 'greenfield', 'greenhouse_horticulture', 'industrial', 'landfill',
+            'meadow', 'orchard', 'plant_nursery', 'quarry', 'railway', 'recreation_ground', 'residential', 'retail',
+            'village_green', 'vineyard'] ||
+            leisure in ['garden', 'golf_course', 'miniature_golf', 'park', 'playground'] ||
+            natural in ['bare_rock', 'beach', 'grassland', 'heath', 'sand', 'scree', 'scrub', 'shrubbery', 'shingle',
+            'wood'] ||
+            barrier in ['hedge', 'wall'] ||
+            wetland in ['bog', 'marsh', 'string_bog', 'swamp', 'wet_meadow']
+          attributes:
+            # The first key that matches, in the order of `where`; forests are drawn as wood.
+            kind: >-
+              amenity == 'grave_yard' ? amenity
+              : landuse == 'forest' ? 'wood'
+              : landuse in ['allotments', 'brownfield', 'cemetery', 'commercial', 'farmland', 'farmyard',
+              'flowerbed', 'garages', 'grass', 'greenfield', 'greenhouse_horticulture', 'industrial', 'landfill',
+              'meadow', 'orchard', 'plant_nursery', 'quarry', 'railway', 'recreation_ground', 'residential', 'retail',
+              'village_green', 'vineyard'] ? landuse
+              : leisure in ['garden', 'golf_course', 'miniature_golf', 'park', 'playground'] ? leisure
+              : natural in ['bare_rock', 'beach', 'grassland', 'heath', 'sand', 'scree', 'scrub', 'shrubbery',
+              'shingle', 'wood'] ? natural
+              : barrier in ['hedge', 'wall'] ? barrier
+              : wetland
+          merge_polygons:
+            - { maxzoom: 14, min_area: 0.5 }
+            - { minzoom: 15, min_area: 0.0025 }
+
+        sites:
+          <<: *merged
+          geometry: polygon
+          minzoom: "amenity == 'university' ? 10 : 14"
+          where: >-
+            military == 'danger_area' || leisure in ['sports_centre', 'pitch'] || landuse == 'construction' ||
+            amenity in ['university', 'hospital', 'prison', 'parking', 'bicycle_parking', 'motorcycle_parking',
+            'bicycle_rental']
+          attributes:
+            kind: >-
+              military == 'danger_area' ? military
+              : leisure in ['sports_centre', 'pitch'] ? leisure
+              : landuse == 'construction' ? landuse
+              : amenity
+            surface: &sport_surface >-
+              leisure in ['pitch', 'sports_centre'] && surface in ['sand', 'grass', 'tartan'] ? surface : null
+          merge_polygons: &merge_polygons_1
+            - { maxzoom: 14, min_area: 1 }
+            - { minzoom: 15, min_area: 0.0025 }
+
+        buildings:
+          <<: *merged
+          geometry: polygon
+          minzoom: 13
+          # building:part is emitted alongside building outlines, the same way OpenMapTiles does.
+          where: >-
+            (building != null || feature['building:part'] != null) &&
+            !(building == 'no' || feature['building:part'] == 'no')
+          attributes:
+            # In metres; `height` wins over `building:levels` (3 m each), 4 m when neither is a whole number.
+            height:
+              expr: >-
+                height != null ? (height.matches('^[0-9]+ ?m?$') ? int(height.replace(' m', '').replace('m', '')) : 4)
+                : feature['building:levels'] != null
+                ? (feature['building:levels'].matches('^[0-9]+$') ? int(feature['building:levels']) * 3 : 4)
+                : 4
+              minzoom: 14
+            # Starts at the ground when neither tag is a whole number.
+            min_height:
+              expr: >-
+                min_height != null
+                ? (min_height.matches('^[0-9]+ ?m?$') ? int(min_height.replace(' m', '').replace('m', '')) : 0)
+                : feature['building:min_level'] != null
+                ? (feature['building:min_level'].matches('^[0-9]+$') ? int(feature['building:min_level']) * 3 : 0)
+                : 0
+              minzoom: 14
+            # Always false until a per-tile step can flag outlines covered by their parts (Simple 3D Buildings).
+            hide_3d:
+              expr: "false"
+              minzoom: 14
+          merge_polygons:
+            - { maxzoom: 14, min_area: 2 }
+            - { minzoom: 15, min_area: 0.0025 }
+
+        addresses:
+          <<: *defaults
+          geometry: [polygon_centroid_if_convex, point]
+          minzoom: 15
+          where: "feature['addr:housenumber'] != null"
+          attributes:
+            housenumber: "feature['addr:housenumber']"
+
+        ## Streets and transport
+
+        streets:
+          <<: *merged
+          geometry: line
+          # 1 px, the buffer the merge keeps.
+          buffer: 16
+          minzoom: >-
+            highway != null && highway.startsWith('motorway') ? 5
+            : highway != null && highway.startsWith('trunk') ? 6
+            : highway != null && highway.startsWith('primary') || railway in ['rail', 'narrow_gauge'] && service != null
+            ? 8
+            : highway != null && highway.startsWith('secondary') ? 9
+            : railway in ['rail', 'narrow_gauge'] && service == null ||
+            railway in ['funicular', 'light_rail', 'monorail', 'subway', 'tram'] || highway == 'tertiary' ? 10
+            : aeroway == 'runway' ? 11
+            : highway in ['residential', 'unclassified'] ? 12
+            : 13
+          where: >-
+            highway in ['motorway', 'motorway_link', 'trunk', 'trunk_link', 'primary', 'primary_link', 'secondary',
+            'secondary_link', 'tertiary', 'tertiary_link', 'unclassified', 'residential', 'living_street', 'service',
+            'pedestrian', 'track', 'footway', 'steps', 'path', 'cycleway'] ||
+            aeroway in ['runway', 'taxiway'] ||
+            railway in ['rail', 'narrow_gauge', 'tram', 'light_rail', 'funicular', 'subway', 'monorail']
+          # Draw order: by `layer`, then major over minor, as osm2pgsql-themepark's Shortbread does.
+          sort_by:
+            - >-
+              (layer != null && layer.matches('^[+-]?[0-9]+$') ? max(-7, min(7, int(layer.replace('+', '')))) : 0) * 100
+              + (highway in ['motorway', 'motorway_link', 'trunk', 'trunk_link', 'primary', 'primary_link', 'secondary',
+              'secondary_link', 'tertiary', 'tertiary_link', 'unclassified', 'residential', 'living_street', 'service',
+              'pedestrian', 'track', 'footway', 'steps', 'path', 'cycleway']
+              ? (highway == 'motorway' ? 34 : highway == 'trunk' ? 33 : highway == 'primary' ? 32
+              : highway == 'secondary' ? 31 : highway == 'tertiary' ? 30
+              : highway in ['unclassified', 'residential'] ? 20
+              : highway.endsWith('_link') ? 10
+              : highway in ['living_street', 'pedestrian'] ? 4
+              : highway in ['service', 'track'] ? 3
+              : highway in ['footway', 'path', 'cycleway'] ? 2
+              : 1)
+              : aeroway in ['runway', 'taxiway'] ? 0
+              : (railway in ['rail', 'narrow_gauge'] ? (railway == 'rail' ? 52 : 51) - (service != null ? 2 : 0) : 51))
+          attributes:
+            kind: >-
+              (highway in ['motorway', 'motorway_link', 'trunk', 'trunk_link', 'primary', 'primary_link', 'secondary',
+              'secondary_link', 'tertiary', 'tertiary_link', 'unclassified', 'residential', 'living_street', 'service',
+              'pedestrian', 'track', 'footway', 'steps', 'path', 'cycleway'] ? highway
+              : aeroway in ['runway', 'taxiway'] ? aeroway
+              : railway).replace('_link', '')
+            link:
+              expr: "highway != null && highway.endsWith('_link')"
+              minzoom: 11
+            rail:
+              expr: "railway != null"
+              minzoom: 11
+            tunnel:
+              expr: &street_tunnel "tunnel in ['yes', 'building_passage'] || covered == 'yes'"
+              minzoom: 11
+            bridge:
+              expr: &street_bridge "bridge == 'yes'"
+              minzoom: 11
+          # Planetiler's merge also joined through junctions; this one only joins where two ends meet.
+          merge_lines:
+            - { maxzoom: 14, min_length: 0.1, tolerance: 1, buffer: 1 }
+            - { minzoom: 15, min_length: 0.05, tolerance: 0.05, buffer: 1 }
+
+        street_polygons:
+          <<: *merged
+          geometry: polygon
+          minzoom: 14
+          where: "highway in ['pedestrian', 'service'] && area == 'yes'"
+          attributes:
+            kind: highway
+            bridge: *street_bridge
+            tunnel: *street_tunnel
+          merge_polygons: *merge_polygons_1
+
+        street_labels:
+          <<: *defaults
+          geometry: line
+          minzoom: >-
+            highway == 'motorway' ? 10
+            : highway in ['trunk', 'primary'] ? 12
+            : highway in ['motorway_link', 'trunk_link', 'primary_link', 'secondary', 'secondary_link', 'tertiary']
+            ? 13
+            : 14
+          where: >-
+            (name != null || ref != null) &&
+            highway in ['motorway', 'motorway_link', 'trunk', 'trunk_link', 'primary', 'primary_link', 'secondary',
+            'secondary_link', 'tertiary', 'tertiary_link', 'unclassified', 'residential', 'living_street', 'service',
+            'pedestrian', 'track', 'footway', 'steps', 'path', 'cycleway']
+          attributes:
+            kind: "highway.replace('_link', '')"
+            name: *name
+            ref: "ref != null ? ref.replace(';', '\\n') : null"
+            ref_cols: "ref != null ? max(ref.split(';').map(r, size(r))) : null"
+            ref_rows: "ref != null ? size(ref.split(';')) : null"
+
+        street_polygons_labels:
+          <<: *defaults
+          geometry: polygon_point_on_surface
+          minzoom: 14
+          where: "highway in ['pedestrian', 'service'] && area == 'yes' && name != null"
+          attributes:
+            kind: highway
+            name: *name
+
+        street_labels_points:
+          <<: *defaults
+          geometry: point
+          minzoom: 12
+          where: "highway == 'motorway_junction'"
+          attributes:
+            kind: highway
+            ref: ref
+            name: *name
+
+        bridges:
+          <<: *merged
+          geometry: polygon
+          minzoom: 12
+          where: "man_made == 'bridge'"
+          attributes:
+            kind: { value: bridge }
+          merge_polygons: *merge_polygons_1
+
+        aerialways:
+          # No minimum size, as Planetiler had through its (line-less) polygon merge.
+          <<: *merged
+          geometry: line
+          minzoom: 12
+          where: >-
+            aerialway in ['cable_car', 'gondola', 'goods', 'chair_lift', 'drag_lift', 't-bar', 'j-bar', 'platter',
+            'rope_tow']
+          attributes:
+            kind: aerialway
+
+        ferries:
+          <<: *defaults
+          geometry: line
+          minzoom: "motor_vehicle == 'no' ? 12 : 10"
+          where: "route == 'ferry'"
+          attributes:
+            kind: route
+            name: *name
+
+        ## Points of interest
+
+        public_transport:
+          <<: *defaults
+          geometry: [point, polygon_point_on_surface]
+          minzoom: >-
+            aeroway == 'aerodrome' || railway == 'station' ? 11
+            : amenity == 'ferry_terminal' ? 12
+            : railway == 'halt' || aerialway == 'station' || aeroway == 'helipad' || amenity == 'bus_station' ? 13
+            : 14
+          where: >-
+            aerialway == 'station' || aeroway in ['aerodrome', 'helipad'] ||
+            amenity in ['bus_station', 'ferry_terminal'] || highway == 'bus_stop' ||
+            railway in ['station', 'halt', 'tram_stop']
+          attributes:
+            # The first of these tags, whatever its value; only aerialway=station needs its own kind.
+            kind: "coalesce(aeroway, amenity, railway, highway, 'aerialway_station')"
+            subway: "subway == 'yes'"
+            name: *name
+
+        # Points from z15, polygons (as a point on their surface) from z14, into one `pois` layer.
+        pois:
+          <<: *defaults
+          geometry: point
+          minzoom: 15
+          where: &pois_where >-
+            amenity in ['atm', 'bank', 'bar', 'bench', 'bicycle_rental', 'bicycle_parking', 'biergarten', 'cafe',
+            'car_wash', 'cinema', 'clinic', 'community_centre', 'charging_station', 'drinking_water', 'fast_food',
+            'fire_station', 'food_court', 'fountain', 'fuel', 'grave_yard', 'hospital', 'ice_cream', 'library',
+            'lounger', 'motorcycle_parking', 'parking', 'pharmacy', 'place_of_worship', 'police', 'post_box',
+            'post_office', 'pub', 'recycling', 'restaurant', 'school', 'shelter', 'theatre', 'toilets', 'university',
+            'vending_machine', 'waste_basket'] ||
+            emergency in ['defibrillator', 'fire_hydrant', 'phone', 'access_point'] ||
+            leisure in ['pitch', 'sports_centre', 'stadium', 'swimming_pool', 'picnic_table', 'water_park'] ||
+            shop in ['alcohol', 'bakery', 'beverages', 'butcher', 'convenience', 'department_store', 'greengrocer',
+            'kiosk', 'supermarket']
+          # Each key only with a value `where` takes: an object can match on one key and carry another.
+          attributes: &pois_attributes
+            amenity: >-
+              amenity in ['atm', 'bank', 'bar', 'bench', 'bicycle_rental', 'bicycle_parking', 'biergarten', 'cafe',
+              'car_wash', 'cinema', 'clinic', 'community_centre', 'charging_station', 'drinking_water', 'fast_food',
+              'fire_station', 'food_court', 'fountain', 'fuel', 'grave_yard', 'hospital', 'ice_cream', 'library',
+              'lounger', 'motorcycle_parking', 'parking', 'pharmacy', 'place_of_worship', 'police', 'post_box',
+              'post_office', 'pub', 'recycling', 'restaurant', 'school', 'shelter', 'theatre', 'toilets', 'university',
+              'vending_machine', 'waste_basket'] ? amenity : null
+            leisure: >-
+              leisure in ['pitch', 'sports_centre', 'stadium', 'swimming_pool', 'picnic_table', 'water_park']
+              ? leisure : null
+            shop: >-
+              shop in ['alcohol', 'bakery', 'beverages', 'butcher', 'convenience', 'department_store', 'greengrocer',
+              'kiosk', 'supermarket'] ? shop : null
+            emergency: "emergency in ['defibrillator', 'fire_hydrant', 'phone', 'access_point'] ? emergency : null"
+            name: *name
+            sport: "leisure in ['pitch', 'sports_centre'] ? sport : null"
+            surface: *sport_surface
+            vending: "amenity == 'vending_machine' ? vending : null"
+            information: "tourism == 'information' ? information : null"
+            atm: "amenity == 'bank' ? atm == 'yes' : null"
+            # The leading number, as Planetiler parsed it; left out when there is none.
+            capacity: >-
+              amenity in ['bicycle_parking', 'bicycle_rental', 'motorcycle_parking', 'parking'] && capacity != null &&
+              capacity.matches('^-?[0-9]')
+              ? int(double(regex.replace(regex.replace(capacity, '^(-?[0-9][0-9,]*(\\.[0-9]*)?).*$', '\\1'), ',',
+              '')))
+              : null
+
+        pois_polygons:
+          <<: *defaults
+          layer: pois
+          geometry: polygon_point_on_surface
+          minzoom: 14
+          where: *pois_where
+          attributes: *pois_attributes
+
+        platform_polygons:
+          <<: *merged
+          geometry: polygon
+          minzoom: 15
+          where: "public_transport == 'platform'"
+          attributes: []
+          merge_polygons: { min_area: 0.0025 }
+
+        trees:
+          <<: *defaults
+          geometry: point
+          minzoom: 15
+          where: "natural in ['tree', 'shrub'] || barrier == 'planter'"
+          attributes: []
+
+        tree_rows:
+          <<: *defaults
+          geometry: line
+          minzoom: 15
+          where: "natural == 'tree_row'"
+          attributes: []
+
+        barrier_lines:
+          <<: *merged
+          geometry: line
+          # 0.2 px, the buffer the merge keeps.
+          buffer: 4
+          minzoom: 15
+          where: >-
+            barrier in ['block', 'cable_barrier', 'ditch', 'fence', 'guard_rail', 'handrail', 'hedge',
+            'retaining_wall', 'wall', 'chain', 'jersey_barrier', 'log', 'rope', 'tank_trap', 'tyres', 'delineators'] ||
+            natural == 'hedge'
+          attributes:
+            kind: >-
+              barrier in ['hedge', 'log'] || natural == 'hedge' ? 'natural'
+              : barrier in ['block', 'cable_barrier', 'chain', 'ditch', 'jersey_barrier', 'rope'] ? 'soft'
+              : 'wall'
+          merge_lines: { min_length: 0.05, tolerance: 0.05, buffer: 0.2 }
+
+        barrier_points:
+          <<: *defaults
+          geometry: point
+          minzoom: 15
+          where: >-
+            barrier in ['block', 'bollard', 'cycle_barrier', 'debris', 'full-height_turnstile', 'turnstile', 'gate',
+            'lift_gate', 'sliding_beam', 'sliding_gate', 'swing_gate', 'wicket_gate', 'bar', 'barrier_board', 'chain',
+            'jersey_barrier', 'log', 'rope', 'tyres', 'tank_trap']
+          attributes:
+            kind: >-
+              barrier in ['full-height_turnstile', 'turnstile'] ? 'turnstile'
+              : barrier == 'bollard' ? 'circle'
+              : barrier in ['lift_gate', 'sliding_beam', 'sliding_gate', 'swing_gate'] ? 'vehicle_gate'
+              : barrier in ['gate', 'cycle_barrier', 'wicket_gate'] ? 'gate'
+              : barrier in ['bar', 'barrier_board', 'chain', 'jersey_barrier', 'log', 'rope', 'tyres', 'tank_trap']
+              ? 'blocking'
+              : 'unknown'

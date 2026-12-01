@@ -60,11 +60,11 @@ repos:
   - repo: local
     hooks:
       - id: martin-version-in-sync
-        name: martin version in sync between Dockerfile and render-e2e.sh
+        name: martin version in sync between Dockerfile, render-e2e.sh, and compose.builder.yml
         entry: map/martin/check-martin-version.sh
         language: script
         pass_filenames: false
-        files: "^map/martin/(Dockerfile|test/render-e2e\\.sh)$"
+        files: "^(map/martin/(Dockerfile|test/render-e2e\\.sh|check-martin-version\\.sh)|compose\\.builder\\.yml)$"
   # only server
   - repo: local
     hooks:

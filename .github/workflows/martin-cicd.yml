@@ -6,30 +6,9 @@ on:
 permissions: {}
 
 jobs:
-  validate-planetiler-custommap:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Setup | Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: 
-          persist-credentials: false
-          sparse-checkout: |
-            map
-      - name: Setup | Install Java
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: 'temurin'
-          java-version: '25'
-      - name: Setup | Install dependencies
-        run: wget https://github.com/onthegomap/planetiler/releases/latest/download/planetiler.jar
-        working-directory: map/planetiler
-      - name: Validate custom map
-        run: java -Xmx1g -jar planetiler.jar verify shortbread_custom.yml
-        working-directory: map/planetiler
-
-  validate-planetiler-schema:
+  test-basemap:
+    # Renders the spec's OSM examples through map/martin/basemap/shortbread.yaml and fails on any changed feature.
+    # Reading the config also fails on unknown keys, tags, or invalid expressions. See map/martin/basemap/test/README.md.
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -40,22 +19,24 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             map
-      - name: Setup | Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 26
-      - name: Setup | Install dependencies
-        run: npm ci
-        working-directory: map/planetiler
-      - name: Setup | Download planetiler schemas
-        # planetiler.schema.json $refs planetilerspec.schema.json, so both are needed to compile.
+      - name: Setup | Install martin
+        # The release the Dockerfile builds with, so the spec tests the renderer production uses.
         run: |
-          base=https://raw.githubusercontent.com/onthegomap/planetiler/main/planetiler-custommap
-          wget -q "$base/planetiler.schema.json" "$base/planetilerspec.schema.json"
-        working-directory: map/planetiler
-      - name: Validate config against schema
-        run: node --experimental-strip-types validate-schema.ts shortbread_custom.yml
-        working-directory: map/planetiler
+          version="$(sed -n 's/^ARG MARTIN_VERSION=\(.*\)$/\1/p' map/martin/Dockerfile)"
+          mkdir -p "$RUNNER_TEMP/martin"
+          wget -q -O- "https://github.com/maplibre/martin/releases/download/martin-v${version}/martin-x86_64-unknown-linux-musl.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP/martin" martin
+          echo "$RUNNER_TEMP/martin" >> "$GITHUB_PATH"
+      - name: Setup | Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: Test basemap layers against the spec
+        env:
+          OSM_PBF: map/martin/basemap/test/examples.osm.pbf
+          OCEAN_ZIP: map/martin/basemap/test/ocean.zip
+        run: martin test run --config map/martin/basemap/shortbread.yaml map/martin/basemap/test/shortbread.spec.yaml
+      - name: Test basemap layers against every example
+        # The spec keeps one example per path; this checks all of them against their expected features.
+        run: uv run --no-project --with osmium --with pyyaml --with pyshp python -I map/martin/basemap/test/spec_examples.py check
 
   validate-style:
     runs-on: ubuntu-latest
@@ -80,7 +61,7 @@ jobs:
         working-directory: map/martin
 
   render-e2e:
-    # Ingest a small real geofabrik clip via osm2pgsql + planetiler, then assert martin serves an
+    # Ingest a small real geofabrik clip via osm2pgsql + martin bulk mode, then assert martin serves an
     # indoor tile and the static basemap render. See map/martin/test/render-e2e.sh.
     runs-on: ubuntu-latest
     permissions:
@@ -113,11 +94,6 @@ jobs:
           sparse-checkout: |
             map
             server/migrations
-      - name: Setup | Install Java
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: 'temurin'
-          java-version: '25'
       - name: Setup | Install tools
         run: sudo apt-get update && sudo apt-get install --no-install-recommends --yes postgresql-client osmium-tool
       # Cache the clip so runs don't re-download the geofabrik extract. Bump the key to refresh
@@ -130,11 +106,11 @@ jobs:
           key: garching-clip-v1
       # The water-polygon shapefile is large and rarely changes; cache it so only the first run
       # downloads. Bump the key to refresh.
-      - name: Setup | Cache planetiler sources
+      - name: Setup | Cache basemap sources
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: data/sources
-          key: planetiler-sources-v1
+          key: basemap-sources-v1
       - name: Setup | Build fixture clip
         if: steps.fixture-cache.outputs.cache-hit != 'true'
         run: |
