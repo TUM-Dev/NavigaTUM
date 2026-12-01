@@ -101,8 +101,7 @@ itertools.workspace=true
 insta = { workspace=true, features = ["json", "redactions", "yaml"] }
 pretty_assertions.workspace=true
 rstest.workspace=true
-testcontainers = { workspace=true, features = ["watchdog"] }
-testcontainers-modules = { workspace=true, features = ["meilisearch", "postgres"] }
+testcontainers = { workspace=true, features = ["http_wait_plain", "watchdog"] }
 tracing-test.workspace=true
 
 [lints]

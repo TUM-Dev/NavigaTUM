@@ -6,28 +6,37 @@
 )]
 
 use meilisearch_sdk::client::Client;
-use testcontainers::{ContainerAsync, ImageExt as _};
-use testcontainers_modules::{meilisearch, testcontainers::runners::AsyncRunner as _};
+use testcontainers::core::wait::HttpWaitStrategy;
+use testcontainers::core::{ContainerPort, WaitFor};
+use testcontainers::runners::AsyncRunner as _;
+use testcontainers::{ContainerAsync, GenericImage, ImageExt as _};
 use tracing::{error, info};
 
+const POSTGRES_PORT: ContainerPort = ContainerPort::Tcp(5432);
+const MEILISEARCH_PORT: ContainerPort = ContainerPort::Tcp(7700);
+
 pub struct PostgresTestContainer {
-    _container: ContainerAsync<testcontainers_modules::postgres::Postgres>,
+    _container: ContainerAsync<GenericImage>,
     pub pool: sqlx::Pool<sqlx::Postgres>,
 }
 
 impl PostgresTestContainer {
     /// Create a postgres instance for testing against
     pub async fn new() -> Self {
-        let container = testcontainers_modules::postgres::Postgres::default()
-            .with_tag("18-3.6")
-            .with_name("postgis/postgis")
+        let ready = "database system is ready to accept connections";
+        let container = GenericImage::new("postgis/postgis", "18-3.6")
+            .with_exposed_port(POSTGRES_PORT)
+            .with_wait_for(WaitFor::message_on_stdout(ready))
+            .with_wait_for(WaitFor::message_on_stderr(ready))
+            .with_env_var("POSTGRES_PASSWORD", "postgres")
+            .with_cmd(["-c", "fsync=off"])
             .start()
             .await
             .unwrap();
         let connection_string = format!(
             "postgres://postgres:postgres@{host}:{port}/postgres",
             host = container.get_host().await.unwrap(),
-            port = container.get_host_port_ipv4(5432).await.unwrap(),
+            port = container.get_host_port_ipv4(POSTGRES_PORT).await.unwrap(),
         );
         let pool = sqlx::postgres::PgPoolOptions::new()
             .connect(&connection_string)
@@ -63,22 +72,31 @@ impl PostgresTestContainer {
 const MEILISEARCH_TAG: &str = "v1.58.0";
 
 pub struct MeiliSearchTestContainer {
-    _container: ContainerAsync<meilisearch::Meilisearch>,
+    _container: ContainerAsync<GenericImage>,
     pub client: Client,
 }
 
 impl MeiliSearchTestContainer {
     /// Create a meilisearch instance for testing against
     pub async fn new() -> Self {
-        let container = meilisearch::Meilisearch::default()
-            .with_tag(MEILISEARCH_TAG)
+        let container = GenericImage::new("getmeili/meilisearch", MEILISEARCH_TAG)
+            .with_exposed_port(MEILISEARCH_PORT)
+            .with_wait_for(WaitFor::http(
+                HttpWaitStrategy::new("/health")
+                    .with_port(MEILISEARCH_PORT)
+                    .with_expected_status_code(200_u16),
+            ))
+            .with_env_var("MEILI_NO_ANALYTICS", "true")
             .start()
             .await
             .unwrap();
         let meili_url = format!(
             "http://{host}:{port}",
             host = container.get_host().await.unwrap(),
-            port = container.get_host_port_ipv4(7700).await.unwrap(),
+            port = container
+                .get_host_port_ipv4(MEILISEARCH_PORT)
+                .await
+                .unwrap(),
         );
 
         let client = Client::new(meili_url.clone(), None::<String>).unwrap();
