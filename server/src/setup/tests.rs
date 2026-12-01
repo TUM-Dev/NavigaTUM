@@ -15,6 +15,10 @@ use tracing::{error, info};
 const POSTGRES_PORT: ContainerPort = ContainerPort::Tcp(5432);
 const MEILISEARCH_PORT: ContainerPort = ContainerPort::Tcp(7700);
 
+/// The image production runs (see `compose.yml`), so the tests run against the same database and extension versions.
+// renovate: datasource=docker depName=postgis/postgis
+const POSTGIS_TAG: &str = "18-3.6";
+
 pub struct PostgresTestContainer {
     _container: ContainerAsync<GenericImage>,
     pub pool: sqlx::Pool<sqlx::Postgres>,
@@ -24,7 +28,7 @@ impl PostgresTestContainer {
     /// Create a postgres instance for testing against
     pub async fn new() -> Self {
         let ready = "database system is ready to accept connections";
-        let container = GenericImage::new("postgis/postgis", "18-3.6")
+        let container = GenericImage::new("postgis/postgis", POSTGIS_TAG)
             .with_exposed_port(POSTGRES_PORT)
             .with_wait_for(WaitFor::message_on_stdout(ready))
             .with_wait_for(WaitFor::message_on_stderr(ready))
