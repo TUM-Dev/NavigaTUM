@@ -65,5 +65,6 @@ COPY --from=indoor-renderer /out/ /indoor/
 # -- styles --
 COPY ./martin/styles /map/styles/
 COPY ./martin/config.yaml /map/config.yaml
+COPY ./martin/landcover/*.pmtiles /map/landcover/
 
 CMD ["--config", "/map/config.yaml"]

@@ -42,6 +42,16 @@
       "type": "vector",
       "url": "https://nav.tum.de/martin/shortbread"
     },
+    "landcover_global": {
+      "type": "vector",
+      "url": "https://nav.tum.de/martin/landcover_global",
+      "attribution": "<a href=\"https://esa-worldcover.org/\" target=\"_blank\">&copy; ESA WorldCover project 2021</a> / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (<a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\">CC BY 4.0</a>)"
+    },
+    "landcover_region": {
+      "type": "vector",
+      "url": "https://nav.tum.de/martin/landcover_region",
+      "attribution": "<a href=\"https://esa-worldcover.org/\" target=\"_blank\">&copy; ESA WorldCover project 2021</a> / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (<a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\">CC BY 4.0</a>)"
+    },
     "natural_earth_shaded_relief": {
       "maxzoom": 6,
       "tileSize": 256,
@@ -69,6 +79,96 @@
             [3, "rgb(239,239,239)"]
           ]
         }
+      }
+    },
+    {
+      "id": "bg_landcover_global",
+      "type": "fill",
+      "source": "landcover_global",
+      "source-layer": "landcover",
+      "maxzoom": 12,
+      "paint": {
+        "fill-color": [
+          "match",
+          ["get", "kind"],
+          "forest",
+          "rgb(196,225,170)",
+          "swamp",
+          "rgb(196,225,170)",
+          "scrub",
+          "rgb(205,218,170)",
+          "grassland",
+          "rgb(205,228,190)",
+          "farmland",
+          "rgb(228,230,200)",
+          "residential",
+          "rgb(236,230,222)",
+          "bare_rock",
+          "rgb(226,225,216)",
+          "heath",
+          "rgb(215,225,200)",
+          "marsh",
+          "rgb(205,222,205)",
+          "glacier",
+          "rgb(255,255,255)",
+          "water",
+          "rgb(190,221,243)",
+          "rgba(0,0,0,0)"
+        ],
+        "fill-opacity": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          11,
+          1,
+          12,
+          0
+        ]
+      }
+    },
+    {
+      "id": "bg_landcover_region",
+      "type": "fill",
+      "source": "landcover_region",
+      "source-layer": "landcover",
+      "minzoom": 6,
+      "paint": {
+        "fill-color": [
+          "match",
+          ["get", "kind"],
+          "forest",
+          "rgb(196,225,170)",
+          "swamp",
+          "rgb(196,225,170)",
+          "scrub",
+          "rgb(205,218,170)",
+          "grassland",
+          "rgb(205,228,190)",
+          "farmland",
+          "rgb(228,230,200)",
+          "residential",
+          "rgb(236,230,222)",
+          "bare_rock",
+          "rgb(226,225,216)",
+          "heath",
+          "rgb(215,225,200)",
+          "marsh",
+          "rgb(205,222,205)",
+          "glacier",
+          "rgb(255,255,255)",
+          "water",
+          "rgb(190,221,243)",
+          "rgba(0,0,0,0)"
+        ],
+        "fill-opacity": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          12,
+          1,
+          14,
+          0.25
+        ]
       }
     },
     {

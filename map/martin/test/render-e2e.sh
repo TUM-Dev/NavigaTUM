@@ -156,12 +156,17 @@ assert_serves() {
   echo "ERROR: $url never succeeded" >&2; return 1
 }
 
+# Slippy x and y of the tile holding a point: tile_xy <lon> <lat> <zoom>.
+tile_xy() {
+  awk -v lon="$1" -v lat="$2" -v z="$3" 'BEGIN {
+    n = 2 ^ z; pi = atan2(0, -1); rad = lat * pi / 180
+    printf "%d %d\n", int((lon + 180) / 360 * n), int((1 - log(sin(rad)/cos(rad) + 1/cos(rad)) / pi) / 2 * n)
+  }'
+}
+
 # Slippy z/x/y of the render camera, for the indoor-tile request.
 IFS=, read -r clon clat czoom <<<"$RENDER_CAMERA"
-read -r tx ty < <(awk -v lon="$clon" -v lat="$clat" -v z="$czoom" 'BEGIN {
-  n = 2 ^ z; pi = atan2(0, -1); rad = lat * pi / 180
-  printf "%d %d\n", int((lon + 180) / 360 * n), int((1 - log(sin(rad)/cos(rad) + 1/cos(rad)) / pi) / 2 * n)
-}')
+read -r tx ty < <(tile_xy "$clon" "$clat" "$czoom")
 log "assert indoor tile $czoom/$tx/$ty"
 assert_serves "${MARTIN_BASE}/indoor_level_0/${czoom}/${tx}/${ty}" /tmp/indoor-tile.pbf
 # Martin answers 204 for a tile outside the archive's coverage, which assert_serves accepts.
@@ -171,6 +176,24 @@ endlog
 log "assert static basemap render"
 assert_serves "${MARTIN_BASE}/style/navigatum-basemap/static/${RENDER_CAMERA}/${RENDER_SIZE}.png" /tmp/render.png
 [ -s /tmp/render.png ] || { echo "ERROR: render returned an empty image" >&2; exit 1; }
+endlog
+
+# The land cover PMTiles hold MVT; the webclient asks for MLT, which martin has to convert them to.
+read -r lx ly < <(tile_xy "$clon" "$clat" 10)
+log "assert land cover tile 10/$lx/$ly as MLT"
+type=$(curl -fsS -o /tmp/landcover-tile.mlt -w "%{content_type}" -H "Accept: application/vnd.maplibre-tile" \
+  "${MARTIN_BASE}/landcover_region/10/${lx}/${ly}")
+[ "$type" = application/vnd.maplibre-tile ] && [ -s /tmp/landcover-tile.mlt ] \
+  || { echo "ERROR: no MLT land cover tile at the render camera (content type: $type)" >&2; exit 1; }
+endlog
+
+# At zoom 9 the clip's OSM data is a speck, so the render is mostly land cover. MapLibre Native skips a tile it cannot
+# parse, such as MLT it lacks a decoder for, with only a warning, so its log is the check.
+log "assert land cover render"
+assert_serves "${MARTIN_BASE}/style/navigatum-basemap/static/${clon},${clat},9/${RENDER_SIZE}.png" /tmp/render-landcover.png
+if docker logs martin-e2e 2>&1 | grep -F "parse failed"; then
+  echo "ERROR: martin's renderer could not parse some tiles" >&2; exit 1
+fi
 endlog
 
 echo "render-e2e passed"
