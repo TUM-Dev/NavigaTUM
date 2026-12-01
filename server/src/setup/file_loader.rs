@@ -243,6 +243,7 @@ fn field_to_json(field: &Field) -> Option<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use tokio::time::Instant;
 
     #[tokio::test]
     async fn test_try_load_from_disk_nonexistent() {
@@ -250,14 +251,20 @@ mod tests {
         assert!(result.is_none());
     }
 
-    #[tokio::test]
+    /// The paused clock skips the backoff sleeps, which would otherwise take 31 seconds.
+    #[tokio::test(start_paused = true)]
     async fn test_load_file_or_download_invalid_url() {
-        let result = load_file_or_download(
-            "nonexistent_file_xyz123.json",
-            "http://invalid-domain-that-does-not-exist-12345.com",
-        )
-        .await;
+        let start = Instant::now();
+        // Nothing listens on the discard port, so every attempt fails without leaving the machine.
+        let result =
+            load_file_or_download("nonexistent_file_xyz123.json", "http://127.0.0.1:9").await;
         assert!(result.is_err());
+        // 1 + 2 + 4 + 8 + 16 seconds of backoff between the six attempts.
+        assert!(
+            start.elapsed() >= Duration::from_secs(31),
+            "{:?}",
+            start.elapsed()
+        );
     }
 
     #[test]

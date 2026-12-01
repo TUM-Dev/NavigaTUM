@@ -103,6 +103,7 @@ insta = { workspace=true, features = ["json", "redactions", "yaml"] }
 pretty_assertions.workspace=true
 rstest.workspace=true
 testcontainers = { workspace=true, features = ["http_wait_plain", "watchdog"] }
+tokio = { workspace=true, features = ["test-util"] }
 tracing-test.workspace=true
 
 [lints]
