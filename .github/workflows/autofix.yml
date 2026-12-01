@@ -19,6 +19,9 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+    env:
+      # Part of the shared cache's key, so it must match the server tests in server-cicd.yml.
+      CARGO_PROFILE_DEV_DEBUG: 0
     services:
       postgres:
         image: postgis/postgis:18-3.6
@@ -83,8 +86,9 @@ jobs:
         if: steps.filter.outputs.rust == 'true'
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: |
-            server
+          # Restore the server tests' cache from main (server-cicd.yml), which builds the same profile.
+          shared-key: server-tests
+          save-if: false
 
       - name: Fix | Pin GitHub Actions to SHAs
         if: steps.filter.outputs.actions == 'true'
