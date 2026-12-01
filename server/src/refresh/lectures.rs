@@ -411,11 +411,6 @@ impl LectureGroup {
 
 #[cfg(test)]
 mod test {
-    #![allow(
-        clippy::unwrap_used,
-        clippy::panic,
-        reason = "tests assert via panic/unwrap"
-    )]
     use super::*;
 
     /// A group whose identity key is derived from the (case-folded) titles and

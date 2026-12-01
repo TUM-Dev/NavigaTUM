@@ -633,10 +633,8 @@ async fn do_geoentry_search(
 #[cfg(test)]
 mod tests {
     #![allow(
-        clippy::unwrap_used,
-        clippy::panic,
         clippy::panic_in_result_fn,
-        reason = "tests assert via panic/unwrap"
+        reason = "tests return `Result` for `?` but still assert via `assert!`/`panic!`"
     )]
     use pretty_assertions::assert_eq;
 

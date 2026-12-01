@@ -63,11 +63,6 @@ pub(super) async fn override_room_coords(pool: &sqlx::PgPool) -> anyhow::Result<
 }
 
 #[cfg(test)]
-#[expect(
-    clippy::unwrap_used,
-    clippy::indexing_slicing,
-    reason = "test fixtures and JSON assertions, consistent with the other setup tests"
-)]
 mod tests {
     use crate::setup::tests::PostgresTestContainer;
     use rstest::rstest;

@@ -99,11 +99,8 @@ pub async fn qr_code_handler(
 #[cfg(test)]
 mod tests {
     #![allow(
-        clippy::unwrap_used,
-        clippy::panic,
         clippy::panic_in_result_fn,
-        clippy::indexing_slicing,
-        reason = "tests assert via panic/unwrap and slice known-shape PNG bytes"
+        reason = "tests return `Result` for `?` but still assert via `assert!`/`panic!`"
     )]
     use super::*;
 

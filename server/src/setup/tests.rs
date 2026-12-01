@@ -1,8 +1,6 @@
 #![allow(
-    clippy::unwrap_used,
-    clippy::panic,
     clippy::absolute_paths,
-    reason = "test fixtures (testcontainer setup) consumed only from #[cfg(test)] blocks; production-code lints are relaxed for the same reasons as in per-file `mod tests` blocks"
+    reason = "test fixtures (testcontainer setup) reference absolute paths, like the per-file `mod tests` blocks"
 )]
 
 use meilisearch_sdk::client::Client;

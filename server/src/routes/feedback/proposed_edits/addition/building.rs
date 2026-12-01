@@ -187,10 +187,8 @@ impl AppliableAddition for NewBuilding {
 #[cfg(test)]
 mod tests {
     #![allow(
-        clippy::unwrap_used,
-        clippy::panic,
         clippy::panic_in_result_fn,
-        reason = "tests assert via panic/unwrap"
+        reason = "tests return `Result` for `?` but still assert via `assert!`/`panic!`"
     )]
     use std::collections::{HashMap, HashSet};
     use std::fs;
