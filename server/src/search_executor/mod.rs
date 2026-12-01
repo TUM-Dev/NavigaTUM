@@ -630,12 +630,23 @@ mod test {
         }
     }
 
+    /// Loading the production dataset into Meilisearch takes about 10 seconds, so the formatting
+    /// checks share one index instead of loading it once each.
+    ///
+    /// Each check keeps its own function, and with it the name of its snapshots.
     #[tokio::test]
     #[tracing_test::traced_test]
-    async fn test_cropping_full_shows_full_building_names() {
+    async fn test_formatting_on_the_production_dataset() {
         let ms = MeiliSearchTestContainer::new().await;
         ms.load_data_retrying().await;
+        test_cropping_full_shows_full_building_names(&ms).await;
+        test_both_flags_work_together(&ms).await;
+        test_custom_highlighting_with_formatting(&ms).await;
+        test_building_formats(&ms).await;
+        test_cropping_behavior_for_1010(&ms).await;
+    }
 
+    async fn test_cropping_full_shows_full_building_names(ms: &MeiliSearchTestContainer) {
         // Verify `CroppingMode` changes output; fail fast on missing Rooms/entries and snapshot both variants.
         let query = "N-1406";
 
@@ -737,12 +748,7 @@ mod test {
         });
     }
 
-    #[tokio::test]
-    #[tracing_test::traced_test]
-    async fn test_both_flags_work_together() {
-        let ms = MeiliSearchTestContainer::new().await;
-        ms.load_data_retrying().await;
-
+    async fn test_both_flags_work_together(ms: &MeiliSearchTestContainer) {
         // Validate `ParsedIdMode::Roomfinder`: `parsed_id` should look like an arch id (contains '@'); snapshot output.
         let config = FormattingConfig {
             highlighting: Highlighting::default(),
@@ -792,12 +798,7 @@ mod test {
         });
     }
 
-    #[tokio::test]
-    #[tracing_test::traced_test]
-    async fn test_custom_highlighting_with_formatting() {
-        let ms = MeiliSearchTestContainer::new().await;
-        ms.load_data_retrying().await;
-
+    async fn test_custom_highlighting_with_formatting(ms: &MeiliSearchTestContainer) {
         // Validate custom highlighting end-to-end; "MW1801" is a canonical query that tends to trigger highlighting.
         let query = "MW1801";
 
@@ -855,12 +856,7 @@ mod test {
         });
     }
 
-    #[tokio::test]
-    #[tracing_test::traced_test]
-    async fn test_building_formats() {
-        let ms = MeiliSearchTestContainer::new().await;
-        ms.load_data_retrying().await;
-
+    async fn test_building_formats(ms: &MeiliSearchTestContainer) {
         let config_prefixed = FormattingConfig {
             highlighting: Highlighting::default(),
             cropping: CroppingMode::Crop,
@@ -972,12 +968,7 @@ mod test {
         }
     }
 
-    #[tokio::test]
-    #[tracing_test::traced_test]
-    async fn test_cropping_behavior_for_1010() {
-        let ms = MeiliSearchTestContainer::new().await;
-        ms.load_data_retrying().await;
-
+    async fn test_cropping_behavior_for_1010(ms: &MeiliSearchTestContainer) {
         // Verify `CroppingMode` changes output; compare `parsed_id` lengths by sorted `id` (Full must not be shorter).
         let query = "1010 znn";
 
