@@ -84,6 +84,7 @@ ENV     GIT_COMMIT_SHA=${GIT_COMMIT_SHA}
 
 # second run of the image build (including our code)
 COPY    server/.sqlx server/.sqlx
+COPY    server/sqlx.toml server/sqlx.toml
 
 COPY    motis-openapi-progenitor/src motis-openapi-progenitor/src
 COPY    motis-openapi-progenitor/README.md motis-openapi-progenitor/README.md
