@@ -44,8 +44,32 @@ jobs:
           ignore: RUSTSEC-2023-0071,RUSTSEC-2024-0436
           # RUSTSEC-2023-0071 = Marvin Attack: potential key recovery through timing sidechannels => rsa is only pulled by sqlx-mysql, which is an optional sqlx-macros-core dep that is not actually compiled (we only enable the `postgres` feature on sqlx)
           # RUSTSEC-2024-0436 = paste is unmaintained => transitive through imageproc/nalgebra/simba and rav1e, awaiting upstream updates
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      rust: ${{ steps.filter.outputs.rust }}
+    # Only pull requests skip anything, and scheduled runs have no base to compare against.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+        with: { persist-credentials: false }
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        if: github.event_name == 'pull_request'
+        id: filter
+        with:
+          filters: |
+            rust:
+              - 'server/**'
+              - 'motis-openapi-progenitor/**'
+              - 'Cargo.toml'
+              - 'Cargo.lock'
+              - '.github/workflows/security.yaml'
   codeql:
     name: CodeQL (${{ matrix.language }})
+    needs: changes
     runs-on: ubuntu-latest
     permissions:
       # required for all workflows
@@ -65,16 +89,24 @@ jobs:
         - language: actions
         - language: javascript-typescript
         - language: rust
+    # The Rust analysis takes about ten minutes, so pull requests that leave the server alone skip it.
+    # This is decided per step, because a job-level condition cannot see the matrix and the `done`
+    # job counts a skipped job as a failure.
+    env:
+      SKIP: ${{ matrix.language == 'rust' && github.event_name == 'pull_request' && needs.changes.outputs.rust != 'true' }}
     steps:
     - name: Checkout repository
+      if: env.SKIP != 'true'
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with: { persist-credentials: false }
     - name: Initialize CodeQL
+      if: env.SKIP != 'true'
       uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
       with:
         languages: ${{ matrix.language }}
         build-mode: none
     - name: Perform CodeQL Analysis
+      if: env.SKIP != 'true'
       uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
       with:
         category: "/language:${{matrix.language}}"
