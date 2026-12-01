@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO aliases (alias, key, type, visible_id)\n        SELECT new.alias, new.key, new.type, new.visible_id\n        FROM UNNEST($1::text[], $2::text[], $3::text[], $4::text[]) AS new(alias, key, type, visible_id)\n        WHERE EXISTS (SELECT 1 FROM de WHERE de.key = new.key)\n        ON CONFLICT (alias,key) DO UPDATE SET\n         key = EXCLUDED.key,\n         type = EXCLUDED.type,\n         visible_id = EXCLUDED.visible_id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "63fb3729c8ab8d19dbac65d212f0a6bb007e885bf81664cb30f37376e4fbb55b"
+}

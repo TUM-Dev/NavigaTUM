@@ -98,35 +98,54 @@ impl DelocalisedValues {
             a => a,
         }
     }
-    async fn store(self, tx: &mut Transaction<'_, Postgres>) -> Result<(), sqlx::Error> {
-        sqlx::query!(
-            r#"
-            INSERT INTO de(key,data,hash)
-            VALUES ($1,$2,$3)
-            ON CONFLICT (key) DO UPDATE
-            SET data = EXCLUDED.data,
-                hash = EXCLUDED.hash"#,
-            self.key,
-            self.de,
-            self.hash,
-        )
-        .execute(&mut **tx)
-        .await?;
+}
 
-        sqlx::query!(
-            r#"
-            INSERT INTO en(key,data)
-            VALUES ($1,$2)
-            ON CONFLICT (key) DO UPDATE
-            SET data = EXCLUDED.data"#,
-            self.key,
-            self.en,
-        )
-        .execute(&mut **tx)
-        .await?;
-
-        Ok(())
+/// Stores one batch with a statement per table instead of two round trips per entry.
+///
+/// The keys must be unique, as `ON CONFLICT DO UPDATE` cannot affect a row twice in one statement.
+async fn store_batch(
+    batch: Vec<DelocalisedValues>,
+    tx: &mut Transaction<'_, Postgres>,
+) -> Result<(), sqlx::Error> {
+    let mut keys = Vec::with_capacity(batch.len());
+    let mut hashes = Vec::with_capacity(batch.len());
+    let mut des = Vec::with_capacity(batch.len());
+    let mut ens = Vec::with_capacity(batch.len());
+    for entry in batch {
+        keys.push(entry.key);
+        hashes.push(entry.hash);
+        des.push(entry.de);
+        ens.push(entry.en);
     }
+
+    sqlx::query!(
+        r#"
+        INSERT INTO de(key,data,hash)
+        SELECT * FROM UNNEST($1::text[], $2::jsonb[], $3::int8[])
+        ON CONFLICT (key) DO UPDATE
+        SET data = EXCLUDED.data,
+            hash = EXCLUDED.hash"#,
+        &keys,
+        &des,
+        &hashes,
+    )
+    .execute(&mut **tx)
+    .await?;
+
+    // `en` references `de`, so it goes second.
+    sqlx::query!(
+        r#"
+        INSERT INTO en(key,data)
+        SELECT * FROM UNNEST($1::text[], $2::jsonb[])
+        ON CONFLICT (key) DO UPDATE
+        SET data = EXCLUDED.data"#,
+        &keys,
+        &ens,
+    )
+    .execute(&mut **tx)
+    .await?;
+
+    Ok(())
 }
 #[tracing::instrument]
 pub async fn download_updates(
@@ -149,10 +168,14 @@ pub(super) async fn load_all_to_db(
     tasks: LimitedVec<DelocalisedValues>,
     tx: &mut Transaction<'_, Postgres>,
 ) -> anyhow::Result<()> {
-    for task in tasks {
-        task.store(tx).await?;
+    let mut tasks = super::last_per_key(tasks.0, |task| task.key.clone()).into_iter();
+    loop {
+        let batch: Vec<_> = tasks.by_ref().take(super::BATCH_SIZE).collect();
+        if batch.is_empty() {
+            return Ok(());
+        }
+        store_batch(batch, tx).await?;
     }
-    Ok(())
 }
 #[tracing::instrument]
 pub async fn download_status() -> anyhow::Result<(LimitedVec<String>, LimitedVec<i64>)> {

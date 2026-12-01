@@ -7,7 +7,7 @@ use parquet::file::reader::{FileReader as _, SerializedFileReader};
 use parquet::record::Field;
 use sqlx::postgres::PgQueryResult;
 use sqlx::{Postgres, Transaction};
-use tracing::error;
+use tracing::warn;
 
 #[derive(Debug, Clone)]
 #[expect(
@@ -23,23 +23,42 @@ pub(super) struct Alias {
     visible_id: String,
 }
 
-impl Alias {
-    async fn store(self, tx: &mut Transaction<'_, Postgres>) -> Result<PgQueryResult, sqlx::Error> {
-        sqlx::query!(
-            r#"INSERT INTO aliases (alias, key, type, visible_id)
-            VALUES ($1, $2, $3, $4)
-            ON CONFLICT (alias,key) DO UPDATE SET
-             key = EXCLUDED.key,
-             type = EXCLUDED.type,
-             visible_id = EXCLUDED.visible_id"#,
-            self.alias,
-            self.key,
-            self.r#type,
-            self.visible_id,
-        )
-        .execute(&mut **tx)
-        .await
+/// Stores one batch of aliases, skipping those whose entry is not in `de`.
+///
+/// The `(alias, key)` pairs must be unique, as `ON CONFLICT DO UPDATE` cannot affect a row twice in
+/// one statement. Returns how many rows were inserted or updated.
+async fn store_batch(
+    batch: Vec<Alias>,
+    tx: &mut Transaction<'_, Postgres>,
+) -> Result<PgQueryResult, sqlx::Error> {
+    let mut aliases = Vec::with_capacity(batch.len());
+    let mut keys = Vec::with_capacity(batch.len());
+    let mut types = Vec::with_capacity(batch.len());
+    let mut visible_ids = Vec::with_capacity(batch.len());
+    for alias in batch {
+        aliases.push(alias.alias);
+        keys.push(alias.key);
+        types.push(alias.r#type);
+        visible_ids.push(alias.visible_id);
     }
+    // A missing entry would violate the foreign key and fail the whole batch, so such aliases are
+    // filtered out here instead.
+    sqlx::query!(
+        r#"INSERT INTO aliases (alias, key, type, visible_id)
+        SELECT new.alias, new.key, new.type, new.visible_id
+        FROM UNNEST($1::text[], $2::text[], $3::text[], $4::text[]) AS new(alias, key, type, visible_id)
+        WHERE EXISTS (SELECT 1 FROM de WHERE de.key = new.key)
+        ON CONFLICT (alias,key) DO UPDATE SET
+         key = EXCLUDED.key,
+         type = EXCLUDED.type,
+         visible_id = EXCLUDED.visible_id"#,
+        &aliases,
+        &keys,
+        &types,
+        &visible_ids,
+    )
+    .execute(&mut **tx)
+    .await
 }
 #[tracing::instrument]
 pub async fn download_updates() -> anyhow::Result<LimitedVec<Alias>> {
@@ -97,27 +116,23 @@ pub async fn load_all_to_db(
     aliases: LimitedVec<Alias>,
     tx: &mut Transaction<'_, Postgres>,
 ) -> anyhow::Result<()> {
-    let mut total_errors_cnt = 0_usize;
-    for task in aliases {
-        if let Err(e) = task.clone().store(tx).await {
-            total_errors_cnt += 1;
-            if total_errors_cnt < 3 {
-                error!(
-                    key = task.key,
-                    type = task.r#type,
-                    visible_id = task.visible_id,
-                    error = ?e,
-                    "Could not store alias (sample {total_errors_cnt}/3)",
-                );
-            }
+    let unique = super::last_per_key(aliases.0, |alias| (alias.alias.clone(), alias.key.clone()));
+    let total = unique.len();
+    let mut stored = 0;
+    let mut aliases = unique.into_iter();
+    loop {
+        let batch: Vec<_> = aliases.by_ref().take(super::BATCH_SIZE).collect();
+        if batch.is_empty() {
+            break;
         }
+        stored += store_batch(batch, tx).await?.rows_affected();
     }
-    if total_errors_cnt > 3 {
-        error!(
-            total_errors_cnt,
-            "there were unreported erros in storing aliases"
+    let skipped = u64::try_from(total)?.saturating_sub(stored);
+    if skipped > 0 {
+        warn!(
+            skipped,
+            total, "skipped aliases of entries that are not in the database"
         );
     }
-
     Ok(())
 }
