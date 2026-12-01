@@ -114,9 +114,11 @@ sed -i "s#https://nav.tum.de/martin#${MARTIN_BASE}#g" "$RUNDIR/styles/navigatum-
 endlog
 
 log "run martin"
+# RUST_LOG as in compose.yml; martin's default filter hides MapLibre Native's warnings, which the render checks read.
 docker run -d --name martin-e2e \
   --network host \
   -e DATABASE_URL="$DATABASE_URL" \
+  -e RUST_LOG=info \
   -v "$RUNDIR":/map:ro \
   -v "$MBTILES_OUT":/data/output.mbtiles:ro \
   -v "$INDOOR_OUT":/indoor:ro \
