@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # End-to-end render gate for the martin tile stack, run on a small real geofabrik clip:
-# migrations -> osm2pgsql ingest -> bulk indoor tilesets -> planetiler generate -> boot martin -> request an indoor tile
+# migrations -> osm2pgsql ingest -> bulk indoor tilesets -> bulk basemap -> boot martin -> request an indoor tile
 # and render the static basemap. Both martin requests are how the indoor SRID bug surfaced in
 # production (HTTP 500 on the tile, then on the render the location-preview endpoint depends on).
 #
@@ -73,7 +73,8 @@ endlog
 # Same per-level bulk render the image's indoor-builder stage runs (map/martin/Dockerfile).
 log "bulk-render indoor tilesets"
 INDOOR_OUT="${INDOOR_OUT:-/tmp/navigatum-e2e-indoor}"
-MARTIN_VERSION="${MARTIN_VERSION:-2.0.0-beta.6}" # keep in sync with map/martin/Dockerfile
+# renovate: datasource=github-releases depName=maplibre/martin extractVersion=^martin-v(?<version>.+)$
+MARTIN_VERSION="${MARTIN_VERSION:-2.0.0-beta.8}" # keep in sync with map/martin/Dockerfile
 rm -rf "$INDOOR_OUT" /tmp/martin-bin && mkdir -p "$INDOOR_OUT" /tmp/martin-bin
 wget -q -O /tmp/martin.tar.gz \
   "https://github.com/maplibre/martin/releases/download/martin-v${MARTIN_VERSION}/martin-x86_64-unknown-linux-musl.tar.gz"
@@ -83,30 +84,18 @@ PATH="/tmp/martin-bin:$PATH" DATABASE_URL="$DATABASE_URL" OUT_DIR="$INDOOR_OUT" 
 test -s "$INDOOR_OUT/indoor_level_0.mbtiles" || { echo "ERROR: no indoor tileset" >&2; exit 1; }
 endlog
 
-# The schema's only non-OSM source is the osmdata.openstreetmap.de ocean shapefile, whose slow
-# size check trips planetiler's download timeout. Pre-fetch it with a patient wget into
-# planetiler's default sources dir, then run without --download so it reads the local file.
-log "fetch planetiler sources"
-PLANETILER_SOURCES="${PLANETILER_SOURCES:-data/sources}"
-mkdir -p "$PLANETILER_SOURCES"
-ocean_zip="$PLANETILER_SOURCES/osmdata.openstreetmap.de_download_water_polygons_split_3857.zip"
-if [ ! -s "$ocean_zip" ]; then
-  wget --tries=5 --timeout=180 --waitretry=15 -c -q \
-    https://osmdata.openstreetmap.de/download/water-polygons-split-3857.zip -O "$ocean_zip"
-fi
-wget -q https://github.com/onthegomap/planetiler/releases/latest/download/planetiler.jar -O /tmp/planetiler.jar
-endlog
-
-log "planetiler generate"
-java -Xmx1g -jar /tmp/planetiler.jar generate-custom \
-  --schema=map/planetiler/shortbread_custom.yml \
-  --osm-path="$FIXTURE_PBF" \
-  --output="$MBTILES_OUT" --force
-test -s "$MBTILES_OUT" || { echo "ERROR: planetiler produced no mbtiles" >&2; exit 1; }
+# Same bulk render as compose.builder.yml, on the clip. build.sh keeps the slow-to-fetch ocean shapefile in
+# BASEMAP_SOURCES, which the workflow caches.
+log "bulk-render basemap"
+PATH="/tmp/martin-bin:$PATH" OSM_PBF="$FIXTURE_PBF" BBOX="$BBOX" \
+  SOURCES_DIR="${BASEMAP_SOURCES:-data/sources}" TEMP_DIR="$(mktemp -d)" \
+  bash map/martin/basemap/build.sh "$MBTILES_OUT"
+tiles="$(sqlite3 "$MBTILES_OUT" 'SELECT count(*) FROM tiles')"
+[ "$tiles" -gt 0 ] || { echo "ERROR: no basemap tiles written" >&2; exit 1; }
 endlog
 
 # Prod mounts host map/martin over /map (compose.yml), so the gitignored fonts and maki sprites
-# come from the host, not the image. Reproduce that /map and mount it into the :latest base (the
+# come from the host, not the image. Reproduce that /map and mount it into the -full base (the
 # rendering-enabled base the prod image is built from), which makes rebuilding the image unnecessary.
 log "assemble martin runtime /map"
 RUNDIR=/tmp/martin-run
@@ -131,7 +120,7 @@ docker run -d --name martin-e2e \
   -v "$RUNDIR":/map:ro \
   -v "$MBTILES_OUT":/data/output.mbtiles:ro \
   -v "$INDOOR_OUT":/indoor:ro \
-  ghcr.io/maplibre/martin:latest --config /map/config.yaml
+  "ghcr.io/maplibre/martin:${MARTIN_VERSION}-full" --config /map/config.yaml
 endlog
 
 cleanup() {

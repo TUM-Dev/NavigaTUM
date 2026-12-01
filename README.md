@@ -106,7 +106,7 @@ The API will be available at [`http://localhost:3003`](http://localhost:3003) an
 > As such, the following services are not deployed as their initialisation work is heavy and likely not relevant:
 > - [valhalla](https://github.com/valhalla/valhalla) (a routing service),
 > - [nominatim](https://nominatim.org/) (for address geocoding)
-> - [planetiler](https://github.com/onthegomap/planetiler) (for generating basemap tiles database of our tileserver)
+> - the basemap build ([`martin cp --mode bulk`](https://maplibre.org/martin/martin-generate/), for generating the tileset our tileserver serves)
 > - [martin](https://github.com/maplibre/martin) (as it would not have any data to pull on)
 
 Further details on our backend can be found in the [server documentation](server/README.md).

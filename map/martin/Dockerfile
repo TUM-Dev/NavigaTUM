@@ -1,11 +1,16 @@
 # The build context is `map/` (not `map/martin/`): the indoor builder needs `osm2pgsql/style.lua`.
 
+# One version for the indoor builder's `martin cp` and the server image, so tiles and server never drift apart.
+# Keep in sync with render-e2e.sh and compose.builder.yml (enforced by the martin-version-in-sync pre-commit hook;
+# Renovate bumps all three together).
+# renovate: datasource=github-releases depName=maplibre/martin extractVersion=^martin-v(?<version>.+)$
+ARG MARTIN_VERSION=2.0.0-beta.8
+
 # -- indoor tiles --
 # Throwaway builder: runs a PostGIS server, ingests the OSM extract with osm2pgsql, and bulk-renders
 # one `indoor_level_<L>.mbtiles` per floor. Only the mbtiles reach the final image.
 FROM postgis/postgis:18-3.6 AS indoor-builder
-# Bulk mode of `martin cp` ships in the release binaries since 2.0.0-beta.6. Keep in sync with render-e2e.sh (enforced by the martin-version-in-sync pre-commit hook).
-ARG MARTIN_VERSION=2.0.0-beta.6
+ARG MARTIN_VERSION
 RUN apt-get update && \
     apt-get install --no-install-recommends --yes ca-certificates wget osm2pgsql sqlite3 && \
     rm -rf /var/lib/apt/lists/*
@@ -32,9 +37,10 @@ COPY martin/indoor/ /map/martin/indoor/
 RUN /map/martin/indoor/build.sh render /out
 
 # -- runtime --
-FROM ghcr.io/maplibre/martin:latest
+# Only the `-full` image renders styles. Like all of martin 2's x86_64 builds, it needs an x86-64-v3 (AVX2) CPU.
+FROM ghcr.io/maplibre/martin:${MARTIN_VERSION}-full
 
-# :latest is the Ubuntu rendering build and ships without unzip.
+# The -full image is Ubuntu-based and ships without unzip.
 RUN apt-get update && \
     apt-get install --no-install-recommends --yes unzip && \
     rm -rf /var/lib/apt/lists/*

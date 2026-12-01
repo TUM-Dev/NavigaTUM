@@ -23,6 +23,16 @@
       "matchStrings": [
         "//\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)(\\s+extractVersion=(?<extractVersion>\\S+))?\\s*\\n\\s*(pub(\\([^)]*\\))?\\s+)?const\\s+\\w+\\s*:\\s*&(\\s*'static)?\\s*str\\s*=\\s*\"(?<currentValue>[^\"]+)\"\\s*;"
       ]
+    },
+    {
+      "description": "Versions pinned by a `# renovate: datasource=... depName=... [extractVersion=...]` comment on the line above, such as the martin release binaries, which no built-in manager sees.",
+      "customType": "regex",
+      "managerFilePatterns": ["/(^|/)Dockerfile$/", "/\\.sh$/", "/(^|/)compose[^/]*\\.ya?ml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(?: extractVersion=(?<extractVersion>\\S+))?\\s*\\n[^\\n]*?(?<currentValue>\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.]+)?)"
+      ],
+      "extractVersionTemplate": "{{#if extractVersion}}{{{extractVersion}}}{{else}}^v?(?<version>.+)${{/if}}",
+      "versioningTemplate": "semver"
     }
   ],
   "lockFileMaintenance": {
@@ -162,6 +172,12 @@
         "/maplibre-gl/",
         "/maplibre-gl-indoor/"
       ]
+    },
+    {
+      "description": "martin is in beta and its bulk-mode config can change between releases, so each bump is reviewed against the basemap and indoor renders.",
+      "groupName": "martin",
+      "matchDepNames": ["maplibre/martin"],
+      "automerge": false
     },
     {
       "description": "A breaking change is reviewed on its own: never grouped with an unrelated one, and never automerged. Renovate's monorepo presets still keep packages that must move in lockstep (@nuxt/*, @fullcalendar/*, ...) in one PR, since those are a single logical upgrade.",

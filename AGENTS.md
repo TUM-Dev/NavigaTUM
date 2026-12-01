@@ -102,7 +102,7 @@ Main components:
 ### Setup
 - The project uses Docker Compose for local development.
 - Run `docker compose -f compose.local.yml up --build` for a local dev environment.
-- The local build skips heavy geodata initialization (valhalla, nominatim, planetiler, martin).
+- The local build skips heavy geodata initialization (valhalla, nominatim, the basemap build, martin).
 
 ### Formatting and linting
 - **Pre-commit hooks** are configured for automatic formatting.
