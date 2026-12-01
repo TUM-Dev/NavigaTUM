@@ -683,17 +683,17 @@ mod tests {
     ///
     /// The testcase can be executed via running the following command on main
     /// ```bash
-    /// INSTA_OUTPUT=none INSTA_UPDATE=always DATABASE_URL=postgres://postgres:CHANGE_ME@localhost:5432 cargo test --package navigatum-server test_get_handler_unchanged -- --nocapture --include-ignored
+    /// INSTA_OUTPUT=none INSTA_UPDATE=always DATABASE_URL=postgres://postgres:CHANGE_ME@localhost:5432 cargo nextest run --package navigatum-server --run-ignored all --no-capture test_get_handler_unchanged
     /// ```
     ///
     /// And then running this command on the change
     /// ```bash
-    /// DATABASE_URL=postgres://postgres:CHANGE_ME@localhost:5432 cargo insta test --review --package navigatum-server -- test_get_handler_unchanged --nocapture --include-ignored
+    /// DATABASE_URL=postgres://postgres:CHANGE_ME@localhost:5432 cargo insta test --review --include-ignored --package navigatum-server -- test_get_handler_unchanged
     /// ```
     ///
     /// This is a *bit* slow, due to using a [`tokio::task::LocalSet`].
     /// Using multiple cores for this might be possible, but optimising this testcase from 10m is currently not worth it
-    #[ignore = "slow (~10min via tokio LocalSet); run explicitly with `cargo test -- --ignored`"]
+    #[ignore = "slow (~10min via tokio LocalSet); run explicitly with `cargo nextest run --run-ignored only`"]
     #[actix_web::test]
     #[tracing_test::traced_test]
     async fn test_get_handler_unchanged() {
