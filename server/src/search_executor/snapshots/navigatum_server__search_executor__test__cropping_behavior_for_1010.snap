@@ -40,12 +40,6 @@ info: cropping=crop
       name: 2906.U1.010 (Trafostation)
       subtext: Karlstraße 45/47
       subtext_bold: "-1010@2906"
-    - id: 5413.EG.010
-      type: room
-      name: 5413.EG.010 (Hausanschluss)
-      subtext: "garching, Bayerisches NMR-Zentrum"
-      subtext_bold: 1010@5413
-      parsed_id: "\u00191010\u0017 Bayerisches NMR-Zentrum"
     - id: 5414.01.010
       type: room
       name: 5414.01.010 (Lager)
@@ -62,6 +56,12 @@ info: cropping=crop
       name: 0401.U1.010 (Archiv)
       subtext: "stammgelände, SW1"
       subtext_bold: "-1010@0401"
+    - id: 5413.EG.010
+      type: room
+      name: 5413.EG.010 (Hausanschluss)
+      subtext: "garching, Bayerisches NMR-Zentrum"
+      subtext_bold: 1010@5413
+      parsed_id: "\u00191010\u0017 Bayerisches NMR-Zentrum"
   n_visible: 10
   estimatedTotalHits: "[estimatedTotalHits]"
 - facet: sites
