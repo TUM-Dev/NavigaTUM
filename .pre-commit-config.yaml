@@ -74,6 +74,12 @@ repos:
         language: rust
         pass_filenames: false
         files: ".*\\.rs"
+      - id: meilisearch-test-version
+        name: meilisearch test container matches compose
+        entry: scripts/sync-meilisearch-test-version.sh
+        language: script
+        pass_filenames: false
+        files: "^(compose\\.yml|compose\\.local\\.yml|server/src/setup/tests\\.rs)$"
   # only webclient
   - repo: local
     hooks:
