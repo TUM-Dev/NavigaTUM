@@ -138,10 +138,6 @@ pub async fn load_all_to_db(
 }
 
 #[cfg(test)]
-#[expect(
-    clippy::unwrap_used,
-    reason = "test fixtures and assertions, consistent with the other setup tests"
-)]
 mod tests {
     use super::{Alias, load_all_to_db};
     use crate::limited::vec::LimitedVec;
