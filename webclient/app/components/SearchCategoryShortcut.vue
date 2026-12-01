@@ -37,9 +37,11 @@ de:
     wcs: Toiletten & Duschen auf der Karte erkunden
     events: Veranstaltungen auf der Karte erkunden
     card_validator: Validierungsautomaten auf der Karte erkunden
+    free_rooms: Freie Räume in der Nähe auf der Karte finden
 en:
   explore:
     wcs: Explore toilets & showers on the map
     events: Explore events on the map
     card_validator: Explore card validators on the map
+    free_rooms: Find free rooms nearby on the map
 </i18n>
