@@ -24,14 +24,20 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    env:
+      # Debug info nearly doubles the cached target directory, and test failures report their
+      # location without it. autofix.yml shares this cache, so its value must stay the same there.
+      CARGO_PROFILE_DEV_DEBUG: 0
     steps:
       - run: rustup update stable && rustup default stable
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: |
-            server
+          # autofix.yml builds the same test profile and restores this cache.
+          shared-key: server-tests
+          # Pull request caches would only evict main's, which every pull request restores from.
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Setup | Setup Git to run feedback unit-tests
         run: |
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
@@ -62,14 +68,16 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    env:
+      # Clippy only type-checks, but build scripts and proc macros are still compiled with debug info.
+      CARGO_PROFILE_DEV_DEBUG: 0
     steps:
       - run: rustup update stable && rustup default stable
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
-          workspaces: |
-            server
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: rustup component add clippy
       - run: cargo clippy --all-targets --all-features -- -D warnings
         env:
