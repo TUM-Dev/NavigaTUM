@@ -1,3 +1,5 @@
+use jiff::tz::TimeZone;
+use jiff::{Timestamp, civil};
 use serde::Serialize;
 use valhalla_client::route::{
     Leg, Maneuver, ManeuverType, Summary, TransitInfo, TransitStop, TransitStopType, TravelMode,
@@ -410,9 +412,11 @@ pub struct TransitStopResponse {
     #[schema(examples("14 St - Union Sq"))]
     name: String,
     /// Arrival date and time
-    arrival_date_time: chrono::NaiveDateTime,
+    #[schema(value_type = String, format = DateTime)]
+    arrival_date_time: civil::DateTime,
     /// Departure date and time
-    departure_date_time: chrono::NaiveDateTime,
+    #[schema(value_type = String, format = DateTime)]
+    departure_date_time: civil::DateTime,
     /// `true` if this stop is a marked as a parent stop
     is_parent_stop: bool,
     /// `true` if the times are based on an assumed schedule because the actual schedule is not known
@@ -429,14 +433,36 @@ impl From<TransitStop> for TransitStopResponse {
         Self {
             r#type: TransitStopTypeResponse::from(value.type_),
             name: value.name,
-            arrival_date_time: value.arrival_date_time,
-            departure_date_time: value.departure_date_time,
+            arrival_date_time: civil_from_unix(
+                value.arrival_date_time.and_utc().timestamp(),
+                value.arrival_date_time.and_utc().timestamp_subsec_nanos(),
+            ),
+            departure_date_time: civil_from_unix(
+                value.departure_date_time.and_utc().timestamp(),
+                value.departure_date_time.and_utc().timestamp_subsec_nanos(),
+            ),
             is_parent_stop: value.is_parent_stop,
             assumed_schedule: value.assumed_schedule,
             lat: value.lat,
             lon: value.lon,
         }
     }
+}
+
+/// `valhalla-client` exposes chrono's `NaiveDateTime`; going through its UTC-interpreted Unix
+/// time lets us convert without depending on the unmaintained chrono ourselves.
+///
+/// chrono spans ±262k years but jiff only ±9999, so out-of-range values saturate rather than
+/// fail a whole route over a nonsensical schedule entry.
+fn civil_from_unix(seconds: i64, subsec_nanos: u32) -> civil::DateTime {
+    // chrono encodes a leap second as nanos past 1s, which jiff rejects.
+    let nanos = i32::try_from(subsec_nanos.min(999_999_999)).unwrap_or(999_999_999);
+    let timestamp = Timestamp::new(seconds, nanos).unwrap_or(if seconds < 0 {
+        Timestamp::MIN
+    } else {
+        Timestamp::MAX
+    });
+    timestamp.to_zoned_datetime(TimeZone::UTC).datetime()
 }
 #[derive(Serialize, Debug, utoipa::ToSchema)]
 #[serde(rename_all = "snake_case")]

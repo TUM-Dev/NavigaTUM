@@ -4,7 +4,7 @@ use std::sync::Arc;
 use std::sync::{PoisonError, RwLock};
 use std::time::{Duration, Instant};
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use oauth2::basic::{BasicClient, BasicTokenResponse};
 use oauth2::url::Url;
 use oauth2::{AuthUrl, ClientId, ClientSecret, Scope, TokenResponse as _, TokenUrl};
@@ -70,8 +70,8 @@ impl APIRequestor {
 pub struct ConnectumEvent {
     pub id: i32,
     pub room_code: String,
-    pub start_at: DateTime<Utc>,
-    pub end_at: DateTime<Utc>,
+    pub start_at: Timestamp,
+    pub end_at: Timestamp,
     pub title_de: String,
     pub title_en: String,
     pub stp_type: Option<String>,

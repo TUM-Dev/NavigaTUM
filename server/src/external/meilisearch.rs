@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::fmt::{self, Debug, Formatter};
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use meilisearch_sdk::client::Client;
 use meilisearch_sdk::errors::Error;
 use meilisearch_sdk::indexes::Index;
@@ -157,10 +157,10 @@ pub struct GeoMSHit {
 pub struct UpcomingEvent {
     /// When the occurrence starts, as an RFC 3339 timestamp.
     #[schema(example = "2024-10-15T08:00:00Z")]
-    pub start_at: DateTime<Utc>,
+    pub start_at: Timestamp,
     /// When the occurrence ends, as an RFC 3339 timestamp.
     #[schema(example = "2024-10-15T10:00:00Z")]
-    pub end_at: DateTime<Utc>,
+    pub end_at: Timestamp,
     /// The room the occurrence takes place in; navigating to it uses `/room/<room_code>`.
     #[schema(example = "5606.EG.011")]
     pub room_code: String,
@@ -190,7 +190,7 @@ pub struct LectureMSHit {
     pub type_common_name: String,
     pub title_de: String,
     pub title_en: String,
-    pub next_occurrence_at: DateTime<Utc>,
+    pub next_occurrence_at: Timestamp,
     /// Upcoming occurrences in chronological order; the first element's
     /// `start_at` matches `next_occurrence_at`.
     pub upcoming: Vec<UpcomingEvent>,
@@ -222,8 +222,8 @@ pub struct EventMSHit {
     /// The `event_<hash>` identity shared by the CSV row and its key-named images.
     pub ms_id: String,
     pub name: String,
-    pub starts_at: DateTime<Utc>,
-    pub ends_at: DateTime<Utc>,
+    pub starts_at: Timestamp,
+    pub ends_at: Timestamp,
     pub description: String,
     pub organising_org_id: i32,
     /// The `/cdn/thumb/…` delivery path of the event image.

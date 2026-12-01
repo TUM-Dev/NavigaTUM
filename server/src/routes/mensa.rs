@@ -3,7 +3,10 @@ use std::time::Duration;
 
 use actix_web::http::header::{CacheControl, CacheDirective};
 use actix_web::{HttpResponse, get, web};
-use chrono::{Datelike as _, NaiveDate, Utc};
+use jiff::civil::Date;
+use jiff::fmt::rfc2822;
+use jiff::tz::TimeZone;
+use jiff::{Timestamp, ToSpan as _};
 use moka::future::Cache;
 use reqwest::StatusCode;
 use reqwest::header::LAST_MODIFIED;
@@ -194,7 +197,7 @@ enum WeekOutcome {
     /// Upstream returned a menu, with its `Last-Modified` date when present.
     Present {
         days: Vec<MensaMenuDayResponse>,
-        last_modified: Option<NaiveDate>,
+        last_modified: Option<Date>,
     },
 }
 
@@ -238,7 +241,7 @@ impl EatApiMenus {
     ///
     /// `today` is injected rather than read from the clock so the ISO-week arithmetic is testable.
     /// Returns an error only on a non-404 upstream failure; both-weeks-404 yields an empty menu.
-    async fn menu(&self, canteen: &str, today: NaiveDate) -> anyhow::Result<MensaMenuResponse> {
+    async fn menu(&self, canteen: &str, today: Date) -> anyhow::Result<MensaMenuResponse> {
         if let Some(cached) = self.cache.get(canteen).await {
             return Ok(cached);
         }
@@ -250,7 +253,7 @@ impl EatApiMenus {
         );
 
         let mut days = Vec::new();
-        let mut last_modified: Option<NaiveDate> = None;
+        let mut last_modified: Option<Date> = None;
         for outcome in [current?, upcoming?] {
             if let WeekOutcome::Present {
                 days: week_days,
@@ -264,10 +267,7 @@ impl EatApiMenus {
 
         let response = MensaMenuResponse {
             source_url: format!("{EAT_API_MENU_PAGE}/{canteen}"),
-            last_update: last_modified
-                .unwrap_or(today)
-                .format("%Y-%m-%d")
-                .to_string(),
+            last_update: last_modified.unwrap_or(today).to_string(),
             days,
         };
         self.cache
@@ -280,7 +280,7 @@ impl EatApiMenus {
     async fn fetch_week(
         &self,
         canteen: &str,
-        (year, week): (i32, u32),
+        (year, week): (i16, i8),
     ) -> anyhow::Result<WeekOutcome> {
         let url = format!(
             "{base}/{canteen}/{year}/{week:02}.json",
@@ -313,20 +313,18 @@ fn is_valid_canteen(slug: &str) -> bool {
 }
 
 /// The ISO `(year, week)` pairs for `today`'s week and the next, covering a weekend look-ahead.
-fn iso_weeks(today: NaiveDate) -> [(i32, u32); 2] {
-    [iso_pair(today), iso_pair(today + chrono::Duration::days(7))]
+fn iso_weeks(today: Date) -> [(i16, i8); 2] {
+    [iso_pair(today), iso_pair(today + 7.days())]
 }
 
-fn iso_pair(date: NaiveDate) -> (i32, u32) {
-    let iso = date.iso_week();
+fn iso_pair(date: Date) -> (i16, i8) {
+    let iso = date.iso_week_date();
     (iso.year(), iso.week())
 }
 
 /// Parse an HTTP-date (`Last-Modified`) into its calendar date, ignoring the time of day.
-fn parse_http_date(raw: &str) -> Option<NaiveDate> {
-    chrono::DateTime::parse_from_rfc2822(raw)
-        .ok()
-        .map(|dt| dt.date_naive())
+fn parse_http_date(raw: &str) -> Option<Date> {
+    rfc2822::parse(raw).ok().map(|zdt| zdt.date())
 }
 
 #[derive(Deserialize, utoipa::IntoParams)]
@@ -364,7 +362,13 @@ pub async fn menu_handler(
             .content_type("text/plain")
             .body("Not found");
     }
-    match data.menu(canteen, Utc::now().date_naive()).await {
+    match data
+        .menu(
+            canteen,
+            Timestamp::now().to_zoned_datetime(TimeZone::UTC).date(),
+        )
+        .await
+    {
         Ok(menu) => HttpResponse::Ok()
             .insert_header(CacheControl(vec![
                 CacheDirective::MaxAge(MENU_MAX_AGE_SECS),
@@ -396,7 +400,7 @@ mod tests {
     use actix_web::http::header::CACHE_CONTROL;
     use actix_web::test::{TestRequest, call_service, init_service};
     use actix_web::{App, web};
-    use chrono::Weekday;
+    use jiff::civil::{ISOWeekDate, Weekday};
     use pretty_assertions::assert_eq;
     use serde_json::{Value, json};
 
@@ -548,7 +552,7 @@ mod tests {
     #[test]
     fn iso_weeks_spans_the_year_boundary() {
         // 2025-12-29 is ISO week 1 of 2026 already; the prior Sunday is still 2025-W52.
-        let sunday = NaiveDate::from_ymd_opt(2025, 12, 28).unwrap();
+        let sunday = jiff::civil::date(2025, 12, 28);
         assert_eq!(iso_weeks(sunday), [(2025, 52), (2026, 1)]);
     }
 
@@ -556,20 +560,22 @@ mod tests {
     fn http_date_parses_to_calendar_date() {
         assert_eq!(
             parse_http_date("Wed, 21 Oct 2015 07:28:00 GMT"),
-            Some(NaiveDate::from_ymd_opt(2015, 10, 21).unwrap())
+            Some(jiff::civil::date(2015, 10, 21))
         );
         assert_eq!(parse_http_date("not a date"), None);
     }
 
     /// Monday of the given ISO week, used by the mock to make each week's data distinct.
-    fn monday_of(year: i32, week: u32) -> NaiveDate {
-        NaiveDate::from_isoywd_opt(year, week, Weekday::Mon).unwrap()
+    fn monday_of(year: i16, week: i8) -> Date {
+        ISOWeekDate::new(year, week, Weekday::Monday)
+            .unwrap()
+            .date()
     }
 
-    fn week_body(year: i32, week: u32) -> Value {
+    fn week_body(year: i16, week: i8) -> Value {
         json!({
             "days": [{
-                "date": monday_of(year, week).format("%Y-%m-%d").to_string(),
+                "date": monday_of(year, week).to_string(),
                 "dishes": [{
                     "name": "Test Dish",
                     "prices": {"students": {"base_price": 1.0}},
@@ -579,16 +585,15 @@ mod tests {
         })
     }
 
-    fn last_modified_header(year: i32, week: u32) -> String {
+    fn last_modified_header(year: i16, week: i8) -> String {
         monday_of(year, week)
-            .and_hms_opt(12, 0, 0)
-            .unwrap()
-            .format("%a, %d %b %Y %H:%M:%S GMT")
+            .at(12, 0, 0, 0)
+            .strftime("%a, %d %b %Y %H:%M:%S GMT")
             .to_string()
     }
 
     async fn mock_week(
-        path: web::Path<(String, i32, u32)>,
+        path: web::Path<(String, i16, i8)>,
         hits: web::Data<Arc<AtomicUsize>>,
     ) -> HttpResponse {
         let (canteen, year, week) = path.into_inner();
@@ -624,7 +629,7 @@ mod tests {
     async fn merges_both_weeks_and_takes_latest_last_modified() {
         let (base_url, hits) = start_mock().await;
         let api = EatApiMenus::new(base_url);
-        let today = NaiveDate::from_ymd_opt(2026, 6, 17).unwrap();
+        let today = jiff::civil::date(2026, 6, 17);
         let [_, next_week] = iso_weeks(today);
 
         let menu = api.menu("mensa-garching", today).await.unwrap();
@@ -635,9 +640,7 @@ mod tests {
         // `last_update` is the max of the two `Last-Modified` dates, i.e. the upcoming week's.
         assert_eq!(
             menu.last_update,
-            monday_of(next_week.0, next_week.1)
-                .format("%Y-%m-%d")
-                .to_string()
+            monday_of(next_week.0, next_week.1).to_string()
         );
         assert_eq!(
             menu.source_url,
@@ -649,7 +652,7 @@ mod tests {
     async fn both_weeks_absent_yields_empty_menu_dated_today() {
         let (base_url, _hits) = start_mock().await;
         let api = EatApiMenus::new(base_url);
-        let today = NaiveDate::from_ymd_opt(2026, 6, 17).unwrap();
+        let today = jiff::civil::date(2026, 6, 17);
 
         let menu = api.menu("closed", today).await.unwrap();
 
@@ -661,7 +664,7 @@ mod tests {
     async fn missing_last_modified_falls_back_to_today() {
         let (base_url, _hits) = start_mock().await;
         let api = EatApiMenus::new(base_url);
-        let today = NaiveDate::from_ymd_opt(2026, 6, 17).unwrap();
+        let today = jiff::civil::date(2026, 6, 17);
 
         let menu = api.menu("ok-no-last-modified", today).await.unwrap();
 
@@ -673,7 +676,7 @@ mod tests {
     async fn non_404_upstream_failure_is_an_error() {
         let (base_url, _hits) = start_mock().await;
         let api = EatApiMenus::new(base_url);
-        let today = NaiveDate::from_ymd_opt(2026, 6, 17).unwrap();
+        let today = jiff::civil::date(2026, 6, 17);
 
         assert!(api.menu("broken", today).await.is_err());
     }
@@ -682,7 +685,7 @@ mod tests {
     async fn second_call_is_served_from_cache() {
         let (base_url, hits) = start_mock().await;
         let api = EatApiMenus::new(base_url);
-        let today = NaiveDate::from_ymd_opt(2026, 6, 17).unwrap();
+        let today = jiff::civil::date(2026, 6, 17);
 
         api.menu("mensa-garching", today).await.unwrap();
         api.menu("mensa-garching", today).await.unwrap();

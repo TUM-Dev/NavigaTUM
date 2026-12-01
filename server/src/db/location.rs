@@ -1,10 +1,10 @@
-use chrono::{DateTime, Utc};
 use sqlx::PgPool;
 
 #[expect(dead_code, reason = "used for testing out the repo pattern")]
 #[derive(Debug)]
 pub struct Location {
-    pub last_calendar_scrape_at: Option<DateTime<Utc>>,
+    /// The `jiff-sqlx` wrapper, as `query_as!` cannot `.into()` an `Option` of it.
+    pub last_calendar_scrape_at: Option<jiff_sqlx::Timestamp>,
     pub lat: f64,
     pub lon: f64,
     pub name: String,

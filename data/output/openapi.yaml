@@ -1043,7 +1043,7 @@ components:
           description: The last allowed time the calendar would like to display
           examples:
             - "2039-01-19T03:14:07+01:00"
-            - 2042-01-07T00:00:00 UTC
+            - "2042-01-07T00:00:00Z"
         ids:
           type: array
           items:
@@ -1065,7 +1065,7 @@ components:
           description: The first allowed time the calendar would like to display
           examples:
             - "2039-01-19T03:14:07+01:00"
-            - 2042-01-07T00:00:00 UTC
+            - "2042-01-07T00:00:00Z"
     BuildingKind:
       type: string
       enum:
@@ -1159,7 +1159,7 @@ components:
           description: last time the calendar was scraped for this room
           examples:
             - "2039-01-19T03:14:07+01:00"
-            - 2042-01-07T00:00:00 UTC
+            - "2042-01-07T00:00:00Z"
         name:
           type: string
           description: name of the entry in a human-readable form

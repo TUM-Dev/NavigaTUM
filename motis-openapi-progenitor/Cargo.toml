@@ -8,7 +8,7 @@ documentation = "https://docs.rs/motis-openapi-progenitor"
 repository = "https://github.com/tum-dev/navigatum"
 
 [dependencies]
-chrono = { workspace = true, default-features=false, features = ["serde"] }
+jiff.workspace = true
 progenitor-client.workspace = true
 reqwest = { workspace = true, default-features=false, features = ["json", "stream"] }
 serde = { workspace = true, features = ["derive"] }

@@ -4,7 +4,8 @@ use std::fmt::{self, Debug, Formatter};
 use crate::external::connectum::ConnectumEvent;
 use crate::limited::hash_map::LimitedHashMap;
 use crate::limited::vec::LimitedVec;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
+use jiff_sqlx::ToSqlx as _;
 use sqlx::postgres::PgQueryResult;
 use sqlx::{PgPool, Postgres, Transaction};
 use tracing::{debug, error, warn};
@@ -12,7 +13,7 @@ use tracing::{debug, error, warn};
 pub struct CalendarLocation {
     pub key: String,
     pub name: String,
-    pub last_calendar_scrape_at: Option<DateTime<Utc>>,
+    pub last_calendar_scrape_at: Option<Timestamp>,
     pub calendar_url: Option<String>,
     pub type_common_name: String,
     pub r#type: String,
@@ -24,13 +25,23 @@ impl CalendarLocation {
         pool: &PgPool,
         ids: &[String],
     ) -> anyhow::Result<LimitedVec<Self>> {
-        let res = sqlx::query_as!(
-        CalendarLocation,
-        "SELECT key,name,last_calendar_scrape_at,calendar_url,type,type_common_name FROM de WHERE key = ANY($1::text[])",
-        ids
-    )
-            .fetch_all(pool)
-            .await?;
+        // Not `query_as!`: its `.into()` cannot map `Option<jiff_sqlx::Timestamp>` to `Option<Timestamp>`.
+        let res = sqlx::query!(
+            "SELECT key,name,last_calendar_scrape_at,calendar_url,type,type_common_name FROM de WHERE key = ANY($1::text[])",
+            ids
+        )
+        .fetch_all(pool)
+        .await?
+        .into_iter()
+        .map(|row| Self {
+            key: row.key,
+            name: row.name,
+            last_calendar_scrape_at: row.last_calendar_scrape_at.map(jiff_sqlx::Timestamp::to_jiff),
+            calendar_url: row.calendar_url,
+            type_common_name: row.type_common_name,
+            r#type: row.r#type,
+        })
+        .collect();
         Ok(LimitedVec(res))
     }
 }
@@ -58,8 +69,8 @@ impl LocationEvents {
     pub(crate) async fn get_from_db(
         pool: &PgPool,
         locations: Vec<CalendarLocation>,
-        start_after: &DateTime<Utc>,
-        end_before: &DateTime<Utc>,
+        start_after: &Timestamp,
+        end_before: &Timestamp,
     ) -> anyhow::Result<LimitedHashMap<String, Self>> {
         let mut located_events: HashMap<String, Self> = HashMap::new();
         for location in locations {
@@ -69,8 +80,8 @@ impl LocationEvents {
             FROM calendar
             WHERE room_code = $1 AND start_at >= $2 AND end_at <= $3"#,
             location.key,
-            start_after,
-            end_before
+            start_after.to_sqlx(),
+            end_before.to_sqlx()
         )
                 .fetch_all(pool)
                 .await?;
@@ -89,8 +100,8 @@ impl LocationEvents {
 pub struct Event {
     pub id: i32,
     pub room_code: String,
-    pub start_at: DateTime<Utc>,
-    pub end_at: DateTime<Utc>,
+    pub start_at: Timestamp,
+    pub end_at: Timestamp,
     pub title_de: String,
     pub title_en: String,
     pub stp_type: Option<String>,
@@ -160,18 +171,18 @@ impl Event {
     pub async fn update_last_calendar_scrape_at(
         pool: &PgPool,
         id: &str,
-        scrape_at: &DateTime<Utc>,
+        scrape_at: &Timestamp,
     ) -> Result<PgQueryResult, sqlx::Error> {
         sqlx::query!(
             "UPDATE en SET last_calendar_scrape_at = $1 WHERE key=$2",
-            scrape_at,
+            scrape_at.to_sqlx(),
             id
         )
         .execute(pool)
         .await?;
         sqlx::query!(
             "UPDATE de SET last_calendar_scrape_at = $1 WHERE key=$2",
-            scrape_at,
+            scrape_at.to_sqlx(),
             id
         )
         .execute(pool)
@@ -197,8 +208,8 @@ impl Event {
              detailed_entry_type = EXCLUDED.detailed_entry_type"#,
             self.id,
             self.room_code,
-            self.start_at,
-            self.end_at,
+            self.start_at.to_sqlx(),
+            self.end_at.to_sqlx(),
             self.title_de,
             self.title_en,
             self.stp_type,
@@ -210,11 +221,11 @@ impl Event {
 
 impl Debug for Event {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        let duration = (self.end_at - self.start_at).num_minutes();
+        let duration = (self.end_at - self.start_at).as_mins();
         f.debug_tuple("Event")
             .field(&format!(
                 "{start} ({duration_h}h{duration_min:?}m): {title}",
-                start = self.start_at.naive_local(),
+                start = self.start_at,
                 duration_min = duration % 60,
                 duration_h = duration / 60,
                 title = self.title_de

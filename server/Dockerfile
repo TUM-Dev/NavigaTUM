@@ -71,6 +71,7 @@ COPY    Cargo.* ./
 COPY    server/Cargo.* ./server/
 COPY    motis-openapi-progenitor/Cargo.* ./motis-openapi-progenitor/
 COPY    server/.sqlx server/.sqlx
+COPY    server/sqlx.toml server/sqlx.toml
 COPY    motis-openapi-progenitor/src motis-openapi-progenitor/src
 COPY    motis-openapi-progenitor/README.md motis-openapi-progenitor/README.md
 COPY    server/src server/src

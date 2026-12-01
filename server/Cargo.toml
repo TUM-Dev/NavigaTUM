@@ -50,8 +50,9 @@ futures.workspace=true
 unicode-truncate.workspace=true
 
 # database
-sqlx = { workspace=true, features = ['chrono', 'json', 'macros', 'migrate', 'postgres', 'runtime-tokio', 'tls-rustls'], default-features = false }
-chrono = { workspace=true, default-features = false, features = ["serde"] }
+sqlx = { workspace=true, features = ['json', 'macros', 'migrate', 'postgres', 'runtime-tokio', 'sqlx-toml', 'tls-rustls'], default-features = false }
+jiff.workspace=true
+jiff-sqlx.workspace=true
 
 # search
 meilisearch-sdk.workspace = true
@@ -92,7 +93,7 @@ chroma-forge.workspace=true
 
 # docs
 utoipa-actix-web.workspace=true
-utoipa = { workspace=true, features = ["yaml", "chrono", "actix_extras", "url"] }
+utoipa = { workspace=true, features = ["yaml", "actix_extras", "jiff_0_2", "url"] }
 utoipa-redoc = { workspace=true, features = ["actix-web"] }
 url.workspace=true
 itertools.workspace=true

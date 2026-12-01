@@ -23,6 +23,11 @@ rm -fr motis-openapi-progenitor
 ) > tmpfile
 mv tmpfile src/lib.rs
 rm openapi.yaml
+
+# progenitor only emits chrono types, but we use jiff (chrono is unmaintained, see RUSTSEC-2026-0543).
+sed -i 's/::chrono::DateTime<::chrono::offset::Utc>/::jiff::Timestamp/g; s/:: chrono :: DateTime < :: chrono :: offset :: Utc >/:: jiff :: Timestamp/g' src/lib.rs
+sed -i 's/^chrono = .*/jiff.workspace = true/' Cargo.toml
+cargo fmt -p motis-openapi-progenitor
 ```
 
 To use it, you can use the `Client` as following

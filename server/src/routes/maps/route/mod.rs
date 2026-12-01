@@ -2,7 +2,7 @@ use std::fmt;
 
 use crate::localisation::LanguageOptions;
 use actix_web::{HttpResponse, get, web};
-use chrono::{DateTime, TimeDelta, Utc};
+use jiff::{SignedDuration, Timestamp};
 use motis_openapi_progenitor::types::{Itinerary, PedestrianProfile, PlanResponse};
 use serde::{Deserialize, Serialize, de};
 #[expect(
@@ -116,14 +116,14 @@ impl RequestedLocation {
 }
 
 const BICYCLE_MAX_KM: f64 = 3.0;
-const MIN_TRANSIT_BUDGET: TimeDelta = TimeDelta::minutes(60);
+const MIN_TRANSIT_BUDGET: SignedDuration = SignedDuration::from_mins(60);
 const TRANSIT_BUDGET_PER_CAR_MINUTE: i32 = 3;
 
 fn total_travel_time(
     itinerary: &Itinerary,
-    requested_time: DateTime<Utc>,
+    requested_time: Timestamp,
     arrive_by: bool,
-) -> TimeDelta {
+) -> SignedDuration {
     if arrive_by {
         requested_time - itinerary.start_time
     } else {
@@ -133,8 +133,8 @@ fn total_travel_time(
 
 fn transit_beats_the_car(
     itineraries: &[Itinerary],
-    car_time: TimeDelta,
-    requested_time: DateTime<Utc>,
+    car_time: SignedDuration,
+    requested_time: Timestamp,
     arrive_by: bool,
 ) -> bool {
     let budget = MIN_TRANSIT_BUDGET.max(car_time * TRANSIT_BUDGET_PER_CAR_MINUTE);
@@ -142,7 +142,7 @@ fn transit_beats_the_car(
         .iter()
         .filter(|itinerary| itinerary.legs.iter().any(motis::is_transit_leg))
         .map(|itinerary| total_travel_time(itinerary, requested_time, arrive_by))
-        .filter(|travel_time| *travel_time >= TimeDelta::zero())
+        .filter(|travel_time| *travel_time >= SignedDuration::ZERO)
         .min()
         .is_some_and(|best| best <= budget)
 }
@@ -254,14 +254,14 @@ impl Router {
             Self::via_motis(args, data, from, to),
             Self::via_valhalla(args, data, from, to, CostingRequest::Car),
         );
-        let requested_time = args.time.unwrap_or_else(Utc::now);
+        let requested_time = args.time.unwrap_or_else(Timestamp::now);
         Self::choose_smart_default(transit, car, requested_time, args.arrive_by)
     }
 
     fn choose_smart_default(
         transit: anyhow::Result<PlanResponse>,
         car: Result<Trip, RoutingError>,
-        requested_time: DateTime<Utc>,
+        requested_time: Timestamp,
         arrive_by: bool,
     ) -> Result<Self, RoutingError> {
         match (transit, car) {
@@ -270,7 +270,7 @@ impl Router {
                     clippy::cast_possible_truncation,
                     reason = "valhalla reports whole seconds as f64; a route long enough to overflow i64 seconds does not exist"
                 )]
-                let car_time = TimeDelta::seconds(car.summary.time as i64);
+                let car_time = SignedDuration::from_secs(car.summary.time as i64);
                 if transit_beats_the_car(&transit.itineraries, car_time, requested_time, arrive_by)
                 {
                     Ok(Self::Motis(Box::new(transit)))
@@ -375,7 +375,7 @@ struct RoutingRequest {
     /// Used with `arrive_by` to determine if this is departure or arrival time
     #[serde(default)]
     #[param(inline)]
-    time: Option<DateTime<Utc>>,
+    time: Option<Timestamp>,
     /// Whether the time parameter represents arrival time (true) or departure time (false/not set)
     #[serde(default)]
     #[param(inline)]
@@ -552,7 +552,6 @@ mod tests {
 
     use actix_web::http::StatusCode;
     use actix_web::{App, HttpServer, rt, test as actix_test};
-    use chrono::TimeZone as _;
     use motis_openapi_progenitor::types::{EncodedPolyline, Leg, Mode, Place};
     use pretty_assertions::assert_eq;
     use rstest::rstest;
@@ -679,7 +678,7 @@ mod tests {
             .unwrap()
     }
 
-    fn leg(mode: Mode, start: DateTime<Utc>, end: DateTime<Utc>) -> Leg {
+    fn leg(mode: Mode, start: Timestamp, end: Timestamp) -> Leg {
         let geometry: EncodedPolyline = EncodedPolyline::builder()
             .length(0)
             .points(String::new())
@@ -687,7 +686,7 @@ mod tests {
             .try_into()
             .unwrap();
         Leg::builder()
-            .duration((end - start).num_seconds())
+            .duration((end - start).as_secs())
             .start_time(start)
             .end_time(end)
             .scheduled_start_time(start)
@@ -702,9 +701,9 @@ mod tests {
             .unwrap()
     }
 
-    fn itinerary(start: DateTime<Utc>, end: DateTime<Utc>, modes: &[Mode]) -> Itinerary {
+    fn itinerary(start: Timestamp, end: Timestamp, modes: &[Mode]) -> Itinerary {
         Itinerary::builder()
-            .duration((end - start).num_seconds())
+            .duration((end - start).as_secs())
             .start_time(start)
             .end_time(end)
             .legs(
@@ -718,13 +717,13 @@ mod tests {
             .unwrap()
     }
 
-    fn requested() -> DateTime<Utc> {
-        Utc.with_ymd_and_hms(2026, 7, 15, 3, 0, 0).unwrap()
+    fn requested() -> Timestamp {
+        "2026-07-15T03:00:00Z".parse().unwrap()
     }
 
     fn arriving_after(total_minutes: i64, modes: &[Mode]) -> Vec<Itinerary> {
-        let end = requested() + TimeDelta::minutes(total_minutes);
-        vec![itinerary(end - TimeDelta::minutes(20), end, modes)]
+        let end = requested() + SignedDuration::from_mins(total_minutes);
+        vec![itinerary(end - SignedDuration::from_mins(20), end, modes)]
     }
 
     #[rstest]
@@ -748,7 +747,7 @@ mod tests {
         assert_eq!(
             transit_beats_the_car(
                 &itineraries,
-                TimeDelta::minutes(car_minutes),
+                SignedDuration::from_mins(car_minutes),
                 requested(),
                 false
             ),
@@ -770,7 +769,7 @@ mod tests {
         assert_eq!(
             transit_beats_the_car(
                 &comfortably_within_budget,
-                TimeDelta::minutes(20),
+                SignedDuration::from_mins(20),
                 requested(),
                 false
             ),
@@ -784,7 +783,7 @@ mod tests {
 
         assert!(transit_beats_the_car(
             &itineraries,
-            TimeDelta::minutes(5),
+            SignedDuration::from_mins(5),
             requested(),
             false
         ));
@@ -797,7 +796,7 @@ mod tests {
 
         assert!(transit_beats_the_car(
             &itineraries,
-            TimeDelta::minutes(20),
+            SignedDuration::from_mins(20),
             requested(),
             false
         ));
@@ -806,20 +805,20 @@ mod tests {
     #[test]
     fn arriving_by_is_measured_back_from_the_requested_arrival() {
         let leaves_35min_early = vec![itinerary(
-            requested() - TimeDelta::minutes(35),
-            requested() - TimeDelta::minutes(5),
+            requested() - SignedDuration::from_mins(35),
+            requested() - SignedDuration::from_mins(5),
             &[Mode::Bus],
         )];
 
         assert!(transit_beats_the_car(
             &leaves_35min_early,
-            TimeDelta::minutes(20),
+            SignedDuration::from_mins(20),
             requested(),
             true
         ));
         assert!(!transit_beats_the_car(
             &leaves_35min_early,
-            TimeDelta::minutes(20),
+            SignedDuration::from_mins(20),
             requested(),
             false
         ));

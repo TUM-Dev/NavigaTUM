@@ -1582,7 +1582,7 @@ pub mod types {
         pub duration: i64,
         ///journey arrival time
         #[serde(rename = "endTime")]
-        pub end_time: ::chrono::DateTime<::chrono::offset::Utc>,
+        pub end_time: ::jiff::Timestamp,
         ///Fare information
         #[serde(
             rename = "fareTransfers",
@@ -1594,7 +1594,7 @@ pub mod types {
         pub legs: ::std::vec::Vec<Leg>,
         ///journey departure time
         #[serde(rename = "startTime")]
-        pub start_time: ::chrono::DateTime<::chrono::offset::Utc>,
+        pub start_time: ::jiff::Timestamp,
         ///The number of transfers this trip has.
         pub transfers: i64,
     }
@@ -1857,7 +1857,7 @@ pub mod types {
         pub effective_fare_leg_index: ::std::option::Option<i64>,
         ///leg arrival time
         #[serde(rename = "endTime")]
-        pub end_time: ::chrono::DateTime<::chrono::offset::Utc>,
+        pub end_time: ::jiff::Timestamp,
         ///Index into `Itinerary.fareTransfers` array
         ///to identify which fare transfer this leg belongs to
         #[serde(
@@ -1899,7 +1899,7 @@ pub mod types {
             default,
             skip_serializing_if = "::std::option::Option::is_none"
         )]
-        pub looped_calendar_since: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+        pub looped_calendar_since: ::std::option::Option<::jiff::Timestamp>,
         pub mode: Mode,
         ///Whether there is real-time data about this leg
         #[serde(rename = "realTime")]
@@ -1942,16 +1942,16 @@ pub mod types {
         pub scheduled: bool,
         ///scheduled leg arrival time
         #[serde(rename = "scheduledEndTime")]
-        pub scheduled_end_time: ::chrono::DateTime<::chrono::offset::Utc>,
+        pub scheduled_end_time: ::jiff::Timestamp,
         ///scheduled leg departure time
         #[serde(rename = "scheduledStartTime")]
-        pub scheduled_start_time: ::chrono::DateTime<::chrono::offset::Utc>,
+        pub scheduled_start_time: ::jiff::Timestamp,
         ///Filename and line number where this trip is from
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         pub source: ::std::option::Option<::std::string::String>,
         ///leg departure time
         #[serde(rename = "startTime")]
-        pub start_time: ::chrono::DateTime<::chrono::offset::Utc>,
+        pub start_time: ::jiff::Timestamp,
         ///A series of turn by turn instructions
         ///used for walking, biking and driving.
         #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
@@ -2780,13 +2780,13 @@ pub mod types {
         pub alerts: ::std::vec::Vec<Alert>,
         ///arrival time
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-        pub arrival: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+        pub arrival: ::std::option::Option<::jiff::Timestamp>,
         ///Whether this stop is cancelled due to the realtime situation.
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         pub cancelled: ::std::option::Option<bool>,
         ///departure time
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-        pub departure: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+        pub departure: ::std::option::Option<::jiff::Timestamp>,
         ///description of the location that provides more detailed information
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
         pub description: ::std::option::Option<::std::string::String>,
@@ -2805,8 +2805,7 @@ pub mod types {
             default,
             skip_serializing_if = "::std::option::Option::is_none"
         )]
-        pub flex_end_pickup_drop_off_window:
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+        pub flex_end_pickup_drop_off_window: ::std::option::Option<::jiff::Timestamp>,
         ///for `FLEX` transports, the flex location area ID or location group
         /// ID
         #[serde(
@@ -2821,8 +2820,7 @@ pub mod types {
             default,
             skip_serializing_if = "::std::option::Option::is_none"
         )]
-        pub flex_start_pickup_drop_off_window:
-            ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+        pub flex_start_pickup_drop_off_window: ::std::option::Option<::jiff::Timestamp>,
         pub lat: f64,
         pub level: f64,
         pub lon: f64,
@@ -2840,14 +2838,14 @@ pub mod types {
             default,
             skip_serializing_if = "::std::option::Option::is_none"
         )]
-        pub scheduled_arrival: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+        pub scheduled_arrival: ::std::option::Option<::jiff::Timestamp>,
         ///scheduled departure time
         #[serde(
             rename = "scheduledDeparture",
             default,
             skip_serializing_if = "::std::option::Option::is_none"
         )]
-        pub scheduled_departure: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+        pub scheduled_departure: ::std::option::Option<::jiff::Timestamp>,
         ///scheduled track from the static schedule timetable dataset
         #[serde(
             rename = "scheduledTrack",
@@ -4323,12 +4321,12 @@ pub mod types {
         ///If a TimeRange is provided, either start or end must be provided -
         /// both fields cannot be empty.
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-        pub end: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+        pub end: ::std::option::Option<::jiff::Timestamp>,
         ///If missing, the interval starts at minus infinity.
         ///If a TimeRange is provided, either start or end must be provided -
         /// both fields cannot be empty.
         #[serde(default, skip_serializing_if = "::std::option::Option::is_none")]
-        pub start: ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+        pub start: ::std::option::Option<::jiff::Timestamp>,
     }
 
     impl ::std::convert::From<&TimeRange> for TimeRange {
@@ -4711,9 +4709,9 @@ pub mod types {
     #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
     pub struct TripSegment {
         ///arrival time
-        pub arrival: ::chrono::DateTime<::chrono::offset::Utc>,
+        pub arrival: ::jiff::Timestamp,
         ///departure time
-        pub departure: ::chrono::DateTime<::chrono::offset::Utc>,
+        pub departure: ::jiff::Timestamp,
         pub distance: f64,
         pub from: Place,
         pub mode: Mode,
@@ -4731,10 +4729,10 @@ pub mod types {
         pub route_color: ::std::option::Option<::std::string::String>,
         ///scheduled arrival time
         #[serde(rename = "scheduledArrival")]
-        pub scheduled_arrival: ::chrono::DateTime<::chrono::offset::Utc>,
+        pub scheduled_arrival: ::jiff::Timestamp,
         ///scheduled departure time
         #[serde(rename = "scheduledDeparture")]
-        pub scheduled_departure: ::chrono::DateTime<::chrono::offset::Utc>,
+        pub scheduled_departure: ::jiff::Timestamp,
         pub to: Place,
         pub trips: ::std::vec::Vec<TripInfo>,
     }
@@ -5690,17 +5688,11 @@ pub mod types {
         #[derive(Clone, Debug)]
         pub struct Itinerary {
             duration: ::std::result::Result<i64, ::std::string::String>,
-            end_time: ::std::result::Result<
-                ::chrono::DateTime<::chrono::offset::Utc>,
-                ::std::string::String,
-            >,
+            end_time: ::std::result::Result<::jiff::Timestamp, ::std::string::String>,
             fare_transfers:
                 ::std::result::Result<::std::vec::Vec<super::FareTransfer>, ::std::string::String>,
             legs: ::std::result::Result<::std::vec::Vec<super::Leg>, ::std::string::String>,
-            start_time: ::std::result::Result<
-                ::chrono::DateTime<::chrono::offset::Utc>,
-                ::std::string::String,
-            >,
+            start_time: ::std::result::Result<::jiff::Timestamp, ::std::string::String>,
             transfers: ::std::result::Result<i64, ::std::string::String>,
         }
 
@@ -5730,7 +5722,7 @@ pub mod types {
             }
             pub fn end_time<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+                T: ::std::convert::TryInto<::jiff::Timestamp>,
                 T::Error: ::std::fmt::Display,
             {
                 self.end_time = value
@@ -5760,7 +5752,7 @@ pub mod types {
             }
             pub fn start_time<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+                T: ::std::convert::TryInto<::jiff::Timestamp>,
                 T::Error: ::std::fmt::Display,
             {
                 self.start_time = value
@@ -5833,10 +5825,7 @@ pub mod types {
             duration: ::std::result::Result<i64, ::std::string::String>,
             effective_fare_leg_index:
                 ::std::result::Result<::std::option::Option<i64>, ::std::string::String>,
-            end_time: ::std::result::Result<
-                ::chrono::DateTime<::chrono::offset::Utc>,
-                ::std::string::String,
-            >,
+            end_time: ::std::result::Result<::jiff::Timestamp, ::std::string::String>,
             fare_transfer_index:
                 ::std::result::Result<::std::option::Option<i64>, ::std::string::String>,
             from: ::std::result::Result<super::Place, ::std::string::String>,
@@ -5850,7 +5839,7 @@ pub mod types {
                 ::std::result::Result<::std::vec::Vec<super::Place>, ::std::string::String>,
             leg_geometry: ::std::result::Result<super::EncodedPolyline, ::std::string::String>,
             looped_calendar_since: ::std::result::Result<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                ::std::option::Option<::jiff::Timestamp>,
                 ::std::string::String,
             >,
             mode: ::std::result::Result<super::Mode, ::std::string::String>,
@@ -5875,22 +5864,13 @@ pub mod types {
             >,
             route_type: ::std::result::Result<::std::option::Option<i64>, ::std::string::String>,
             scheduled: ::std::result::Result<bool, ::std::string::String>,
-            scheduled_end_time: ::std::result::Result<
-                ::chrono::DateTime<::chrono::offset::Utc>,
-                ::std::string::String,
-            >,
-            scheduled_start_time: ::std::result::Result<
-                ::chrono::DateTime<::chrono::offset::Utc>,
-                ::std::string::String,
-            >,
+            scheduled_end_time: ::std::result::Result<::jiff::Timestamp, ::std::string::String>,
+            scheduled_start_time: ::std::result::Result<::jiff::Timestamp, ::std::string::String>,
             source: ::std::result::Result<
                 ::std::option::Option<::std::string::String>,
                 ::std::string::String,
             >,
-            start_time: ::std::result::Result<
-                ::chrono::DateTime<::chrono::offset::Utc>,
-                ::std::string::String,
-            >,
+            start_time: ::std::result::Result<::jiff::Timestamp, ::std::string::String>,
             steps: ::std::result::Result<
                 ::std::vec::Vec<super::StepInstruction>,
                 ::std::string::String,
@@ -6048,7 +6028,7 @@ pub mod types {
             }
             pub fn end_time<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+                T: ::std::convert::TryInto<::jiff::Timestamp>,
                 T::Error: ::std::fmt::Display,
             {
                 self.end_time = value
@@ -6127,9 +6107,7 @@ pub mod types {
             }
             pub fn looped_calendar_since<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<
-                        ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-                    >,
+                T: ::std::convert::TryInto<::std::option::Option<::jiff::Timestamp>>,
                 T::Error: ::std::fmt::Display,
             {
                 self.looped_calendar_since = value.try_into().map_err(|e| {
@@ -6238,7 +6216,7 @@ pub mod types {
             }
             pub fn scheduled_end_time<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+                T: ::std::convert::TryInto<::jiff::Timestamp>,
                 T::Error: ::std::fmt::Display,
             {
                 self.scheduled_end_time = value.try_into().map_err(|e| {
@@ -6251,7 +6229,7 @@ pub mod types {
             }
             pub fn scheduled_start_time<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+                T: ::std::convert::TryInto<::jiff::Timestamp>,
                 T::Error: ::std::fmt::Display,
             {
                 self.scheduled_start_time = value.try_into().map_err(|e| {
@@ -6274,7 +6252,7 @@ pub mod types {
             }
             pub fn start_time<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+                T: ::std::convert::TryInto<::jiff::Timestamp>,
                 T::Error: ::std::fmt::Display,
             {
                 self.start_time = value
@@ -6648,12 +6626,12 @@ pub mod types {
         pub struct Place {
             alerts: ::std::result::Result<::std::vec::Vec<super::Alert>, ::std::string::String>,
             arrival: ::std::result::Result<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                ::std::option::Option<::jiff::Timestamp>,
                 ::std::string::String,
             >,
             cancelled: ::std::result::Result<::std::option::Option<bool>, ::std::string::String>,
             departure: ::std::result::Result<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                ::std::option::Option<::jiff::Timestamp>,
                 ::std::string::String,
             >,
             description: ::std::result::Result<
@@ -6669,7 +6647,7 @@ pub mod types {
                 ::std::string::String,
             >,
             flex_end_pickup_drop_off_window: ::std::result::Result<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                ::std::option::Option<::jiff::Timestamp>,
                 ::std::string::String,
             >,
             flex_id: ::std::result::Result<
@@ -6677,7 +6655,7 @@ pub mod types {
                 ::std::string::String,
             >,
             flex_start_pickup_drop_off_window: ::std::result::Result<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                ::std::option::Option<::jiff::Timestamp>,
                 ::std::string::String,
             >,
             lat: ::std::result::Result<f64, ::std::string::String>,
@@ -6689,11 +6667,11 @@ pub mod types {
                 ::std::string::String,
             >,
             scheduled_arrival: ::std::result::Result<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                ::std::option::Option<::jiff::Timestamp>,
                 ::std::string::String,
             >,
             scheduled_departure: ::std::result::Result<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                ::std::option::Option<::jiff::Timestamp>,
                 ::std::string::String,
             >,
             scheduled_track: ::std::result::Result<
@@ -6760,9 +6738,7 @@ pub mod types {
             }
             pub fn arrival<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<
-                        ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-                    >,
+                T: ::std::convert::TryInto<::std::option::Option<::jiff::Timestamp>>,
                 T::Error: ::std::fmt::Display,
             {
                 self.arrival = value
@@ -6782,9 +6758,7 @@ pub mod types {
             }
             pub fn departure<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<
-                        ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-                    >,
+                T: ::std::convert::TryInto<::std::option::Option<::jiff::Timestamp>>,
                 T::Error: ::std::fmt::Display,
             {
                 self.departure = value
@@ -6824,9 +6798,7 @@ pub mod types {
             }
             pub fn flex_end_pickup_drop_off_window<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<
-                        ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-                    >,
+                T: ::std::convert::TryInto<::std::option::Option<::jiff::Timestamp>>,
                 T::Error: ::std::fmt::Display,
             {
                 self.flex_end_pickup_drop_off_window = value.try_into().map_err(|e| {
@@ -6849,9 +6821,7 @@ pub mod types {
             }
             pub fn flex_start_pickup_drop_off_window<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<
-                        ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-                    >,
+                T: ::std::convert::TryInto<::std::option::Option<::jiff::Timestamp>>,
                 T::Error: ::std::fmt::Display,
             {
                 self.flex_start_pickup_drop_off_window = value.try_into().map_err(|e| {
@@ -6914,9 +6884,7 @@ pub mod types {
             }
             pub fn scheduled_arrival<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<
-                        ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-                    >,
+                T: ::std::convert::TryInto<::std::option::Option<::jiff::Timestamp>>,
                 T::Error: ::std::fmt::Display,
             {
                 self.scheduled_arrival = value.try_into().map_err(|e| {
@@ -6929,9 +6897,7 @@ pub mod types {
             }
             pub fn scheduled_departure<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<
-                        ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-                    >,
+                T: ::std::convert::TryInto<::std::option::Option<::jiff::Timestamp>>,
                 T::Error: ::std::fmt::Display,
             {
                 self.scheduled_departure = value.try_into().map_err(|e| {
@@ -8378,11 +8344,11 @@ pub mod types {
         #[derive(Clone, Debug)]
         pub struct TimeRange {
             end: ::std::result::Result<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                ::std::option::Option<::jiff::Timestamp>,
                 ::std::string::String,
             >,
             start: ::std::result::Result<
-                ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
+                ::std::option::Option<::jiff::Timestamp>,
                 ::std::string::String,
             >,
         }
@@ -8399,9 +8365,7 @@ pub mod types {
         impl TimeRange {
             pub fn end<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<
-                        ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-                    >,
+                T: ::std::convert::TryInto<::std::option::Option<::jiff::Timestamp>>,
                 T::Error: ::std::fmt::Display,
             {
                 self.end = value
@@ -8411,9 +8375,7 @@ pub mod types {
             }
             pub fn start<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<
-                        ::std::option::Option<::chrono::DateTime<::chrono::offset::Utc>>,
-                    >,
+                T: ::std::convert::TryInto<::std::option::Option<::jiff::Timestamp>>,
                 T::Error: ::std::fmt::Display,
             {
                 self.start = value
@@ -8792,14 +8754,8 @@ pub mod types {
 
         #[derive(Clone, Debug)]
         pub struct TripSegment {
-            arrival: ::std::result::Result<
-                ::chrono::DateTime<::chrono::offset::Utc>,
-                ::std::string::String,
-            >,
-            departure: ::std::result::Result<
-                ::chrono::DateTime<::chrono::offset::Utc>,
-                ::std::string::String,
-            >,
+            arrival: ::std::result::Result<::jiff::Timestamp, ::std::string::String>,
+            departure: ::std::result::Result<::jiff::Timestamp, ::std::string::String>,
             distance: ::std::result::Result<f64, ::std::string::String>,
             from: ::std::result::Result<super::Place, ::std::string::String>,
             mode: ::std::result::Result<super::Mode, ::std::string::String>,
@@ -8809,14 +8765,8 @@ pub mod types {
                 ::std::option::Option<::std::string::String>,
                 ::std::string::String,
             >,
-            scheduled_arrival: ::std::result::Result<
-                ::chrono::DateTime<::chrono::offset::Utc>,
-                ::std::string::String,
-            >,
-            scheduled_departure: ::std::result::Result<
-                ::chrono::DateTime<::chrono::offset::Utc>,
-                ::std::string::String,
-            >,
+            scheduled_arrival: ::std::result::Result<::jiff::Timestamp, ::std::string::String>,
+            scheduled_departure: ::std::result::Result<::jiff::Timestamp, ::std::string::String>,
             to: ::std::result::Result<super::Place, ::std::string::String>,
             trips: ::std::result::Result<::std::vec::Vec<super::TripInfo>, ::std::string::String>,
         }
@@ -8845,7 +8795,7 @@ pub mod types {
         impl TripSegment {
             pub fn arrival<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+                T: ::std::convert::TryInto<::jiff::Timestamp>,
                 T::Error: ::std::fmt::Display,
             {
                 self.arrival = value
@@ -8855,7 +8805,7 @@ pub mod types {
             }
             pub fn departure<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+                T: ::std::convert::TryInto<::jiff::Timestamp>,
                 T::Error: ::std::fmt::Display,
             {
                 self.departure = value
@@ -8925,7 +8875,7 @@ pub mod types {
             }
             pub fn scheduled_arrival<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+                T: ::std::convert::TryInto<::jiff::Timestamp>,
                 T::Error: ::std::fmt::Display,
             {
                 self.scheduled_arrival = value.try_into().map_err(|e| {
@@ -8938,7 +8888,7 @@ pub mod types {
             }
             pub fn scheduled_departure<T>(mut self, value: T) -> Self
             where
-                T: ::std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+                T: ::std::convert::TryInto<::jiff::Timestamp>,
                 T::Error: ::std::fmt::Display,
             {
                 self.scheduled_departure = value.try_into().map_err(|e| {
@@ -10091,7 +10041,7 @@ pub mod builder {
         require_car_transport: Result<Option<bool>, String>,
         search_window: Result<Option<u64>, String>,
         slow_direct: Result<Option<bool>, String>,
-        time: Result<Option<::chrono::DateTime<::chrono::offset::Utc>>, String>,
+        time: Result<Option<::jiff::Timestamp>, String>,
         timeout: Result<Option<u64>, String>,
         timetable_view: Result<Option<bool>, String>,
         to_place: Result<::std::string::String, String>,
@@ -10582,9 +10532,12 @@ pub mod builder {
 
         pub fn time<V>(mut self, value: V) -> Self
         where
-            V: std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            V: std::convert::TryInto<::jiff::Timestamp>,
         {
-            self . time = value . try_into () . map (Some) . map_err (| _ | "conversion to `:: chrono :: DateTime < :: chrono :: offset :: Utc >` for time failed" . to_string ()) ;
+            self.time = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `:: jiff :: Timestamp` for time failed".to_string());
             self
         }
 
@@ -11211,7 +11164,7 @@ pub mod builder {
         pre_transit_modes: Result<Option<::std::vec::Vec<types::Mode>>, String>,
         require_bike_transport: Result<Option<bool>, String>,
         require_car_transport: Result<Option<bool>, String>,
-        time: Result<Option<::chrono::DateTime<::chrono::offset::Utc>>, String>,
+        time: Result<Option<::jiff::Timestamp>, String>,
         transfer_time_factor: Result<Option<f64>, String>,
         transit_modes: Result<Option<::std::vec::Vec<types::Mode>>, String>,
         use_routed_transfers: Result<Option<bool>, String>,
@@ -11406,9 +11359,12 @@ pub mod builder {
 
         pub fn time<V>(mut self, value: V) -> Self
         where
-            V: std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            V: std::convert::TryInto<::jiff::Timestamp>,
         {
-            self . time = value . try_into () . map (Some) . map_err (| _ | "conversion to `:: chrono :: DateTime < :: chrono :: offset :: Utc >` for time failed" . to_string ()) ;
+            self.time = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `:: jiff :: Timestamp` for time failed".to_string());
             self
         }
 
@@ -11930,7 +11886,7 @@ pub mod builder {
         page_cursor: Result<Option<::std::string::String>, String>,
         radius: Result<Option<i64>, String>,
         stop_id: Result<::std::string::String, String>,
-        time: Result<Option<::chrono::DateTime<::chrono::offset::Utc>>, String>,
+        time: Result<Option<::jiff::Timestamp>, String>,
         with_scheduled_skipped_stops: Result<Option<bool>, String>,
     }
 
@@ -12060,9 +12016,12 @@ pub mod builder {
 
         pub fn time<V>(mut self, value: V) -> Self
         where
-            V: std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            V: std::convert::TryInto<::jiff::Timestamp>,
         {
-            self . time = value . try_into () . map (Some) . map_err (| _ | "conversion to `:: chrono :: DateTime < :: chrono :: offset :: Utc >` for time failed" . to_string ()) ;
+            self.time = value
+                .try_into()
+                .map(Some)
+                .map_err(|_| "conversion to `:: jiff :: Timestamp` for time failed".to_string());
             self
         }
 
@@ -12166,10 +12125,10 @@ pub mod builder {
     #[derive(Debug, Clone)]
     pub struct Trips<'a> {
         client: &'a super::Client,
-        end_time: Result<::chrono::DateTime<::chrono::offset::Utc>, String>,
+        end_time: Result<::jiff::Timestamp, String>,
         max: Result<::std::string::String, String>,
         min: Result<::std::string::String, String>,
-        start_time: Result<::chrono::DateTime<::chrono::offset::Utc>, String>,
+        start_time: Result<::jiff::Timestamp, String>,
         zoom: Result<f64, String>,
     }
 
@@ -12187,9 +12146,11 @@ pub mod builder {
 
         pub fn end_time<V>(mut self, value: V) -> Self
         where
-            V: std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            V: std::convert::TryInto<::jiff::Timestamp>,
         {
-            self . end_time = value . try_into () . map_err (| _ | "conversion to `:: chrono :: DateTime < :: chrono :: offset :: Utc >` for end_time failed" . to_string ()) ;
+            self.end_time = value.try_into().map_err(|_| {
+                "conversion to `:: jiff :: Timestamp` for end_time failed".to_string()
+            });
             self
         }
 
@@ -12215,9 +12176,11 @@ pub mod builder {
 
         pub fn start_time<V>(mut self, value: V) -> Self
         where
-            V: std::convert::TryInto<::chrono::DateTime<::chrono::offset::Utc>>,
+            V: std::convert::TryInto<::jiff::Timestamp>,
         {
-            self . start_time = value . try_into () . map_err (| _ | "conversion to `:: chrono :: DateTime < :: chrono :: offset :: Utc >` for start_time failed" . to_string ()) ;
+            self.start_time = value.try_into().map_err(|_| {
+                "conversion to `:: jiff :: Timestamp` for start_time failed".to_string()
+            });
             self
         }
 

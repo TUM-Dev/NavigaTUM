@@ -3,8 +3,11 @@ use std::io;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::str;
+use std::sync::LazyLock;
 
-use chrono::{DateTime, Duration, FixedOffset, Utc};
+use jiff::fmt::temporal::Pieces;
+use jiff::{SignedDuration, Timestamp};
+use regex::Regex;
 use serde::Deserialize;
 
 use super::super::AppliableEdit as _;
@@ -18,6 +21,12 @@ const MAX_NAME_LEN: usize = 200;
 const MIN_IMAGE_DIM: u32 = 256;
 const MAX_HORIZON_DAYS: i64 = 365;
 const MAX_DURATION_DAYS: i64 = 30;
+/// Mirrors `_ISO8601_TZ_REGEX` in `data/external/schemas/events.py`. jiff alone would also
+/// accept shapes like `2026-06-05T09:07+02` that the pipeline rejects at build time.
+static RFC3339_RE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$")
+        .expect("static regex must compile at startup")
+});
 
 /// A proposed campus event, upserted by key into `data/sources/events.csv`: a row whose
 /// image path derives from the addition key is replaced, otherwise the event is appended.
@@ -56,31 +65,39 @@ pub(super) fn event_key_of_image_path(image: &str) -> Option<&str> {
 
 /// `D.M.YY HH:MM` (no zero padding) in the event's own offset.
 fn format_de(value: &str) -> anyhow::Result<String> {
-    Ok(DateTime::parse_from_rfc3339(value)?
-        .format("%-d.%-m.%y %H:%M")
-        .to_string())
+    // `Pieces` keeps the wall-clock time as written; a `Timestamp` would normalise it to UTC.
+    let pieces = Pieces::parse(value)?;
+    let local = pieces.date().to_datetime(pieces.time().unwrap_or_default());
+    Ok(local.strftime("%-d.%-m.%y %H:%M").to_string())
 }
 
-fn parse_rfc3339(field: &'static str, value: &str) -> Result<DateTime<FixedOffset>, AdditionError> {
-    #[expect(
-        clippy::map_err_ignore,
-        reason = "the field name and offending value fully describe the 422; chrono's parse detail is not user-actionable"
-    )]
-    DateTime::parse_from_rfc3339(value).map_err(|_| AdditionError::BadTimestamp {
+fn parse_rfc3339(field: &'static str, value: &str) -> Result<Timestamp, AdditionError> {
+    let bad_timestamp = || AdditionError::BadTimestamp {
         field,
         value: value.to_string(),
-    })
+    };
+    if !RFC3339_RE.is_match(value) {
+        return Err(bad_timestamp());
+    }
+    #[expect(
+        clippy::map_err_ignore,
+        reason = "the field name and offending value fully describe the 422; jiff's parse detail is not user-actionable"
+    )]
+    value.parse().map_err(|_| bad_timestamp())
+}
+
+/// Days as fixed 24h spans, since all comparisons happen between UTC instants.
+const fn days(days: i64) -> SignedDuration {
+    SignedDuration::from_hours(days * 24)
 }
 
 impl NewEvent {
     fn validate_temporal(
         &self,
-        starts_at: DateTime<FixedOffset>,
-        ends_at: DateTime<FixedOffset>,
-        now: DateTime<Utc>,
+        starts_at: Timestamp,
+        ends_at: Timestamp,
+        now: Timestamp,
     ) -> Result<(), AdditionError> {
-        let starts_at = starts_at.with_timezone(&Utc);
-        let ends_at = ends_at.with_timezone(&Utc);
         // Reversed ranges pass the checks below and would only fail in EventsSchema at build
         // time, breaking the shared batch PR.
         if ends_at < starts_at {
@@ -92,16 +109,16 @@ impl NewEvent {
         if ends_at <= now {
             return Err(AdditionError::EventEnded {
                 ends_at: self.ends_at.clone(),
-                now: now.to_rfc3339(),
+                now: now.to_string(),
             });
         }
-        if starts_at > now + Duration::days(MAX_HORIZON_DAYS) {
+        if starts_at > now + days(MAX_HORIZON_DAYS) {
             return Err(AdditionError::EventStartTooFarOut {
                 starts_at: self.starts_at.clone(),
                 max_days: MAX_HORIZON_DAYS,
             });
         }
-        if ends_at - starts_at > Duration::days(MAX_DURATION_DAYS) {
+        if ends_at - starts_at > days(MAX_DURATION_DAYS) {
             return Err(AdditionError::EventTooLong {
                 max_days: MAX_DURATION_DAYS,
             });
@@ -306,11 +323,11 @@ mod tests {
         BASE64_STANDARD.encode(&bytes)
     }
 
-    fn fixed_now() -> DateTime<Utc> {
+    fn fixed_now() -> Timestamp {
         "2026-06-07T12:00:00Z".parse().unwrap()
     }
 
-    fn snapshot_at(now: DateTime<Utc>) -> RepoSnapshot {
+    fn snapshot_at(now: Timestamp) -> RepoSnapshot {
         RepoSnapshot {
             areatree: AreatreeIndex::parse(":Standorte:root[root]\n").unwrap(),
             tumonline_room_codes: HashSet::new(),
@@ -363,6 +380,22 @@ mod tests {
             format_de("2026-06-05T09:07:00+02:00").unwrap(),
             "5.6.26 09:07"
         );
+        assert_eq!(
+            format_de("2026-12-31T23:59:59.5-05:00").unwrap(),
+            "31.12.26 23:59"
+        );
+        assert_eq!(format_de("2026-06-05T07:07:00Z").unwrap(), "5.6.26 07:07");
+    }
+
+    #[test]
+    fn accepts_fractional_seconds_and_utc() {
+        let event = event_with(|v| {
+            v["starts_at"] = json!("2026-06-10T14:00:00.250Z");
+            v["ends_at"] = json!("2026-06-12T21:00:00Z");
+        });
+        event
+            .validate("event_9d02ddd940c43f87", &snapshot_at(fixed_now()))
+            .unwrap();
     }
 
     #[test]
@@ -424,6 +457,36 @@ mod tests {
         event_with(|v| v["starts_at"] = json!("not-a-date")),
         (|e| matches!(e, AdditionError::BadTimestamp { .. })) as Check
     )]
+    #[case::timestamp_without_seconds(
+        "event_abc",
+        fixed_now(),
+        event_with(|v| v["starts_at"] = json!("2026-06-10T16:00+02:00")),
+        (|e| matches!(e, AdditionError::BadTimestamp { field: "starts_at", .. })) as Check
+    )]
+    #[case::timestamp_with_short_offset(
+        "event_abc",
+        fixed_now(),
+        event_with(|v| v["ends_at"] = json!("2026-06-12T23:00:00+02")),
+        (|e| matches!(e, AdditionError::BadTimestamp { field: "ends_at", .. })) as Check
+    )]
+    #[case::timestamp_with_zone_annotation(
+        "event_abc",
+        fixed_now(),
+        event_with(|v| v["starts_at"] = json!("2026-06-10T16:00:00+02:00[Europe/Berlin]")),
+        (|e| matches!(e, AdditionError::BadTimestamp { field: "starts_at", .. })) as Check
+    )]
+    #[case::timestamp_with_space_separator(
+        "event_abc",
+        fixed_now(),
+        event_with(|v| v["starts_at"] = json!("2026-06-10 16:00:00+02:00")),
+        (|e| matches!(e, AdditionError::BadTimestamp { field: "starts_at", .. })) as Check
+    )]
+    #[case::impossible_date(
+        "event_abc",
+        fixed_now(),
+        event_with(|v| v["starts_at"] = json!("2026-02-30T16:00:00+02:00")),
+        (|e| matches!(e, AdditionError::BadTimestamp { field: "starts_at", .. })) as Check
+    )]
     #[case::empty_name(
         "event_abc",
         fixed_now(),
@@ -450,7 +513,7 @@ mod tests {
     )]
     fn validate_failure_cases(
         #[case] key: &str,
-        #[case] now: DateTime<Utc>,
+        #[case] now: Timestamp,
         #[case] event: NewEvent,
         #[case] check: Check,
     ) {

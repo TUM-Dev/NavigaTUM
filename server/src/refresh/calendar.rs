@@ -245,7 +245,7 @@ async fn refresh_single(
     metrics: &CalendarMetrics,
     id: String,
 ) -> anyhow::Result<()> {
-    let sync_start = chrono::Utc::now();
+    let sync_start = jiff::Timestamp::now();
     if let Err(e) = Event::update_last_calendar_scrape_at(pool, &id, &sync_start).await {
         error!(error = ?e, "could not update last_calendar_scrape_at");
         return Err(e.into());
@@ -300,7 +300,7 @@ mod tests {
     )]
     use super::*;
     use crate::setup::tests::PostgresTestContainer;
-    use chrono::{DateTime, Duration as TimeDelta, Utc};
+    use jiff::{SignedDuration, Timestamp};
 
     /// Minimal `de` row payload; `de.calendar_url` is generated from `props.calendar_url`,
     /// so a missing `calendar_url` makes the room unscrapeable.
@@ -322,12 +322,12 @@ mod tests {
         pool: &PgPool,
         key: &str,
         calendar_url: Option<&str>,
-        scraped_at: Option<DateTime<Utc>>,
+        scraped_at: Option<Timestamp>,
     ) {
         sqlx::query("INSERT INTO de(key, data, last_calendar_scrape_at) VALUES ($1, $2, $3)")
             .bind(key)
             .bind(room_data(key, calendar_url))
-            .bind(scraped_at)
+            .bind(scraped_at.map(jiff_sqlx::Timestamp::from))
             .execute(pool)
             .await
             .unwrap();
@@ -336,27 +336,45 @@ mod tests {
     #[tokio::test]
     async fn freshness_buckets_partition_scrapeable_rooms() {
         let pg = PostgresTestContainer::new().await;
-        let now = Utc::now();
+        let now = Timestamp::now();
         let url = Some("https://campus.tum.de/x");
         insert_room(
             &pg.pool,
             "fresh.10m",
             url,
-            Some(now - TimeDelta::minutes(10)),
+            Some(now - SignedDuration::from_mins(10)),
         )
         .await;
         insert_room(
             &pg.pool,
             "fresh.30m",
             url,
-            Some(now - TimeDelta::minutes(30)),
+            Some(now - SignedDuration::from_mins(30)),
         )
         .await;
-        insert_room(&pg.pool, "mid.3h", url, Some(now - TimeDelta::hours(3))).await;
-        insert_room(&pg.pool, "old.30h", url, Some(now - TimeDelta::hours(30))).await;
+        insert_room(
+            &pg.pool,
+            "mid.3h",
+            url,
+            Some(now - SignedDuration::from_hours(3)),
+        )
+        .await;
+        insert_room(
+            &pg.pool,
+            "old.30h",
+            url,
+            Some(now - SignedDuration::from_hours(30)),
+        )
+        .await;
         insert_room(&pg.pool, "never.scraped", url, None).await;
         // unscrapeable (no calendar_url) => excluded from every bucket.
-        insert_room(&pg.pool, "no.url", None, Some(now - TimeDelta::hours(30))).await;
+        insert_room(
+            &pg.pool,
+            "no.url",
+            None,
+            Some(now - SignedDuration::from_hours(30)),
+        )
+        .await;
 
         let b = freshness_buckets(&pg.pool).await.unwrap();
         assert_eq!(b.under_60m, 2);

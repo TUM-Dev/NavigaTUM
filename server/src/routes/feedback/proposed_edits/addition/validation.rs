@@ -6,7 +6,7 @@ use std::fs::{self, File};
 use std::io::{BufRead as _, BufReader, ErrorKind};
 use std::path::Path;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::Deserialize;
 use thiserror::Error;
 
@@ -125,7 +125,7 @@ pub struct RepoSnapshot {
     /// with exactly one row is an update, more than one is a validation failure.
     pub event_row_counts: HashMap<String, usize>,
     /// Request time, so now-relative addition rules are deterministic per request.
-    pub now: DateTime<Utc>,
+    pub now: Timestamp,
 }
 
 #[derive(Debug, Deserialize, Default)]
@@ -232,7 +232,7 @@ impl RepoSnapshot {
             usage_ids,
             org_ids,
             event_row_counts,
-            now: Utc::now(),
+            now: Timestamp::now(),
         })
     }
 }

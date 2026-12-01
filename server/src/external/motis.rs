@@ -1,7 +1,7 @@
 use std::env;
 use std::fmt::Debug;
 
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use motis_openapi_progenitor::{Client, types::PedestrianProfile, types::PlanResponse};
 use tracing::debug;
 
@@ -26,7 +26,7 @@ impl MotisWrapper {
         from: &str,
         to: &str,
         page_cursor: Option<&str>,
-        time: Option<&DateTime<Utc>>,
+        time: Option<&Timestamp>,
         arrive_by: bool,
         should_use_english: bool,
         pedestrian_profile: PedestrianProfile,

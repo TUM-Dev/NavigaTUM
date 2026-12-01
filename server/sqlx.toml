@@ -1,0 +1,4 @@
+# sqlx has no native jiff support, so the `query!()` macros map Postgres types to the
+# wrappers from `jiff-sqlx`. Convert with `ToSqlx::to_sqlx()` and `.to_jiff()` / `.into()`.
+[macros.type-overrides]
+'TIMESTAMPTZ' = "jiff_sqlx::Timestamp"
