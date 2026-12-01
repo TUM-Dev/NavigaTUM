@@ -132,6 +132,7 @@
       "source": "landcover_region",
       "source-layer": "landcover",
       "minzoom": 6,
+      "maxzoom": 6,
       "paint": {
         "fill-color": [
           "match",
