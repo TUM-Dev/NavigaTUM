@@ -16,6 +16,12 @@ supportedArchitectures:
   cpu:
     - x64
 overrides:
+  # GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4: archiver@8 pins readdir-glob@3, which pulls the vulnerable minimatch@10.
+  # readdir-glob@4 only bumps minimatch to 11. Remove once archiver depends on readdir-glob@4.
+  archiver>readdir-glob: ^4.0.0
+  # GHSA-37g9-w4hg-h9qr: engine.io-client pins ws to ~8.21.0, but the fix is in ws@8.23.0.
+  # Remove once engine.io-client allows ws@8.23.
+  engine.io-client>ws: ^8.23.1
   typescript: npm:typescript-native-bridge@6.0.3-bridge.19.tsgo.7.0.2
   vite: ^8.0.0-beta.8
   vue-router: 5.5.3
