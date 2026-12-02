@@ -204,6 +204,20 @@ const description = computed(() => {
 
   return t("description");
 });
+// Results swap in without moving focus, so screen-reader users hear the outcome from a polite status.
+// Errors and the fallback panel render their own message, so they stay silent here.
+const routeStatus = computed(() => {
+  if (showNavigationFallback.value) return "";
+  if (status.value === "pending") return t("calculating best route");
+  if (status.value !== "success") return "";
+  if (data.value?.router === "valhalla") return description.value;
+  if (motisData.value) {
+    const count = motisData.value.itineraries.length + motisData.value.direct.length;
+    return count === 0 ? t("no_routes_found") : t("connections_found", count);
+  }
+  return "";
+});
+
 useSeoMeta({
   title: title,
   ogTitle: title,
@@ -215,9 +229,12 @@ useSeoMeta({
 
 // The endpoints already live in the URL query, so the route below recomputes reactively as
 // they change. A native GET submit would full-reload the page and discard the in-memory time
-// selection, so we only dismiss the keyboard / autocomplete instead.
+// selection, so we only dismiss the keyboard / autocomplete instead. Only the endpoint textareas
+// are blurred: a submit from the time inputs must not drop keyboard focus onto the page.
 function onSearchSubmit() {
-  if (typeof document !== "undefined") (document.activeElement as HTMLElement | null)?.blur();
+  if (typeof document === "undefined") return;
+  const active = document.activeElement;
+  if (active instanceof HTMLTextAreaElement) active.blur();
 }
 
 function setBoundingBoxFromIndex(from_shape_index: number, to_shape_index: number) {
@@ -320,6 +337,8 @@ function handleMapSelect(target: RouteHighlight) {
       </ClientOnly>
     </div>
     <div class="bg-zinc-100 dark:bg-zinc-800 flex min-w-96 flex-col gap-3 overflow-auto p-4 lg:max-w-96">
+      <h1 class="sr-only">{{ title }}</h1>
+      <p class="sr-only" role="status">{{ routeStatus }}</p>
       <NuxtLinkLocale
         v-if="comingFromTo"
         :to="comingFromTo"
@@ -414,6 +433,8 @@ de:
   description_time_length: Die Fahrt dauert {time} und erstreckt sich über {length}.
   description_public_transport: "{itinerary_count} optionen um mit öffentlichen Verkehrsmitteln zu reisen."
   description: Beste Route wird berechnet
+  no_routes_found: Keine Routen gefunden
+  connections_found: "Eine Verbindung gefunden | {count} Verbindungen gefunden"
   minutes: "sofort | eine Minute | {count} Minuten"
   seconds: "sofort | eine Sekunde | {count} Sekunden"
   meters: "hier | einen Meter | {count} Meter"
@@ -430,6 +451,8 @@ en:
   description_time_length: The trip will take {time} and span {length}.
   description_public_transport: "{itinerary_count} options to travel with public transport."
   description: Calculating best route
+  no_routes_found: No routes found
+  connections_found: "One connection found | {count} connections found"
   minutes: "instant | one minute | {count} minutes"
   seconds: "instant | one second | {count} seconds"
   meters: "here | one meter | {count} meters"

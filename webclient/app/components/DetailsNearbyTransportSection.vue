@@ -86,7 +86,7 @@ function rowTitle(entry: StopTimeEntry): string {
 <template>
   <div v-if="stations.length" class="flex flex-col gap-3 print:!hidden">
     <div class="flex flex-row items-baseline justify-between gap-2">
-      <p class="text-zinc-800 dark:text-zinc-100 text-lg font-semibold">{{ t("title") }}</p>
+      <p class="text-zinc-800 dark:text-zinc-100 text-lg font-semibold" role="heading" aria-level="2">{{ t("title") }}</p>
       <Btn to="https://transitous.org/" variant="link" size="text-xs gap-1 rounded">
         {{ t("source") }}
         <MdiIcon :path="mdiOpenInNew" :size="14" class="my-auto" aria-hidden="true" />
@@ -132,23 +132,27 @@ function rowTitle(entry: StopTimeEntry): string {
           />
         </button>
         <template v-if="state">
-          <div
-            :id="`nearby-departures-${station.id}`"
-            role="status"
-            aria-live="polite"
-            class="border-t border-zinc-200 dark:border-zinc-700 p-3"
-          >
+          <div :id="`nearby-departures-${station.id}`" class="border-t border-zinc-200 dark:border-zinc-700 p-3">
             <div v-if="state.loading" class="text-zinc-500 dark:text-zinc-400 text-sm">
               {{ t("loading") }}
             </div>
-            <div v-else-if="state.error" class="text-red-700 dark:text-red-300 text-sm">
-              {{ t("error", { msg: state.error }) }}
+            <!-- Only the outcome is live: the countdowns re-render every minute, and the 3-minute refresh reloads. -->
+            <div role="status">
+              <template v-if="!state.loading">
+                <div v-if="state.error" class="text-red-700 dark:text-red-300 text-sm">
+                  {{ t("error", { msg: state.error }) }}
+                </div>
+                <div v-else-if="!state.entries.length" class="text-zinc-500 dark:text-zinc-400 text-sm">
+                  {{ t("no_departures") }}
+                </div>
+              </template>
             </div>
-            <div v-else-if="!state.entries.length" class="text-zinc-500 dark:text-zinc-400 text-sm">
-              {{ t("no_departures") }}
-            </div>
-            <ul v-else class="grid grid-cols-[auto_auto_auto_minmax(0,1fr)] gap-x-3 gap-y-2 items-center text-sm">
-              <template v-for="(entry, idx) in state.entries" :key="idx">
+            <ul
+              v-if="!state.loading && !state.error && state.entries.length"
+              class="grid grid-cols-[auto_auto_auto_minmax(0,1fr)] gap-x-3 gap-y-2 items-center text-sm"
+            >
+              <!-- `contents` keeps the cells in the parent grid; the explicit role survives browsers that drop it with display: contents. -->
+              <li v-for="(entry, idx) in state.entries" :key="idx" role="listitem" class="contents">
                 <span
                   class="text-zinc-800 dark:text-zinc-100 font-medium tabular-nums text-right"
                   :class="{ 'text-zinc-400 dark:text-zinc-500 line-through': isStopCancelled(entry) }"
@@ -192,7 +196,7 @@ function rowTitle(entry: StopTimeEntry): string {
                 >
                   ⚠ {{ boardingRestrictionLabel(entry) }}
                 </span>
-              </template>
+              </li>
             </ul>
           </div>
         </template>

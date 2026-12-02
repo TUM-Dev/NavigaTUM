@@ -16,7 +16,6 @@ const { t } = useI18n({ useScope: "local" });
     </I18nT>
     <Btn
       variant="link"
-      :aria-label="t('open-feedback-form')"
       :title="t('open-feedback-form')"
       @click="
         () => {
