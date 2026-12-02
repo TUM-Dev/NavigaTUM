@@ -69,7 +69,9 @@ const props = withDefaults(
               <MdiIcon :path="opt.icon" :size="props.iconSize" />
             </span>
             <MdiIcon v-else-if="opt.icon" :path="opt.icon" :size="props.iconSize" />
-            <span :lang="opt.lang">{{ opt.label }}</span>
+            <span v-if="opt.lang" :lang="opt.lang">{{ opt.label }}</span>
+            <!-- A bare text node, as the tab markup this replaced had; a wrapping span changes how narrow segments shrink. -->
+            <template v-else>{{ opt.label }}</template>
           </div>
         </SegmentedTab>
       </RadioGroupOption>
