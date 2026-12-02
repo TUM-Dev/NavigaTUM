@@ -39,9 +39,9 @@ const modalOpen = ref(false);
     </div>
   </div>
   <template v-else>
-    <a class="cursor-pointer" :aria-label="t('show_more_information')" @click="() => (modalOpen = true)">
+    <button type="button" class="cursor-pointer text-start" :aria-label="t('show_more_information')" @click="() => (modalOpen = true)">
       <slot name="icon" />
-    </a>
+    </button>
     <ClientOnly>
       <LazyModal v-model="modalOpen" :title="props.content.title || ''">
         <p v-if="props.content.body">{{ props.content.body }}</p>

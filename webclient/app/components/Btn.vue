@@ -67,7 +67,7 @@ const sizeClasses = computed(() => {
   <NuxtLink
     v-if="!!props.to && !disabled && (props.to.startsWith('http') || props.to.startsWith('geo:'))"
     :to="props.to"
-    :aria-label="ariaLabel"
+    :aria-label="ariaLabel || undefined"
     :type="props.type"
     v-bind="{ disabled: disabled }"
     :class="`focusable flex flex-row gap-1 ${variantClasses} ${sizeClasses} `"
@@ -79,7 +79,7 @@ const sizeClasses = computed(() => {
   <NuxtLinkLocale
     v-else-if="!!props.to"
     :to="props.to"
-    :aria-label="ariaLabel"
+    :aria-label="ariaLabel || undefined"
     :type="props.type"
     v-bind="{ disabled: disabled }"
     :class="`focusable flex flex-row gap-1 ${variantClasses} ${sizeClasses}`"
@@ -90,7 +90,7 @@ const sizeClasses = computed(() => {
   </NuxtLinkLocale>
   <button
     v-else
-    :aria-label="ariaLabel"
+    :aria-label="ariaLabel || undefined"
     :type="props.type"
     v-bind="{ disabled: disabled }"
     :class="`focusable flex flex-row gap-1 ${variantClasses} ${sizeClasses}`"
