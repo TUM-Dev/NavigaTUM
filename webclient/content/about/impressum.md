@@ -8,12 +8,12 @@ description: Impressum von NavigaTUM mit Angaben zum Herausgeber, Verantwortlich
 
 ## Herausgeber
 
-```plain
-Technische Universität München
-Postanschrift: Arcisstraße 21, 80333 München
-Telefon: +49-(0)89-289-17123
+::contact-card
+Technische Universität München\
+Arcisstraße 21, 80333 München\
+Telefon: +49 89 289-17123\
 E-Mail: poststelle (at-symbol) tum.de
-```
+::
 
 ## Vertretungsberechtigt
 
@@ -21,27 +21,23 @@ Die Technische Universität München wird gesetzlich vertreten durch den Präsid
 
 ## Umsatzsteueridentifikationsnummer
 
-`DE811193231` (gemäß § 27a Umsatzsteuergesetz)
+DE811193231 (gemäß § 27a Umsatzsteuergesetz)
 
 ## Verantwortlich für den Inhalt
 
-```plain
-Frank Elsinga
-Postanschrift: Josef-Fischhaber-Straße 46, 82319 Starnberg
-Telefon: +49-(0)176 - 56-727-579
+::contact-card
+Frank Elsinga\
+Josef-Fischhaber-Straße 46, 82319 Starnberg\
+Telefon: +49 176 56727579\
 E-Mail: navigatum (at-symbol) tum.de
-```
-
-<br>
+::
 
 ---
-
-<br>
 
 ## Nutzungsbedingungen
 
 Texte, Bilder, Grafiken sowie die Gestaltung dieser Internetseiten können dem Urheberrecht unterliegen.
-Nicht urheberrechtlich geschützt sind nach § 5 des Urheberrechtsgesetz (UrhG)
+Nicht urheberrechtlich geschützt sind nach § 5 des Urheberrechtsgesetzes (UrhG):
 
 - Gesetze, Verordnungen, amtliche Erlasse und Bekanntmachungen sowie Entscheidungen und amtlich verfasste Leitsätze zu Entscheidungen und
 - andere amtliche Werke, die im amtlichen Interesse zur allgemeinen Kenntnisnahme veröffentlicht worden sind, mit der Einschränkung, dass die Bestimmungen über Änderungsverbot und Quellenangabe in § 62 Abs. 1 bis 3 und § 63 Abs. 1 und 2 UrhG entsprechend anzuwenden sind.
@@ -54,10 +50,10 @@ Der Nachdruck und die Auswertung von Pressemitteilungen und Reden sind mit Quell
 Weiterhin können Texte, Bilder, Grafiken und sonstige Dateien ganz oder teilweise dem Urheberrecht Dritter unterliegen.
 Auch über das Bestehen möglicher Rechte Dritter geben Ihnen die für den Inhalt Verantwortlichen nähere Auskünfte.
 
-## Haftunsausschuss
+## Haftungsausschluss
 
 Alle auf dieser Internetseite bereitgestellten Informationen haben wir nach bestem Wissen und Gewissen erarbeitet und geprüft.
-Eine Gewähr für die jederzeitige Aktualität, Richtigkeit, Vollständigkeit und Verfügbarkeit der bereit gestellten Informationen können wir allerdings nicht übernehmen.
+Eine Gewähr für die jederzeitige Aktualität, Richtigkeit, Vollständigkeit und Verfügbarkeit der bereitgestellten Informationen können wir allerdings nicht übernehmen.
 Ein Vertragsverhältnis mit den Nutzern des Internetangebots kommt nicht zustande.
 
 Wir haften nicht für Schäden, die durch die Nutzung dieses Internetangebots entstehen.
