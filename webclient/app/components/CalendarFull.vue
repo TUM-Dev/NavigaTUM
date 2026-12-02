@@ -140,6 +140,9 @@ const calendarOptions = computed<CalendarOptions>(() => ({
     right: "dayGridMonth,timeGridWeek,timeGridDay,listWeek",
   },
   locale: locale.value === "de" ? deLocale : enLocale,
+  // The locale's hints ("Monatsansicht") would replace the visible text ("Monat") as the
+  // button's name, which voice-control users cannot say (WCAG 2.5.3).
+  viewHint: (viewButtonText: string) => viewButtonText,
   colorScheme: colorMode.value === "dark" ? "dark" : "light",
   height: 700,
   // like '14:30'
