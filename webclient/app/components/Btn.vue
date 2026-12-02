@@ -38,11 +38,11 @@ const variantClasses = computed(() => {
     case "action":
       return "";
     case "primary":
-      return "bg-blue-500 dark:bg-blue-400 visited:text-blue-50 dark:visited:text-blue-900 text-blue-50 dark:text-blue-900 hover:bg-blue-600 dark:hover:bg-blue-300 hover:text-white dark:hover:text-black";
+      return "bg-blue-500 dark:bg-blue-400 visited:text-blue-50 dark:visited:text-blue-950 text-blue-50 dark:text-blue-950 hover:bg-blue-600 dark:hover:bg-blue-300 hover:text-white dark:hover:text-black";
     case "secondary":
       return "bg-zinc-500 dark:bg-zinc-400 visited:text-zinc-50 dark:visited:text-zinc-900 text-zinc-50 dark:text-zinc-900 hover:bg-zinc-600 dark:hover:bg-zinc-300 hover:text-white dark:hover:text-black";
     case "linkButton":
-      return "bg-transparent visited:text-blue-600 dark:visited:text-blue-300 text-blue-600 dark:text-blue-300 hover:bg-blue-900/10 dark:hover:bg-blue-50/10 hover:text-blue-500 dark:hover:text-blue-400";
+      return "bg-transparent visited:text-blue-600 dark:visited:text-blue-300 text-blue-600 dark:text-blue-300 hover:bg-blue-900/10 dark:hover:bg-blue-50/10 hover:text-blue-700 dark:hover:text-blue-200";
     case "link":
       return "bg-transparent visited:text-blue-600 dark:visited:text-blue-300 text-blue-600 dark:text-blue-300 hover:underline";
     default:
@@ -52,7 +52,7 @@ const variantClasses = computed(() => {
 const sizeClasses = computed(() => {
   switch (props.size) {
     case "sm":
-      return "text-xs font-semibold px-1.5 rounded-md";
+      return "text-xs font-semibold px-1.5 py-1 rounded-md";
     case "md":
       return "text-md px-4 py-1.5 rounded-sm";
     case "lg":

@@ -340,7 +340,7 @@ function getEditTypeDisplay(roomId: string): string {
               <MdiIcon :path="mdiImagePlus" :size="24" class="shrink-0" aria-hidden="true" />
               <div class="flex flex-col items-start">
                 <span class="font-medium">{{ t("suggest_image_title") }}</span>
-                <span class="text-xs text-zinc-200 dark:text-zinc-700 font-normal">{{ t("suggest_image_desc") }}</span>
+                <span class="text-xs dark:text-zinc-800 font-normal">{{ t("suggest_image_desc") }}</span>
               </div>
             </div>
           </Btn>
@@ -350,7 +350,7 @@ function getEditTypeDisplay(roomId: string): string {
               <MdiIcon :path="mdiMapMarkerAlert" :size="24" class="shrink-0" aria-hidden="true" />
               <div class="flex flex-col items-start">
                 <span class="font-medium">{{ isMobile ? t("room_position_wrong_title_short") : t("room_position_wrong_title") }}</span>
-                <span class="text-xs text-zinc-200 dark:text-zinc-700 font-normal">{{ t("room_position_wrong_desc") }}</span>
+                <span class="text-xs dark:text-zinc-800 font-normal">{{ t("room_position_wrong_desc") }}</span>
               </div>
             </div>
           </Btn>
@@ -360,7 +360,7 @@ function getEditTypeDisplay(roomId: string): string {
               <MdiIcon :path="mdiPencil" :size="24" class="shrink-0" aria-hidden="true" />
               <div class="flex flex-col items-start">
                 <span class="font-medium">{{ t("properties_title") }}</span>
-                <span class="text-xs text-zinc-200 dark:text-zinc-700 font-normal">{{ t("properties_desc") }}</span>
+                <span class="text-xs dark:text-zinc-800 font-normal">{{ t("properties_desc") }}</span>
               </div>
             </div>
           </Btn>
@@ -370,7 +370,7 @@ function getEditTypeDisplay(roomId: string): string {
               <MdiIcon :path="mdiMapPlus" :size="24" class="shrink-0" aria-hidden="true" />
               <div class="flex flex-col items-start">
                 <span class="font-medium">{{ isMobile ? t("map_missing_roads_title_short") : t("map_missing_roads_title") }}</span>
-                <span class="text-xs text-zinc-200 dark:text-zinc-700 font-normal">{{ t("map_missing_roads_desc") }}</span>
+                <span class="text-xs dark:text-zinc-800 font-normal">{{ t("map_missing_roads_desc") }}</span>
               </div>
             </div>
           </Btn>
@@ -380,7 +380,7 @@ function getEditTypeDisplay(roomId: string): string {
               <MdiIcon :path="mdiMapMarkerPlus" :size="24" class="shrink-0" aria-hidden="true" />
               <div class="flex flex-col items-start">
                 <span class="font-medium">{{ isMobile ? t("propose_addition_title_short") : t("propose_addition_title") }}</span>
-                <span class="text-xs text-zinc-200 dark:text-zinc-700 font-normal">{{ t("propose_addition_desc") }}</span>
+                <span class="text-xs dark:text-zinc-800 font-normal">{{ t("propose_addition_desc") }}</span>
               </div>
             </div>
           </Btn>
@@ -467,7 +467,7 @@ function getEditTypeDisplay(roomId: string): string {
               <span :id="linkLabelId" class="text-zinc-500 dark:text-zinc-400 text-xs font-medium block mb-1">{{ t("field_add_link") }}</span>
               <div class="space-y-2">
                 <div class="flex items-center gap-2">
-                  <span :id="linkUrlLabelId" class="text-zinc-400 dark:text-zinc-500 text-xs w-8">URL</span>
+                  <span :id="linkUrlLabelId" class="text-zinc-500 dark:text-zinc-400 text-xs w-8">URL</span>
                   <input
                     v-model="editProposal.propertyFields.linkUrl"
                     type="url"
@@ -477,7 +477,7 @@ function getEditTypeDisplay(roomId: string): string {
                   />
                 </div>
                 <div class="flex items-center gap-2">
-                  <span :id="linkDeLabelId" class="text-zinc-400 dark:text-zinc-500 text-xs w-8">DE</span>
+                  <span :id="linkDeLabelId" class="text-zinc-500 dark:text-zinc-400 text-xs w-8">DE</span>
                   <input
                     v-model="editProposal.propertyFields.linkTextDe"
                     type="text"
@@ -486,7 +486,7 @@ function getEditTypeDisplay(roomId: string): string {
                   />
                 </div>
                 <div class="flex items-center gap-2">
-                  <span :id="linkEnLabelId" class="text-zinc-400 dark:text-zinc-500 text-xs w-8">EN</span>
+                  <span :id="linkEnLabelId" class="text-zinc-500 dark:text-zinc-400 text-xs w-8">EN</span>
                   <input
                     v-model="editProposal.propertyFields.linkTextEn"
                     type="text"

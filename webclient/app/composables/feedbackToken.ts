@@ -1,6 +1,7 @@
 import { useLocalStorage } from "@vueuse/core";
 import type { Ref } from "vue";
 import type { components } from "~/api_types";
+import { preferredScrollBehavior } from "~/utils/motion";
 
 type TokenResponse = components["schemas"]["TokenResponse"];
 
@@ -50,7 +51,9 @@ export function useFeedbackToken(t: ReturnType<typeof useI18n>["t"]): {
           error.value.blockSend = true;
         }
         if (r.status !== TokenStatus.SUCCESSFULLY_CREATED)
-          document.getElementById("token-modal-error")?.scrollIntoView({ behavior: "smooth" });
+          document
+            .getElementById("token-modal-error")
+            ?.scrollIntoView({ behavior: preferredScrollBehavior() });
       })
       .catch((r) => {
         error.value.message = t("error.token_req_failed");

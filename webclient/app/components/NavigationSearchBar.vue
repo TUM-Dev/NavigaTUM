@@ -5,6 +5,7 @@ import type { operations } from "~/api_types";
 import { clientOnlyRetries } from "~/composables/common";
 import { useSharedGeolocation } from "~/composables/geolocation";
 import { type ResultsSectionFacet, tagSectionEntries } from "~/utils/lectureRow";
+import { SEARCH_HIGHLIGHT_POST, SEARCH_HIGHLIGHT_PRE } from "~/utils/searchHighlight";
 
 type SearchResponse = operations["search_handler"]["responses"][200]["content"]["application/json"];
 
@@ -88,8 +89,8 @@ function select(id: string) {
     for (const entry of section.entries) {
       if (entry.id === id) {
         query.value = entry.name
-          .replaceAll("<b class='text-blue'>", "")
-          .replaceAll("</b>", "")
+          .replaceAll(SEARCH_HIGHLIGHT_PRE, "")
+          .replaceAll(SEARCH_HIGHLIGHT_POST, "")
           .trim();
       }
     }
@@ -167,8 +168,8 @@ const url = computed(() => {
   const params = new URLSearchParams();
   params.append("q", query.value);
   params.append("lang", locale.value);
-  params.append("pre_highlight", "<b class='text-blue'>");
-  params.append("post_highlight", "</b>");
+  params.append("pre_highlight", SEARCH_HIGHLIGHT_PRE);
+  params.append("post_highlight", SEARCH_HIGHLIGHT_POST);
   params.append("search_addresses", "true");
 
   return `${runtimeConfig.public.apiURL}/api/search?${params.toString()}`;
@@ -184,7 +185,7 @@ const { data, error } = await useFetch<SearchResponse>(url, {
 <template>
   <div ref="searchWrapper" class="relative flex flex-grow flex-col">
     <div
-      class="bg-zinc-200 dark:bg-zinc-700 border-zinc-400 dark:border-zinc-500 flex flex-row rounded-s-sm border focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-blue-600 dark:focus-within:outline-blue-300"
+      class="bg-zinc-200 dark:bg-zinc-700 border-zinc-500 flex flex-row rounded-s-sm border focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-blue-600 dark:focus-within:outline-blue-300"
     >
       <textarea
         :id="queryId"
@@ -200,7 +201,7 @@ const { data, error } = await useFetch<SearchResponse>(url, {
         maxlength="2048"
         :name="queryId"
         type="text"
-        class="text-zinc-800 dark:text-zinc-100 flex-grow resize-none bg-transparent py-2.5 ps-3 pe-2 text-sm font-semibold placeholder:text-zinc-800 dark:placeholder:text-zinc-100 focus-within:placeholder:text-zinc-500 dark:focus-within:placeholder:text-zinc-400 placeholder:font-normal focus:outline-0"
+        class="text-zinc-800 dark:text-zinc-100 flex-grow resize-none bg-transparent py-2.5 ps-3 pe-2 text-sm font-semibold placeholder:text-zinc-800 dark:placeholder:text-zinc-100 focus-within:placeholder:text-zinc-600 dark:focus-within:placeholder:text-zinc-300 placeholder:font-normal focus:outline-0"
         :placeholder="t('input.placeholder-' + queryId)"
         :aria-label="t('input.placeholder-' + queryId)"
         @focus="
@@ -238,7 +239,7 @@ const { data, error } = await useFetch<SearchResponse>(url, {
             :class="[
               'mr-1',
               {
-                'text-blue-600 dark:text-blue-300 animate-pulse': isSearchingLocation,
+                'text-blue-600 dark:text-blue-300 animate-pulse motion-reduce:animate-none': isSearchingLocation,
                 'text-zinc-600 dark:text-zinc-300': !isSearchingLocation,
               },
             ]"
@@ -297,7 +298,7 @@ const { data, error } = await useFetch<SearchResponse>(url, {
             >
               {{ t("show_hidden", s.entries.length - s.n_visible) }}
             </Btn>
-            <span class="text-zinc-400 dark:text-zinc-500 text-sm">
+            <span class="text-zinc-500 dark:text-zinc-400 text-sm">
               {{
                 s.estimatedTotalHits > 20 ? t("approx_results", s.estimatedTotalHits) : t("results", s.estimatedTotalHits)
               }}

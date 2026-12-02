@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useFeedback } from "~/composables/feedback";
 import { useFeedbackToken } from "~/composables/feedbackToken";
+import { preferredScrollBehavior } from "~/utils/motion";
 
 const props = defineProps<{
   data: { [index: string]: string | boolean | number };
@@ -33,7 +34,9 @@ enum SubmissionStatus {
 // the same id.
 const ERROR_ID = "token-modal-error";
 function scrollToError() {
-  nextTick(() => document.getElementById(ERROR_ID)?.scrollIntoView({ behavior: "smooth" }));
+  nextTick(() =>
+    document.getElementById(ERROR_ID)?.scrollIntoView({ behavior: preferredScrollBehavior() })
+  );
 }
 
 function _send() {

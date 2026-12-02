@@ -146,7 +146,7 @@ function formatIsoDate(iso: string): string {
         <span v-if="today?.ranges.length" class="text-zinc-600 dark:text-zinc-300 min-w-0 flex-1 truncate">
           {{ formatRanges(today.ranges) }}
         </span>
-        <span v-else class="text-zinc-500 dark:text-zinc-400 min-w-0 flex-1">{{ t("closed") }}</span>
+        <span v-else class="text-zinc-600 dark:text-zinc-400 min-w-0 flex-1">{{ t("closed") }}</span>
         <MdiIcon
           :path="mdiChevronDown"
           :size="18"
@@ -164,7 +164,7 @@ function formatIsoDate(iso: string): string {
             :class="
               day.isToday
                 ? 'text-zinc-800 dark:text-zinc-100 font-medium'
-                : 'text-zinc-500 dark:text-zinc-400'
+                : 'text-zinc-600 dark:text-zinc-400'
             "
           >
             {{ t(`day.${day.key}`) }}
@@ -177,7 +177,7 @@ function formatIsoDate(iso: string): string {
                 <span v-if="range.comment" class="sr-only">({{ range.comment }})</span>
               </span>
             </template>
-            <span v-else class="text-zinc-500 dark:text-zinc-400">{{ t("closed") }}</span>
+            <span v-else class="text-zinc-600 dark:text-zinc-400">{{ t("closed") }}</span>
           </span>
         </template>
       </div>

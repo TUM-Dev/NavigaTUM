@@ -13,7 +13,7 @@ const { open: openPreferences } = usePreferencesPopup();
 <template>
   <Popover class="relative">
     <PopoverButton
-      class="focusable text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 inline-flex items-center gap-0.5 rounded text-xs font-normal"
+      class="focusable text-zinc-600 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 inline-flex items-center gap-0.5 rounded text-xs font-normal"
       :aria-label="t('price_for', { role: t(`role.${priceRole}`) })"
     >
       <span>{{ t(`role.${priceRole}`) }}</span>

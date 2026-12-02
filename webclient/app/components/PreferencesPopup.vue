@@ -28,6 +28,7 @@ import {
   type MensaPriceRole,
   SELECTABLE_ALLERGENS,
 } from "~/utils/mensaMenu";
+import { preferredScrollBehavior } from "~/utils/motion";
 
 const colorMode = useColorMode();
 const { t, locale } = useI18n({ useScope: "local" });
@@ -129,7 +130,7 @@ const LIST = "flex space-x-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 p-1";
 watch(isOpen, async (open) => {
   if (!open || pendingSection.value !== "allergens") return;
   await nextTick();
-  allergenSection.value?.scrollIntoView({ behavior: "smooth", block: "start" });
+  allergenSection.value?.scrollIntoView({ behavior: preferredScrollBehavior(), block: "start" });
   pendingSection.value = null;
 });
 

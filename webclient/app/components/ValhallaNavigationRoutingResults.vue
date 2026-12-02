@@ -17,7 +17,7 @@ const target = (maneuverIndex: number) => ({ router: "valhalla", maneuverIndex }
 <template>
   <div>
     <div v-for="(l, i) in data.legs" :key="i" class="gap-1">
-      <p class="text-zinc-500 dark:text-zinc-400 mt-3 flex items-center gap-5 pb-4 font-semibold">
+      <p class="text-zinc-600 dark:text-zinc-400 mt-3 flex items-center gap-5 pb-4 font-semibold">
         <span>{{
           l.summary.length_meters >= 1000
             ? t("kilometers", [(l.summary.length_meters / 1000).toFixed(1)])
@@ -53,7 +53,7 @@ const target = (maneuverIndex: number) => ({ router: "valhalla", maneuverIndex }
         </div>
         <small
           v-if="m.length_meters"
-          class="text-zinc-500 dark:text-zinc-400"
+          class="text-zinc-600 dark:text-zinc-400"
           >{{ t("meters", m.length_meters) }}</small
         >
       </div>

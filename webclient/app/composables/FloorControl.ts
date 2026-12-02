@@ -133,6 +133,8 @@ export class FloorControl
       const isAvailable = this.availableFloors.size === 0 || this.availableFloors.has(level.id);
 
       if (!isAvailable) {
+        // Really disabled, not only greyed out: it leaves the tab order and is announced as unavailable.
+        btn.disabled = true;
         btn.style.opacity = "0.4";
         btn.style.cursor = "not-allowed";
         btn.style.color = "#999";

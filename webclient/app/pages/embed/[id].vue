@@ -78,7 +78,7 @@ useSeoMeta({
         :href="detailsUrl"
         target="_blank"
         rel="noopener"
-        class="focusable flex shrink-0 flex-row items-center gap-1 rounded-sm bg-blue-500 dark:bg-blue-400 px-3 py-1.5 text-sm font-semibold text-blue-50 dark:text-blue-900 hover:bg-blue-600 dark:hover:bg-blue-300 hover:text-white dark:hover:text-black"
+        class="focusable flex shrink-0 flex-row items-center gap-1 rounded-sm bg-blue-500 dark:bg-blue-400 px-3 py-1.5 text-sm font-semibold text-blue-50 dark:text-blue-950 hover:bg-blue-600 dark:hover:bg-blue-300 hover:text-white dark:hover:text-black"
       >
         {{ t("view_in_navigatum") }}
         <MdiIcon :path="mdiOpenInNew" :size="16" class="my-auto" />

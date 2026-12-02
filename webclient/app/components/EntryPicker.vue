@@ -137,7 +137,7 @@ function onKeydown(e: KeyboardEvent) {
 
 <template>
   <div class="relative">
-    <div v-if="selectedId" class="bg-zinc-200 dark:bg-zinc-700 border-zinc-400 dark:border-zinc-500 flex items-center gap-2 rounded border px-2 py-1">
+    <div v-if="selectedId" class="bg-zinc-200 dark:bg-zinc-700 border-zinc-500 flex items-center gap-2 rounded border px-2 py-1">
       <div :id="selectionId" class="flex flex-grow flex-col text-sm">
         <span class="text-zinc-900 dark:text-zinc-50">{{ selectedName || selectedId }}</span>
         <span v-if="selectedName && selectedName !== selectedId" class="text-zinc-500 dark:text-zinc-400 text-xs">{{ selectedId }}</span>

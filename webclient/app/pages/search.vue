@@ -4,6 +4,7 @@ import SearchSectionList from "~/components/SearchSectionList.vue";
 import { clientOnlyRetries, firstOrDefault } from "~/composables/common";
 import { categoriesForQuery } from "~/composables/mapLayers";
 import { useSearchFilters } from "~/composables/searchFilters";
+import { SEARCH_HIGHLIGHT_POST, SEARCH_HIGHLIGHT_PRE } from "~/utils/searchHighlight";
 
 type SearchResponse = components["schemas"]["SearchResponse"];
 
@@ -48,8 +49,8 @@ const apiUrl = computed(() => {
   params.append("limit_lectures", query_limit_lectures.value.toString());
   params.append("limit_all", query_limit_all.value.toString());
   params.append("lang", locale.value);
-  params.append("pre_highlight", "<b class='text-blue'>");
-  params.append("post_highlight", "</b>");
+  params.append("pre_highlight", SEARCH_HIGHLIGHT_PRE);
+  params.append("post_highlight", SEARCH_HIGHLIGHT_POST);
   filters.appendToParams(params);
 
   return `${runtimeConfig.public.apiURL}/api/search?${params.toString()}`;

@@ -88,7 +88,7 @@ const imageSrc = computed(
       />
       <figcaption
         v-if="props.imageAuthor"
-        class="text-zinc-500 dark:text-zinc-400 px-2.5 pt-1.5 text-xs"
+        class="text-zinc-600 dark:text-zinc-300 px-2.5 pt-1.5 text-xs"
       >
         {{ t("photo_by") }}: <span>{{ props.imageAuthor }}</span>
         •

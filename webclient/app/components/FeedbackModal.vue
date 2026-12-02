@@ -33,7 +33,7 @@ function switchToEditProposal() {
         <select
           id="feedback-category"
           v-model="feedback.data.category"
-          class="focusable bg-zinc-200 dark:bg-zinc-700 border-zinc-400 dark:border-zinc-500 rounded border px-2 py-1"
+          class="focusable input-field rounded border px-2 py-1"
           :aria-label="t('category')"
         >
           <option value="general">{{ t("type.general") }}</option>
@@ -46,7 +46,7 @@ function switchToEditProposal() {
         <input
           id="feedback-subject"
           v-model="feedback.data.subject"
-          class="focusable bg-zinc-200 dark:bg-zinc-700 border-zinc-400 dark:border-zinc-500 flex-grow rounded border px-2 py-1"
+          class="focusable input-field flex-grow rounded border px-2 py-1"
           type="text"
           :placeholder="t('subject')"
         />
@@ -59,7 +59,7 @@ function switchToEditProposal() {
         <textarea
           id="feedback-body"
           v-model="feedback.data.body"
-          class="focusable bg-zinc-200 dark:bg-zinc-700 border-zinc-400 dark:border-zinc-500 resize-y rounded border px-2 py-1"
+          class="focusable input-field resize-y rounded border px-2 py-1"
           :placeholder="t('message')"
           rows="6"
         />

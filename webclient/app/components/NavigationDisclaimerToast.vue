@@ -14,8 +14,9 @@ const { t } = useI18n({ useScope: "local" });
         <b class="font-bold">{{ t("disclaimer_barrier_free_routing") }}</b>
       </template>
     </I18nT>
+    <!-- The default link blue is too light on the dark orange toast. -->
     <Btn
-      variant="link"
+      variant="bg-transparent text-blue-600 visited:text-blue-600 dark:text-blue-200 dark:visited:text-blue-200 hover:underline"
       :title="t('open-feedback-form')"
       @click="
         () => {

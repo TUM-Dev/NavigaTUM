@@ -48,7 +48,7 @@ function previousLeg(legIndex: number) {
             <div class="min-w-0">
               <span class="text-zinc-900 dark:text-zinc-50 font-medium">{{ node.name }}</span>
               <span v-if="node.track" class="text-zinc-500 dark:text-zinc-400 ml-2 whitespace-nowrap text-xs">{{ t("platform") }} {{ node.track }}</span>
-              <span v-if="node.level !== 0" class="text-zinc-400 dark:text-zinc-500 ml-2 whitespace-nowrap text-xs">{{ t("level") }} {{ node.level }}</span>
+              <span v-if="node.level !== 0" class="text-zinc-500 dark:text-zinc-400 ml-2 whitespace-nowrap text-xs">{{ t("level") }} {{ node.level }}</span>
             </div>
             <MotisTime
               class="flex-shrink-0 text-sm"

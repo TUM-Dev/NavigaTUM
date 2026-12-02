@@ -2,6 +2,7 @@
 import type { components } from "~/api_types";
 import { useEditProposal } from "~/composables/editProposal";
 import { useFeedbackSubmission } from "~/composables/feedbackSubmission";
+import { preferredScrollBehavior } from "~/utils/motion";
 
 type EditRequest = components["schemas"]["EditRequest"];
 
@@ -75,7 +76,9 @@ async function sendForm() {
   } else {
     // The error Toast is `v-if`, so it may not exist until the next render.
     await nextTick();
-    document.getElementById("token-modal-error")?.scrollIntoView({ behavior: "smooth" });
+    document
+      .getElementById("token-modal-error")
+      ?.scrollIntoView({ behavior: preferredScrollBehavior() });
   }
 }
 </script>

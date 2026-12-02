@@ -55,7 +55,7 @@ function setSort(next: SortBy) {
             :key="opt"
             type="button"
             :aria-pressed="sortBy === opt"
-            class="focusable flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-start text-sm hover:bg-zinc-100 dark:hover:bg-zinc-100"
+            class="focusable flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-start text-sm hover:bg-zinc-100 dark:hover:bg-zinc-700"
             :class="sortBy === opt ? 'text-blue-800 dark:text-blue-100' : 'text-zinc-800 dark:text-zinc-100'"
             @click="setSort(opt)"
           >

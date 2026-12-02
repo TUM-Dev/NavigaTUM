@@ -129,7 +129,7 @@ function onKeydown(e: KeyboardEvent) {
           />
           <span class="flex flex-col">
             <span class="text-zinc-900 dark:text-zinc-50 text-sm">{{ entry.name }}</span>
-            <span class="text-zinc-500 dark:text-zinc-400 text-xs">{{ t("last_held", [lastHeld(entry)]) }}</span>
+            <span class="text-zinc-600 dark:text-zinc-300 text-xs">{{ t("last_held", [lastHeld(entry)]) }}</span>
           </span>
         </button>
       </div>

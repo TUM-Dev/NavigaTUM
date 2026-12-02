@@ -13,10 +13,10 @@ defineProps<{ selected: boolean }>();
     type="button"
     :class="[
       'rounded-md text-sm font-medium leading-5 transition-all',
-      'ring-white/60 dark:ring-black/60 ring-offset-2 ring-offset-blue-400 dark:ring-offset-blue-500 focus:outline-none focus:ring-2',
+      'ring-white/60 dark:ring-black/60 ring-offset-2 ring-offset-blue-500 dark:ring-offset-blue-400 focus:outline-none focus:ring-2',
       selected
         ? 'bg-white dark:bg-black text-zinc-700 dark:text-zinc-200 shadow'
-        : 'text-zinc-500 dark:text-zinc-400 hover:bg-white/[0.12] dark:hover:bg-black/[0.12] hover:text-zinc-700 dark:hover:text-zinc-200',
+        : 'text-zinc-600 dark:text-zinc-400 hover:bg-white/[0.12] dark:hover:bg-black/[0.12] hover:text-zinc-700 dark:hover:text-zinc-200',
     ]"
   >
     <slot />

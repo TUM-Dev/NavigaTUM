@@ -75,7 +75,7 @@ const selectedUsage = computed<UsageOption | null>({
         <ComboboxLabel as="span" class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium">{{ t("usage_id") }} <span class="text-red-700 dark:text-red-200">*</span></ComboboxLabel>
         <div class="relative">
           <div
-            class="bg-zinc-200 dark:bg-zinc-700 border-zinc-400 dark:border-zinc-500 focus-within:border-blue-500 dark:focus-within:border-blue-400 relative flex w-full items-center rounded-md border text-left text-sm"
+            class="bg-zinc-200 dark:bg-zinc-700 border-zinc-500 focus-within:border-blue-500 dark:focus-within:border-blue-400 focus-within:ring-2 focus-within:ring-blue-500 dark:focus-within:ring-blue-400 relative flex w-full items-center rounded-md border text-left text-sm"
           >
             <ComboboxInput
               class="text-zinc-900 dark:text-zinc-50 w-full rounded-md border-none bg-transparent py-2 pl-3 pr-10 text-sm focus:outline-none"
