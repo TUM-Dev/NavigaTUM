@@ -2,6 +2,7 @@
 import { mdiMapMarkerPlus } from "@mdi/js";
 import { until } from "@vueuse/core";
 import { GeolocateControl, Map as MapLibreMap, Marker, NavigationControl } from "maplibre-gl";
+import { mapUiStrings } from "~/composables/mapLayers";
 import { useWebglGuard } from "~/composables/webglSupport";
 
 interface Props {
@@ -20,7 +21,7 @@ const props = withDefaults(defineProps<Props>(), {
   containerClass: "aspect-4/3",
   awaitingSelection: false,
 });
-const { t } = useI18n({ useScope: "local" });
+const { t, locale } = useI18n({ useScope: "local" });
 
 const map = shallowRef<MapLibreMap | undefined>(undefined);
 const marker = shallowRef<Marker | undefined>(undefined);
@@ -47,6 +48,7 @@ async function initMap() {
   const style = await loadBasemapStyle();
   const mapInstance = new MapLibreMap({
     container,
+    locale: mapUiStrings(locale.value).maplibre,
     hash: false,
     canvasContextAttributes: { antialias: true, preserveDrawingBuffer: false },
     style,

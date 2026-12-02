@@ -2,6 +2,7 @@
 import { until } from "@vueuse/core";
 import { GeolocateControl, Map as MapLibreMap, Marker, NavigationControl } from "maplibre-gl";
 import { FloorControl } from "~/composables/FloorControl";
+import { mapUiStrings } from "~/composables/mapLayers";
 import { useWebglGuard } from "~/composables/webglSupport";
 
 interface LocationPickerProps {
@@ -21,11 +22,12 @@ interface LocationPickerEmits {
 const modalOpen = defineModel<boolean>("open", { required: true });
 const props = withDefaults(defineProps<LocationPickerProps>(), { zoom: 17 });
 const emit = defineEmits<LocationPickerEmits>();
-const { t } = useI18n({ useScope: "local" });
+const { t, locale } = useI18n({ useScope: "local" });
+const uiStrings = mapUiStrings(locale.value);
 
 const map = ref<MapLibreMap | undefined>(undefined);
 const marker = ref<Marker | undefined>(undefined);
-const floorControl = ref<FloorControl>(new FloorControl());
+const floorControl = ref<FloorControl>(new FloorControl(uiStrings.floorControl));
 const mapContainer = ref<HTMLElement>();
 const isMapLoaded = ref(false);
 const { supported: webglSupport, attach: attachWebglGuard } = useWebglGuard();
@@ -56,6 +58,7 @@ async function initMap() {
   const style = await loadBasemapStyle();
   const mapInstance = new MapLibreMap({
     container,
+    locale: uiStrings.maplibre,
     hash: false,
     canvasContextAttributes: {
       antialias: true,

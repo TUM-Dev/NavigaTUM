@@ -29,6 +29,7 @@ import {
   FREE_ROOMS_FILTER_ID,
   type JsonExpression,
   LEVEL_QUERY_PARAM,
+  mapUiStrings,
   PANEL_COLLAPSED_STORAGE_KEY,
   parseWcsGender,
   parseWcsWheelchair,
@@ -50,7 +51,7 @@ import type { LatLon } from "~/utils/freeRooms";
 
 definePageMeta({ layout: "browse-map" });
 
-const { t } = useI18n({ useScope: "local" });
+const { t, locale } = useI18n({ useScope: "local" });
 const route = useRoute();
 
 useSeoMeta({
@@ -370,9 +371,11 @@ function openValidatorPopup(feature: MapGeoJSONFeature, lngLat: LngLat): void {
 
 async function initMap(): Promise<MapLibreMap> {
   // Not at setup: its constructor touches `document`, absent on the server.
-  const floorControl = new FloorControl();
+  const uiStrings = mapUiStrings(locale.value);
+  const floorControl = new FloorControl(uiStrings.floorControl);
   const m = new MapLibreMap({
     container: mapContainer.value as HTMLElement,
+    locale: uiStrings.maplibre,
     // Reflect the viewport in the URL hash so the map state is deep-linkable.
     hash: true,
     canvasContextAttributes: { antialias: true, preserveDrawingBuffer: false },
@@ -464,10 +467,12 @@ onBeforeUnmount(() => {
     class="relative h-[calc(100vh-60px)] w-full"
     :class="{ 'free-rooms-sheet-open': activeFilters.has(FREE_ROOMS_FILTER_ID) && !panelCollapsed }"
   >
+    <h1 class="sr-only">{{ t("title") }}</h1>
     <ClientOnly>
       <template v-if="webglSupport">
-        <div v-if="!initialLoaded" class="absolute inset-0 z-10 flex items-center justify-center">
+        <div v-if="!initialLoaded" class="absolute inset-0 z-10 flex items-center justify-center" role="status">
           <Spinner class="h-12 w-12 text-blue-500 dark:text-blue-400" />
+          <span class="sr-only">{{ t("loading") }}</span>
         </div>
         <div id="map-browse" ref="mapContainer" class="h-full w-full" />
         <MapLayerPanel
@@ -542,6 +547,7 @@ onBeforeUnmount(() => {
 <i18n lang="yaml">
 de:
   title: Karte
+  loading: Karte wird geladen…
   description: Durchsuche die TUM-Karte, finde freie Räume und filtere nach Orten wie Toiletten, Duschen und Veranstaltungen.
   events_window:
     legend: Zeitfenster für Veranstaltungen
@@ -565,6 +571,7 @@ de:
     night: "{n} nicht gebucht"
 en:
   title: Map
+  loading: Loading the map…
   description: Browse the TUM map, find free rooms, and filter for places such as toilets, showers, and events.
   events_window:
     legend: Time window for events

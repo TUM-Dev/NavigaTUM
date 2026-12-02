@@ -345,3 +345,81 @@ export function parseLevel(param: string | null | undefined): number | null {
 export function resolveLevel(param: string | null | undefined): number {
   return parseLevel(param) ?? DEFAULT_LEVEL;
 }
+
+/** Accessible names for the floor control, which MapLibre's `locale` option does not cover. */
+export interface FloorControlLabels {
+  /** Name of the group of floor buttons. */
+  readonly floors: string;
+  /** Name of the ground-floor button; it starts with the visible `EG` so voice control still matches. */
+  readonly groundFloor: string;
+  /** Name of the `∅` button that hides every floor plan. */
+  readonly hideFloors: string;
+  /** Name of the collapse toggle, which shows the current floor label, or `∅` for none. */
+  readonly toggle: (floor: string | null) => string;
+}
+
+export interface MapUiStrings {
+  /** Patch for MapLibre's `locale` option, keyed by the ids in maplibre-gl's `default_locale.ts`. */
+  readonly maplibre: Readonly<Record<string, string>>;
+  readonly floorControl: FloorControlLabels;
+}
+
+// A plain table, not an `<i18n>` block: six map components share these strings, and the floor
+// control is built outside Vue. English repeats MapLibre's own defaults.
+const MAP_UI_STRINGS: Readonly<Record<"de" | "en", MapUiStrings>> = {
+  de: {
+    maplibre: {
+      "AttributionControl.ToggleAttribution": "Quellenangaben ein- oder ausblenden",
+      "AttributionControl.MapFeedback": "Feedback zur Karte",
+      "FullscreenControl.Enter": "Vollbild aktivieren",
+      "FullscreenControl.Exit": "Vollbild beenden",
+      "GeolocateControl.FindMyLocation": "Meinen Standort finden",
+      "GeolocateControl.LocationNotAvailable": "Standort nicht verfügbar",
+      "LogoControl.Title": "MapLibre-Logo",
+      "Map.Title": "Karte",
+      "Marker.Title": "Kartenmarkierung",
+      "NavigationControl.ResetBearing":
+        "Ziehen, um die Karte zu drehen, klicken, um nach Norden auszurichten",
+      "NavigationControl.ZoomIn": "Vergrößern",
+      "NavigationControl.ZoomOut": "Verkleinern",
+      "Popup.Close": "Popup schließen",
+    },
+    floorControl: {
+      floors: "Stockwerke",
+      groundFloor: "EG, Erdgeschoss",
+      hideFloors: "Grundrisse ausblenden",
+      toggle: (floor) => `Stockwerk: ${floor ?? "keines"}`,
+    },
+  },
+  en: {
+    maplibre: {
+      "AttributionControl.ToggleAttribution": "Toggle attribution",
+      "AttributionControl.MapFeedback": "Map feedback",
+      "FullscreenControl.Enter": "Enter fullscreen",
+      "FullscreenControl.Exit": "Exit fullscreen",
+      "GeolocateControl.FindMyLocation": "Find my location",
+      "GeolocateControl.LocationNotAvailable": "Location not available",
+      "LogoControl.Title": "MapLibre logo",
+      "Map.Title": "Map",
+      "Marker.Title": "Map marker",
+      "NavigationControl.ResetBearing": "Drag to rotate map, click to reset north",
+      "NavigationControl.ZoomIn": "Zoom in",
+      "NavigationControl.ZoomOut": "Zoom out",
+      "Popup.Close": "Close popup",
+    },
+    floorControl: {
+      floors: "Floors",
+      groundFloor: "EG, ground floor",
+      hideFloors: "Hide floor plans",
+      toggle: (floor) => `Floor: ${floor ?? "none"}`,
+    },
+  },
+};
+
+/**
+ * The map UI strings for a locale. MapLibre reads them once, when the map and its controls are
+ * built, so a mounted map keeps its language until it is rebuilt.
+ */
+export function mapUiStrings(locale: string): MapUiStrings {
+  return MAP_UI_STRINGS[locale === "en" ? "en" : "de"];
+}

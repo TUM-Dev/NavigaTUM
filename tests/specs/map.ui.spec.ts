@@ -226,7 +226,7 @@ test.describe("Browse map (/map)", () => {
     await stubBasemap(page, EMPTY_STYLE);
     await page.goto("/map", { waitUntil: "networkidle" });
 
-    await expect(page.getByRole("region", { name: "Map" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Karte" })).toBeVisible();
     expect(failures, `maplibre worker fetch failed: ${failures.join(", ")}`).toEqual([]);
   });
 
@@ -234,7 +234,7 @@ test.describe("Browse map (/map)", () => {
     await stubBasemap(page, EMPTY_STYLE);
     await page.goto("/map", { waitUntil: "networkidle" });
 
-    await expect(page.getByRole("region", { name: "Map" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Karte" })).toBeVisible();
 
     const panel = page.getByRole("region", { name: "Filter" });
     await expect(panel).toBeVisible();
@@ -308,7 +308,7 @@ test.describe("Browse map (/map)", () => {
   test("clicking a toilet opens a popup with attributes and an OSM edit link", async ({ page }) => {
     await stubBasemap(page, STYLE_WITH_TOILET);
     await page.goto("/map", { waitUntil: "networkidle" });
-    await expect(page.getByRole("region", { name: "Map" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Karte" })).toBeVisible();
 
     // The feature sits at the default center, i.e. the canvas centre, which is what a default
     // click targets.
@@ -373,13 +373,13 @@ test.describe("Browse map (/map)", () => {
 
     // Filter off: both feed layers stay hidden, so the click hits nothing.
     await page.goto("/map", { waitUntil: "networkidle" });
-    await expect(page.getByRole("region", { name: "Map" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Karte" })).toBeVisible();
     await page.locator("#map-browse canvas").first().click();
     await expect(page.getByRole("heading", { name: "Sommerfest" })).toBeHidden();
 
     // Filter on: the active feed is shown and its marker sits at the default center, where the click lands.
     await page.goto("/map?filter=events", { waitUntil: "networkidle" });
-    await expect(page.getByRole("region", { name: "Map" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Karte" })).toBeVisible();
     await clickEventMarker(page, "Sommerfest");
 
     await expect(page.getByText("Lehrstuhl für Tests")).toBeVisible();
@@ -427,7 +427,7 @@ test.describe("Browse map (/map)", () => {
     await stubBasemap(page, styleWithToilet({ is_male_toilet: true }));
 
     await page.goto("/map?filter=wcs&wcs_wheelchair=true", { waitUntil: "networkidle" });
-    await expect(page.getByRole("region", { name: "Map" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Karte" })).toBeVisible();
     await page.locator("#map-browse canvas").first().click();
     await expect(page.locator(".maplibregl-popup-content")).toContainText("Toilette");
   });
@@ -436,7 +436,7 @@ test.describe("Browse map (/map)", () => {
     await stubBasemap(page, styleWithToilet({ is_female_toilet: true }));
 
     await page.goto("/map?filter=wcs&wcs_gender=male", { waitUntil: "networkidle" });
-    await expect(page.getByRole("region", { name: "Map" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Karte" })).toBeVisible();
     await page.locator("#map-browse canvas").first().click();
     await expect(page.locator(".maplibregl-popup-content")).toContainText("Damen");
   });
@@ -447,13 +447,13 @@ test.describe("Browse map (/map)", () => {
 
     // "Happening now" (the default) shows only the active feed, so the click hits nothing.
     await page.goto("/map?filter=events", { waitUntil: "networkidle" });
-    await expect(page.getByRole("region", { name: "Map" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Karte" })).toBeVisible();
     await page.locator("#map-browse canvas").first().click();
     await expect(page.getByRole("heading", { name: "Hackathon" })).toBeHidden();
 
     // "Next 2 weeks": the upcoming feed is shown and its marker carries the popup.
     await page.goto("/map?filter=events&events_window=2weeks", { waitUntil: "networkidle" });
-    await expect(page.getByRole("region", { name: "Map" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Karte" })).toBeVisible();
     await clickEventMarker(page, "Hackathon");
   });
 });
