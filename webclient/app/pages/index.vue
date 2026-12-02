@@ -4,11 +4,9 @@ import {
   mdiChevronDown,
   mdiChevronRight,
   mdiChevronUp,
-  mdiDoorOpen,
   mdiMapMarker,
   mdiMapSearchOutline,
 } from "@mdi/js";
-import { FILTER_QUERY_PARAM, FREE_ROOMS_FILTER_ID } from "~/composables/mapLayers";
 import { type EntityType, entityPath } from "~/utils/entityPath";
 
 /** A linkable card: its `type` + `id` resolve to a canonical `/{type}/{id}` path via {@link entityPath}. */
@@ -127,9 +125,8 @@ const openPanels = ref<(boolean | undefined)[]>([]);
 <template>
   <div class="flex flex-col gap-3 pt-6">
     <AppToasts />
-    <!-- One entry to the map; the free-room filter is the task most visitors come for, so it is one tap. -->
     <div
-      class="bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-900 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border px-4 py-3"
+      class="bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-900 flex items-center rounded-lg border px-4 py-3"
     >
       <NuxtLink
         :to="localePath('/map')"
@@ -140,14 +137,6 @@ const openPanels = ref<(boolean | undefined)[]>([]);
           <span class="font-semibold group-hover:text-blue-700 dark:group-hover:text-blue-300">{{ t("explore_map") }}</span>
           <span class="text-zinc-600 dark:text-zinc-300 text-sm">{{ t("explore_map_subtitle") }}</span>
         </span>
-      </NuxtLink>
-      <NuxtLink
-        :to="localePath({ path: '/map', query: { [FILTER_QUERY_PARAM]: FREE_ROOMS_FILTER_ID } })"
-        class="focusable bg-blue-600 dark:bg-blue-400 hover:bg-blue-700 dark:hover:bg-blue-300 text-white dark:text-zinc-950 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md px-4 text-sm font-semibold !no-underline sm:min-h-10"
-      >
-        <MdiIcon :path="mdiDoorOpen" :size="18" />
-        {{ t("free_rooms") }}
-        <MdiIcon :path="mdiArrowRight" :size="16" />
       </NuxtLink>
     </div>
     <h1 class="text-zinc-600 dark:text-zinc-300 mt-3 !text-lg font-semibold">{{ t("sites") }}</h1>
@@ -217,8 +206,7 @@ de:
   show_details_for_building: Details für das Gebäude '{0}' anzeigen
   description: Finde Räume, Gebäude und andere Orte an der TUM mit Exzellenz. Eine moderne Alternative zum RoomFinder, entwickelt von Studierenden.
   explore_map: Karte erkunden
-  explore_map_subtitle: Freie Räume, Toiletten & Duschen, Veranstaltungen
-  free_rooms: Freien Raum finden
+  explore_map_subtitle: Freie Räume, Veranstaltungen, Toiletten & Duschen
   sites_overview:
     others: Sonstige
 en:
@@ -232,8 +220,7 @@ en:
   show_details_for_building: show the details for the building '{0}'
   description: Find rooms, buildings and other places at TUM with excellence. A modern alternative to RoomFinder, developed by students.
   explore_map: Explore the map
-  explore_map_subtitle: Free rooms, toilets & showers, events
-  free_rooms: Find a free room
+  explore_map_subtitle: Free rooms, events, toilets & showers
   sites_overview:
     others: Others
 </i18n>
