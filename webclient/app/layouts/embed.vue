@@ -1,12 +1,5 @@
 <script setup lang="ts">
-const i18nHead = useLocaleHead({ dir: true, seo: true });
-useHead({
-  htmlAttrs: {
-    lang: i18nHead.value.htmlAttrs?.lang || "en",
-  },
-  link: [...(i18nHead.value.link || [])],
-  meta: [...(i18nHead.value.meta || [])],
-});
+useLocaleHtmlHead();
 </script>
 
 <template>

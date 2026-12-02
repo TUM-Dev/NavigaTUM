@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Tab, TabGroup, TabList } from "@headlessui/vue";
 import { mdiCalendarStar, mdiDomain, mdiMapMarker, mdiSofa } from "@mdi/js";
 import { refDebounced } from "@vueuse/core";
 import type { components } from "~/api_types";
@@ -45,9 +44,15 @@ const kindOptions: { value: AdditionKind; icon: string }[] = [
   { value: "poi", icon: mdiMapMarker },
   { value: "event", icon: mdiCalendarStar },
 ];
-const kindIndex = computed(() => {
-  const k = editProposal.value.pendingAddition.kind;
-  return k ? kindOptions.findIndex((o) => o.value === k) : -1;
+
+const kindRadioOptions = computed(() =>
+  kindOptions.map((o) => ({ value: o.value, icon: o.icon, label: t(`kind.${o.value}`) }))
+);
+const kindModel = computed<AdditionKind | undefined>({
+  get: () => editProposal.value.pendingAddition.kind ?? undefined,
+  set: (k) => {
+    if (k) pickKind(k);
+  },
 });
 
 function pickKind(k: AdditionKind) {
@@ -363,6 +368,11 @@ provide("addProposal:idValidation", {
   collides: idCollidesOnServer,
 });
 
+const parentInputId = useId();
+const idLabelId = useId();
+// Only one of the hint and error paragraphs below the id is rendered at a time, so they share this id.
+const idHintId = useId();
+
 // Seed at setup so SSR and the initial client render see the right kind; onMounted would flash the default tab.
 editProposal.value.pendingAddition = props.initialDraft ?? emptyAdditionDraft();
 localError.value = "";
@@ -374,31 +384,27 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="flow-root">
-    <Toast v-if="localError" id="add-proposal-local-error" class="mb-3" :msg="localError" level="error" />
+    <Toast v-if="localError" id="add-proposal-local-error" class="mb-3" :msg="localError" level="error" role="alert" />
 
     <div class="space-y-3">
-      <TabGroup :selected-index="kindIndex < 0 ? 0 : kindIndex" :default-index="0">
-        <TabList class="bg-zinc-100 dark:bg-zinc-800 flex space-x-1 rounded-lg p-1">
-          <Tab v-for="opt in kindOptions" :key="opt.value" as="template">
-            <SegmentedTab :selected="kindIndex === kindOptions.indexOf(opt)" class="w-full px-3 py-2.5" @click="pickKind(opt.value)">
-              <div class="flex items-center justify-center gap-2">
-                <span class="hidden md:inline-flex">
-                  <MdiIcon :path="opt.icon" :size="16" />
-                </span>
-                {{ t(`kind.${opt.value}`) }}
-              </div>
-            </SegmentedTab>
-          </Tab>
-        </TabList>
-      </TabGroup>
+      <SegmentedRadioGroup
+        v-model="kindModel"
+        :label="t('kind_label')"
+        label-sr-only
+        :options="kindRadioOptions"
+        list-class="bg-zinc-100 dark:bg-zinc-800 flex space-x-1 rounded-lg p-1"
+        option-class="w-full px-3 py-2.5"
+        icon-class="hidden md:inline-flex"
+      />
 
       <template v-if="editProposal.pendingAddition.kind">
         <div v-if="editProposal.pendingAddition.kind !== 'event'">
-          <label class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium">
+          <label class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium" :for="parentInputId">
             {{ t("parent_label") }} <span class="text-red-700 dark:text-red-200">*</span>
           </label>
           <EntryPicker
             v-model:selected-id="parentId"
+            :input-id="parentInputId"
             v-model:selected-name="parentName"
             :allowed-types="allowedParentTypes"
             :placeholder="t('parent_placeholder')"
@@ -425,24 +431,33 @@ onBeforeUnmount(() => {
         <!-- Buildings render the id input inside AddBuildingFields. -->
         <!-- Events derive their id from the image. -->
         <div v-if="editProposal.pendingAddition.kind !== 'building' && editProposal.pendingAddition.kind !== 'event'">
-          <label class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium" for="add-id">
+          <label :id="idLabelId" class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium" for="add-id">
             {{ t("id_label") }} <span class="text-red-700 dark:text-red-200">*</span>
           </label>
-          <div v-if="editProposal.pendingAddition.kind === 'room'" class="flex items-center gap-1">
+          <div
+            v-if="editProposal.pendingAddition.kind === 'room'"
+            role="group"
+            :aria-labelledby="idLabelId"
+            class="flex items-center gap-1"
+          >
             <input
               id="add-id"
               :value="roomParentPrefix"
               type="text"
               disabled
               :placeholder="t('room_id_parent_placeholder')"
+              :aria-label="t('room_id_parent_placeholder')"
               class="bg-zinc-100 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-600 text-zinc-500 dark:text-zinc-400 w-24 cursor-not-allowed rounded border px-2 py-1 text-sm"
             />
             <span class="text-zinc-500 dark:text-zinc-400 select-none">.</span>
             <select
               v-if="parentFloorOptions.length"
               v-model="roomFloorSegment"
+              :aria-label="t('room_id_floor_label')"
+              :aria-invalid="Boolean(roomIdFormatError)"
+              :aria-describedby="idHintId"
               class="focusable bg-zinc-200 dark:bg-zinc-700 text-zinc-900 dark:text-zinc-50 w-32 rounded border px-2 py-1 text-sm"
-              :class="roomIdFormatError ? 'border-red-500 dark:border-red-400' : 'border-zinc-400 dark:border-zinc-500'"
+              :class="roomIdFormatError ? 'border-red-500 dark:border-red-400' : 'border-zinc-500'"
             >
               <option value="">-</option>
               <option v-for="f in parentFloorOptions" :key="f.tumonline" :value="f.tumonline">{{ f.label }}</option>
@@ -452,16 +467,22 @@ onBeforeUnmount(() => {
               v-model="roomFloorSegment"
               type="text"
               :placeholder="t('room_id_floor_placeholder')"
+              :aria-label="t('room_id_floor_label')"
+              :aria-invalid="Boolean(roomIdFormatError)"
+              :aria-describedby="idHintId"
               class="focusable bg-zinc-200 dark:bg-zinc-700 text-zinc-900 dark:text-zinc-50 w-20 rounded border px-2 py-1 text-sm"
-              :class="roomIdFormatError ? 'border-red-500 dark:border-red-400' : 'border-zinc-400 dark:border-zinc-500'"
+              :class="roomIdFormatError ? 'border-red-500 dark:border-red-400' : 'border-zinc-500'"
             />
             <span class="text-zinc-500 dark:text-zinc-400 select-none">.</span>
             <input
               v-model="roomNumberSegment"
               type="text"
               :placeholder="t('room_id_number_placeholder')"
+              :aria-label="t('room_id_number_label')"
+              :aria-invalid="Boolean(roomIdFormatError)"
+              :aria-describedby="idHintId"
               class="focusable bg-zinc-200 dark:bg-zinc-700 text-zinc-900 dark:text-zinc-50 flex-grow rounded border px-2 py-1 text-sm"
-              :class="roomIdFormatError ? 'border-red-500 dark:border-red-400' : 'border-zinc-400 dark:border-zinc-500'"
+              :class="roomIdFormatError ? 'border-red-500 dark:border-red-400' : 'border-zinc-500'"
             />
           </div>
           <input
@@ -469,12 +490,14 @@ onBeforeUnmount(() => {
             id="add-id"
             v-model="editProposal.pendingAddition.id"
             type="text"
+            :aria-invalid="idCollidesOnServer"
+            :aria-describedby="idHintId"
             class="focusable bg-zinc-200 dark:bg-zinc-700 text-zinc-900 dark:text-zinc-50 w-full rounded border px-2 py-1 text-sm"
             :class="idCollidesOnServer ? 'border-red-500 dark:border-red-400' : 'border-zinc-400 dark:border-zinc-500'"
           />
-          <p v-if="idCheckPending" class="text-zinc-500 dark:text-zinc-400 mt-1 text-xs">{{ t("id_checking") }}</p>
+          <p v-if="idCheckPending" :id="idHintId" class="text-zinc-500 dark:text-zinc-400 mt-1 text-xs">{{ t("id_checking") }}</p>
           <template v-else-if="idCollidesOnServer">
-            <p class="text-red-700 dark:text-red-200 mt-1 text-xs">{{ t("error.id_exists_on_server") }}</p>
+            <p :id="idHintId" class="text-red-700 dark:text-red-200 mt-1 text-xs">{{ t("error.id_exists_on_server") }}</p>
             <button
               type="button"
               class="text-blue-600 dark:text-blue-300 hover:underline mt-1 text-xs"
@@ -483,11 +506,11 @@ onBeforeUnmount(() => {
               {{ t("error.edit_existing_instead") }}
             </button>
           </template>
-          <p v-else-if="roomIdFormatError" class="text-red-700 dark:text-red-200 mt-1 text-xs">{{ t(roomIdFormatError) }}</p>
-          <p v-else-if="editProposal.pendingAddition.kind === 'room'" class="text-zinc-500 dark:text-zinc-400 mt-1 text-xs">
+          <p v-else-if="roomIdFormatError" :id="idHintId" class="text-red-700 dark:text-red-200 mt-1 text-xs">{{ t(roomIdFormatError) }}</p>
+          <p v-else-if="editProposal.pendingAddition.kind === 'room'" :id="idHintId" class="text-zinc-500 dark:text-zinc-400 mt-1 text-xs">
             {{ t("id_hint.room_segments") }}
           </p>
-          <p v-else class="text-zinc-500 dark:text-zinc-400 mt-1 text-xs">{{ t("id_hint.poi") }}</p>
+          <p v-else :id="idHintId" class="text-zinc-500 dark:text-zinc-400 mt-1 text-xs">{{ t("id_hint.poi") }}</p>
         </div>
 
         <AddRoomFields v-if="editProposal.pendingAddition.kind === 'room'" />
@@ -524,6 +547,7 @@ onBeforeUnmount(() => {
 
 <i18n lang="yaml">
 de:
+  kind_label: Art des Eintrags
   alt_name: Anzeigename
   alt_name_help: Wie der Raum auf der Detailseite angezeigt wird (z.B. {example})
   alt_name_help_example: Hörsaal 1
@@ -540,6 +564,8 @@ de:
   room_id_parent_placeholder: Gebäude
   room_id_floor_placeholder: ETAGE
   room_id_number_placeholder: NUMMER
+  room_id_floor_label: Etage
+  room_id_number_label: Nummer
   parent_label: Übergeordneter Eintrag
   parent_placeholder: Suchen…
   coords_label: Koordinaten
@@ -556,6 +582,7 @@ de:
     id_room_incomplete: Bitte fülle Etage und Nummer aus.
     incomplete: Bitte fülle alle Pflichtfelder aus.
 en:
+  kind_label: Entry type
   alt_name: Display name
   alt_name_help: How the room is shown on its detail page (e.g. {example})
   alt_name_help_example: Lecture Hall 1
@@ -572,6 +599,8 @@ en:
   room_id_parent_placeholder: Building
   room_id_floor_placeholder: FLOOR
   room_id_number_placeholder: NUMBER
+  room_id_floor_label: Floor
+  room_id_number_label: Number
   parent_label: Parent entry
   parent_placeholder: Search…
   coords_label: Coordinates

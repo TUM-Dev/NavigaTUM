@@ -82,7 +82,7 @@ const lastUpdated = computed(() => {
 <template>
   <section class="flex flex-col gap-3 print:!hidden">
     <div class="flex flex-row items-baseline justify-between gap-2">
-      <p class="text-zinc-800 dark:text-zinc-100 text-lg font-semibold">{{ t("title") }}</p>
+      <p role="heading" aria-level="2" class="text-zinc-800 dark:text-zinc-100 text-lg font-semibold">{{ t("title") }}</p>
       <Btn v-if="menu" :to="menu.source_url" variant="link" size="text-xs gap-1 rounded">
         {{ t("source") }}
         <MdiIcon :path="mdiOpenInNew" :size="14" class="my-auto" aria-hidden="true" />
@@ -91,14 +91,14 @@ const lastUpdated = computed(() => {
 
     <p
       v-if="isLoading"
-      class="bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 animate-pulse rounded-sm border p-3 text-sm"
+      class="bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 animate-pulse motion-reduce:animate-none rounded-sm border p-3 text-sm"
       aria-live="polite"
     >
       {{ t("loading") }}
     </p>
     <p
       v-else-if="hasError"
-      class="bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 rounded-sm border p-3 text-sm"
+      class="bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 rounded-sm border p-3 text-sm"
       role="alert"
     >
       {{ t("error") }}
@@ -109,7 +109,7 @@ const lastUpdated = computed(() => {
     >
       <div v-if="headlineDay" class="border-zinc-200 dark:border-zinc-700 border-b p-3">
         <div class="mb-2.5 flex items-center justify-between gap-2">
-          <p class="text-zinc-800 dark:text-zinc-100 flex min-w-0 items-center gap-1.5 font-medium">
+          <p role="heading" aria-level="3" class="text-zinc-800 dark:text-zinc-100 flex min-w-0 items-center gap-1.5 font-medium">
             <MdiIcon :path="mdiSilverwareForkKnife" :size="16" class="shrink-0" aria-hidden="true" />
             <span class="truncate">
               {{ headlineIsToday ? t("today") : t("next_open", { day: formatDayLabel(headlineDay.date) }) }}
@@ -119,7 +119,7 @@ const lastUpdated = computed(() => {
         </div>
         <DetailsMensaMenuDay :day="headlineDay" :price-role="priceRole" />
       </div>
-      <p v-else class="text-zinc-500 dark:text-zinc-400 p-3 text-sm">{{ t("no_menu") }}</p>
+      <p v-else class="text-zinc-600 dark:text-zinc-400 p-3 text-sm">{{ t("no_menu") }}</p>
 
       <button
         v-if="remainingDays.length"
@@ -146,7 +146,7 @@ const lastUpdated = computed(() => {
       >
         <div v-for="day in remainingDays" :key="day.date" class="flex flex-col gap-2.5">
           <div class="flex items-center justify-between gap-2">
-            <p class="text-zinc-700 dark:text-zinc-200 min-w-0 truncate font-medium">
+            <p role="heading" aria-level="3" class="text-zinc-700 dark:text-zinc-200 min-w-0 truncate font-medium">
               {{ formatDayLabel(day.date) }}
             </p>
             <DetailsMensaMenuRoleSelect class="shrink-0" />

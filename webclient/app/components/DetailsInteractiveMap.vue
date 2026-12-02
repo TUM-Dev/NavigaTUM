@@ -9,6 +9,7 @@ import {
 } from "maplibre-gl";
 import type { components } from "~/api_types";
 import { FloorControl } from "~/composables/FloorControl";
+import { mapUiStrings } from "~/composables/mapLayers";
 import { useIsMobile } from "~/composables/useIsMobile";
 import { useWebglGuard } from "~/composables/webglSupport";
 import { zoomForLocationType } from "~/utils/map";
@@ -20,10 +21,12 @@ const props = defineProps<{
   id: LocationDetailsResponse["id"];
   floors?: LocationDetailsResponse["props"]["floors"];
 }>();
+const { t, locale } = useI18n({ useScope: "local" });
+const uiStrings = mapUiStrings(locale.value);
 // `shallowRef`: MapLibre owns its own deep state; Vue must not try to track it reactively.
 const map = shallowRef<MapLibreMap | undefined>(undefined);
 const marker = shallowRef<Marker | undefined>(undefined);
-const floorControl = shallowRef<FloorControl>(new FloorControl());
+const floorControl = shallowRef<FloorControl>(new FloorControl(uiStrings.floorControl));
 const mapContainer = ref<HTMLElement>();
 const isMobile = useIsMobile();
 const { supported: webglSupport, attach: attachWebglGuard } = useWebglGuard();
@@ -97,6 +100,7 @@ function createMarker(hueRotation = 0) {
 async function initMap(containerId: string): Promise<MapLibreMap> {
   const mapInstance = new MapLibreMap({
     container: containerId,
+    locale: uiStrings.maplibre,
     // while having the hash in the url is nice, it is overridden on map load anyway => not much use
     hash: false,
 
@@ -206,8 +210,9 @@ onBeforeUnmount(() => {
       'dark:bg-black bg-white border-zinc-300 dark:border-zinc-600 border': webglSupport,
     }"
   >
-    <div v-if="webglSupport && !initialLoaded" class="absolute inset-0 z-10 flex items-center justify-center">
+    <div v-if="webglSupport && !initialLoaded" class="absolute inset-0 z-10 flex items-center justify-center" role="status">
       <Spinner class="h-12 w-12 text-blue-500 dark:text-blue-400" />
+      <span class="sr-only">{{ t("loading") }}</span>
     </div>
     <div
       v-if="webglSupport"
@@ -285,7 +290,10 @@ onBeforeUnmount(() => {
 
   & button {
     &.active {
-      background: #ececec;
+      /* The bar marks the active floor without relying on the grey fill alone. It is a background
+         layer so it cannot override the box-shadow focus ring from maplibre-gl.css. */
+      background: #ececec linear-gradient(var(--color-blue-500), var(--color-blue-500)) left / 3px 100%
+        no-repeat;
     }
 
     & .arrow {
@@ -357,3 +365,10 @@ onBeforeUnmount(() => {
   }
 }
 </style>
+
+<i18n lang="yaml">
+de:
+  loading: Karte wird geladen…
+en:
+  loading: Loading the map…
+</i18n>

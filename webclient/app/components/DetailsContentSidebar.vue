@@ -168,9 +168,15 @@ const actions = computed<DetailAction[]>(() => [
   <div class="shrink-0">
     <!-- Image Section -->
     <div v-if="data?.imgs?.length && data.imgs[0]" class="relative shrink-0">
-      <button type="button" class="focusable block w-full" @click="$emit('openSlideshow')">
+      <button
+        type="button"
+        class="focusable block w-full"
+        :aria-label="t('open_gallery')"
+        aria-haspopup="dialog"
+        @click="$emit('openSlideshow')"
+      >
         <NuxtImg
-          :alt="t('image_alt')"
+          alt=""
           :src="`${runtimeConfig.public.cdnURL}/cdn/lg/${data.imgs[0].name}`"
           class="bg-zinc-100 dark:bg-zinc-800 block md:h-64 w-full object-cover"
           :class="mobileSheetState === 'up' ? 'h-32' : 'h-20'"
@@ -188,7 +194,7 @@ const actions = computed<DetailAction[]>(() => [
     >
       <button
         type="button"
-        class="w-full flex flex-col items-center justify-center text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:border-zinc-400 dark:group-hover:border-zinc-500 transition-colors"
+        class="w-full flex flex-col items-center justify-center text-zinc-600 dark:text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:border-zinc-400 dark:group-hover:border-zinc-500 transition-colors"
         :class="mobileSheetState === 'up' ? 'h-32' : 'h-20'"
         @click="suggestImage"
       >
@@ -210,7 +216,7 @@ const actions = computed<DetailAction[]>(() => [
         v-if="clipboardIsSupported"
         :title="t('header.copy_link')"
         type="button"
-        class="hidden group-hover:block text-zinc-800 dark:text-zinc-100"
+        class="focusable sr-only group-hover:not-sr-only focus-visible:not-sr-only rounded-sm text-zinc-800 dark:text-zinc-100"
         @click="copy(`https://nav.tum.de${route.fullPath}`)"
       >
         <MdiIcon :path="mdiClipboardCheck" :size="20" v-if="copied"/>
@@ -288,7 +294,7 @@ const actions = computed<DetailAction[]>(() => [
 
 <i18n lang="yaml">
 de:
-  image_alt: Header-Bild, zeigt das Gebäude
+  open_gallery: Bildergalerie öffnen
   category_bridge:
     wcs: Alle Toiletten auf der Karte anzeigen
   header:
@@ -306,7 +312,7 @@ de:
     inaccurate_only_building: Die angezeigte Position zeigt nur die Position des Gebäude(teils). Die genaue Lage innerhalb des Gebäudes ist uns nicht bekannt.
     no_floor_overlay: Für den angezeigten Raum gibt es leider keine Indoor Karte.
 en:
-  image_alt: Header image, showing the building
+  open_gallery: Open image gallery
   category_bridge:
     wcs: Show all toilets on the map
   header:

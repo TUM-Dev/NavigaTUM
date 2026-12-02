@@ -7,6 +7,7 @@ const NOTICE_ID = "hiring-werkstudent-2026";
 const APPLY_MAILTO = "mailto:cloud@it.tum.de?subject=Bewerbung%20Produkt%20Support";
 
 const { t, tm, rt } = useI18n({ useScope: "local" });
+const titleId = useId();
 
 // No `default` factory; see `userPreferences.ts` (avoids per-user `Set-Cookie` on `swr` responses).
 const dismissedNotices = useCookie<string[] | null>("dismissedNotices");
@@ -38,7 +39,7 @@ const columns = ["responsibilities", "requirements", "benefits"] as const;
 </script>
 
 <template>
-  <Modal v-model="isOpen" :title="t('title')" chromeless class="max-w-2xl" @close="dismiss">
+  <Modal v-model="isOpen" :title="t('title')" chromeless :labelledby="titleId" class="max-w-2xl" @close="dismiss">
     <div class="relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-md bg-white shadow-2xl dark:bg-zinc-800">
       <button
         type="button"
@@ -57,7 +58,7 @@ const columns = ["responsibilities", "requirements", "benefits"] as const;
 
         <div class="flex flex-col gap-5 p-6">
           <div class="flex flex-col gap-3">
-            <h2 class="text-zinc-800 text-xl font-bold dark:text-zinc-100">{{ t("title") }}</h2>
+            <h2 :id="titleId" class="text-zinc-800 text-xl font-bold dark:text-zinc-100">{{ t("title") }}</h2>
             <ul class="flex flex-wrap gap-2">
               <li
                 v-for="fact in facts"

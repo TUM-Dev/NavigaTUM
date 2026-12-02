@@ -40,7 +40,7 @@ const { data: googleMapsUrl } = useAsyncData(
       <Btn :to="googleMapsUrl" class="justify-center">
         {{ t("google_maps") }}
       </Btn>
-      <p class="mt-3 text-sm text-zinc-500 dark:text-zinc-400">{{ t("building_only") }}</p>
+      <p class="mt-3 text-sm text-zinc-600 dark:text-zinc-400">{{ t("building_only") }}</p>
     </template>
   </MotisNoRoutesFound>
 </template>

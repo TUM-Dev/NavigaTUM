@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useFeedback } from "~/composables/feedback";
 import { useFeedbackToken } from "~/composables/feedbackToken";
+import { preferredScrollBehavior } from "~/utils/motion";
 
 const props = defineProps<{
   data: { [index: string]: string | boolean | number };
@@ -29,6 +30,15 @@ enum SubmissionStatus {
   FORBIDDEN = 403,
 }
 
+// The error Toast is `v-if`, so it only exists after the next render. `feedbackToken.ts` scrolls to
+// the same id.
+const ERROR_ID = "token-modal-error";
+function scrollToError() {
+  nextTick(() =>
+    document.getElementById(ERROR_ID)?.scrollIntoView({ behavior: preferredScrollBehavior() })
+  );
+}
+
 function _send() {
   // data is a `Window` which cannot be cloned by `structuredClone`, but can be by JSON.
   const data = JSON.parse(JSON.stringify(props.data));
@@ -47,26 +57,26 @@ function _send() {
         token.value = null;
         successUrl.value = await r.text();
       } else if (r.status === SubmissionStatus.SERVER_ERROR) {
-        error.value.message = `${t("status.server_error")} (${r.text()})`;
+        error.value.message = `${t("status.server_error")} (${await r.text()})`;
       } else if (r.status === SubmissionStatus.UNAVAILABLE_FOR_LEGAL_REASONS) {
         error.value.message = t("error.please_accept_privacy_statement");
       } else if (r.status === SubmissionStatus.FORBIDDEN) {
         token.value = null;
-        error.value.message = `${t("error.send_invalid_token")} (${r.text()})`;
+        error.value.message = `${t("error.send_invalid_token")} (${await r.text()})`;
       } else {
         // we reset the token here to be sure that it is the cause of the error
         token.value = null;
         error.value.message = `${t("status.send_unexpected_status")}: ${r.status}`;
       }
       if (r.status !== SubmissionStatus.SUCCESSFULLY_CREATED) {
-        document.getElementById("token-modal-error")?.scrollIntoView({ behavior: "smooth" });
+        scrollToError();
       }
     })
     .catch((r) => {
       loading.value = false;
       error.value.message = t("error.send_req_failed");
       console.error(r);
-      document.getElementById("token-modal-error")?.scrollIntoView({ behavior: "smooth" });
+      scrollToError();
     });
 }
 
@@ -108,7 +118,7 @@ function sendForm() {
 
 <template>
   <Modal v-if="!successUrl" v-model="feedback.open" :title="t('title')" @close="closeForm">
-    <Toast v-if="error.message" class="mb-4" :msg="error.message" level="error" id="feedback-error-msg" />
+    <Toast v-if="error.message" :id="ERROR_ID" class="mb-4" :msg="error.message" level="error" role="alert" />
 
     <div class="flex flex-col gap-1">
       <slot name="modal" />

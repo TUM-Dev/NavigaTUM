@@ -68,7 +68,7 @@ function viewMoreQuery(facet: string) {
           {{ t("approx_results", s.estimatedTotalHits) }}
           <NuxtLinkLocale
             :to="{ path: '/search', query: viewMoreQuery(s.facet) }"
-            class="focusable text-blue-500 dark:text-blue-400 rounded-sm visited:text-blue-500 dark:visited:text-blue-400 hover:text-blue-600 dark:hover:text-blue-300 hover:underline"
+            class="focusable text-blue-500 dark:text-blue-400 rounded-sm visited:text-blue-500 dark:visited:text-blue-400 hover:text-blue-600 dark:hover:text-blue-300 underline"
             >{{ t("view_more") }}
           </NuxtLinkLocale>
         </p>

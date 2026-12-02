@@ -22,6 +22,7 @@ const props = withDefaults(defineProps<Props>(), {
 const { t } = useI18n({ useScope: "local" });
 
 const showAll = ref(false);
+const alertsId = useId();
 
 const visibleAlerts = computed(() => {
   if (showAll.value || props.alerts.length <= props.maxVisible) {
@@ -47,7 +48,7 @@ const remainingCount = computed(() => {
     </div>
 
     <!-- Alerts -->
-    <div class="space-y-2">
+    <div :id="alertsId" class="space-y-2">
       <MotisAlert
         v-for="(alert, index) in visibleAlerts"
         :key="`alert-${index}`"
@@ -61,6 +62,9 @@ const remainingCount = computed(() => {
     <!-- Show More/Less Toggle -->
     <div v-if="hasMoreAlerts" class="mt-2">
       <button
+        type="button"
+        :aria-expanded="showAll"
+        :aria-controls="alertsId"
         @click="showAll = !showAll"
         class="text-xs text-zinc-600 dark:text-zinc-300 hover:text-zinc-800 dark:hover:text-zinc-100 underline hover:no-underline transition-colors"
       >

@@ -113,7 +113,7 @@ const NuxtLinkLocale = resolveComponent("NuxtLinkLocale");
       <li
         v-for="i in 2"
         :key="i"
-        class="bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 flex h-[4.25rem] animate-pulse items-center gap-3 rounded-md border px-4"
+        class="bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 flex h-[4.25rem] animate-pulse motion-reduce:animate-none items-center gap-3 rounded-md border px-4"
       >
         <div class="bg-zinc-200 dark:bg-zinc-700 h-5 w-5 rounded-full" />
         <div class="bg-zinc-200 dark:bg-zinc-700 h-4 w-1/2 rounded-sm" />

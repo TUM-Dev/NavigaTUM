@@ -11,6 +11,7 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n({ useScope: "local" });
+const headingId = useId();
 
 const open = computed<boolean>({
   get: () => props.event !== null,
@@ -21,7 +22,7 @@ const open = computed<boolean>({
 </script>
 
 <template>
-  <Modal v-model="open" :title="''" chromeless>
+  <Modal v-model="open" :title="''" chromeless :labelledby="headingId">
     <div v-if="props.event" class="relative">
       <button
         type="button"
@@ -32,6 +33,7 @@ const open = computed<boolean>({
         <MdiIcon :path="mdiClose" :size="16" />
       </button>
       <EventPopupCard
+        :heading-id="headingId"
         :name="props.event.name"
         :description="props.event.description"
         :image-path="props.event.imagePath"

@@ -53,9 +53,10 @@ const modeStrip = computed(() => {
     class="bg-zinc-50 dark:bg-zinc-900 overflow-hidden rounded-lg border transition-colors"
     :class="expanded ? 'border-blue-500 dark:border-blue-400 ring-1 ring-blue-500 dark:ring-blue-400' : 'border-zinc-300 dark:border-zinc-600'"
   >
+    <!-- The card clips its overflow, so the focus ring is drawn inset instead of with the offset `focusable` ring. -->
     <button
       type="button"
-      class="focusable flex w-full flex-col gap-2 p-4 text-left hover:bg-zinc-100 dark:hover:bg-zinc-800"
+      class="flex w-full flex-col gap-2 p-4 text-left hover:bg-zinc-100 dark:hover:bg-zinc-800 focus:ring-2 focus:ring-inset focus:ring-blue-500 dark:focus:ring-blue-400 focus-visible:outline-0"
       :aria-expanded="expanded"
       @click="emit('toggle')"
     >
@@ -67,7 +68,7 @@ const modeStrip = computed(() => {
           <span class="text-zinc-600 dark:text-zinc-300 text-sm">{{ formatDuration(itinerary.duration) }}</span>
         </div>
         <div class="flex flex-shrink-0 items-center gap-2">
-          <span class="text-zinc-500 dark:text-zinc-400 text-sm">
+          <span class="text-zinc-600 dark:text-zinc-400 text-sm">
             {{ isDirect ? t("direct") : t("transfers", itinerary.transfer_count) }}
           </span>
           <MdiIcon

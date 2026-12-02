@@ -28,7 +28,6 @@ const runtimeConfig = useRuntimeConfig();
           v-if="i < props.buildings.n_visible || buildingsExpanded"
           :to="entityPath(b.id, b.type)"
           class="focusable border-zinc-200 dark:border-zinc-700 flex flex-row items-center justify-between rounded-sm border border-solid p-3.5 !no-underline hover:bg-zinc-100 dark:hover:bg-zinc-800"
-          :aria-label="t('show_details_for', [b.name])"
         >
           <div class="flex flex-row items-center gap-3">
             <figure v-if="b.thumb" class="max-h-11 min-h-11 min-w-11">
@@ -36,7 +35,7 @@ const runtimeConfig = useRuntimeConfig();
                 width="64px"
                 height="64px"
                 class="aspect-square h-11 w-11 rounded-full"
-                :alt="t('thumbnail_preview')"
+                alt=""
                 densities="x1 x2"
                 :src="`${runtimeConfig.public.cdnURL}/cdn/thumb/${b.thumb}`"
               />
@@ -56,6 +55,7 @@ const runtimeConfig = useRuntimeConfig();
     <div v-if="props.buildings.n_visible < props.buildings.entries.length" class="mt-2">
       <Btn
         variant="linkButton"
+        :aria-expanded="buildingsExpanded"
         :aria-label="buildingsExpanded ? t('show_less_buildings') : t('show_more_buildings')"
         @click="toggleBuildingsExpanded()"
       >
@@ -79,9 +79,7 @@ de:
   more: mehr
   show_less_buildings: weniger Gebäude anzeigen
   show_more_buildings: mehr Gebäude anzeigen
-  thumbnail_preview: Thumbnail, das eine Vorschau des Gebäudes zeigt
   title: Gebäude / Gebiete
-  show_details_for: Details für das Gebäude '{0}' anzeigen
   view_on_map: Auf der Karte anzeigen
 en:
   default_thumbnail_preview: Default-thumbnail, as no thumbnail is available
@@ -89,8 +87,6 @@ en:
   more: more
   show_less_buildings: show less buildings
   show_more_buildings: show more buildings
-  thumbnail_preview: Thumbnail, showing a preview of the building
   title: Buildings / Areas
-  show_details_for: show the details for the building '{0}'
   view_on_map: View on map
 </i18n>

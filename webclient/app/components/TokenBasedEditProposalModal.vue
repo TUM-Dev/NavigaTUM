@@ -2,6 +2,7 @@
 import type { components } from "~/api_types";
 import { useEditProposal } from "~/composables/editProposal";
 import { useFeedbackSubmission } from "~/composables/feedbackSubmission";
+import { preferredScrollBehavior } from "~/utils/motion";
 
 type EditRequest = components["schemas"]["EditRequest"];
 
@@ -73,7 +74,11 @@ async function sendForm() {
   if (ok) {
     resetFormData();
   } else {
-    document.getElementById("token-modal-error")?.scrollIntoView({ behavior: "smooth" });
+    // The error Toast is `v-if`, so it may not exist until the next render.
+    await nextTick();
+    document
+      .getElementById("token-modal-error")
+      ?.scrollIntoView({ behavior: preferredScrollBehavior() });
   }
 }
 </script>
@@ -86,6 +91,7 @@ async function sendForm() {
       class="mb-4"
       :msg="submission.submitError.value"
       level="error"
+      role="alert"
     />
     <FeedbackValidationFailures class="mb-4" :failures="submission.validationFailures.value" />
 

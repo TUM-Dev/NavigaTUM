@@ -13,6 +13,7 @@ const emit = defineEmits<{ close: [] }>();
 
 const isMobile = useIsMobile();
 const { t } = useI18n({ useScope: "local" });
+const headingId = useId();
 
 onKeyStroke("Escape", () => {
   if (props.event) emit("close");
@@ -25,7 +26,11 @@ onKeyStroke("Escape", () => {
     class="pointer-events-none absolute z-20"
     :style="{ left: `${screenPos.x}px`, top: `${screenPos.y}px` }"
   >
-    <div class="pointer-events-auto relative -mt-3 -translate-x-1/2 -translate-y-full">
+    <div
+      role="dialog"
+      :aria-labelledby="headingId"
+      class="pointer-events-auto relative -mt-3 -translate-x-1/2 -translate-y-full"
+    >
       <button
         type="button"
         :aria-label="t('close')"
@@ -35,6 +40,7 @@ onKeyStroke("Escape", () => {
         <MdiIcon :path="mdiClose" :size="14" />
       </button>
       <EventPopupCard
+        :heading-id="headingId"
         :name="event.name"
         :description="event.description"
         :image-path="event.imagePath"

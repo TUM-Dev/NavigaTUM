@@ -45,6 +45,8 @@ const {
   isSupported: embedClipboardSupported,
 } = useClipboard({ source: embedSnippet });
 
+const embedDescriptionId = useId();
+
 const tabs = [
   { key: "share", label: () => t("share"), icon: mdiShare },
   { key: "qr_code", label: () => t("qr_code"), icon: mdiQrcode },
@@ -62,10 +64,10 @@ const tabs = [
               type="button"
               :class="[
                 'flex flex-1 items-center justify-center gap-1 rounded-md px-3 py-2 text-sm font-medium leading-5 transition-all',
-                'ring-white/60 dark:ring-black/60 ring-offset-2 ring-offset-blue-400 dark:ring-offset-blue-500 focus:outline-none focus:ring-2',
+                'ring-white/60 dark:ring-black/60 ring-offset-2 ring-offset-blue-500 dark:ring-offset-blue-400 focus:outline-none focus:ring-2',
                 selected
                   ? 'bg-white dark:bg-black text-zinc-700 dark:text-zinc-200 shadow'
-                  : 'text-zinc-500 dark:text-zinc-400 hover:bg-white/60 dark:hover:bg-black/60 hover:text-zinc-700 dark:hover:text-zinc-200',
+                  : 'text-zinc-600 dark:text-zinc-400 hover:bg-white/60 dark:hover:bg-black/60 hover:text-zinc-700 dark:hover:text-zinc-200',
               ]"
             >
               <MdiIcon :path="tab.icon" :size="16" class="shrink-0" />
@@ -74,7 +76,7 @@ const tabs = [
           </Tab>
         </TabList>
         <TabPanels>
-          <TabPanel class="flex flex-col gap-4 focus:outline-none">
+          <TabPanel class="flex flex-col gap-4 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
             <div class="flex flex-col gap-2">
               <Btn v-if="shareIsSupported" variant="primary" @click="share(shareOptions)">
                 <MdiIcon :path="mdiShare" v-if="copied" :size="24" class="my-auto h-4 w-4" />
@@ -88,6 +90,8 @@ const tabs = [
                 />
                 {{ copied ? t("copied") : t("copy_link") }}
               </Btn>
+              <!-- Focus stays on the button, so its new label alone is not announced. -->
+              <span class="sr-only" role="status">{{ copied ? t("copied") : "" }}</span>
             </div>
             <div class="flex flex-col gap-1">
               <h3 class="text-sm font-semibold text-zinc-600 dark:text-zinc-300">{{ t("open_in") }}</h3>
@@ -108,7 +112,7 @@ const tabs = [
               </Btn>
             </div>
           </TabPanel>
-          <TabPanel class="focus:outline-none">
+          <TabPanel class="rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
             <div class="flex justify-center">
               <img
                 :src="qrCodeUrl"
@@ -119,10 +123,12 @@ const tabs = [
               />
             </div>
           </TabPanel>
-          <TabPanel class="flex flex-col gap-2 focus:outline-none">
-            <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ t("embed_description") }}</p>
+          <TabPanel class="flex flex-col gap-2 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
+            <p :id="embedDescriptionId" class="text-sm text-zinc-500 dark:text-zinc-400">{{ t("embed_description") }}</p>
             <textarea
               readonly
+              :aria-label="t('embed_code')"
+              :aria-describedby="embedDescriptionId"
               rows="3"
               class="focusable rounded-sm border border-zinc-300 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-900 p-2 font-mono text-xs text-zinc-700 dark:text-zinc-200"
               :value="embedSnippet"
@@ -136,6 +142,7 @@ const tabs = [
               />
               {{ embedCopied ? t("copied") : t("copy_embed") }}
             </Btn>
+            <span class="sr-only" role="status">{{ embedCopied ? t("copied") : "" }}</span>
           </TabPanel>
         </TabPanels>
       </TabGroup>
@@ -148,6 +155,7 @@ de:
   copied: Kopiert
   copy_link: Link kopieren
   copy_embed: Einbettungs-Code kopieren
+  embed_code: Einbettungs-Code
   open_in: Öffnen in
   other_app: Andere App ...
   share: Teilen
@@ -160,6 +168,7 @@ en:
   copied: Copied
   copy_link: Copy link
   copy_embed: Copy embed code
+  embed_code: Embed code
   open_in: Open in
   other_app: Other app ...
   share: Share

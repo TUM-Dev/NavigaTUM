@@ -130,7 +130,6 @@ const openPanels = ref<(boolean | undefined)[]>([]);
     >
       <NuxtLink
         :to="localePath('/map')"
-        :aria-label="t('explore_map_aria')"
         class="focusable text-zinc-800 dark:text-zinc-100 group flex min-w-0 grow basis-64 items-center gap-3 rounded-sm !no-underline"
       >
         <MdiIcon :path="mdiMapSearchOutline" :size="24" class="text-blue-600 dark:text-blue-300 shrink-0" />
@@ -141,8 +140,7 @@ const openPanels = ref<(boolean | undefined)[]>([]);
       </NuxtLink>
       <NuxtLink
         :to="localePath({ path: '/map', query: { [FILTER_QUERY_PARAM]: FREE_ROOMS_FILTER_ID } })"
-        :aria-label="t('free_rooms_aria')"
-        class="focusable bg-blue-600 dark:bg-blue-500 hover:bg-blue-700 dark:hover:bg-blue-400 text-white dark:text-zinc-950 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md px-4 text-sm font-semibold !no-underline sm:min-h-10"
+        class="focusable bg-blue-600 dark:bg-blue-400 hover:bg-blue-700 dark:hover:bg-blue-300 text-white dark:text-zinc-950 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md px-4 text-sm font-semibold !no-underline sm:min-h-10"
       >
         <MdiIcon :path="mdiDoorOpen" :size="18" />
         {{ t("free_rooms") }}
@@ -186,18 +184,16 @@ const openPanels = ref<(boolean | undefined)[]>([]);
             <MdiIcon :path="mdiChevronRight" :size="16" class="my-auto hidden sm:block" />
           </NuxtLink>
           <div v-if="site.children.length > site.n_visible" class="mx-auto">
+            <!-- One button for both states, so focus stays on it when the list expands. -->
             <Btn
-              v-if="openPanels[siteIndex]"
               variant="linkButton"
-              :aria-label="t('less_aria')"
-              @click="() => (openPanels[siteIndex] = false)"
+              :aria-label="openPanels[siteIndex] ? t('less_aria') : t('more_aria')"
+              :aria-expanded="!!openPanels[siteIndex]"
+              @click="() => (openPanels[siteIndex] = !openPanels[siteIndex])"
             >
-              <MdiIcon :path="mdiChevronUp" :size="16" />
-              {{ t("less") }}
-            </Btn>
-            <Btn v-else variant="linkButton" :aria-label="t('more_aria')" @click="() => (openPanels[siteIndex] = true)">
-              <MdiIcon :path="mdiChevronDown" :size="16" class="my-auto" />
-              {{ t("more") }}
+              <MdiIcon v-if="openPanels[siteIndex]" :path="mdiChevronUp" :size="16" />
+              <MdiIcon v-else :path="mdiChevronDown" :size="16" class="my-auto" />
+              {{ openPanels[siteIndex] ? t("less") : t("more") }}
             </Btn>
           </div>
         </div>
@@ -219,9 +215,7 @@ de:
   description: Finde Räume, Gebäude und andere Orte an der TUM mit Exzellenz. Eine moderne Alternative zum RoomFinder, entwickelt von Studierenden.
   explore_map: Karte erkunden
   explore_map_subtitle: Freie Räume, Toiletten & Duschen, Veranstaltungen
-  explore_map_aria: Die interaktive Karte erkunden
   free_rooms: Freien Raum finden
-  free_rooms_aria: Freie Räume in der Nähe finden
   sites_overview:
     others: Sonstige
 en:
@@ -236,9 +230,7 @@ en:
   description: Find rooms, buildings and other places at TUM with excellence. A modern alternative to RoomFinder, developed by students.
   explore_map: Explore the map
   explore_map_subtitle: Free rooms, toilets & showers, events
-  explore_map_aria: Explore the interactive map
   free_rooms: Find a free room
-  free_rooms_aria: Find free rooms nearby
   sites_overview:
     others: Others
 </i18n>

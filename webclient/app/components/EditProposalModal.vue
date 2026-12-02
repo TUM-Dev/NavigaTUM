@@ -41,6 +41,12 @@ function switchToFeedback() {
 }
 
 const propertiesModalOpen = ref(false);
+const shortNameHelpId = useId();
+const linkLabelId = useId();
+const linkUrlLabelId = useId();
+const linkDeLabelId = useId();
+const linkEnLabelId = useId();
+const contextHelpId = useId();
 
 // Opening-hours edit lives inside the properties modal; its draft is committed
 // together with the other property edits on save.
@@ -326,7 +332,7 @@ function getEditTypeDisplay(roomId: string): string {
     <template #modal>
       <!-- The structured edit affordances are the primary way to submit a change, so they lead the modal. -->
       <div>
-        <label class="text-zinc-600 dark:text-zinc-300 text-sm font-semibold mb-3 block">{{ t("other_changes") }}</label>
+        <span role="heading" aria-level="3" class="text-zinc-600 dark:text-zinc-300 text-sm font-semibold mb-3 block">{{ t("other_changes") }}</span>
 
         <div class="space-y-2">
           <Btn variant="secondary" size="md" class="w-full justify-start text-left" @click="() => (editProposal.imageUpload.open = true)">
@@ -334,7 +340,7 @@ function getEditTypeDisplay(roomId: string): string {
               <MdiIcon :path="mdiImagePlus" :size="24" class="shrink-0" aria-hidden="true" />
               <div class="flex flex-col items-start">
                 <span class="font-medium">{{ t("suggest_image_title") }}</span>
-                <span class="text-xs text-zinc-200 dark:text-zinc-700 font-normal">{{ t("suggest_image_desc") }}</span>
+                <span class="text-xs dark:text-zinc-800 font-normal">{{ t("suggest_image_desc") }}</span>
               </div>
             </div>
           </Btn>
@@ -344,7 +350,7 @@ function getEditTypeDisplay(roomId: string): string {
               <MdiIcon :path="mdiMapMarkerAlert" :size="24" class="shrink-0" aria-hidden="true" />
               <div class="flex flex-col items-start">
                 <span class="font-medium">{{ isMobile ? t("room_position_wrong_title_short") : t("room_position_wrong_title") }}</span>
-                <span class="text-xs text-zinc-200 dark:text-zinc-700 font-normal">{{ t("room_position_wrong_desc") }}</span>
+                <span class="text-xs dark:text-zinc-800 font-normal">{{ t("room_position_wrong_desc") }}</span>
               </div>
             </div>
           </Btn>
@@ -354,7 +360,7 @@ function getEditTypeDisplay(roomId: string): string {
               <MdiIcon :path="mdiPencil" :size="24" class="shrink-0" aria-hidden="true" />
               <div class="flex flex-col items-start">
                 <span class="font-medium">{{ t("properties_title") }}</span>
-                <span class="text-xs text-zinc-200 dark:text-zinc-700 font-normal">{{ t("properties_desc") }}</span>
+                <span class="text-xs dark:text-zinc-800 font-normal">{{ t("properties_desc") }}</span>
               </div>
             </div>
           </Btn>
@@ -364,7 +370,7 @@ function getEditTypeDisplay(roomId: string): string {
               <MdiIcon :path="mdiMapPlus" :size="24" class="shrink-0" aria-hidden="true" />
               <div class="flex flex-col items-start">
                 <span class="font-medium">{{ isMobile ? t("map_missing_roads_title_short") : t("map_missing_roads_title") }}</span>
-                <span class="text-xs text-zinc-200 dark:text-zinc-700 font-normal">{{ t("map_missing_roads_desc") }}</span>
+                <span class="text-xs dark:text-zinc-800 font-normal">{{ t("map_missing_roads_desc") }}</span>
               </div>
             </div>
           </Btn>
@@ -374,7 +380,7 @@ function getEditTypeDisplay(roomId: string): string {
               <MdiIcon :path="mdiMapMarkerPlus" :size="24" class="shrink-0" aria-hidden="true" />
               <div class="flex flex-col items-start">
                 <span class="font-medium">{{ isMobile ? t("propose_addition_title_short") : t("propose_addition_title") }}</span>
-                <span class="text-xs text-zinc-200 dark:text-zinc-700 font-normal">{{ t("propose_addition_desc") }}</span>
+                <span class="text-xs dark:text-zinc-800 font-normal">{{ t("propose_addition_desc") }}</span>
               </div>
             </div>
           </Btn>
@@ -435,9 +441,10 @@ function getEditTypeDisplay(roomId: string): string {
                 id="edit-short-name"
                 v-model="editProposal.propertyFields.shortName"
                 type="text"
+                :aria-describedby="shortNameHelpId"
                 class="focusable input-field rounded border px-2 py-1 w-full text-sm"
               />
-              <p class="text-zinc-500 dark:text-zinc-400 text-xs mt-1">{{ t("field_short_name_help") }}</p>
+              <p :id="shortNameHelpId" class="text-zinc-500 dark:text-zinc-400 text-xs mt-1">{{ t("field_short_name_help") }}</p>
             </div>
 
             <!-- Category -->
@@ -456,31 +463,34 @@ function getEditTypeDisplay(roomId: string): string {
             </div>
 
             <!-- Add a Link -->
-            <div class="border-t border-zinc-200 dark:border-zinc-700 pt-3">
-              <label class="text-zinc-500 dark:text-zinc-400 text-xs font-medium block mb-1">{{ t("field_add_link") }}</label>
+            <div role="group" :aria-labelledby="linkLabelId" class="border-t border-zinc-200 dark:border-zinc-700 pt-3">
+              <span :id="linkLabelId" class="text-zinc-500 dark:text-zinc-400 text-xs font-medium block mb-1">{{ t("field_add_link") }}</span>
               <div class="space-y-2">
                 <div class="flex items-center gap-2">
-                  <span class="text-zinc-400 dark:text-zinc-500 text-xs w-8">URL</span>
+                  <span :id="linkUrlLabelId" class="text-zinc-500 dark:text-zinc-400 text-xs w-8">URL</span>
                   <input
                     v-model="editProposal.propertyFields.linkUrl"
                     type="url"
                     placeholder="https://"
+                    :aria-labelledby="linkUrlLabelId"
                     class="focusable input-field rounded border px-2 py-1 flex-1 text-sm"
                   />
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="text-zinc-400 dark:text-zinc-500 text-xs w-8">DE</span>
+                  <span :id="linkDeLabelId" class="text-zinc-500 dark:text-zinc-400 text-xs w-8">DE</span>
                   <input
                     v-model="editProposal.propertyFields.linkTextDe"
                     type="text"
+                    :aria-labelledby="linkDeLabelId"
                     class="focusable input-field rounded border px-2 py-1 flex-1 text-sm"
                   />
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="text-zinc-400 dark:text-zinc-500 text-xs w-8">EN</span>
+                  <span :id="linkEnLabelId" class="text-zinc-500 dark:text-zinc-400 text-xs w-8">EN</span>
                   <input
                     v-model="editProposal.propertyFields.linkTextEn"
                     type="text"
+                    :aria-labelledby="linkEnLabelId"
                     class="focusable input-field rounded border px-2 py-1 flex-1 text-sm"
                   />
                 </div>
@@ -489,12 +499,12 @@ function getEditTypeDisplay(roomId: string): string {
 
             <!-- Opening hours -->
             <div class="border-t border-zinc-200 dark:border-zinc-700 pt-3">
-              <label class="text-zinc-500 dark:text-zinc-400 text-xs font-medium block mb-2">{{ t("opening_hours_title") }}</label>
+              <span role="heading" aria-level="3" class="text-zinc-500 dark:text-zinc-400 text-xs font-medium block mb-2">{{ t("opening_hours_title") }}</span>
               <OpeningHoursEditor v-model="openingHoursDraft" />
-              <p v-if="openingHoursError === 'source'" class="text-red-600 dark:text-red-300 text-xs mt-2">
+              <p v-if="openingHoursError === 'source'" class="text-red-600 dark:text-red-300 text-xs mt-2" role="alert">
                 {{ t("opening_hours_source_required") }}
               </p>
-              <p v-else-if="openingHoursError === 'range'" class="text-red-600 dark:text-red-300 text-xs mt-2">
+              <p v-else-if="openingHoursError === 'range'" class="text-red-600 dark:text-red-300 text-xs mt-2" role="alert">
                 {{ t("opening_hours_invalid_range") }}
               </p>
             </div>
@@ -515,9 +525,10 @@ function getEditTypeDisplay(roomId: string): string {
           v-model="editProposal.data.additional_context"
           class="focusable input-field resize-y rounded border px-2 py-1"
           :placeholder="t('additional_context_placeholder')"
+          :aria-describedby="contextHelpId"
           rows="3"
         />
-        <p class="text-zinc-500 dark:text-zinc-400 text-xs">{{ t("additional_context_help") }}</p>
+        <p :id="contextHelpId" class="text-zinc-500 dark:text-zinc-400 text-xs">{{ t("additional_context_help") }}</p>
         <button
           type="button"
           class="focusable text-zinc-500 dark:text-zinc-400 hover:text-blue-700 dark:hover:text-blue-300 mt-1 self-start rounded-sm text-xs underline"
@@ -529,7 +540,7 @@ function getEditTypeDisplay(roomId: string): string {
 
       <!-- Current Edits -->
       <div class="pt-4 pb-2" v-if="Object.keys(editProposal.data.edits).length">
-        <label class="text-zinc-600 dark:text-zinc-300 text-sm font-semibold">{{ t("current_edits") }}</label>
+        <span role="heading" aria-level="3" class="text-zinc-600 dark:text-zinc-300 text-sm font-semibold">{{ t("current_edits") }}</span>
         <div class="space-y-2 mt-2">
           <div v-for="roomId in Object.keys(editProposal.data.edits)" :key="roomId" class="bg-zinc-100 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-600 rounded p-3 border">
             <div class="flex justify-between items-start">
@@ -539,7 +550,11 @@ function getEditTypeDisplay(roomId: string): string {
                   <p>{{ getEditTypeDisplay(String(roomId)) }}</p>
                 </div>
               </div>
-              <button @click="() => delete editProposal.data.edits[roomId]" class="text-red-600 dark:text-red-300 hover:text-red-800 dark:hover:text-red-100 text-sm">
+              <button
+                type="button"
+                :aria-label="t('remove_named', [editProposal.selected?.name ?? roomId])"
+                @click="() => delete editProposal.data.edits[roomId]"
+                class="text-red-600 dark:text-red-300 hover:text-red-800 dark:hover:text-red-100 text-sm">
                 {{ t("remove") }}
               </button>
             </div>
@@ -549,7 +564,7 @@ function getEditTypeDisplay(roomId: string): string {
 
       <!-- Pending Additions -->
       <div class="pt-4 pb-8" v-if="Object.keys(editProposal.data.additions).length">
-        <label class="text-zinc-600 dark:text-zinc-300 text-sm font-semibold">{{ t("pending_additions") }}</label>
+        <span role="heading" aria-level="3" class="text-zinc-600 dark:text-zinc-300 text-sm font-semibold">{{ t("pending_additions") }}</span>
         <div class="space-y-2 mt-2">
           <div
             v-for="(addition, addId) in editProposal.data.additions"
@@ -561,7 +576,11 @@ function getEditTypeDisplay(roomId: string): string {
                 <p class="font-medium text-sm text-zinc-900 dark:text-zinc-50">{{ addId }}</p>
                 <p class="text-xs text-zinc-600 dark:text-zinc-300 mt-1">{{ t(`kind.${addition.kind}`) }}</p>
               </div>
-              <button @click="() => delete editProposal.data.additions[addId]" class="text-red-600 dark:text-red-300 hover:text-red-800 dark:hover:text-red-100 text-sm">
+              <button
+                type="button"
+                :aria-label="t('remove_named', [addId])"
+                @click="() => delete editProposal.data.additions[addId]"
+                class="text-red-600 dark:text-red-300 hover:text-red-800 dark:hover:text-red-100 text-sm">
                 {{ t("remove") }}
               </button>
             </div>
@@ -627,6 +646,7 @@ de:
   opening_hours: Öffnungszeiten
   save: Speichern
   remove: Entfernen
+  remove_named: "{0} entfernen"
   success_thank_you: Vielen Dank für deinen Verbesserungsvorschlag! Wir werden ihn schnellstmöglich bearbeiten.
   success_response_at: Du findest unsere Antwort auf {this_pr}
   success_this_pr: diesem GitHub Pull Request
@@ -675,6 +695,7 @@ en:
   opening_hours: Opening hours
   save: Save
   remove: Remove
+  remove_named: "Remove {0}"
   success_thank_you: Thank you for your edit proposal! We will process it as soon as possible.
   success_response_at: You can see our response at {this_pr}
   success_this_pr: this GitHub pull request

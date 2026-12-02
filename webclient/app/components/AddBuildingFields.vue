@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Tab, TabGroup, TabList } from "@headlessui/vue";
 import { mdiClose } from "@mdi/js";
 import type { Ref } from "vue";
 import type { components } from "~/api_types";
@@ -75,9 +74,14 @@ const kindOptions: { value: BuildingKind; label: string }[] = [
   { value: "joined_building", label: "joined_building" },
   { value: "area", label: "area" },
 ];
-const nodeKindIndex = computed(() => {
-  const k = draft.value.node_kind;
-  return k ? kindOptions.findIndex((o) => o.value === k) : -1;
+const kindRadioOptions = computed(() =>
+  kindOptions.map((o) => ({ value: o.value, label: t(`kind.${o.label}`) }))
+);
+const nodeKindModel = computed<BuildingKind | undefined>({
+  get: () => draft.value.node_kind ?? undefined,
+  set: (k) => {
+    if (k) draft.value.node_kind = k;
+  },
 });
 </script>
 
@@ -106,16 +110,17 @@ const nodeKindIndex = computed(() => {
     </div>
 
     <div>
-      <span class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium">{{ t("node_kind") }} <span class="text-red-700 dark:text-red-200">*</span></span>
-      <TabGroup :selected-index="nodeKindIndex < 0 ? 0 : nodeKindIndex" :default-index="0">
-        <TabList class="bg-zinc-100 dark:bg-zinc-800 flex space-x-1 rounded-lg p-1">
-          <Tab v-for="opt in kindOptions" :key="opt.value" as="template">
-            <SegmentedTab :selected="nodeKindIndex === kindOptions.indexOf(opt)" class="w-full px-3 py-2" @click="draft.node_kind = opt.value">
-              {{ t(`kind.${opt.label}`) }}
-            </SegmentedTab>
-          </Tab>
-        </TabList>
-      </TabGroup>
+      <SegmentedRadioGroup
+        v-model="nodeKindModel"
+        :label="t('node_kind')"
+        label-as="span"
+        label-class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium"
+        :options="kindRadioOptions"
+        list-class="bg-zinc-100 dark:bg-zinc-800 flex space-x-1 rounded-lg p-1"
+        option-class="w-full px-3 py-2"
+      >
+        <template #label>{{ t("node_kind") }} <span class="text-red-700 dark:text-red-200">*</span></template>
+      </SegmentedRadioGroup>
       <p v-if="draft.node_kind" class="text-zinc-500 dark:text-zinc-400 mt-1 text-xs">
         {{ t(`node_kind_help.${draft.node_kind}`) }}
       </p>
@@ -185,6 +190,7 @@ const nodeKindIndex = computed(() => {
             {{ t(`identifiers.prefixes_help.${draft.node_kind}`) }}
           </p>
           <EntryPicker
+            input-id="add-building-prefixes"
             v-model:selected-id="prefixPickerId"
             v-model:selected-name="prefixPickerName"
             :allowed-types="['building']"

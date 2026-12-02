@@ -64,12 +64,12 @@ function onHeaderKeydown(e: KeyboardEvent) {
     :class="{ 'hover:bg-blue-100 dark:hover:bg-blue-800': !isExpanded }"
     @mouseover="emit('mouseover')"
   >
+    <!-- The row's own text names it; `aria-expanded` already says whether its events are shown. -->
     <button
       type="button"
       class="focusable flex w-full items-center gap-1 text-left md:gap-3"
       :class="{ 'bg-blue-200 dark:bg-blue-700': highlighted }"
       :aria-expanded="isExpanded"
-      :aria-label="isExpanded ? t('collapse') : t('expand')"
       @click="handleHeaderActivate"
       @keydown="onHeaderKeydown"
     >
@@ -115,11 +115,7 @@ function onHeaderKeydown(e: KeyboardEvent) {
 
 <i18n lang="yaml">
 de:
-  expand: Anstehende Termine anzeigen
-  collapse: Anstehende Termine ausblenden
   show_more_events: Weitere Termine anzeigen
 en:
-  expand: Show upcoming events
-  collapse: Hide upcoming events
   show_more_events: Show more events
 </i18n>

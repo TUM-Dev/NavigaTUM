@@ -43,6 +43,16 @@ function handleKeyDown(event: KeyboardEvent) {
     return;
   }
 
+  // Space activates the focused control, and keys typed into another field or an open dialog
+  // belong there; only redirect typing that would otherwise go nowhere.
+  if (event.key === " ") {
+    return;
+  }
+  const target = event.target;
+  if (target instanceof HTMLElement && target !== document.body && target.id !== "main-content") {
+    return;
+  }
+
   // Focus the search bar when user starts typing
   if (event.key.length === 1 && searchElement.value) {
     searchElement.value.focus();
@@ -55,14 +65,7 @@ onMounted(() => {
 
 useEventListener(document, "keydown", handleKeyDown);
 
-const i18nHead = useLocaleHead({ dir: true, seo: true });
-useHead({
-  htmlAttrs: {
-    lang: i18nHead.value.htmlAttrs?.lang || "en",
-  },
-  link: [...(i18nHead.value.link || [])],
-  meta: [...(i18nHead.value.meta || [])],
-});
+useLocaleHtmlHead();
 
 const { t } = useI18n({ useScope: "local" });
 </script>

@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { Listbox, ListboxButton, ListboxOption, ListboxOptions } from "@headlessui/vue";
+import {
+  Listbox,
+  ListboxButton,
+  ListboxLabel,
+  ListboxOption,
+  ListboxOptions,
+} from "@headlessui/vue";
 import { mdiCheck, mdiUnfoldMoreHorizontal } from "@mdi/js";
 import { computed } from "vue";
 import type { TimeSelection } from "~/types/navigation";
@@ -38,6 +44,7 @@ const selectedOption = computed(() => options.find((opt) => opt.value === select
 
 <template>
   <Listbox v-model="selectedMode" as="div" class="relative">
+    <ListboxLabel class="sr-only">{{ t("label") }}</ListboxLabel>
     <ListboxButton
       class="relative w-full cursor-pointer rounded-md border border-zinc-300 dark:border-zinc-600 bg-white dark:bg-black py-1.5 pl-3 pr-10 text-left text-zinc-900 dark:text-zinc-50 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 sm:text-sm"
     >
@@ -86,10 +93,12 @@ const selectedOption = computed(() => options.find((opt) => opt.value === select
 
 <i18n lang="yaml">
 de:
+  label: Abfahrts- oder Ankunftszeit
   start_now: Jetzt starten
   depart_at: Abfahrt ab
   arrive_by: Ankunft bis
 en:
+  label: Departure or arrival time
   start_now: Start now
   depart_at: Depart at
   arrive_by: Arrive by

@@ -13,6 +13,8 @@ const props = defineProps<{
   readonly orgCode: string;
   readonly orgNameDe: string;
   readonly orgNameEn: string;
+  /** Lets a surrounding dialog name itself after the event. */
+  readonly headingId?: string;
 }>();
 
 const runtimeConfig = useRuntimeConfig();
@@ -86,7 +88,7 @@ const imageSrc = computed(
       />
       <figcaption
         v-if="props.imageAuthor"
-        class="text-zinc-500 dark:text-zinc-400 px-2.5 pt-1.5 text-xs"
+        class="text-zinc-600 dark:text-zinc-300 px-2.5 pt-1.5 text-xs"
       >
         {{ t("photo_by") }}: <span>{{ props.imageAuthor }}</span>
         •
@@ -102,7 +104,7 @@ const imageSrc = computed(
     </figure>
     <div class="p-2.5">
       <header class="mb-2 flex flex-wrap items-start justify-between gap-2">
-        <h3 class="text-base font-semibold leading-tight">{{ props.name }}</h3>
+        <h3 :id="props.headingId" class="text-base font-semibold leading-tight">{{ props.name }}</h3>
         <span
           :class="[badge.class, 'inline-flex shrink-0 rounded-sm px-2 py-0.5 text-xs font-medium']"
         >

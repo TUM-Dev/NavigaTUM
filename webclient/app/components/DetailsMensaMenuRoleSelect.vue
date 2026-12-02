@@ -13,7 +13,7 @@ const { open: openPreferences } = usePreferencesPopup();
 <template>
   <Popover class="relative">
     <PopoverButton
-      class="focusable text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 inline-flex items-center gap-0.5 rounded text-xs font-normal"
+      class="focusable text-zinc-600 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 inline-flex items-center gap-0.5 rounded text-xs font-normal"
       :aria-label="t('price_for', { role: t(`role.${priceRole}`) })"
     >
       <span>{{ t(`role.${priceRole}`) }}</span>
@@ -38,6 +38,7 @@ const { open: openPreferences } = usePreferencesPopup();
           v-for="role in MENSA_PRICE_ROLES"
           :key="role"
           type="button"
+          :aria-pressed="priceRole === role"
           class="focusable flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-start text-sm hover:bg-zinc-100 dark:hover:bg-zinc-700"
           :class="
             priceRole === role

@@ -65,7 +65,7 @@ I also did PLEASE_INSERT_IF_YOU_DID_SOMETHING_SPECIAL_BEFOREHAND`,
       </template>
       <template #default>
         <div>
-          <div v-if="locations.size === 0" class="text-zinc-900 dark:text-zinc-50 flex flex-col items-center gap-5 py-32">
+          <div v-if="locations.size === 0" class="text-zinc-900 dark:text-zinc-50 flex flex-col items-center gap-5 py-32" role="status">
             <Spinner class="h-8 w-8" />
             {{ t("Loading data...") }}
           </div>

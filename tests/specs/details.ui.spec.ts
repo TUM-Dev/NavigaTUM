@@ -44,17 +44,17 @@ test.describe("Details Page - Interactive Map", () => {
     // view -> building redirect
     await expect(page).toHaveURL("building/mi");
 
-    const mapCanvas = page.getByRole("region", { name: "Map" });
+    const mapCanvas = page.getByRole("region", { name: "Karte" });
     await expect(mapCanvas).toHaveCount(1);
     await expect(mapCanvas).toBeVisible();
 
-    await expect(page.getByRole("button", { name: "Enter fullscreen" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Vollbild aktivieren" })).toHaveCount(0);
 
-    const zoomInButton = page.getByRole("button", { name: "Zoom in" });
+    const zoomInButton = page.getByRole("button", { name: "Vergrößern" });
     await expect(zoomInButton).toBeVisible();
     await expect(zoomInButton).toHaveCount(1);
 
-    const zoomOutButton = page.getByRole("button", { name: "Zoom out" });
+    const zoomOutButton = page.getByRole("button", { name: "Verkleinern" });
     await expect(zoomOutButton).toBeVisible();
     await expect(zoomOutButton).toHaveCount(1);
 
@@ -263,7 +263,7 @@ test.describe("Embed Page - Basic Rendering", () => {
     await page.goto("/embed/mi", { waitUntil: "networkidle" });
     await expect(page).toHaveURL("/embed/mi");
 
-    const mapCanvas = page.getByRole("region", { name: "Map" });
+    const mapCanvas = page.getByRole("region", { name: "Karte" });
     await expect(mapCanvas).toHaveCount(1);
     await expect(mapCanvas).toBeVisible();
 

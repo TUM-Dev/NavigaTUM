@@ -1,4 +1,5 @@
 import type { ComponentPublicInstance, InjectionKey, Ref } from "vue";
+import { preferredScrollBehavior } from "~/utils/motion";
 
 // One highlightable segment of a computed route, addressed the same way by the list and the map.
 // Valhalla routes are a single leg of maneuvers; Motis itineraries are legs, each with optional
@@ -104,7 +105,9 @@ export function useHighlightRows() {
     () => highlight.hovered.value,
     (target) => {
       if (highlight.hoverOrigin.value !== "map" || !target) return;
-      rows.get(keyOf(target))?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      rows
+        .get(keyOf(target))
+        ?.scrollIntoView({ block: "nearest", behavior: preferredScrollBehavior() });
     }
   );
 

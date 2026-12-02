@@ -135,7 +135,7 @@ function statusAriaLabel(status: string): string {
 <template>
   <section v-if="visible" ref="cardEl" class="flex flex-col gap-3 print:!hidden">
     <div class="flex flex-row items-baseline justify-between gap-2">
-      <p class="text-zinc-800 dark:text-zinc-100 text-lg font-semibold">{{ t("title") }}</p>
+      <p role="heading" aria-level="2" class="text-zinc-800 dark:text-zinc-100 text-lg font-semibold">{{ t("title") }}</p>
       <Btn :to="IRIS_SITE_URL" variant="link" size="text-xs gap-1 rounded">
         <span class="sm:hidden">{{ t("source_short") }}</span>
         <span class="hidden sm:inline">{{ t("source") }}</span>
@@ -161,6 +161,7 @@ function statusAriaLabel(status: string): string {
             class="text-white dark:text-black min-w-11 h-11 w-11 rounded-full p-2 flex items-center justify-center shrink-0"
             :class="avatarClass(room.status)"
             :style="avatarStyle(room)"
+            role="img"
             :aria-label="statusAriaLabel(room.status)"
           >
             <MdiIcon :path="avatarIcon(room.status)" :size="24" aria-hidden="true" />
@@ -176,9 +177,7 @@ function statusAriaLabel(status: string): string {
     <Btn
       v-if="hiddenCount > 0"
       variant="linkButton"
-      :aria-label="expanded
-        ? t('show_less_aria')
-        : t('show_more_aria', { count: hiddenCount, breakdown: hiddenBreakdown }, hiddenCount)"
+      :aria-expanded="expanded"
       @click="toggleExpanded()"
     >
       <template v-if="expanded">
@@ -204,8 +203,6 @@ de:
   until_by: "bis {time} · {by}"
   show_more: "1 weiteren anzeigen ({breakdown}) | {count} weitere anzeigen ({breakdown})"
   show_less: weniger anzeigen
-  show_more_aria: "1 weiteren Raum anzeigen ({breakdown}) | {count} weitere Räume anzeigen ({breakdown})"
-  show_less_aria: Liste auf die ersten 8 Räume kürzen
   free_count: "{count} frei"
   occupied_count: "{count} belegt"
   status:
@@ -223,8 +220,6 @@ en:
   until_by: "until {time} · {by}"
   show_more: "Show 1 more ({breakdown}) | Show {count} more ({breakdown})"
   show_less: show less
-  show_more_aria: "Show 1 more room ({breakdown}) | Show {count} more rooms ({breakdown})"
-  show_less_aria: Collapse list back to the first 8 rooms
   free_count: "{count} free"
   occupied_count: "{count} occupied"
   status:

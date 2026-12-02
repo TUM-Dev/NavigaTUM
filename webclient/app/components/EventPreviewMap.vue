@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Map as MapLibreMap, Marker } from "maplibre-gl";
+import { mapUiStrings } from "~/composables/mapLayers";
 import { useWebglGuard } from "~/composables/webglSupport";
 
 export interface EventPreviewPopup {
@@ -20,6 +21,8 @@ const props = defineProps<{
   imageUrl: string | null | undefined;
   popup?: EventPreviewPopup | null;
 }>();
+
+const { t, locale } = useI18n({ useScope: "local" });
 
 const PREVIEW_ZOOM = 17;
 const POPUP_TOP_PADDING = 260;
@@ -44,6 +47,9 @@ function createMarkerElement(): HTMLElement {
     background: "#e4e4e7",
   });
   const img = document.createElement("img");
+  // Decorative: it previews the image the user just picked in the form. Without `alt`, screen
+  // readers may read out the blob URL.
+  img.alt = "";
   Object.assign(img.style, {
     width: "100%",
     height: "100%",
@@ -92,6 +98,7 @@ onMounted(async () => {
   const style = await loadBasemapStyle();
   const instance = new MapLibreMap({
     container,
+    locale: mapUiStrings(locale.value).maplibre,
     style,
     transformRequest: mltTransformRequest,
     center: [props.lon, props.lat],
@@ -142,8 +149,9 @@ onBeforeUnmount(() => {
   >
     <div v-if="webglSupport" ref="mapContainer" class="absolute inset-0 h-full w-full" />
     <LazyMapGLNotSupported v-else />
-    <div v-if="webglSupport && !loaded" class="absolute inset-0 flex items-center justify-center">
+    <div v-if="webglSupport && !loaded" class="absolute inset-0 flex items-center justify-center" role="status">
       <Spinner class="h-8 w-8 text-blue-500 dark:text-blue-400" />
+      <span class="sr-only">{{ t("loading") }}</span>
     </div>
     <div
       v-if="popup && markerPos && loaded"
@@ -170,3 +178,10 @@ onBeforeUnmount(() => {
 <style scoped>
 @import "maplibre-gl/dist/maplibre-gl.css";
 </style>
+
+<i18n lang="yaml">
+de:
+  loading: Karte wird geladen…
+en:
+  loading: Loading the map…
+</i18n>

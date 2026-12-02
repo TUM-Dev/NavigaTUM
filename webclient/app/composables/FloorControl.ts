@@ -1,5 +1,6 @@
 import type { Event, IControl, Map as MapLibreMap } from "maplibre-gl";
 import { Evented } from "maplibre-gl";
+import type { FloorControlLabels } from "~/composables/mapLayers";
 
 interface FloorLevel {
   readonly id: number;
@@ -41,9 +42,13 @@ export class FloorControl
   private availableFloors: Set<number> = new Set();
   /* Whether the user has explicitly collapsed the widget via the toggle button */
   private _userCollapsed = false;
+  private readonly labels: FloorControlLabels;
+  /* The vertical and horizontal open/collapse buttons; CSS shows at most one of them */
+  private readonly toggles: readonly HTMLButtonElement[];
 
-  constructor() {
+  constructor(labels: FloorControlLabels) {
     super();
+    this.labels = labels;
 
     this.container = document.createElement("div");
     this.container.classList.add("maplibregl-ctrl-group");
@@ -53,23 +58,29 @@ export class FloorControl
     // vertical open/collapse button
     const verticalOpenClose = document.createElement("button");
     verticalOpenClose.classList.add("vertical-oc");
-    verticalOpenClose.innerHTML = `<span id="vertical-oc-text" class="text-base font-medium">∅</span><span class="arrow">▲</span>`;
-    verticalOpenClose.addEventListener("click", () => {
-      this.container.classList.toggle("closed");
-      this._userCollapsed = this.container.classList.contains("closed");
-    });
+    verticalOpenClose.innerHTML = `<span id="vertical-oc-text" class="text-base font-medium">∅</span><span class="arrow" aria-hidden="true">▲</span>`;
 
     // horizontal (primarily on mobile)
     const horizontalOpenClose = document.createElement("button");
     horizontalOpenClose.classList.add("horizontal-oc");
-    horizontalOpenClose.innerHTML = `<span id="horizontal-oc-text" class="text-base font-medium">∅</span><span class="arrow">❯</span>`;
-    horizontalOpenClose.addEventListener("click", () => {
-      this.container.classList.toggle("closed");
-      this._userCollapsed = this.container.classList.contains("closed");
-    });
+    horizontalOpenClose.innerHTML = `<span id="horizontal-oc-text" class="text-base font-medium">∅</span><span class="arrow" aria-hidden="true">❯</span>`;
+
+    this.toggles = [verticalOpenClose, horizontalOpenClose];
+    for (const toggle of this.toggles) {
+      toggle.type = "button";
+      toggle.setAttribute("aria-controls", "floor-list");
+      toggle.setAttribute("aria-label", labels.toggle(null));
+      toggle.setAttribute("aria-expanded", "true");
+      toggle.addEventListener("click", () => {
+        this._setClosed(!this.container.classList.contains("closed"));
+        this._userCollapsed = this.container.classList.contains("closed");
+      });
+    }
 
     this.floor_list = document.createElement("div");
     this.floor_list.id = "floor-list";
+    this.floor_list.setAttribute("role", "group");
+    this.floor_list.setAttribute("aria-label", labels.floors);
 
     this.container.appendChild(horizontalOpenClose);
     this.container.appendChild(this.floor_list);
@@ -114,14 +125,21 @@ export class FloorControl
     // Render buttons for each floor level
     for (const level of FLOOR_LEVELS) {
       const btn = document.createElement("button");
+      btn.type = "button";
       btn.classList.add("text-base", "font-medium");
       btn.textContent = level.label;
+      if (level.id === 0) btn.setAttribute("aria-label", this.labels.groundFloor);
+      FloorControl._markActive(btn, false);
       const isAvailable = this.availableFloors.size === 0 || this.availableFloors.has(level.id);
 
       if (!isAvailable) {
+        // Really disabled, not only greyed out: it leaves the tab order and is announced as unavailable.
+        btn.disabled = true;
         btn.style.opacity = "0.4";
         btn.style.cursor = "not-allowed";
         btn.style.color = "#999";
+        // Not `disabled`: the floor stays discoverable, it just has no plan to show.
+        btn.setAttribute("aria-disabled", "true");
       }
 
       btn.addEventListener("click", () => {
@@ -130,7 +148,7 @@ export class FloorControl
         // Only collapse on selection in horizontal mode; on larger devices keep it open
         // for quick floor switching.
         if (this.container.classList.contains("horizontal")) {
-          this.container.classList.add("closed");
+          this._setClosed(true);
         }
       });
       this.floor_list.appendChild(btn);
@@ -138,15 +156,17 @@ export class FloorControl
 
     // Add "hide all" button
     const hideBtn = document.createElement("button");
+    hideBtn.type = "button";
     hideBtn.classList.add("text-base", "font-medium");
     hideBtn.textContent = "∅";
-    hideBtn.classList.add("active"); // Start with all floors hidden
+    hideBtn.setAttribute("aria-label", this.labels.hideFloors);
+    FloorControl._markActive(hideBtn, true); // Start with all floors hidden
     hideBtn.addEventListener("click", () => {
       this.setLevel(null);
       // Only collapse on selection in horizontal mode; on larger devices keep it open
       // for quick floor switching.
       if (this.container.classList.contains("horizontal")) {
-        this.container.classList.add("closed");
+        this._setClosed(true);
       }
     });
     this.floor_list.appendChild(hideBtn);
@@ -160,25 +180,23 @@ export class FloorControl
     for (let i = 0; i < buttons.length; i++) {
       const button = buttons[i];
       if (button) {
-        if (i === buttons.length - 1 && level === null) {
-          // Last button (hide all) is active
-          button.classList.add("active");
-        } else if (i < FLOOR_LEVELS.length && FLOOR_LEVELS[i]?.id === level) {
-          // This level button is active
-          button.classList.add("active");
-        } else {
-          button.classList.remove("active");
-        }
+        // The last button hides all floors; the others map onto FLOOR_LEVELS by index.
+        const isHideAll = i === buttons.length - 1;
+        const active = isHideAll ? level === null : FLOOR_LEVELS[i]?.id === level;
+        FloorControl._markActive(button, active);
       }
     }
 
     // Update open/close button text
-    const displayText =
-      level === null ? "∅" : (FLOOR_LEVELS.find((l) => l.id === level)?.label ?? "∅");
+    const floorLabel =
+      level === null ? null : (FLOOR_LEVELS.find((l) => l.id === level)?.label ?? null);
+    const displayText = floorLabel ?? "∅";
     const vertical = document.getElementById("vertical-oc-text");
     if (vertical) vertical.textContent = displayText;
     const horizontal = document.getElementById("horizontal-oc-text");
     if (horizontal) horizontal.textContent = displayText;
+    for (const toggle of this.toggles)
+      toggle.setAttribute("aria-label", this.labels.toggle(floorLabel));
 
     // Update layer visibility
     this._updateLayerVisibility(level);
@@ -220,7 +238,7 @@ export class FloorControl
     // 3 or fewer buttons can always be displayed in reduced layout.
     // Also, if the control takes only a small amount of space, it is always open.
     if (n <= 3 || requiredHeight < availableHeight * 0.2) {
-      this.container.classList.remove("closed");
+      this._setClosed(false);
       this.container.classList.remove("horizontal");
       this.container.classList.add("reduced");
     } else {
@@ -233,13 +251,25 @@ export class FloorControl
         // explicitly collapsed the widget via the toggle button.
         this.container.classList.remove("horizontal");
         if (!this._userCollapsed) {
-          this.container.classList.remove("closed");
+          this._setClosed(false);
         }
       } else {
         // Not enough vertical space: use horizontal (compact) layout, start collapsed.
-        this.container.classList.add("closed");
+        this._setClosed(true);
         this.container.classList.add("horizontal");
       }
     }
+  }
+
+  // Every change to `.closed` goes through here so the toggles' `aria-expanded` cannot drift from it.
+  private _setClosed(closed: boolean): void {
+    this.container.classList.toggle("closed", closed);
+    for (const toggle of this.toggles) toggle.setAttribute("aria-expanded", String(!closed));
+  }
+
+  // `aria-pressed` mirrors `.active`, which is otherwise only a background colour.
+  private static _markActive(button: Element, active: boolean): void {
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
   }
 }

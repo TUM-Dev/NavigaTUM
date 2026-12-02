@@ -5,6 +5,7 @@ import type { operations } from "~/api_types";
 import { clientOnlyRetries } from "~/composables/common";
 import { useSharedGeolocation } from "~/composables/geolocation";
 import { type ResultsSectionFacet, tagSectionEntries } from "~/utils/lectureRow";
+import { SEARCH_HIGHLIGHT_POST, SEARCH_HIGHLIGHT_PRE } from "~/utils/searchHighlight";
 
 type SearchResponse = operations["search_handler"]["responses"][200]["content"]["application/json"];
 
@@ -63,6 +64,9 @@ const selected = useRouteQuery<string>(props.queryId, "", {
   router,
 });
 const highlighted = ref<number>(0);
+const dropdownOpen = computed(
+  () => currently_actively_picking.value && Boolean(data.value) && query.value.length !== 0
+);
 const expandedFacets = ref<Set<ResultsSectionFacet>>(new Set());
 
 const visibleElements = computed<string[]>(() => {
@@ -85,8 +89,8 @@ function select(id: string) {
     for (const entry of section.entries) {
       if (entry.id === id) {
         query.value = entry.name
-          .replaceAll("<b class='text-blue'>", "")
-          .replaceAll("</b>", "")
+          .replaceAll(SEARCH_HIGHLIGHT_PRE, "")
+          .replaceAll(SEARCH_HIGHLIGHT_POST, "")
           .trim();
       }
     }
@@ -104,11 +108,18 @@ function useCurrentLocation() {
 
 function onKeyDown(e: KeyboardEvent): void {
   switch (e.key) {
+    // Escape only closes the dropdown, so keyboard users keep their place in the field.
     case "Escape":
-      document.getElementById("search")?.blur();
+      currently_actively_picking.value = false;
       break;
 
     case "ArrowDown":
+      // Arrowing into a dismissed dropdown reopens it before moving the highlight.
+      if (!currently_actively_picking.value) {
+        currently_actively_picking.value = true;
+        e.preventDefault();
+        break;
+      }
       if (visibleElements.value.length === 0) {
         e.preventDefault();
         break;
@@ -119,6 +130,11 @@ function onKeyDown(e: KeyboardEvent): void {
       break;
 
     case "ArrowUp":
+      if (!currently_actively_picking.value) {
+        currently_actively_picking.value = true;
+        e.preventDefault();
+        break;
+      }
       if (visibleElements.value.length === 0) {
         e.preventDefault();
         break;
@@ -132,18 +148,16 @@ function onKeyDown(e: KeyboardEvent): void {
       e.preventDefault();
       break;
 
-    case "Enter":
-      if (highlighted.value === undefined) {
-        query.value = "";
-        selected.value = "";
-      } else {
-        e.preventDefault();
-        const visible = visibleElements.value[highlighted.value];
-        if (visible) {
-          select(visible);
-        }
+    // A textarea would insert a newline, and a closed dropdown must not pick its hidden highlight.
+    case "Enter": {
+      e.preventDefault();
+      if (!dropdownOpen.value) break;
+      const visible = visibleElements.value[highlighted.value];
+      if (visible) {
+        select(visible);
       }
       break;
+    }
     default:
       break;
   }
@@ -154,8 +168,8 @@ const url = computed(() => {
   const params = new URLSearchParams();
   params.append("q", query.value);
   params.append("lang", locale.value);
-  params.append("pre_highlight", "<b class='text-blue'>");
-  params.append("post_highlight", "</b>");
+  params.append("pre_highlight", SEARCH_HIGHLIGHT_PRE);
+  params.append("post_highlight", SEARCH_HIGHLIGHT_POST);
   params.append("search_addresses", "true");
 
   return `${runtimeConfig.public.apiURL}/api/search?${params.toString()}`;
@@ -171,7 +185,7 @@ const { data, error } = await useFetch<SearchResponse>(url, {
 <template>
   <div ref="searchWrapper" class="relative flex flex-grow flex-col">
     <div
-      class="bg-zinc-200 dark:bg-zinc-700 border-zinc-400 dark:border-zinc-500 flex flex-row rounded-s-sm border focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-blue-600 dark:focus-within:outline-blue-300"
+      class="bg-zinc-200 dark:bg-zinc-700 border-zinc-500 flex flex-row rounded-s-sm border focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-blue-600 dark:focus-within:outline-blue-300"
     >
       <textarea
         :id="queryId"
@@ -187,15 +201,16 @@ const { data, error } = await useFetch<SearchResponse>(url, {
         maxlength="2048"
         :name="queryId"
         type="text"
-        class="text-zinc-800 dark:text-zinc-100 flex-grow resize-none bg-transparent py-2.5 ps-3 pe-2 text-sm font-semibold placeholder:text-zinc-800 dark:placeholder:text-zinc-100 focus-within:placeholder:text-zinc-500 dark:focus-within:placeholder:text-zinc-400 placeholder:font-normal focus:outline-0"
+        class="text-zinc-800 dark:text-zinc-100 flex-grow resize-none bg-transparent py-2.5 ps-3 pe-2 text-sm font-semibold placeholder:text-zinc-800 dark:placeholder:text-zinc-100 focus-within:placeholder:text-zinc-600 dark:focus-within:placeholder:text-zinc-300 placeholder:font-normal focus:outline-0"
         :placeholder="t('input.placeholder-' + queryId)"
-        :aria-label="t('input.aria-searchlabel')"
+        :aria-label="t('input.placeholder-' + queryId)"
         @focus="
           isFocused = true;
           currently_actively_picking = true;
           highlighted = 0;
         "
         @blur="isFocused = false"
+        @input="currently_actively_picking = true"
         @keydown="onKeyDown"
       />
       <button
@@ -224,7 +239,7 @@ const { data, error } = await useFetch<SearchResponse>(url, {
             :class="[
               'mr-1',
               {
-                'text-blue-600 dark:text-blue-300 animate-pulse': isSearchingLocation,
+                'text-blue-600 dark:text-blue-300 animate-pulse motion-reduce:animate-none': isSearchingLocation,
                 'text-zinc-600 dark:text-zinc-300': !isSearchingLocation,
               },
             ]"
@@ -234,7 +249,7 @@ const { data, error } = await useFetch<SearchResponse>(url, {
     </div>
     <ClientOnly>
       <div
-        v-if="currently_actively_picking && data && query.length !== 0"
+        v-if="dropdownOpen && data"
         class="shadow-4xl bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 absolute inset-x-0 top-full z-30 mt-1 flex max-h-[calc(100vh-80px)] flex-col gap-4 overflow-auto rounded border p-3.5 shadow-zinc-700/30 dark:shadow-zinc-200/30"
       >
         <Toast v-if="error" id="search-error" level="error">
@@ -249,21 +264,30 @@ const { data, error } = await useFetch<SearchResponse>(url, {
           </p>
           <p class="text-sm">{{ t("error.call_to_action") }}</p>
         </Toast>
-        <ul v-for="s in data.sections" v-cloak :key="s.facet" class="flex flex-col gap-2">
-          <div class="flex items-center">
+        <ul
+          v-for="s in data.sections"
+          v-cloak
+          :key="s.facet"
+          :aria-label="t(`sections.${s.facet}`)"
+          class="flex flex-col gap-2"
+        >
+          <!-- The list itself carries the section name; this visual header would only repeat it. -->
+          <li class="flex items-center" aria-hidden="true">
             <span class="text-md text-zinc-800 dark:text-zinc-100 me-4 flex-shrink">{{ t(`sections.${s.facet}`) }}</span>
             <div class="border-zinc-800 dark:border-zinc-100 flex-grow border-t" />
-          </div>
+          </li>
 
           <template v-for="(e, i) in tagSectionEntries(s)" :key="e.id">
-            <SearchResultContent
-              v-if="expandedFacets.has(s.facet) || i < s.n_visible"
-              :highlighted="e.id === visibleElements[highlighted ?? -1]"
-              :item="e"
-              @mousedown.prevent
-              @click="select(e.id)"
-              @mouseover="highlighted = i"
-            />
+            <li v-if="expandedFacets.has(s.facet) || i < s.n_visible">
+              <!-- `highlighted` indexes the entries of all sections, not just this one. -->
+              <SearchResultContent
+                :highlighted="e.id === visibleElements[highlighted]"
+                :item="e"
+                @mousedown.prevent
+                @click="select(e.id)"
+                @mouseover="highlighted = visibleElements.indexOf(e.id)"
+              />
+            </li>
           </template>
           <li class="-mt-2">
             <Btn
@@ -274,7 +298,7 @@ const { data, error } = await useFetch<SearchResponse>(url, {
             >
               {{ t("show_hidden", s.entries.length - s.n_visible) }}
             </Btn>
-            <span class="text-zinc-400 dark:text-zinc-500 text-sm">
+            <span class="text-zinc-500 dark:text-zinc-400 text-sm">
               {{
                 s.estimatedTotalHits > 20 ? t("approx_results", s.estimatedTotalHits) : t("results", s.estimatedTotalHits)
               }}

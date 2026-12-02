@@ -37,14 +37,13 @@ const navigation = computed(() => [
 <template>
   <footer data-cy="main-footer" class="bg-zinc-100 dark:bg-zinc-800 print:!hidden" :class="props.class">
     <div class="mx-auto max-w-7xl overflow-hidden px-6 py-20 sm:py-14 lg:px-8">
-      <nav class="-mb-6 columns-2 text-center sm:columns-3 sm:justify-center sm:space-x-12 md:flex" aria-label="Footer">
+      <nav class="-mb-6 columns-2 text-center sm:columns-3 sm:justify-center sm:space-x-12 md:flex" :aria-label="t('footer_nav')">
         <div v-for="item in navigation" :key="item.name" class="pb-6 text-sm leading-6">
           <Btn variant="link" :to="item.href">{{ item.name }}</Btn>
         </div>
         <div class="pb-6 text-sm leading-6">
           <Btn
             variant="link"
-            :aria-label="t('feedback.open')"
             @click="
               () => {
                 feedback.open = true;
@@ -62,10 +61,12 @@ const navigation = computed(() => [
       </nav>
       <div class="mt-10 flex justify-center space-x-10 text-center">
         <p class="text-zinc-600 dark:text-zinc-300 text-center text-xs">
-          <Btn to="https://tum.dev" variant="link" size="md" class="!text-sm font-bold">
+          <!-- The slogan stays English in every locale. -->
+          <Btn to="https://tum.dev" variant="link" size="md" class="!text-sm font-bold" lang="en">
             <I18nT keypath="madewithlove">
               <template #heart>
                 <MdiIcon :path="mdiHeart" :size="24" class="text-red-500 dark:text-red-600" />
+                <span class="sr-only">{{ t("love") }}</span>
               </template>
             </I18nT>
           </Btn>
@@ -81,7 +82,6 @@ const navigation = computed(() => [
               width="200"
               height="80"
               loading="lazy"
-              aria-hidden="true"
             />
           </p>
         </Btn>
@@ -99,12 +99,13 @@ de:
     link: /api
     text: API
   feedback:
-    open: Feedback Form öffnen
     text: Feedback senden
+  footer_nav: Fußzeilennavigation
   imprint:
     link: /about/impressum
     text: Impressum
   language: Sprache
+  love: love
   official_roomfinder: Offizieller Roomfinder
   privacy:
     link: /about/datenschutz
@@ -112,7 +113,7 @@ de:
   sourcecode:
     text: Source Code
   theme: Theme
-  tum_logo_alt: Das Logo der Technischen Universität München
+  tum_logo_alt: Technische Universität München
   madewithlove: Made with {heart} by OpenSource {'@'} TUM e.V.
 en:
   about:
@@ -122,12 +123,13 @@ en:
     link: /en/api
     text: API
   feedback:
-    open: Open the feedback-form
     text: Feedback
+  footer_nav: Footer navigation
   imprint:
     link: /en/about/imprint
     text: Imprint
   language: Language
+  love: love
   official_roomfinder: Official roomfinder
   privacy:
     link: /en/about/privacy
@@ -135,6 +137,6 @@ en:
   sourcecode:
     text: Source Code
   theme: Theme
-  tum_logo_alt: The logo of the Technical University of Munich
+  tum_logo_alt: Technical University of Munich
   madewithlove: Made with {heart} by OpenSource {'@'} TUM e.V.
 </i18n>
