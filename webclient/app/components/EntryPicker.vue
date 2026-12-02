@@ -14,10 +14,19 @@ const selectedName = defineModel<string>("selectedName", { required: true });
 const props = defineProps<{
   allowedTypes: readonly FacetFilter[];
   placeholder?: string;
+  // Lets the caller point a `<label for>` at the search input.
+  inputId?: string;
 }>();
 
 const { t } = useI18n({ useScope: "local" });
 const runtimeConfig = useRuntimeConfig();
+
+const fallbackInputId = useId();
+const resolvedInputId = computed(() => props.inputId ?? fallbackInputId);
+const listboxId = useId();
+const selectionId = useId();
+const inputEl = ref<HTMLInputElement | null>(null);
+const clearButton = ref<HTMLButtonElement | null>(null);
 
 const query = ref("");
 const open = ref(false);
@@ -69,11 +78,26 @@ watch(entries, () => {
   highlighted.value = entries.value.length > 0 ? 0 : -1;
 });
 
+const listboxVisible = computed(
+  () => open.value && debounced.value.length >= 2 && entries.value.length > 0
+);
+const optionId = (idx: number) => `${listboxId}-option-${idx}`;
+// Screen readers do not reliably announce a live region that is inserted along with its text, so
+// this one stays mounted and only its content changes.
+const statusMessage = computed(() => {
+  if (!open.value) return "";
+  if (debounced.value.length >= 2 && entries.value.length === 0) return t("no_results");
+  if (query.value.length > 0 && debounced.value.length < 2) return t("type_more");
+  return "";
+});
+
 function selectEntry(entry: SearchResultEntry) {
   selectedId.value = entry.id;
   selectedName.value = entry.name;
   query.value = "";
   open.value = false;
+  // Selecting unmounts the input; without this, focus falls back to `<body>`.
+  nextTick(() => clearButton.value?.focus());
 }
 
 function clearSelection() {
@@ -81,7 +105,7 @@ function clearSelection() {
   selectedName.value = "";
   query.value = "";
   open.value = true;
-  nextTick(() => document.getElementById("entry-picker-input")?.focus());
+  nextTick(() => inputEl.value?.focus());
 }
 
 function onBlur() {
@@ -114,19 +138,32 @@ function onKeydown(e: KeyboardEvent) {
 <template>
   <div class="relative">
     <div v-if="selectedId" class="bg-zinc-200 dark:bg-zinc-700 border-zinc-400 dark:border-zinc-500 flex items-center gap-2 rounded border px-2 py-1">
-      <div class="flex flex-grow flex-col text-sm">
+      <div :id="selectionId" class="flex flex-grow flex-col text-sm">
         <span class="text-zinc-900 dark:text-zinc-50">{{ selectedName || selectedId }}</span>
         <span v-if="selectedName && selectedName !== selectedId" class="text-zinc-500 dark:text-zinc-400 text-xs">{{ selectedId }}</span>
       </div>
-      <button type="button" class="focusable rounded-sm" :title="t('clear')" @click="clearSelection">
+      <button
+        ref="clearButton"
+        type="button"
+        class="focusable rounded-sm"
+        :title="t('clear')"
+        :aria-describedby="selectionId"
+        @click="clearSelection"
+      >
         <MdiIcon :path="mdiClose" :size="16" class="text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200" />
       </button>
     </div>
     <div v-else>
       <input
-        id="entry-picker-input"
+        :id="resolvedInputId"
+        ref="inputEl"
         v-model="query"
         type="text"
+        role="combobox"
+        aria-autocomplete="list"
+        :aria-expanded="listboxVisible"
+        :aria-controls="listboxVisible ? listboxId : undefined"
+        :aria-activedescendant="listboxVisible && highlighted >= 0 ? optionId(highlighted) : undefined"
         class="focusable input-field w-full rounded border px-2 py-1 text-sm"
         :placeholder="placeholder || t('placeholder')"
         @focus="open = true"
@@ -138,21 +175,30 @@ function onKeydown(e: KeyboardEvent) {
         class="bg-zinc-50 dark:bg-zinc-900 border-zinc-300 dark:border-zinc-600 absolute left-0 right-0 z-50 mt-1 max-h-72 overflow-y-auto rounded border shadow-lg"
       >
         <p v-if="entries.length === 0" class="text-zinc-500 dark:text-zinc-400 px-2 py-2 text-sm">{{ t("no_results") }}</p>
-        <button
-          v-for="(entry, idx) in entries"
-          :key="entry.id"
-          type="button"
-          class="block w-full cursor-pointer text-left hover:bg-blue-100 dark:hover:bg-blue-800"
-          :class="{ 'bg-blue-200 dark:bg-blue-700': idx === highlighted }"
-          @mousedown.prevent="selectEntry(entry)"
-          @mouseenter="highlighted = idx"
-        >
-          <SearchResultContent :item="entry" :highlighted="idx === highlighted" />
-        </button>
+        <div v-else :id="listboxId" role="listbox">
+          <!-- Options stay out of the tab order: the input owns focus and drives them with the arrow keys. -->
+          <button
+            v-for="(entry, idx) in entries"
+            :id="optionId(idx)"
+            :key="entry.id"
+            type="button"
+            role="option"
+            tabindex="-1"
+            :aria-selected="idx === highlighted"
+            class="block w-full cursor-pointer text-left hover:bg-blue-100 dark:hover:bg-blue-800"
+            :class="{ 'bg-blue-200 dark:bg-blue-700': idx === highlighted }"
+            @mousedown.prevent="selectEntry(entry)"
+            @click="selectEntry(entry)"
+            @mouseenter="highlighted = idx"
+          >
+            <SearchResultContent :item="entry" :highlighted="idx === highlighted" />
+          </button>
+        </div>
       </div>
       <p v-else-if="open && query.length > 0 && debounced.length < 2" class="text-zinc-500 dark:text-zinc-400 mt-1 text-xs">
         {{ t("type_more") }}
       </p>
+      <span class="sr-only" role="status">{{ statusMessage }}</span>
     </div>
   </div>
 </template>

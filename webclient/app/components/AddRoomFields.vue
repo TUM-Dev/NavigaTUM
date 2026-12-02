@@ -3,6 +3,7 @@ import {
   Combobox,
   ComboboxButton,
   ComboboxInput,
+  ComboboxLabel,
   ComboboxOption,
   ComboboxOptions,
 } from "@headlessui/vue";
@@ -31,6 +32,11 @@ const { t } = useI18n({ useScope: "local" });
 // The parent only mounts this component when `kind === "room"`, so the narrowing cast is safe
 // and saves every binding from re-checking the discriminant.
 const draft = computed(() => editProposal.value.pendingAddition as RoomDraft);
+
+const floorLabelId = useId();
+const floorHelpId = useId();
+const seatsLabelId = useId();
+const linksLabelId = useId();
 
 const knownUsages = useKnownUsages();
 
@@ -65,8 +71,8 @@ const selectedUsage = computed<UsageOption | null>({
     </div>
 
     <div>
-      <span class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium">{{ t("usage_id") }} <span class="text-red-700 dark:text-red-200">*</span></span>
-      <Combobox v-model="selectedUsage" :nullable="true" by="usage_id">
+      <Combobox v-model="selectedUsage" :nullable="true" by="usage_id" as="div">
+        <ComboboxLabel as="span" class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium">{{ t("usage_id") }} <span class="text-red-700 dark:text-red-200">*</span></ComboboxLabel>
         <div class="relative">
           <div
             class="bg-zinc-200 dark:bg-zinc-700 border-zinc-400 dark:border-zinc-500 focus-within:border-blue-500 dark:focus-within:border-blue-400 relative flex w-full items-center rounded-md border text-left text-sm"
@@ -117,9 +123,9 @@ const selectedUsage = computed<UsageOption | null>({
       <summary class="text-zinc-600 dark:text-zinc-300 cursor-pointer text-xs font-medium">{{ t("more_options") }}</summary>
       <p class="text-zinc-500 dark:text-zinc-400 mt-1 text-xs">{{ t("more_options_help") }}</p>
       <div class="mt-3 space-y-3">
-        <div>
-          <span class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium">{{ t("floor.legend") }}</span>
-          <p class="text-zinc-500 dark:text-zinc-400 mb-2 text-xs">{{ t("floor.help") }}</p>
+        <div role="group" :aria-labelledby="floorLabelId" :aria-describedby="floorHelpId">
+          <span :id="floorLabelId" class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium">{{ t("floor.legend") }}</span>
+          <p :id="floorHelpId" class="text-zinc-500 dark:text-zinc-400 mb-2 text-xs">{{ t("floor.help") }}</p>
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="text-zinc-500 dark:text-zinc-400 block text-xs" for="add-room-floor-type">{{ t("floor.type") }}</label>
@@ -145,8 +151,8 @@ const selectedUsage = computed<UsageOption | null>({
           </div>
         </div>
 
-        <div>
-          <span class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium">{{ t("seats") }}</span>
+        <div role="group" :aria-labelledby="seatsLabelId">
+          <span :id="seatsLabelId" class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium">{{ t("seats") }}</span>
           <div class="grid grid-cols-3 gap-2">
             <div>
               <label class="text-zinc-500 dark:text-zinc-400 block text-xs" for="add-room-seats-sit">{{ t("seats_sitting") }}</label>
@@ -181,8 +187,8 @@ const selectedUsage = computed<UsageOption | null>({
           </div>
         </div>
 
-        <div>
-          <span class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium">{{ t("links") }}</span>
+        <div role="group" :aria-labelledby="linksLabelId">
+          <span :id="linksLabelId" class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium">{{ t("links") }}</span>
           <LinkRowEditor v-model="draft.room_links" />
         </div>
       </div>

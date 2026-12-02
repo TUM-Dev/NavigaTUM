@@ -190,6 +190,7 @@ const nodeKindModel = computed<BuildingKind | undefined>({
             {{ t(`identifiers.prefixes_help.${draft.node_kind}`) }}
           </p>
           <EntryPicker
+            input-id="add-building-prefixes"
             v-model:selected-id="prefixPickerId"
             v-model:selected-name="prefixPickerName"
             :allowed-types="['building']"

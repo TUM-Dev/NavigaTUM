@@ -18,7 +18,6 @@ const { t } = useI18n({ useScope: "local" });
     <I18nT tag="span" :keypath="`consent.${kind}`">
       <template #github>
         <NuxtLink
-          tabindex="1"
           class="text-blue-600 dark:text-blue-300 visited:text-blue-600 dark:visited:text-blue-300 hover:underline"
           to="https://github.com/TUM-Dev/NavigaTUM"
           target="_blank"
@@ -29,7 +28,6 @@ const { t } = useI18n({ useScope: "local" });
       </template>
       <template #privacy_policy>
         <NuxtLink
-          tabindex="1"
           :to="t('privacy_policy_url')"
           class="text-blue-600 dark:text-blue-300 visited:text-blue-600 dark:visited:text-blue-300 hover:underline"
         >

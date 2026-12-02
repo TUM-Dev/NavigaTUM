@@ -3,6 +3,7 @@ import {
   Combobox,
   ComboboxButton,
   ComboboxInput,
+  ComboboxLabel,
   ComboboxOption,
   ComboboxOptions,
 } from "@headlessui/vue";
@@ -193,6 +194,20 @@ onFileDialogChange((files) => {
 });
 
 const dropArea = ref<HTMLElement>();
+const dropAreaId = useId();
+const imageLabelId = useId();
+const removeImageButton = ref<HTMLButtonElement>();
+
+// Picking an image turns the focused drop zone into a plain container. This runs before that render,
+// while the zone still holds focus, so focus can move on to the remove button instead of `<body>`.
+watch(
+  () => draft.value.image,
+  (image, previous) => {
+    if (image && !previous && document.activeElement === dropArea.value) {
+      nextTick(() => removeImageButton.value?.focus());
+    }
+  }
+);
 const { isOverDropZone } = useDropZone(dropArea, {
   onDrop: (files) => {
     const f = files?.[0];
@@ -212,6 +227,8 @@ function removeImage(): void {
   draft.value.id = draft.value.based_on?.id ?? "";
   fileError.value = "";
   resetFileDialog();
+  // The focused remove button unmounts with the image; hand focus to the now-empty drop zone.
+  nextTick(() => dropArea.value?.focus());
 }
 
 const prefillError = ref("");
@@ -409,7 +426,7 @@ const previewEvent = computed<EventPreviewPopup | null>(() => {
       </div>
     </div>
     <AddEventSearch v-else @pick="adoptEvent" />
-    <p v-if="prefillError" class="text-red-700 dark:text-red-200 text-xs">{{ prefillError }}</p>
+    <p v-if="prefillError" class="text-red-700 dark:text-red-200 text-xs" role="alert">{{ prefillError }}</p>
 
     <div>
       <label class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium" for="add-event-name">
@@ -490,8 +507,8 @@ const previewEvent = computed<EventPreviewPopup | null>(() => {
     <p class="text-zinc-500 dark:text-zinc-400 -mt-1 text-xs">{{ t("timezone_help") }}</p>
 
     <div>
-      <span class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium">{{ t("organising_org") }} <span class="text-red-700 dark:text-red-200">*</span></span>
-      <Combobox v-model="selectedOrg" :nullable="true" by="org_id">
+      <Combobox v-model="selectedOrg" :nullable="true" by="org_id" as="div">
+        <ComboboxLabel as="span" class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium">{{ t("organising_org") }} <span class="text-red-700 dark:text-red-200">*</span></ComboboxLabel>
         <div class="relative">
           <div
             class="bg-zinc-200 dark:bg-zinc-700 border-zinc-400 dark:border-zinc-500 focus-within:border-blue-500 dark:focus-within:border-blue-400 relative flex w-full items-center rounded-md border text-left text-sm"
@@ -574,9 +591,16 @@ const previewEvent = computed<EventPreviewPopup | null>(() => {
     </div>
 
     <div>
-      <span class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium">{{ t("image") }} <span class="text-red-700 dark:text-red-200">*</span></span>
+      <span :id="imageLabelId" class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium">{{ t("image") }} <span class="text-red-700 dark:text-red-200">*</span></span>
+      <!-- The file dialog has no visible input, so the drop zone itself is the keyboard control, named
+           by the field label plus its own text. Once an image is picked it holds the remove button,
+           which a `role="button"` parent would hide. -->
       <div
+        :id="dropAreaId"
         ref="dropArea"
+        :role="draft.image ? undefined : 'button'"
+        :tabindex="draft.image ? undefined : 0"
+        :aria-labelledby="draft.image ? undefined : `${imageLabelId} ${dropAreaId}`"
         class="cursor-pointer rounded border-2 border-dashed p-4 text-center text-sm transition-colors"
         :class="[
           isOverDropZone
@@ -585,13 +609,20 @@ const previewEvent = computed<EventPreviewPopup | null>(() => {
           errorFor('image') ? 'border-red-500 dark:border-red-400' : '',
         ]"
         @click="openFileDialog()"
+        @keydown.enter.self.prevent="openFileDialog()"
+        @keydown.space.self.prevent="openFileDialog()"
       >
         <template v-if="draft.image">
           <p class="text-blue-700 dark:text-blue-200 font-medium">{{ draft.image.fileName }}</p>
           <p v-if="draft.image_width && draft.image_height" class="text-zinc-500 dark:text-zinc-400 text-xs">
             {{ draft.image_width }}×{{ draft.image_height }}px
           </p>
-          <button type="button" class="text-blue-600 dark:text-blue-300 hover:underline mt-1 inline-flex cursor-pointer items-center gap-1 text-xs" @click.stop="removeImage">
+          <button
+            ref="removeImageButton"
+            type="button"
+            class="text-blue-600 dark:text-blue-300 hover:underline mt-1 inline-flex cursor-pointer items-center gap-1 text-xs"
+            @click.stop="removeImage"
+          >
             <MdiIcon :path="mdiClose" :size="12" /> {{ t("image_remove") }}
           </button>
         </template>
@@ -601,7 +632,7 @@ const previewEvent = computed<EventPreviewPopup | null>(() => {
           <p class="text-zinc-500 dark:text-zinc-400 text-xs">{{ t("image_hint") }}</p>
         </template>
       </div>
-      <p v-if="fileError" class="text-red-700 dark:text-red-200 mt-1 text-xs">{{ fileError }}</p>
+      <p v-if="fileError" class="text-red-700 dark:text-red-200 mt-1 text-xs" role="alert">{{ fileError }}</p>
       <p v-else-if="errorFor('image')" class="text-red-700 dark:text-red-200 mt-1 text-xs">{{ errorFor("image") }}</p>
     </div>
 
