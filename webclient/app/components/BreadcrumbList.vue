@@ -21,7 +21,8 @@ const { t } = useI18n({ useScope: "local" });
       :class="props.class"
     >
       <template v-for="(item, i) in props.items" :key="i">
-        <span v-if="i > 0 && !item.current" aria-hidden="true" class="text-zinc-500 dark:text-zinc-400">/</span>
+        <!-- An `<li>`, since an `<ol>` may only contain list items; `aria-hidden` keeps it out of the item count. -->
+        <li v-if="i > 0 && !item.current" aria-hidden="true" class="text-zinc-500 dark:text-zinc-400">/</li>
         <li property="itemListElement" typeof="ListItem" :class="{ 'sr-only': item.current }">
           <NuxtLinkLocale
             v-if="item.to"

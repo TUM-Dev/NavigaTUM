@@ -26,7 +26,9 @@ const showCategoryHeadings = computed(() => groups.value.length > 1);
     >
       <p
         v-if="showCategoryHeadings"
-        class="text-zinc-400 dark:text-zinc-500 text-xs font-medium"
+        role="heading"
+        aria-level="4"
+        class="text-zinc-600 dark:text-zinc-400 text-xs font-medium"
       >
         {{ group.category ?? t("other") }}
       </p>

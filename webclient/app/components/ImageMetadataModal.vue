@@ -37,6 +37,21 @@ const isDragOver = ref(false);
 const fileInput = ref<HTMLInputElement>();
 const dropZone = ref<HTMLElement>();
 const fileError = ref<string>("");
+const selectImageLabelId = useId();
+const dropZoneId = useId();
+const authorInputId = useId();
+const removeButton = ref<HTMLButtonElement>();
+
+// Picking a file turns the focused drop zone into a plain container. This runs before that render,
+// while the zone still holds focus, so focus can move on to the remove button instead of `<body>`.
+watch(
+  () => props.selectedFile,
+  (file, previous) => {
+    if (file && !previous && document.activeElement === dropZone.value) {
+      nextTick(() => removeButton.value?.focus());
+    }
+  }
+);
 
 // Watch for changes in props.metadata to update local copy
 watch(
@@ -150,6 +165,8 @@ function removeSelectedFile() {
   if (fileInput.value) {
     fileInput.value.value = "";
   }
+  // The focused remove button unmounts with the file; hand focus to the now-empty drop zone.
+  nextTick(() => dropZone.value?.focus());
 }
 
 function processFile(file: File) {
@@ -193,11 +210,18 @@ function processFile(file: File) {
     <div class="space-y-4">
       <!-- File Upload Drop Zone -->
       <div>
-        <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-200 mb-2"> {{ t("select_image") }} <span class="text-red-500 dark:text-red-400">*</span> </label>
+        <span :id="selectImageLabelId" class="block text-sm font-medium text-zinc-700 dark:text-zinc-200 mb-2"> {{ t("select_image") }} <span class="text-red-500 dark:text-red-400">*</span> </span>
+        <!-- The file input is `display: none`, so the drop zone itself is the keyboard control. It is
+             named by the field label plus its own text. Once a file is picked it holds the remove
+             button, which a `role="button"` parent would hide. -->
         <div
+          :id="dropZoneId"
           ref="dropZone"
+          :role="props.selectedFile ? undefined : 'button'"
+          :tabindex="props.selectedFile ? undefined : 0"
+          :aria-labelledby="props.selectedFile ? undefined : `${selectImageLabelId} ${dropZoneId}`"
           :class="[
-            'border-2 border-dashed rounded-xl p-12 text-center transition-all duration-300 cursor-pointer relative overflow-hidden',
+            'border-2 border-dashed rounded-xl p-12 text-center transition-all duration-300 motion-reduce:transition-none cursor-pointer relative overflow-hidden',
             isDragOver
               ? 'border-blue-500 dark:border-blue-400 bg-blue-50 dark:bg-blue-900 scale-105 shadow-lg'
               : props.selectedFile
@@ -205,6 +229,8 @@ function processFile(file: File) {
                 : 'border-zinc-300 dark:border-zinc-600 bg-gradient-to-br from-zinc-50 dark:from-zinc-900 to-zinc-100 dark:to-zinc-800 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-gradient-to-br hover:from-blue-50 dark:hover:from-blue-900 hover:to-zinc-100 dark:hover:to-zinc-800 hover:shadow-md',
           ]"
           @click="triggerFileInput"
+          @keydown.enter.self.prevent="triggerFileInput"
+          @keydown.space.self.prevent="triggerFileInput"
           @dragover.prevent="handleDragOver"
           @dragleave.prevent="handleDragLeave"
           @drop.prevent="handleDrop"
@@ -212,7 +238,7 @@ function processFile(file: File) {
           <input ref="fileInput" type="file" accept="image/*" @change="handleFileSelect" class="hidden" />
 
           <div v-if="!props.selectedFile" class="space-y-3">
-            <div :class="['transition-transform duration-300', isDragOver ? 'scale-110' : 'scale-100']">
+            <div :class="['transition-transform duration-300 motion-reduce:transition-none', isDragOver ? 'scale-110' : 'scale-100']">
               <MdiIcon :path="mdiImage" :size="64" class="mx-auto text-zinc-400 dark:text-zinc-500" />
             </div>
             <div :class="['transition-all duration-300', isDragOver ? 'text-blue-600 dark:text-blue-300' : 'text-zinc-600 dark:text-zinc-300']">
@@ -232,6 +258,8 @@ function processFile(file: File) {
               <p class="text-lg font-medium text-blue-700 dark:text-blue-200">{{ props.selectedFile.fileName }}</p>
               <p class="text-sm text-blue-600 dark:text-blue-300 mb-3">{{ t("file_selected_successfully") }}</p>
               <button
+                ref="removeButton"
+                type="button"
                 @click.stop="removeSelectedFile"
                 class="inline-flex items-center px-3 py-1 text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 hover:border-slate-300 dark:hover:border-slate-600 transition-colors duration-200"
               >
@@ -241,8 +269,10 @@ function processFile(file: File) {
             </div>
           </div>
           <!-- Error message -->
-          <p v-if="fileError" class="text-sm text-red-600 dark:text-red-300 mt-2 font-medium">{{ fileError }}</p>
+          <p v-if="fileError" class="text-sm text-red-600 dark:text-red-300 mt-2 font-medium" aria-hidden="true">{{ fileError }}</p>
         </div>
+        <!-- The visible error sits inside the drop zone, whose `role="button"` hides its content. -->
+        <p class="sr-only" role="alert">{{ fileError }}</p>
       </div>
 
       <!-- Crop selection -->
@@ -261,12 +291,13 @@ function processFile(file: File) {
 
       <!-- Author -->
       <div>
-        <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-200 mb-1"> {{ t("image_author") }} <span class="text-red-500 dark:text-red-400">*</span> </label>
+        <label class="block text-sm font-medium text-zinc-700 dark:text-zinc-200 mb-1" :for="authorInputId"> {{ t("image_author") }} <span class="text-red-500 dark:text-red-400" aria-hidden="true">*</span> </label>
         <input
+          :id="authorInputId"
           v-model="localMetadata.author"
           type="text"
           :placeholder="t('image_author_placeholder')"
-          class="w-full px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
+          class="w-full px-3 py-2 border border-zinc-500 text-zinc-900 dark:text-zinc-50 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
           required
         />
       </div>

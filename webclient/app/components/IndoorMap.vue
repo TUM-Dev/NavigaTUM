@@ -4,6 +4,7 @@ import { GeolocateControl, Map as MapLibreMap, Marker, NavigationControl } from 
 import type { components } from "~/api_types";
 import { FloorControl } from "~/composables/FloorControl";
 import { useSharedGeolocation } from "~/composables/geolocation";
+import { mapUiStrings } from "~/composables/mapLayers";
 import { motisStepFeatureId, type RouteHighlight } from "~/composables/useRouteHighlight";
 import { useWebglGuard } from "~/composables/webglSupport";
 import { zoomForLocationType } from "~/utils/map";
@@ -58,6 +59,7 @@ const afterLoaded = ref<() => void>(() => {});
 const geolocateControl = ref<GeolocateControl | undefined>(undefined);
 const floorControl = shallowRef<FloorControl | undefined>(undefined);
 const { supported: webglSupport, attach: attachWebglGuard } = useWebglGuard();
+const { locale } = useI18n({ useScope: "global" });
 
 // Geolocation state
 const geolocationState = useSharedGeolocation();
@@ -117,8 +119,10 @@ function createMarker(hueRotation = 0): HTMLDivElement {
 }
 
 async function initMap(containerId: string): Promise<MapLibreMap> {
+  const uiStrings = mapUiStrings(locale.value);
   const mapInstance = new MapLibreMap({
     container: containerId,
+    locale: uiStrings.maplibre,
     // Reflect the viewport in the URL hash so the map state is deep-linkable.
     hash: true,
 
@@ -176,7 +180,7 @@ async function initMap(containerId: string): Promise<MapLibreMap> {
     geolocateControl.value = location;
 
     // Not at setup: the FloorControl constructor touches `document`, absent on the server.
-    const floors = new FloorControl();
+    const floors = new FloorControl(uiStrings.floorControl);
     mapInstance.addControl(floors, "top-left");
     // Floors only render from zoom 17, so picking one while zoomed out would show nothing.
     floors.on("level-changed", (event: { level: number | null }) => {
@@ -844,7 +848,10 @@ defineExpose({
 
   & button {
     &.active {
-      background: #ececec;
+      /* The bar marks the active floor without relying on the grey fill alone. It is a background
+         layer so it cannot override the box-shadow focus ring from maplibre-gl.css. */
+      background: #ececec linear-gradient(var(--color-blue-500), var(--color-blue-500)) left / 3px 100%
+        no-repeat;
     }
 
     & .arrow {

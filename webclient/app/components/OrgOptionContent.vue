@@ -9,5 +9,5 @@ defineProps<{
 
 <template>
   <span class="text-sm text-zinc-800 dark:text-zinc-100" :class="emphasised ? 'font-bold' : 'font-normal'">{{ org.label }}</span>
-  <span class="text-zinc-400 dark:text-zinc-500 ml-auto font-mono text-[10px]">{{ org.code }}</span>
+  <span class="text-zinc-600 dark:text-zinc-300 ml-auto font-mono text-[10px]">{{ org.code }}</span>
 </template>

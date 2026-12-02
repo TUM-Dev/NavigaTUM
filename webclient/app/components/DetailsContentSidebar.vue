@@ -176,9 +176,15 @@ const actions = computed<DetailAction[]>(() => [
   <div class="shrink-0">
     <!-- Image Section -->
     <div v-if="data?.imgs?.length && data.imgs[0]" class="relative shrink-0">
-      <button type="button" class="focusable block w-full" @click="$emit('openSlideshow')">
+      <button
+        type="button"
+        class="focusable block w-full"
+        :aria-label="t('open_gallery')"
+        aria-haspopup="dialog"
+        @click="$emit('openSlideshow')"
+      >
         <NuxtImg
-          :alt="t('image_alt')"
+          alt=""
           :src="`${runtimeConfig.public.cdnURL}/cdn/lg/${data.imgs[0].name}`"
           class="bg-zinc-100 dark:bg-zinc-800 block md:h-64 w-full object-cover"
           :class="mobileSheetState === 'up' ? 'h-32' : 'h-20'"
@@ -299,7 +305,7 @@ const actions = computed<DetailAction[]>(() => [
 
 <i18n lang="yaml">
 de:
-  image_alt: Header-Bild, zeigt das Gebäude
+  open_gallery: Bildergalerie öffnen
   category_bridge:
     wcs: Alle Toiletten auf der Karte anzeigen
   header:
@@ -317,7 +323,7 @@ de:
     inaccurate_only_building: Die angezeigte Position zeigt nur die Position des Gebäude(teils). Die genaue Lage innerhalb des Gebäudes ist uns nicht bekannt.
     no_floor_overlay: Für den angezeigten Raum gibt es leider keine Indoor Karte.
 en:
-  image_alt: Header image, showing the building
+  open_gallery: Open image gallery
   category_bridge:
     wcs: Show all toilets on the map
   header:

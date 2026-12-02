@@ -6,11 +6,12 @@ const props = defineProps<{
 
 <template>
   <svg
-    class="-ml-1 mr-2 animate-spin"
+    class="-ml-1 mr-2 motion-safe:animate-spin"
     :class="props.class"
     xmlns="http://www.w3.org/2000/svg"
     fill="none"
     viewBox="0 0 24 24"
+    aria-hidden="true"
   >
     <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" />
     <path

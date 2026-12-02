@@ -164,33 +164,38 @@ function stepInstruction(index: number): string {
 
       <Collapsible :open="open">
         <ol class="mt-1 space-y-2 pl-1">
-          <li
-            v-for="(step, s) in steps"
-            :key="`step-${s}`"
-            :ref="(el) => registerRow(stepTarget(s), el)"
-            class="focusable -mx-2 flex cursor-pointer items-start gap-3 rounded px-2 py-1 hover:bg-zinc-100 dark:hover:bg-zinc-800"
-            :class="{ 'ring-2 ring-blue-400 dark:ring-blue-500': isEmphasised(stepTarget(s)) }"
-            @click="emit('selectStep', s)"
-            @mouseenter="hover(stepTarget(s))"
-            @mouseleave="hover(null)"
-          >
-            <WalkingDirectionIcon :direction="step.relative_direction" :vertical="verticalDirections[s]" />
-            <div class="min-w-0 flex-grow text-sm">
-              <div class="text-zinc-900 dark:text-zinc-50">
-                {{ stepInstruction(s) }}
-              </div>
-              <div class="text-zinc-600 dark:text-zinc-300 flex flex-wrap items-center gap-2 text-xs">
-                {{ formatDistance(step.distance) }}
-                <span v-if="step.elevation_up" class="text-zinc-500 dark:text-zinc-400">↗ {{ step.elevation_up }}m</span>
-                <span v-if="step.elevation_down" class="text-zinc-500 dark:text-zinc-400">↘ {{ step.elevation_down }}m</span>
-                <span v-if="step.toll" class="text-orange-600 dark:text-orange-300">{{ t("toll") }}</span>
-              </div>
-              <div
-                v-if="step.access_restriction"
-                class="text-amber-700 dark:text-amber-300 mt-0.5 flex items-start gap-1 text-xs"
-              >
-                <MdiIcon :path="mdiAlert" :size="14" class="mt-0.5 flex-shrink-0" />
-                <span>{{ t("access_restriction") }}: {{ step.access_restriction }}</span>
+          <li v-for="(step, s) in steps" :key="`step-${s}`">
+            <!-- The row holds block content, which a `<button>` may not contain, so the div gains button semantics instead. -->
+            <div
+              :ref="(el) => registerRow(stepTarget(s), el)"
+              role="button"
+              tabindex="0"
+              class="focusable -mx-2 flex cursor-pointer items-start gap-3 rounded px-2 py-1 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+              :class="{ 'ring-2 ring-blue-400 dark:ring-blue-500': isEmphasised(stepTarget(s)) }"
+              @click="emit('selectStep', s)"
+              @keydown.enter.prevent="emit('selectStep', s)"
+              @keydown.space.prevent="emit('selectStep', s)"
+              @mouseenter="hover(stepTarget(s))"
+              @mouseleave="hover(null)"
+            >
+              <WalkingDirectionIcon :direction="step.relative_direction" :vertical="verticalDirections[s]" />
+              <div class="min-w-0 flex-grow text-sm">
+                <div class="text-zinc-900 dark:text-zinc-50">
+                  {{ stepInstruction(s) }}
+                </div>
+                <div class="text-zinc-600 dark:text-zinc-300 flex flex-wrap items-center gap-2 text-xs">
+                  {{ formatDistance(step.distance) }}
+                  <span v-if="step.elevation_up" class="text-zinc-500 dark:text-zinc-400">↗ {{ step.elevation_up }}m</span>
+                  <span v-if="step.elevation_down" class="text-zinc-500 dark:text-zinc-400">↘ {{ step.elevation_down }}m</span>
+                  <span v-if="step.toll" class="text-orange-600 dark:text-orange-300">{{ t("toll") }}</span>
+                </div>
+                <div
+                  v-if="step.access_restriction"
+                  class="text-amber-700 dark:text-amber-300 mt-0.5 flex items-start gap-1 text-xs"
+                >
+                  <MdiIcon :path="mdiAlert" :size="14" class="mt-0.5 flex-shrink-0" />
+                  <span>{{ t("access_restriction") }}: {{ step.access_restriction }}</span>
+                </div>
               </div>
             </div>
           </li>

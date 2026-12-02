@@ -17,12 +17,26 @@
   --color-blue: #3070b3;
 }
 
+/* Keeps elements that receive focus or are scrolled to from hiding under the fixed ~60px AppNavHeader. */
+html {
+  scroll-padding-top: 4.5rem;
+}
+
 body {
   background-color: var(--color-zinc-50);
 }
 
 .dark body {
   background-color: var(--color-zinc-900);
+}
+
+/* Search matches (see utils/searchHighlight.ts). These keep 4.5:1 on the plain, hovered, and
+   keyboard-highlighted result rows in both themes. */
+.search-hl {
+  color: var(--color-blue-700);
+}
+.dark .search-hl {
+  color: var(--color-blue-200);
 }
 
 /* v-cloak is set until vue loaded */
@@ -38,7 +52,7 @@ body {
    Layout (rounded, border width, sizing) and `focusable` stay in the markup
    since they vary per field and are also used by non-input containers. */
 .input-field {
-  @apply bg-zinc-200 dark:bg-zinc-700 border-zinc-400 dark:border-zinc-500 text-zinc-900 dark:text-zinc-50;
+  @apply bg-zinc-200 dark:bg-zinc-700 border-zinc-500 text-zinc-900 dark:text-zinc-50;
 }
 
 /* Nuxt Content prose typography for /about/* pages.
@@ -80,16 +94,21 @@ body {
   @apply text-blue-600 dark:text-blue-300 gap-1 rounded bg-transparent underline decoration-blue-600/40 dark:decoration-blue-300/40 underline-offset-2 visited:text-blue-600 dark:visited:text-blue-300 hover:decoration-current focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 focus:ring-offset-2 focus-visible:outline-0;
 }
 
-/* Search-match highlight injected by the API via `pre_highlight`. TUM blue is too dark to read on
-   the dark-mode surfaces, so it lightens there. */
-.dark .text-blue {
-  color: var(--color-blue-300);
-}
-
 /* see https://www.youtube.com/watch?v=cH8VbLM1958 why this is here */
 @layer base {
   * {
     min-width: 0;
+  }
+
+  /* Preflight draws placeholders at half the text colour, which is below 4.5:1 on the grey input
+     fills. `placeholder:text-*` utilities sit in a later layer, so they still override this. */
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-zinc-600);
+  }
+  .dark input::placeholder,
+  .dark textarea::placeholder {
+    color: var(--color-zinc-300);
   }
 }
 

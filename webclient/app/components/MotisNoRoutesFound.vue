@@ -7,7 +7,7 @@ const { t } = useI18n({ useScope: "local" });
   <div>
     <div class="py-12 text-center">
       <div class="text-zinc-400 dark:text-zinc-500 mb-4">
-        <svg class="mx-auto h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg class="mx-auto h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true" focusable="false">
           <path
             stroke-linecap="round"
             stroke-linejoin="round"
@@ -17,7 +17,7 @@ const { t } = useI18n({ useScope: "local" });
         </svg>
       </div>
       <h3 class="text-zinc-700 dark:text-zinc-200 mb-2 text-lg font-semibold">{{ t("no_routes_found") }}</h3>
-      <p class="text-zinc-500 dark:text-zinc-400 mb-6 text-sm max-w-md mx-auto">{{ description ?? t("no_routes_description") }}</p>
+      <p class="text-zinc-600 dark:text-zinc-400 mb-6 text-sm max-w-md mx-auto">{{ description ?? t("no_routes_description") }}</p>
       <slot />
     </div>
   </div>

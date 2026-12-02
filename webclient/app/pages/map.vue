@@ -29,6 +29,7 @@ import {
   FREE_ROOMS_FILTER_ID,
   type JsonExpression,
   LEVEL_QUERY_PARAM,
+  mapUiStrings,
   PANEL_COLLAPSED_STORAGE_KEY,
   parseWcsGender,
   parseWcsWheelchair,
@@ -50,7 +51,7 @@ import type { LatLon } from "~/utils/freeRooms";
 
 definePageMeta({ layout: "browse-map" });
 
-const { t } = useI18n({ useScope: "local" });
+const { t, locale } = useI18n({ useScope: "local" });
 const route = useRoute();
 
 useSeoMeta({
@@ -354,6 +355,7 @@ function buildValidatorPopupContent(
   edit.href = `https://www.openstreetmap.org/edit#map=21/${lat.toFixed(7)}/${lng.toFixed(7)}`;
   edit.target = "_blank";
   edit.rel = "noopener noreferrer";
+  edit.className = "text-blue-600 underline";
   edit.textContent = t("edit_in_osm");
   root.appendChild(edit);
 
@@ -371,9 +373,11 @@ function openValidatorPopup(feature: MapGeoJSONFeature, lngLat: LngLat): void {
 
 async function initMap(): Promise<MapLibreMap> {
   // Not at setup: its constructor touches `document`, absent on the server.
-  const floorControl = new FloorControl();
+  const uiStrings = mapUiStrings(locale.value);
+  const floorControl = new FloorControl(uiStrings.floorControl);
   const m = new MapLibreMap({
     container: mapContainer.value as HTMLElement,
+    locale: uiStrings.maplibre,
     // Reflect the viewport in the URL hash so the map state is deep-linkable.
     hash: true,
     canvasContextAttributes: { antialias: true, preserveDrawingBuffer: false },
@@ -470,11 +474,13 @@ onBeforeUnmount(() => {
     class="relative h-[calc(100vh-60px)] w-full"
     :class="{ 'free-rooms-sheet-open': activeFilters.has(FREE_ROOMS_FILTER_ID) && !panelCollapsed }"
   >
+    <h1 class="sr-only">{{ t("title") }}</h1>
     <ClientOnly>
       <template v-if="webglSupport">
         <!-- The basemap's land colour underneath (as on the detail map), then one fade once drawn. -->
-        <div v-if="!revealed" class="absolute inset-0 z-10 flex items-center justify-center bg-[#efefef] dark:bg-zinc-800">
+        <div v-if="!revealed" class="absolute inset-0 z-10 flex items-center justify-center bg-[#efefef] dark:bg-zinc-800" role="status">
           <Spinner class="h-12 w-12 text-blue-500 dark:text-blue-400" />
+          <span class="sr-only">{{ t("loading") }}</span>
         </div>
         <div
           id="map-browse"
@@ -554,6 +560,7 @@ onBeforeUnmount(() => {
 <i18n lang="yaml">
 de:
   title: Karte
+  loading: Karte wird geladen…
   description: Durchsuche die TUM-Karte, finde freie Räume und filtere nach Orten wie Toiletten, Duschen und Veranstaltungen.
   events_window:
     legend: Zeitfenster für Veranstaltungen
@@ -577,6 +584,7 @@ de:
     night: "{n} nicht gebucht"
 en:
   title: Map
+  loading: Loading the map…
   description: Browse the TUM map, find free rooms, and filter for places such as toilets, showers, and events.
   events_window:
     legend: Time window for events

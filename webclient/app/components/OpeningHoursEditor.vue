@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Tab, TabGroup, TabList } from "@headlessui/vue";
 import type { OpeningHoursDraft, OpeningHoursMode } from "~/utils/openingHoursEditor";
 
 const draft = defineModel<OpeningHoursDraft>({ required: true });
@@ -10,6 +9,9 @@ const modeOptions: { value: OpeningHoursMode; label: string }[] = [
   { value: "always", label: "mode_always" },
   { value: "semester", label: "mode_semester" },
 ];
+const modeRadioOptions = computed(() =>
+  modeOptions.map((o) => ({ value: o.value, label: t(o.label) }))
+);
 </script>
 
 <template>
@@ -34,15 +36,14 @@ const modeOptions: { value: OpeningHoursMode; label: string }[] = [
     </div>
 
     <!-- Year-round vs. semester-dependent schedule. -->
-    <TabGroup :selected-index="draft.mode === 'always' ? 0 : 1">
-      <TabList class="bg-zinc-100 dark:bg-zinc-800 flex space-x-1 rounded-lg p-1">
-        <Tab v-for="opt in modeOptions" :key="opt.value" as="template">
-          <SegmentedTab :selected="draft.mode === opt.value" class="w-full px-3 py-1.5" @click="draft.mode = opt.value">
-            {{ t(opt.label) }}
-          </SegmentedTab>
-        </Tab>
-      </TabList>
-    </TabGroup>
+    <SegmentedRadioGroup
+      v-model="draft.mode"
+      :label="t('mode_label')"
+      label-sr-only
+      :options="modeRadioOptions"
+      list-class="bg-zinc-100 dark:bg-zinc-800 flex space-x-1 rounded-lg p-1"
+      option-class="w-full px-3 py-1.5"
+    />
 
     <!-- Public holidays (OSM `PH`) render as an extra weekday row inside the
          schedule, so the row lines up with the weekdays in either layout. -->
@@ -64,12 +65,14 @@ const modeOptions: { value: OpeningHoursMode; label: string }[] = [
 
 <i18n lang="yaml">
 de:
+  mode_label: Zeitraum
   mode_always: Ganzjährig
   mode_semester: Nach Vorlesungszeit
   holidays: Feiertage
   source_url: Quelle
   source_url_help: Link zur offiziellen Seite mit den Öffnungszeiten (z.B. die Instituts- oder Bibliotheksseite).
 en:
+  mode_label: Schedule
   mode_always: Year-round
   mode_semester: By lecture period
   holidays: Holidays

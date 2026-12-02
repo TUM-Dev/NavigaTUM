@@ -4,6 +4,7 @@ import SearchSectionList from "~/components/SearchSectionList.vue";
 import { clientOnlyRetries, firstOrDefault } from "~/composables/common";
 import { categoriesForQuery } from "~/composables/mapLayers";
 import { useSearchFilters } from "~/composables/searchFilters";
+import { SEARCH_HIGHLIGHT_POST, SEARCH_HIGHLIGHT_PRE } from "~/utils/searchHighlight";
 
 type SearchResponse = components["schemas"]["SearchResponse"];
 
@@ -48,8 +49,8 @@ const apiUrl = computed(() => {
   params.append("limit_lectures", query_limit_lectures.value.toString());
   params.append("limit_all", query_limit_all.value.toString());
   params.append("lang", locale.value);
-  params.append("pre_highlight", "<b class='text-blue'>");
-  params.append("post_highlight", "</b>");
+  params.append("pre_highlight", SEARCH_HIGHLIGHT_PRE);
+  params.append("post_highlight", SEARCH_HIGHLIGHT_POST);
   filters.appendToParams(params);
 
   return `${runtimeConfig.public.apiURL}/api/search?${params.toString()}`;
@@ -93,6 +94,7 @@ useSeoMeta({
 
 <template>
   <div v-if="data" class="flex flex-col gap-5 pt-5">
+    <h1 class="sr-only">{{ title }}</h1>
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
       <SearchFilterChips :filters="filters" />
       <div class="ms-auto">
@@ -123,7 +125,6 @@ useSeoMeta({
         data-cy="open-feedback-search"
         type="button"
         class="focusable text-blue-600 dark:text-blue-300 visited:text-blue-600 dark:visited:text-blue-300 hover:text-blue-500 dark:hover:text-blue-400"
-        :aria-label="t('feedback.open')"
         @click="
           () => {
             feedback.open = true;
@@ -156,7 +157,6 @@ de:
     were_found: wurden gefunden.
   feedback:
     give: Feedback zu Sucheergebnissen geben
-    open: Feedback-Formular für Rückmeldungen zur Suchanfrage geben
   runtime: Laufzeit
   search_for: Suche nach
 en:
@@ -173,7 +173,6 @@ en:
     were_found: were found.
   feedback:
     give: Send feedback about search results
-    open: Open the feedback-form for feedback about the search
   runtime: Runtime
   search_for: Search for
 </i18n>

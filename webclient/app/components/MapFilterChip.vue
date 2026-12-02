@@ -24,7 +24,7 @@ defineEmits<(e: "change") => void>();
     :class="
       variant === 'filter'
         ? selected
-          ? 'bg-blue-600 dark:bg-blue-500 text-white dark:text-zinc-950'
+          ? 'bg-blue-600 dark:bg-blue-400 text-white dark:text-zinc-950'
           : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700'
         : selected
           ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-600 dark:border-blue-400 text-blue-800 dark:text-blue-200 border'

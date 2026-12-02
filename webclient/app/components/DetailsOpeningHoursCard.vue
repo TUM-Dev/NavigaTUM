@@ -105,7 +105,7 @@ function formatIsoDate(iso: string): string {
 <template>
   <section v-if="week || parseFailed" class="flex flex-col gap-3 print:!hidden">
     <div class="flex flex-row items-baseline justify-between gap-2">
-      <p class="text-zinc-800 dark:text-zinc-100 text-lg font-semibold">{{ t("title") }}</p>
+      <p role="heading" aria-level="2" class="text-zinc-800 dark:text-zinc-100 text-lg font-semibold">{{ t("title") }}</p>
       <Btn :to="openingHours.source_url" variant="link" size="text-xs gap-1 rounded">
         {{ t("source") }}
         <MdiIcon :path="mdiOpenInNew" :size="14" class="my-auto" aria-hidden="true" />
@@ -146,7 +146,7 @@ function formatIsoDate(iso: string): string {
         <span v-if="today?.ranges.length" class="text-zinc-600 dark:text-zinc-300 min-w-0 flex-1 truncate">
           {{ formatRanges(today.ranges) }}
         </span>
-        <span v-else class="text-zinc-500 dark:text-zinc-400 min-w-0 flex-1">{{ t("closed") }}</span>
+        <span v-else class="text-zinc-600 dark:text-zinc-400 min-w-0 flex-1">{{ t("closed") }}</span>
         <MdiIcon
           :path="mdiChevronDown"
           :size="18"
@@ -164,7 +164,7 @@ function formatIsoDate(iso: string): string {
             :class="
               day.isToday
                 ? 'text-zinc-800 dark:text-zinc-100 font-medium'
-                : 'text-zinc-500 dark:text-zinc-400'
+                : 'text-zinc-600 dark:text-zinc-400'
             "
           >
             {{ t(`day.${day.key}`) }}
@@ -173,9 +173,11 @@ function formatIsoDate(iso: string): string {
             <template v-if="day.ranges.length">
               <span v-for="(range, index) in day.ranges" :key="index" class="block" :title="range.comment">
                 {{ range.from }}&#8211;{{ range.to }}
+                <!-- `title` alone never reaches keyboard, touch, or most screen reader users. -->
+                <span v-if="range.comment" class="sr-only">({{ range.comment }})</span>
               </span>
             </template>
-            <span v-else class="text-zinc-500 dark:text-zinc-400">{{ t("closed") }}</span>
+            <span v-else class="text-zinc-600 dark:text-zinc-400">{{ t("closed") }}</span>
           </span>
         </template>
       </div>

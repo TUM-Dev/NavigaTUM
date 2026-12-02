@@ -22,6 +22,8 @@ const tileBase =
 const secondaryTile = `${tileBase} border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-blue-600 dark:text-blue-300 hover:border-blue-300 dark:hover:border-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900 hover:text-blue-900 dark:hover:text-blue-50`;
 const primaryTile = `${tileBase} border-blue-500 dark:border-blue-400 bg-blue-500 dark:bg-blue-400 text-white dark:text-zinc-950 hover:border-blue-600 dark:hover:border-blue-300 hover:bg-blue-600 dark:hover:bg-blue-300`;
 const tileClass = (action: DetailAction) => (action.primary ? primaryTile : secondaryTile);
+// The hidden label is `display: none`, so each tile is named by the label it shows. An explicit
+// `aria-label` would name the short mobile tile by its long label (WCAG 2.5.3).
 const labelClass = "text-center text-xs font-medium leading-tight sm:text-sm";
 const mobileOnlyLabelClass = `${labelClass} sm:hidden`;
 const desktopOnlyLabelClass = `hidden ${labelClass} sm:block`;
@@ -38,7 +40,6 @@ const desktopOnlyLabelClass = `hidden ${labelClass} sm:block`;
         v-if="action.href !== undefined"
         :to="action.href"
         :class="tileClass(action)"
-        :aria-label="action.label"
         prefetch-on="interaction"
       >
         <MdiIcon :path="action.icon" :size="20" class="shrink-0" />
@@ -52,7 +53,6 @@ const desktopOnlyLabelClass = `hidden ${labelClass} sm:block`;
         v-else
         type="button"
         :class="tileClass(action)"
-        :aria-label="action.label"
         @click="action.onClick?.()"
       >
         <MdiIcon :path="action.icon" :size="20" class="shrink-0" />

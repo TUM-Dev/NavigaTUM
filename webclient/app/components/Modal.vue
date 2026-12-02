@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { mdiClose } from "@mdi/js";
 import { onKeyStroke } from "@vueuse/core";
+import { tabbablesWithin, useModalStack } from "~/composables/modalStack";
 
 export interface Props {
   title: string;
   disableClose?: boolean;
   chromeless?: boolean;
   class?: string;
+  // Chromeless modals render no title, so they name the dialog via an element in their slot.
+  labelledby?: string;
 }
 const isOpen = defineModel<boolean>({ required: true });
 
@@ -16,29 +19,42 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits(["close"]);
 
 const { t } = useI18n({ useScope: "local" });
+const titleId = useId();
+const dialog = ref<HTMLElement | null>(null);
+const { isTopmost } = useModalStack(isOpen);
 
-// Handle body overflow only on client side
-watchEffect(() => {
-  if (import.meta.client && document) {
-    if (isOpen.value) {
-      document.body?.classList.add("overflow-y-hidden");
-    } else {
-      document.body?.classList.remove("overflow-y-hidden");
-    }
+// Move focus into the dialog so screen readers announce it and Tab starts inside it.
+watch(dialog, (el) => {
+  if (!el) return;
+  const preferred = el.querySelector<HTMLElement>("[autofocus]");
+  (preferred ?? el).focus({ preventScroll: true });
+});
+
+onKeyStroke("Escape", () => {
+  if (isOpen.value && isTopmost.value) close();
+});
+
+function trapTab(event: KeyboardEvent): void {
+  if (event.key !== "Tab" || !dialog.value || !isTopmost.value) return;
+  const tabbables = tabbablesWithin(dialog.value);
+  const first = tabbables[0];
+  const last = tabbables.at(-1);
+  if (!first || !last) {
+    event.preventDefault();
+    return;
   }
-});
-
-onKeyStroke("Escape", () => close());
-
-onBeforeUnmount(() => {
-  document.body?.classList.remove("overflow-y-hidden");
-});
+  const active = document.activeElement;
+  if (event.shiftKey && (active === first || active === dialog.value)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && active === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
 
 function close() {
   if (props.disableClose) return;
-  if (import.meta.client && document) {
-    document.body?.classList.remove("overflow-y-hidden");
-  }
   emit("close");
   isOpen.value = false;
 }
@@ -55,14 +71,20 @@ function close() {
       >
         <div
           v-if="isOpen"
-          class="fixed inset-0 z-50 flex h-screen w-full items-center justify-center backdrop-blur-sm backdrop-brightness-95"
+          ref="dialog"
+          role="dialog"
+          aria-modal="true"
+          :aria-labelledby="props.chromeless ? props.labelledby : props.title ? titleId : undefined"
+          tabindex="-1"
+          class="fixed inset-0 z-50 flex h-screen w-full items-center justify-center outline-none backdrop-blur-sm backdrop-brightness-95"
           :class="props.chromeless ? 'p-4' : 'sm:p-6'"
           @click.self="close"
+          @keydown="trapTab"
         >
           <slot v-if="props.chromeless" />
           <div v-else class="relative flex max-h-full w-full max-w-2xl flex-col rounded-md shadow-2xl" :class="props.class">
             <div class="bg-zinc-200 dark:bg-zinc-700 flex w-full flex-row items-center justify-between rounded-t-md px-5 py-3">
-              <h2 v-if="props.title" class="text-zinc-800 dark:text-zinc-100 text-lg font-semibold">{{ props.title }}</h2>
+              <h2 v-if="props.title" :id="titleId" class="text-zinc-800 dark:text-zinc-100 text-lg font-semibold">{{ props.title }}</h2>
               <button
                 v-if="!props.disableClose"
                 type="button"

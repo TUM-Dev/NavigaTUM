@@ -42,6 +42,7 @@ import {
   splitRoomSubtext,
 } from "~/utils/freeRooms";
 import type { IrisRoom } from "~/utils/iris";
+import { preferredScrollBehavior } from "~/utils/motion";
 
 /** Building of the card under the pointer or focus, highlighted on the map. */
 const highlight = defineModel<string | null>("highlight", { default: null });
@@ -324,7 +325,7 @@ const pins = computed<FreeRoomsMapPin[]>(() => {
       free: night.value ? 0 : free,
       label: night.value
         ? t("map.pin_night", { building: buildingName })
-        : t("map.pin", { building: buildingName, n: free }),
+        : t(`map.pin_${best}`, { building: buildingName, n: free }),
     };
   });
 });
@@ -360,7 +361,10 @@ async function selectBuilding(building: string) {
   const container = scrollParent(el);
   if (container) {
     const below = el.getBoundingClientRect().top - container.getBoundingClientRect().top;
-    container.scrollTo({ top: container.scrollTop + below - 16, behavior: "smooth" });
+    container.scrollTo({
+      top: container.scrollTop + below - 16,
+      behavior: preferredScrollBehavior(),
+    });
   }
   el.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
 }
@@ -390,6 +394,15 @@ const freeCount = computed(() =>
 );
 defineExpose({ pins, origin, originLabel, selectBuilding, freeCount, night });
 
+// Changing a filter reloads the list in place, so screen readers get the new count from a live
+// region. It follows the rows rather than `loading`, so a background refresh that leaves the
+// count unchanged stays silent.
+const liveSummary = computed(() => {
+  if (error.value || freeCount.value === null) return "";
+  if (!rows.value.length) return t("no_rooms");
+  return t(night.value ? "groups.free_night" : "groups.free", { n: freeCount.value });
+});
+
 const CONTROL =
   "focusable bg-white dark:bg-zinc-800 border-zinc-300 dark:border-zinc-600 text-zinc-800 dark:text-zinc-100 hover:border-zinc-400 dark:hover:border-zinc-500 h-11 rounded-md border text-sm font-medium sm:h-10";
 // Secondary actions are real buttons with a 44 px target, full width on phones.
@@ -399,6 +412,7 @@ const SECONDARY_BUTTON =
 
 <template>
   <div class="flex flex-col gap-4 px-2 pt-1 pb-2">
+    <p class="sr-only" role="status">{{ liveSummary }}</p>
     <!-- Native selects open the platform picker on phones, which beats any custom dropdown. -->
     <div
       class="grid grid-cols-2 gap-2"
@@ -476,24 +490,27 @@ const SECONDARY_BUTTON =
 
       <Popover class="relative flex min-w-0">
         <PopoverButton :class="CONTROL" class="flex w-full min-w-0 items-center gap-2 ps-3 pe-3">
+          <span class="sr-only">{{ t("types_label") }}</span>
           <MdiIcon :path="mdiDoorOpen" :size="18" class="text-blue-600 dark:text-blue-300 shrink-0" />
           <span class="truncate">{{ usagesLabel }}</span>
           <MdiIcon :path="mdiChevronDown" :size="16" class="text-zinc-500 dark:text-zinc-400 ms-auto shrink-0" />
         </PopoverButton>
         <PopoverPanel
           class="ring-black/5 dark:ring-white/10 absolute top-full end-0 z-20 mt-2 w-60 rounded-md bg-white p-1 shadow-lg ring-1 dark:bg-zinc-800"
+          role="group"
+          :aria-label="t('types_label')"
         >
           <label
             v-for="u in STUDY_ROOM_USAGES"
             :key="u"
-            class="text-zinc-800 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-700 flex min-h-11 cursor-pointer items-center gap-3 rounded-sm px-3 text-sm"
+            class="text-zinc-800 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-700 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500 dark:has-[:focus-visible]:ring-blue-400 flex min-h-11 cursor-pointer items-center gap-3 rounded-sm px-3 text-sm"
           >
             <span
               class="flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border"
               :class="
                 usages.includes(u)
                   ? 'bg-blue-600 border-blue-600 dark:bg-blue-400 dark:border-blue-400 text-white dark:text-zinc-900'
-                  : 'border-zinc-400 dark:border-zinc-500'
+                  : 'border-zinc-500 dark:border-zinc-400'
               "
             >
               <MdiIcon v-if="usages.includes(u)" :path="mdiCheck" :size="14" />
@@ -756,6 +773,11 @@ const SECONDARY_BUTTON =
   background: #3070b3;
   color: #fff;
 }
+@media (prefers-reduced-motion: reduce) {
+  .free-rooms-pin {
+    transition: none;
+  }
+}
 .free-rooms-pin--active .free-rooms-pin__count {
   background: #fff;
   color: #3070b3;
@@ -862,6 +884,7 @@ de:
     any: Beliebig lang frei
     at_least: "≥ {duration} frei"
   types_count: "{n} Raumarten"
+  types_label: Raumarten
   error: Die Belegungspläne konnten nicht geladen werden.
   retry: Erneut versuchen
   show_all: "Alle {n} anzeigen"
@@ -878,7 +901,10 @@ de:
     source: Buchungen aus TUMonline
     source_synced: "Buchungen aus TUMonline · Stand {age}"
   map:
-    pin: "{building}: {n} frei"
+    pin_free: "{building}: {n} frei"
+    pin_soon: "{building}: bald frei"
+    pin_later: "{building}: belegt"
+    pin_unscheduled: "{building}: Status unbekannt"
     pin_night: "{building}: nachts meist abgeschlossen"
   legend:
     you: Dein Standort
@@ -931,6 +957,7 @@ en:
     any: Free for any time
     at_least: "≥ {duration} free"
   types_count: "{n} room types"
+  types_label: Room types
   error: The schedules could not be loaded.
   retry: Retry
   show_all: "Show all {n}"
@@ -947,7 +974,10 @@ en:
     source: Bookings from TUMonline
     source_synced: "Bookings from TUMonline · synced {age}"
   map:
-    pin: "{building}: {n} free"
+    pin_free: "{building}: {n} free"
+    pin_soon: "{building}: free soon"
+    pin_later: "{building}: booked"
+    pin_unscheduled: "{building}: status unknown"
     pin_night: "{building}: usually locked at night"
   legend:
     you: Your location

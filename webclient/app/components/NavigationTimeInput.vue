@@ -4,6 +4,7 @@ import { computed } from "vue";
 import type { TimeSelection } from "~/types/navigation";
 
 const timeSelection = defineModel<TimeSelection | undefined>("timeSelection");
+const { t } = useI18n({ useScope: "local" });
 
 // Helper to format time to HH:mm string
 const formatTimeForInput = (date: Date): string => {
@@ -89,6 +90,7 @@ const minDate = computed(() => {
         <input
           type="time"
           v-model="timeValue"
+          :aria-label="t(`${timeSelection?.type}.time`)"
           class="block w-full rounded-md border border-zinc-300 dark:border-zinc-600 px-3 py-2 shadow-sm focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 sm:text-sm"
           step="600"
         />
@@ -99,6 +101,7 @@ const minDate = computed(() => {
         <input
           type="date"
           v-model="dateValue"
+          :aria-label="t(`${timeSelection?.type}.date`)"
           :min="minDate"
           class="block w-full rounded-md border border-zinc-300 dark:border-zinc-600 px-3 py-2 shadow-sm focus:border-blue-500 dark:focus:border-blue-400 focus:ring-blue-500 dark:focus:ring-blue-400 sm:text-sm"
         />
@@ -106,3 +109,20 @@ const minDate = computed(() => {
     </div>
   </div>
 </template>
+
+<i18n lang="yaml">
+de:
+  depart_at:
+    time: Abfahrtszeit
+    date: Abfahrtsdatum
+  arrive_by:
+    time: Ankunftszeit
+    date: Ankunftsdatum
+en:
+  depart_at:
+    time: Departure time
+    date: Departure date
+  arrive_by:
+    time: Arrival time
+    date: Arrival date
+</i18n>

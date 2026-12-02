@@ -36,7 +36,7 @@ const elevatorIcon = computed(() =>
 </script>
 
 <template>
-  <div class="bg-blue-100 dark:bg-blue-800 text-blue-800 dark:text-blue-100 flex h-8 w-8 items-center justify-center rounded-full">
+  <div class="bg-blue-100 dark:bg-blue-800 text-blue-800 dark:text-blue-100 flex h-8 w-8 items-center justify-center rounded-full" aria-hidden="true">
     <!-- Depart -->
     <MdiIcon v-if="direction === 'depart'" :path="mdiPlay" :size="16" />
 

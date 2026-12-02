@@ -91,7 +91,7 @@ async function mockProposeBackend(
 
 async function openEventForm(page: Page): Promise<void> {
   await page.goto("/propose", { waitUntil: "networkidle" });
-  await page.getByRole("tab", { name: "Event" }).click();
+  await page.getByRole("radio", { name: "Event" }).click();
 }
 
 async function pickSuggestion(page: Page): Promise<void> {

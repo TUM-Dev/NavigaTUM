@@ -27,7 +27,7 @@ const subtextBold = computed(() => (isRoomLike.value ? props.item.subtext_bold :
         <div v-if="parsedId" class="flex flex-row items-center">
           <span class="text-zinc-900 dark:text-zinc-50 shrink-0" v-html="parsedId" />
           <MdiIcon :path="mdiChevronRight" :size="16" class="text-zinc-400 dark:text-zinc-500 shrink-0" />
-          <span class="text-zinc-400 dark:text-zinc-500 line-clamp-1 shrink text-sm" v-html="item.name" />
+          <span class="text-zinc-600 dark:text-zinc-300 line-clamp-1 shrink text-sm" v-html="item.name" />
         </div>
         <span v-else class="line-clamp-2" v-html="item.name" />
       </div>

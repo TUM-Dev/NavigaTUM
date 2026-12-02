@@ -8,6 +8,7 @@ import { useSearchDropdownNav } from "~/composables/searchDropdownNav";
 import { useStagedSearchFilters } from "~/composables/searchFilters";
 import { entityPath } from "~/utils/entityPath";
 import { LectureNavKey, type SearchResultEntry, tagSectionEntries } from "~/utils/lectureRow";
+import { SEARCH_HIGHLIGHT_POST, SEARCH_HIGHLIGHT_PRE } from "~/utils/searchHighlight";
 
 type SearchResponse = components["schemas"]["SearchResponse"];
 type UpcomingEvent = components["schemas"]["UpcomingEvent"];
@@ -31,11 +32,23 @@ const nav = useSearchDropdownNav(sections, shortcutCategories);
 const { expandedFacets, highlighted, highlightedEntry, lectureNav } = nav;
 provide(LectureNavKey, lectureNav);
 
+// Escape closes the dropdown but keeps focus in the field; typing or arrowing reopens it.
+const dismissed = ref(false);
+const dropdownOpen = computed(
+  () => searchBarFocused.value && query.value.length !== 0 && !dismissed.value
+);
+
 watch(wrapperFocused, (isFocused) => {
   searchBarFocused.value = isFocused;
-  if (isFocused) highlighted.value = undefined;
+  if (isFocused) {
+    highlighted.value = undefined;
+    dismissed.value = false;
+  }
 });
-watch(query, () => nav.resetAll());
+watch(query, () => {
+  nav.resetAll();
+  dismissed.value = false;
+});
 watch(searchBarFocused, (focused) => {
   if (!focused) nav.clearLectureExpansion();
 });
@@ -53,6 +66,15 @@ function shortcutHighlighted(category: FilterId): boolean {
 const hasNoResults = computed(
   () => data.value?.sections.every((s) => s.estimatedTotalHits === 0) ?? false
 );
+
+// Results stream in while typing; a polite status lets screen-reader users know without moving focus.
+const resultSummary = computed(() => {
+  if (!dropdownOpen.value || !data.value) return "";
+  if (hasNoResults.value) return t("no_results.title");
+  const total = data.value.sections.reduce((sum, s) => sum + s.estimatedTotalHits, 0);
+  const approximate = data.value.sections.some((s) => s.estimatedTotalHits > 20);
+  return approximate ? t("approx_results", total) : t("results", total);
+});
 
 async function searchGo(cleanQuery: boolean): Promise<void> {
   if (query.value.length === 0) return;
@@ -121,14 +143,19 @@ onKeyStroke("Escape", () => {
 function onKeyDown(e: KeyboardEvent): void {
   switch (e.key) {
     case "Escape":
-      closeSearchBar();
+      // The global handler below would blur the field and drop focus onto the page.
+      e.stopPropagation();
+      if (dropdownOpen.value) dismissed.value = true;
+      else closeSearchBar();
       break;
     case "ArrowDown":
       e.preventDefault();
+      dismissed.value = false;
       nav.arrowDown();
       break;
     case "ArrowUp":
       e.preventDefault();
+      dismissed.value = false;
       nav.arrowUp();
       break;
     case "Enter": {
@@ -157,8 +184,8 @@ const url = computed(() => {
   const params = new URLSearchParams();
   params.append("q", query.value);
   params.append("lang", locale.value);
-  params.append("pre_highlight", "<b class='text-blue'>");
-  params.append("post_highlight", "</b>");
+  params.append("pre_highlight", SEARCH_HIGHLIGHT_PRE);
+  params.append("post_highlight", SEARCH_HIGHLIGHT_POST);
   filters.appendToParams(params);
 
   return `${runtimeConfig.public.apiURL}/api/search?${params.toString()}`;
@@ -178,7 +205,7 @@ const { data, error } = useFetch<SearchResponse>(url, {
   <div ref="searchWrapper" class="contents md:relative md:block">
     <form action="/search" autocomplete="off" method="GET" role="search" class="flex flex-row" @submit="searchGo(false)">
       <div
-        class="bg-zinc-200 dark:bg-zinc-700 border-zinc-400 dark:border-zinc-500 flex flex-grow flex-row rounded-s-sm border focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-blue-600 dark:focus-within:outline-blue-300"
+        class="bg-zinc-200 dark:bg-zinc-700 border-zinc-500 flex flex-grow flex-row rounded-s-sm border focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-blue-600 dark:focus-within:outline-blue-300"
       >
         <textarea
           id="search"
@@ -195,7 +222,7 @@ const { data, error } = useFetch<SearchResponse>(url, {
           maxlength="2048"
           name="q"
           type="text"
-          class="text-zinc-800 dark:text-zinc-100 flex-grow resize-none bg-transparent py-2.5 pe-5 ps-3 font-semibold placeholder:text-zinc-800 dark:placeholder:text-zinc-100 focus-within:placeholder:text-zinc-500 dark:focus-within:placeholder:text-zinc-400 placeholder:font-normal focus:outline-0"
+          class="text-zinc-800 dark:text-zinc-100 flex-grow resize-none bg-transparent py-2.5 pe-5 ps-3 font-semibold placeholder:text-zinc-800 dark:placeholder:text-zinc-100 focus-within:placeholder:text-zinc-600 dark:focus-within:placeholder:text-zinc-300 placeholder:font-normal focus:outline-0"
           :placeholder="t('input.placeholder')"
           :aria-label="t('input.aria-searchlabel')"
           @keydown="onKeyDown"
@@ -210,10 +237,11 @@ const { data, error } = useFetch<SearchResponse>(url, {
         <MdiIcon :path="mdiMagnify" :size="28" class="text-zinc-100 dark:text-zinc-800 my-auto" />
       </button>
     </form>
+    <p class="sr-only" role="status">{{ resultSummary }}</p>
     <!-- Autocomplete -->
     <ClientOnly>
       <div
-        v-if="searchBarFocused && query.length !== 0"
+        v-if="dropdownOpen"
         class="shadow-xl bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 absolute inset-x-0 top-3 mt-16 flex max-h-[calc(100vh-80px)] flex-col gap-4 overflow-auto border p-3.5 shadow-zinc-700/30 dark:shadow-zinc-200/30 md:top-full md:mt-2 md:rounded-sm"
       >
         <div class="flex flex-wrap items-center gap-2">
@@ -248,7 +276,6 @@ const { data, error } = useFetch<SearchResponse>(url, {
         <template v-if="data">
           <div
             v-if="hasNoResults"
-            role="status"
             class="flex flex-col items-center gap-1 px-2 py-6 text-center"
           >
             <MdiIcon :path="mdiMagnifyClose" :size="32" class="text-zinc-400 dark:text-zinc-500" />

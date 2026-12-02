@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Shared styling for one button in a segmented control. Designed to sit inside a
-// Headless UI `<Tab as="template">`, which merges its ARIA and keyboard props onto
+// Headless UI `<RadioGroupOption as="template">`, which merges its ARIA and keyboard props onto
 // the button via attribute fall-through. Only the box sizing (width and padding)
 // varies between controls, so callers pass that as a `class` (e.g. `w-full px-3
 // py-2`); the ring and selected/unselected styling is kept identical across the

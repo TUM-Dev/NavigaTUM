@@ -46,9 +46,9 @@ const label = computed(() => {
 });
 
 const timeClass = computed(() => {
-  if (props.cancelled) return "text-zinc-400 dark:text-zinc-500 line-through";
-  if (delay.value !== null) return "text-red-600 dark:text-red-400";
-  return "text-zinc-500 dark:text-zinc-400";
+  if (props.cancelled) return "text-zinc-600 dark:text-zinc-400 line-through";
+  if (delay.value !== null) return "text-red-700 dark:text-red-400";
+  return "text-zinc-600 dark:text-zinc-400";
 });
 
 const iconClass = computed(() => {

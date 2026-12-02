@@ -129,14 +129,14 @@ function showHint(filter: FilterDef): boolean {
       <template v-for="filter in pillOrder" :key="filter.id">
         <div v-if="active.has(filter.id)" class="flex flex-col gap-2 px-2">
           <!-- With several filters on, say whose options these are. -->
-          <h3
+          <h2
             v-if="active.size > 1 && $slots[`filter-${filter.id}`]"
             class="text-zinc-600 dark:text-zinc-300 flex items-center gap-1.5 px-2 text-sm font-semibold"
           >
             <MdiIcon :path="filter.icon" :size="16" />
             {{ t(filter.labelKey) }}
-          </h3>
-          <p v-if="showHint(filter)" class="text-zinc-600 dark:text-zinc-300 px-2 text-sm">
+          </h2>
+          <p v-if="showHint(filter)" class="text-zinc-600 dark:text-zinc-300 px-2 text-sm" role="status">
             {{ t("zoom_hint", { name: t(filter.labelKey) }) }}
           </p>
           <!-- Per-filter options (e.g. the events time window), owned by the page. -->
