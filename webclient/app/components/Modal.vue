@@ -89,7 +89,7 @@ function close() {
                 v-if="!props.disableClose"
                 type="button"
                 :aria-label="t('close')"
-                class="focusable text-zinc-800 dark:text-zinc-100 mx-4 my-2 text-xl"
+                class="focusable text-zinc-800 dark:text-zinc-100 mx-2 p-2 text-xl"
                 @click.prevent="close"
               >
                 <MdiIcon :path="mdiClose" :size="16" />

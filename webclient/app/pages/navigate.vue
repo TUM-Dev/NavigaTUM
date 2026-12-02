@@ -343,7 +343,7 @@ function handleMapSelect(target: RouteHighlight) {
         v-if="comingFromTo"
         :to="comingFromTo"
         property="item"
-        class="focusable text-blue-400 dark:text-blue-500 rounded-md pb-2 hover:text-blue-500 dark:hover:text-blue-400 hover:underline"
+        class="focusable text-blue-600 dark:text-blue-300 rounded-md pb-2 hover:text-blue-700 dark:hover:text-blue-200 hover:underline"
       >
         <div class="my-auto flex flex-row gap-2">
           <MdiIcon :path="mdiChevronLeft" :size="16" />

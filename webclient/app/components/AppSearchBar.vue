@@ -8,6 +8,7 @@ import { useSearchDropdownNav } from "~/composables/searchDropdownNav";
 import { useStagedSearchFilters } from "~/composables/searchFilters";
 import { entityPath } from "~/utils/entityPath";
 import { LectureNavKey, type SearchResultEntry, tagSectionEntries } from "~/utils/lectureRow";
+import { SEARCH_HIGHLIGHT_POST, SEARCH_HIGHLIGHT_PRE } from "~/utils/searchHighlight";
 
 type SearchResponse = components["schemas"]["SearchResponse"];
 type UpcomingEvent = components["schemas"]["UpcomingEvent"];
@@ -183,8 +184,8 @@ const url = computed(() => {
   const params = new URLSearchParams();
   params.append("q", query.value);
   params.append("lang", locale.value);
-  params.append("pre_highlight", "<b class='text-blue'>");
-  params.append("post_highlight", "</b>");
+  params.append("pre_highlight", SEARCH_HIGHLIGHT_PRE);
+  params.append("post_highlight", SEARCH_HIGHLIGHT_POST);
   filters.appendToParams(params);
 
   return `${runtimeConfig.public.apiURL}/api/search?${params.toString()}`;
@@ -202,7 +203,7 @@ const { data, error } = useFetch<SearchResponse>(url, {
   <div ref="searchWrapper" class="contents">
     <form action="/search" autocomplete="off" method="GET" role="search" class="flex flex-row" @submit="searchGo(false)">
       <div
-        class="bg-zinc-200 dark:bg-zinc-700 border-zinc-400 dark:border-zinc-500 flex flex-grow flex-row rounded-s-sm border focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-blue-600 dark:focus-within:outline-blue-300"
+        class="bg-zinc-200 dark:bg-zinc-700 border-zinc-500 flex flex-grow flex-row rounded-s-sm border focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-blue-600 dark:focus-within:outline-blue-300"
       >
         <textarea
           id="search"
@@ -219,7 +220,7 @@ const { data, error } = useFetch<SearchResponse>(url, {
           maxlength="2048"
           name="q"
           type="text"
-          class="text-zinc-800 dark:text-zinc-100 flex-grow resize-none bg-transparent py-2.5 pe-5 ps-3 font-semibold placeholder:text-zinc-800 dark:placeholder:text-zinc-100 focus-within:placeholder:text-zinc-500 dark:focus-within:placeholder:text-zinc-400 placeholder:font-normal focus:outline-0"
+          class="text-zinc-800 dark:text-zinc-100 flex-grow resize-none bg-transparent py-2.5 pe-5 ps-3 font-semibold placeholder:text-zinc-800 dark:placeholder:text-zinc-100 focus-within:placeholder:text-zinc-600 dark:focus-within:placeholder:text-zinc-300 placeholder:font-normal focus:outline-0"
           :placeholder="t('input.placeholder')"
           :aria-label="t('input.aria-searchlabel')"
           @keydown="onKeyDown"
@@ -323,7 +324,7 @@ const { data, error } = useFetch<SearchResponse>(url, {
                 >
                   {{ t("show_hidden", s.entries.length - s.n_visible) }}
                 </Btn>
-                <span class="text-zinc-400 dark:text-zinc-500 text-sm">
+                <span class="text-zinc-500 dark:text-zinc-400 text-sm">
                   {{
                     s.estimatedTotalHits > 20 ? t("approx_results", s.estimatedTotalHits) : t("results", s.estimatedTotalHits)
                   }}

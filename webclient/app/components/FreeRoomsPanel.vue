@@ -42,6 +42,7 @@ import {
   splitRoomSubtext,
 } from "~/utils/freeRooms";
 import type { IrisRoom } from "~/utils/iris";
+import { preferredScrollBehavior } from "~/utils/motion";
 
 /** Building of the card under the pointer or focus, highlighted on the map. */
 const highlight = defineModel<string | null>("highlight", { default: null });
@@ -360,7 +361,10 @@ async function selectBuilding(building: string) {
   const container = scrollParent(el);
   if (container) {
     const below = el.getBoundingClientRect().top - container.getBoundingClientRect().top;
-    container.scrollTo({ top: container.scrollTop + below - 16, behavior: "smooth" });
+    container.scrollTo({
+      top: container.scrollTop + below - 16,
+      behavior: preferredScrollBehavior(),
+    });
   }
   el.querySelector<HTMLElement>("a")?.focus({ preventScroll: true });
 }
@@ -499,14 +503,14 @@ const SECONDARY_BUTTON =
           <label
             v-for="u in STUDY_ROOM_USAGES"
             :key="u"
-            class="text-zinc-800 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-700 flex min-h-11 cursor-pointer items-center gap-3 rounded-sm px-3 text-sm"
+            class="text-zinc-800 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-700 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-blue-500 dark:has-[:focus-visible]:ring-blue-400 flex min-h-11 cursor-pointer items-center gap-3 rounded-sm px-3 text-sm"
           >
             <span
               class="flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border"
               :class="
                 usages.includes(u)
                   ? 'bg-blue-600 border-blue-600 dark:bg-blue-400 dark:border-blue-400 text-white dark:text-zinc-900'
-                  : 'border-zinc-400 dark:border-zinc-500'
+                  : 'border-zinc-500 dark:border-zinc-400'
               "
             >
               <MdiIcon v-if="usages.includes(u)" :path="mdiCheck" :size="14" />
@@ -768,6 +772,11 @@ const SECONDARY_BUTTON =
 .free-rooms-pin--active {
   background: #3070b3;
   color: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .free-rooms-pin {
+    transition: none;
+  }
 }
 .free-rooms-pin--active .free-rooms-pin__count {
   background: #fff;

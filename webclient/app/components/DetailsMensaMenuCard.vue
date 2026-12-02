@@ -91,14 +91,14 @@ const lastUpdated = computed(() => {
 
     <p
       v-if="isLoading"
-      class="bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 animate-pulse rounded-sm border p-3 text-sm"
+      class="bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 animate-pulse motion-reduce:animate-none rounded-sm border p-3 text-sm"
       aria-live="polite"
     >
       {{ t("loading") }}
     </p>
     <p
       v-else-if="hasError"
-      class="bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 rounded-sm border p-3 text-sm"
+      class="bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 rounded-sm border p-3 text-sm"
       role="alert"
     >
       {{ t("error") }}
@@ -119,7 +119,7 @@ const lastUpdated = computed(() => {
         </div>
         <DetailsMensaMenuDay :day="headlineDay" :price-role="priceRole" />
       </div>
-      <p v-else class="text-zinc-500 dark:text-zinc-400 p-3 text-sm">{{ t("no_menu") }}</p>
+      <p v-else class="text-zinc-600 dark:text-zinc-400 p-3 text-sm">{{ t("no_menu") }}</p>
 
       <button
         v-if="remainingDays.length"

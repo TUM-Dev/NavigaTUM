@@ -354,6 +354,7 @@ function buildValidatorPopupContent(
   edit.href = `https://www.openstreetmap.org/edit#map=21/${lat.toFixed(7)}/${lng.toFixed(7)}`;
   edit.target = "_blank";
   edit.rel = "noopener noreferrer";
+  edit.className = "text-blue-600 underline";
   edit.textContent = t("edit_in_osm");
   root.appendChild(edit);
 

@@ -221,7 +221,7 @@ function processFile(file: File) {
           :tabindex="props.selectedFile ? undefined : 0"
           :aria-labelledby="props.selectedFile ? undefined : `${selectImageLabelId} ${dropZoneId}`"
           :class="[
-            'border-2 border-dashed rounded-xl p-12 text-center transition-all duration-300 cursor-pointer relative overflow-hidden',
+            'border-2 border-dashed rounded-xl p-12 text-center transition-all duration-300 motion-reduce:transition-none cursor-pointer relative overflow-hidden',
             isDragOver
               ? 'border-blue-500 dark:border-blue-400 bg-blue-50 dark:bg-blue-900 scale-105 shadow-lg'
               : props.selectedFile
@@ -238,7 +238,7 @@ function processFile(file: File) {
           <input ref="fileInput" type="file" accept="image/*" @change="handleFileSelect" class="hidden" />
 
           <div v-if="!props.selectedFile" class="space-y-3">
-            <div :class="['transition-transform duration-300', isDragOver ? 'scale-110' : 'scale-100']">
+            <div :class="['transition-transform duration-300 motion-reduce:transition-none', isDragOver ? 'scale-110' : 'scale-100']">
               <MdiIcon :path="mdiImage" :size="64" class="mx-auto text-zinc-400 dark:text-zinc-500" />
             </div>
             <div :class="['transition-all duration-300', isDragOver ? 'text-blue-600 dark:text-blue-300' : 'text-zinc-600 dark:text-zinc-300']">
@@ -297,7 +297,7 @@ function processFile(file: File) {
           v-model="localMetadata.author"
           type="text"
           :placeholder="t('image_author_placeholder')"
-          class="w-full px-3 py-2 border border-zinc-300 dark:border-zinc-600 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
+          class="w-full px-3 py-2 border border-zinc-500 text-zinc-900 dark:text-zinc-50 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400"
           required
         />
       </div>

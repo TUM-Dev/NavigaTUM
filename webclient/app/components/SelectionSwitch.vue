@@ -15,7 +15,7 @@ const props = withDefaults(defineProps<Props>(), { label: "" });
     <ListboxLabel as="span" class="text-sm font-semibold">{{ props.label }}</ListboxLabel>
     <div class="relative mt-1">
       <ListboxButton
-        class="bg-zinc-200 dark:bg-zinc-700 border-zinc-400 dark:border-zinc-500 relative w-full cursor-pointer rounded-md border py-2 pl-3 pr-10 text-left shadow-md focus-visible:border-blue-500 dark:focus-visible:border-blue-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/75 dark:focus-visible:ring-black/75 focus-visible:ring-offset-2 focus-visible:ring-offset-blue-300 dark:focus-visible:ring-offset-blue-600 sm:text-sm"
+        class="bg-zinc-200 dark:bg-zinc-700 border-zinc-500 relative w-full cursor-pointer rounded-md border py-2 pl-3 pr-10 text-left shadow-md focus-visible:border-blue-500 dark:focus-visible:border-blue-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/75 dark:focus-visible:ring-black/75 focus-visible:ring-offset-2 focus-visible:ring-offset-blue-300 dark:focus-visible:ring-offset-blue-600 sm:text-sm"
       >
         <span class="text-zinc-600 dark:text-zinc-300 block truncate">{{ model }}</span>
         <span class="absolute inset-y-0 right-0 flex items-center pr-2">

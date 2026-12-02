@@ -16,6 +16,18 @@ const props = defineProps<{ imgs: readonly ImageInfoResponse[] }>();
 const { t } = useI18n({ useScope: "local" });
 const runtimeConfig = useRuntimeConfig();
 
+// Autoplay stops once the user interacts with the carousel (keyboard focus, pointer, or touch),
+// so the image they are looking at stays put (WCAG 2.2.2). It never starts under reduced motion.
+const AUTOPLAY_MS = 10_000;
+const reducedMotion = usePreferredReducedMotion();
+const userTookOver = ref(false);
+watch(slideshowOpen, (open) => {
+  if (open) userTookOver.value = false;
+});
+const autoplay = computed(() =>
+  reducedMotion.value === "reduce" || userTookOver.value ? 0 : AUTOPLAY_MS
+);
+
 interface OnSlideData {
   currentSlideIndex: number;
   prevSlideIndex: number;
@@ -42,19 +54,6 @@ const carouselI18n = computed<Partial<Record<I18nKeys, string>>>(() => ({
   }),
 }));
 
-// Autoplay must not move content under a keyboard or screen reader user, nor for anyone who asked
-// for reduced motion (WCAG 2.2.2). vue3-carousel only pauses on hover, and restarts on prop change.
-const AUTOPLAY_MS = 10_000;
-const reducedMotion = usePreferredReducedMotion();
-const focusWithin = ref(false);
-const autoplay = computed(() =>
-  reducedMotion.value === "reduce" || focusWithin.value ? 0 : AUTOPLAY_MS
-);
-function onFocusOut(event: FocusEvent): void {
-  const container = event.currentTarget as HTMLElement;
-  focusWithin.value = container.contains(event.relatedTarget as Node | null);
-}
-
 interface SubTitle {
   title: string;
   url?: string | null;
@@ -72,7 +71,7 @@ const subtitles = computed<SubTitle[]>(() => {
 
 <template>
   <Modal v-model="slideshowOpen" :title="t('header')" class="!min-w-[60vw]">
-    <div class="-mx-6 -mt-3" @focusin="focusWithin = true" @focusout="onFocusOut">
+    <div class="-mx-6 -mt-3" @focusin="userTookOver = true" @pointerdown="userTookOver = true">
       <Carousel
         :items-to-show="1.1"
         snap-align="center"

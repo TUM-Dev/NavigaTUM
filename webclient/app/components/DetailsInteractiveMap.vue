@@ -290,7 +290,10 @@ onBeforeUnmount(() => {
 
   & button {
     &.active {
-      background: #ececec;
+      /* The bar marks the active floor without relying on the grey fill alone. It is a background
+         layer so it cannot override the box-shadow focus ring from maplibre-gl.css. */
+      background: #ececec linear-gradient(var(--color-blue-500), var(--color-blue-500)) left / 3px 100%
+        no-repeat;
     }
 
     & .arrow {

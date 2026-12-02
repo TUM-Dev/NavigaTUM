@@ -25,7 +25,7 @@ function removeRange(index: number) {
     >
       <MdiIcon :path="mdiPlus" :size="20" />
     </button>
-    <span v-if="!ranges.length" class="text-zinc-400 dark:text-zinc-500 inline-flex items-center gap-1 text-xs">
+    <span v-if="!ranges.length" class="text-zinc-500 dark:text-zinc-400 inline-flex items-center gap-1 text-xs">
       <MdiIcon :path="mdiDoorClosedLock" :size="14" />
       {{ t("closed") }}
     </span>
@@ -45,7 +45,7 @@ function removeRange(index: number) {
       />
       <button
         type="button"
-        class="focusable text-red-600 dark:text-red-300 hover:text-red-800 dark:hover:text-red-100 rounded-sm"
+        class="focusable text-red-600 dark:text-red-300 hover:text-red-800 dark:hover:text-red-100 rounded-sm p-1"
         :aria-label="t('remove_range')"
         @click="removeRange(index)"
       >

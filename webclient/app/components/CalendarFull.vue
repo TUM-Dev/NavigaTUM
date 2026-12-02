@@ -28,10 +28,11 @@ const runtimeConfig = useRuntimeConfig();
 const { locale } = useI18n({ useScope: "local" });
 const colorMode = useColorMode();
 
+// FullCalendar 7 colours events through `color` and `contrastColor` only. It ignores the v6
+// `backgroundColor`/`borderColor`/`textColor` props, which left every event in its default blue.
 interface Color {
-  backgroundColor: string;
-  borderColor: string;
-  textColor: string;
+  color: string;
+  contrastColor: string;
 }
 
 function colorForType(
@@ -40,33 +41,28 @@ function colorForType(
   switch (entry_type) {
     case "lecture":
       return {
-        backgroundColor: "#93bae6",
-        borderColor: "#3070b3",
-        textColor: "#13243e",
+        color: "#93bae6",
+        contrastColor: "#13243e",
       };
     case "exam":
       return {
-        backgroundColor: "#e6bbe2",
-        borderColor: "#c56fb9",
-        textColor: "#3f1837",
+        color: "#e6bbe2",
+        contrastColor: "#3f1837",
       };
     case "exercise":
       return {
-        backgroundColor: "#fdba74",
-        borderColor: "#f97316",
-        textColor: "#431407",
+        color: "#fdba74",
+        contrastColor: "#431407",
       };
     case "other":
       return {
-        backgroundColor: "#d4d4d8",
-        borderColor: "#71717a",
-        textColor: "#09090b",
+        color: "#d4d4d8",
+        contrastColor: "#09090b",
       };
     case "barred":
       return {
-        backgroundColor: "#fca5a5",
-        borderColor: "#ef4444",
-        textColor: "#450a0a",
+        color: "#fca5a5",
+        contrastColor: "#450a0a",
       };
     default:
       return {};
@@ -172,7 +168,7 @@ const calendarOptions = computed<CalendarOptions>(() => ({
         >
           <template v-if="arg.view.type == 'timeGridWeek' || arg.view.type == 'timeGridDay'">
             <span class="font-medium">{{ arg.event.title }}</span>
-            <span class="font-normal opacity-70">{{ arg.timeText }}{{ calendarEventEndLabel(arg.event.end) }}</span>
+            <span class="font-normal opacity-80">{{ arg.timeText }}{{ calendarEventEndLabel(arg.event.end) }}</span>
           </template>
           <template v-else-if="arg.view.type == 'listWeek'">
             <span class="font-medium">{{ arg.event.title }}</span>

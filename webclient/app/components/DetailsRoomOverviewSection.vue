@@ -69,7 +69,7 @@ const { list, containerProps, wrapperProps } = useVirtualList<RoomsOverviewUsage
       <Listbox v-model="selectedUsage" as="div" class="relative z-10">
         <ListboxLabel class="sr-only">{{ t("filter_by_usage") }}</ListboxLabel>
         <ListboxButton
-          class="focusable text-zinc-600 dark:text-zinc-300 bg-zinc-200 dark:bg-zinc-700 border-zinc-400 dark:border-zinc-500 relative w-full rounded-sm border py-2 pr-10 text-left sm:text-sm"
+          class="focusable text-zinc-600 dark:text-zinc-300 bg-zinc-200 dark:bg-zinc-700 border-zinc-500 relative w-full rounded-sm border py-2 pr-10 text-left sm:text-sm"
         >
           <span class="absolute inset-y-0 left-0 flex items-center pl-2">
             <MdiIcon :path="mdiFilter" :size="16" />
@@ -109,7 +109,7 @@ const { list, containerProps, wrapperProps } = useVirtualList<RoomsOverviewUsage
                   >
                     {{ t("any_usage") }}
                   </span>
-                  <span class="bg-blue-300 dark:bg-blue-600 rounded-md px-2 py-1 text-sm text-blue-950"
+                  <span class="bg-blue-300 dark:bg-blue-600 rounded-md px-2 py-1 text-sm text-blue-950 dark:text-blue-50"
                     >{{ t("rooms", combined_list.length) }}
                   </span>
                 </div>
@@ -137,7 +137,7 @@ const { list, containerProps, wrapperProps } = useVirtualList<RoomsOverviewUsage
                   >
                     {{ usage.name }}
                   </span>
-                  <span class="bg-blue-300 dark:bg-blue-600 rounded-md px-2 py-1 text-sm text-blue-950"
+                  <span class="bg-blue-300 dark:bg-blue-600 rounded-md px-2 py-1 text-sm text-blue-950 dark:text-blue-50"
                     >{{ t("rooms", usage.count) }}
                   </span>
                 </div>
@@ -146,7 +146,7 @@ const { list, containerProps, wrapperProps } = useVirtualList<RoomsOverviewUsage
           </ListboxOptions>
         </Transition>
       </Listbox>
-      <div class="bg-zinc-200 dark:bg-zinc-700 border-zinc-400 dark:border-zinc-500 z-0 flex w-full shrink items-center border">
+      <div class="bg-zinc-200 dark:bg-zinc-700 border-zinc-500 z-0 flex w-full shrink items-center border">
         <MdiIcon :path="mdiMagnify" :size="24" class="text-zinc-600 dark:text-zinc-300 pl-2" aria-hidden="true" />
         <textarea
           id="search-input"
@@ -158,7 +158,7 @@ const { list, containerProps, wrapperProps } = useVirtualList<RoomsOverviewUsage
           autocapitalize="off"
           spellcheck="false"
           maxlength="2048"
-          class="focusable text-zinc-800 dark:text-zinc-100 bg-zinc-200 dark:bg-zinc-700 w-full flex-grow resize-none rounded-sm py-2 ps-6 font-semibold placeholder:text-zinc-800 dark:placeholder:text-zinc-100 focus-within:placeholder:text-zinc-500 dark:focus-within:placeholder:text-zinc-400 placeholder:font-normal"
+          class="focusable text-zinc-800 dark:text-zinc-100 bg-zinc-200 dark:bg-zinc-700 w-full flex-grow resize-none rounded-sm py-2 ps-6 font-semibold placeholder:text-zinc-800 dark:placeholder:text-zinc-100 focus-within:placeholder:text-zinc-600 dark:focus-within:placeholder:text-zinc-300 placeholder:font-normal"
           :placeholder="t('search')"
         />
       </div>

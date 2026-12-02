@@ -64,10 +64,10 @@ const tabs = [
               type="button"
               :class="[
                 'flex flex-1 items-center justify-center gap-1 rounded-md px-3 py-2 text-sm font-medium leading-5 transition-all',
-                'ring-white/60 dark:ring-black/60 ring-offset-2 ring-offset-blue-400 dark:ring-offset-blue-500 focus:outline-none focus:ring-2',
+                'ring-white/60 dark:ring-black/60 ring-offset-2 ring-offset-blue-500 dark:ring-offset-blue-400 focus:outline-none focus:ring-2',
                 selected
                   ? 'bg-white dark:bg-black text-zinc-700 dark:text-zinc-200 shadow'
-                  : 'text-zinc-500 dark:text-zinc-400 hover:bg-white/60 dark:hover:bg-black/60 hover:text-zinc-700 dark:hover:text-zinc-200',
+                  : 'text-zinc-600 dark:text-zinc-400 hover:bg-white/60 dark:hover:bg-black/60 hover:text-zinc-700 dark:hover:text-zinc-200',
               ]"
             >
               <MdiIcon :path="tab.icon" :size="16" class="shrink-0" />
@@ -76,7 +76,7 @@ const tabs = [
           </Tab>
         </TabList>
         <TabPanels>
-          <TabPanel class="flex flex-col gap-4 focus:outline-none">
+          <TabPanel class="flex flex-col gap-4 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
             <div class="flex flex-col gap-2">
               <Btn v-if="shareIsSupported" variant="primary" @click="share(shareOptions)">
                 <MdiIcon :path="mdiShare" v-if="copied" :size="24" class="my-auto h-4 w-4" />
@@ -112,7 +112,7 @@ const tabs = [
               </Btn>
             </div>
           </TabPanel>
-          <TabPanel class="focus:outline-none">
+          <TabPanel class="rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
             <div class="flex justify-center">
               <img
                 :src="qrCodeUrl"
@@ -123,7 +123,7 @@ const tabs = [
               />
             </div>
           </TabPanel>
-          <TabPanel class="flex flex-col gap-2 focus:outline-none">
+          <TabPanel class="flex flex-col gap-2 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
             <p :id="embedDescriptionId" class="text-sm text-zinc-500 dark:text-zinc-400">{{ t("embed_description") }}</p>
             <textarea
               readonly

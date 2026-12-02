@@ -105,7 +105,7 @@ function formatPrice(value: MenuPrice): string {
       <span v-if="allergens.length" class="group relative inline-flex">
         <button
           type="button"
-          class="focusable text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 inline-flex cursor-help items-center gap-1 rounded text-xs"
+          class="focusable text-zinc-600 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 inline-flex cursor-help items-center gap-1 rounded text-xs"
           :aria-label="`${t('allergens', { count: allergens.length })}: ${allergenText}`"
         >
           <MdiIcon :path="mdiInformationOutline" :size="13" class="shrink-0" aria-hidden="true" />

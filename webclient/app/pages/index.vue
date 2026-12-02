@@ -140,7 +140,7 @@ const openPanels = ref<(boolean | undefined)[]>([]);
       </NuxtLink>
       <NuxtLink
         :to="localePath({ path: '/map', query: { [FILTER_QUERY_PARAM]: FREE_ROOMS_FILTER_ID } })"
-        class="focusable bg-blue-600 dark:bg-blue-500 hover:bg-blue-700 dark:hover:bg-blue-400 text-white dark:text-zinc-950 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md px-4 text-sm font-semibold !no-underline sm:min-h-10"
+        class="focusable bg-blue-600 dark:bg-blue-400 hover:bg-blue-700 dark:hover:bg-blue-300 text-white dark:text-zinc-950 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md px-4 text-sm font-semibold !no-underline sm:min-h-10"
       >
         <MdiIcon :path="mdiDoorOpen" :size="18" />
         {{ t("free_rooms") }}

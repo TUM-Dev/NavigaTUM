@@ -107,7 +107,7 @@ function rowTitle(entry: StopTimeEntry): string {
         >
           <div class="flex items-center gap-2 min-w-0 flex-1">
             <span class="text-zinc-800 dark:text-zinc-100 font-medium truncate" :title="station.name">{{ station.name }}</span>
-            <span class="text-zinc-500 dark:text-zinc-400 text-sm shrink-0">{{ formatDistance(station.distance_meters) }}</span>
+            <span class="text-zinc-600 dark:text-zinc-400 text-sm shrink-0">{{ formatDistance(station.distance_meters) }}</span>
           </div>
           <div class="flex items-center gap-1 shrink-0">
             <MotisTransitModeIcon
@@ -133,7 +133,7 @@ function rowTitle(entry: StopTimeEntry): string {
         </button>
         <template v-if="state">
           <div :id="`nearby-departures-${station.id}`" class="border-t border-zinc-200 dark:border-zinc-700 p-3">
-            <div v-if="state.loading" class="text-zinc-500 dark:text-zinc-400 text-sm">
+            <div v-if="state.loading" class="text-zinc-600 dark:text-zinc-400 text-sm">
               {{ t("loading") }}
             </div>
             <!-- Only the outcome is live: the countdowns re-render every minute, and the 3-minute refresh reloads. -->
@@ -155,7 +155,7 @@ function rowTitle(entry: StopTimeEntry): string {
               <li v-for="(entry, idx) in state.entries" :key="idx" role="listitem" class="contents">
                 <span
                   class="text-zinc-800 dark:text-zinc-100 font-medium tabular-nums text-right"
-                  :class="{ 'text-zinc-400 dark:text-zinc-500 line-through': isStopCancelled(entry) }"
+                  :class="{ 'text-zinc-600 dark:text-zinc-400 line-through': isStopCancelled(entry) }"
                 >
                   {{ countdownLabel(entry.place?.departure ?? entry.place?.scheduledDeparture) }}
                 </span>
@@ -168,7 +168,7 @@ function rowTitle(entry: StopTimeEntry): string {
                 />
                 <span
                   class="justify-self-start flex items-center gap-2 min-w-0"
-                  :class="{ 'text-zinc-400 dark:text-zinc-500 line-through': isStopCancelled(entry) }"
+                  :class="{ 'text-zinc-600 dark:text-zinc-400 line-through': isStopCancelled(entry) }"
                 >
                   <span
                     class="rounded px-2 py-0.5 text-xs font-semibold truncate max-w-28"
@@ -179,12 +179,12 @@ function rowTitle(entry: StopTimeEntry): string {
                   </span>
                   <span
                     v-if="trackLabel(entry)"
-                    class="text-zinc-500 dark:text-zinc-400 text-xs whitespace-nowrap"
+                    class="text-zinc-600 dark:text-zinc-400 text-xs whitespace-nowrap"
                   >{{ trackLabel(entry) }}</span>
                 </span>
                 <span
                   class="text-zinc-700 dark:text-zinc-200 flex items-center gap-1 min-w-0"
-                  :class="{ 'text-zinc-400 dark:text-zinc-500 line-through': isStopCancelled(entry) }"
+                  :class="{ 'text-zinc-600 dark:text-zinc-400 line-through': isStopCancelled(entry) }"
                   :title="rowTitle(entry)"
                 >
                   <MdiIcon :path="mdiArrowRightThin" :size="16" class="text-zinc-400 dark:text-zinc-500 shrink-0" />

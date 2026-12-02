@@ -457,7 +457,7 @@ onBeforeUnmount(() => {
               :aria-invalid="Boolean(roomIdFormatError)"
               :aria-describedby="idHintId"
               class="focusable bg-zinc-200 dark:bg-zinc-700 text-zinc-900 dark:text-zinc-50 w-32 rounded border px-2 py-1 text-sm"
-              :class="roomIdFormatError ? 'border-red-500 dark:border-red-400' : 'border-zinc-400 dark:border-zinc-500'"
+              :class="roomIdFormatError ? 'border-red-500 dark:border-red-400' : 'border-zinc-500'"
             >
               <option value="">-</option>
               <option v-for="f in parentFloorOptions" :key="f.tumonline" :value="f.tumonline">{{ f.label }}</option>
@@ -471,7 +471,7 @@ onBeforeUnmount(() => {
               :aria-invalid="Boolean(roomIdFormatError)"
               :aria-describedby="idHintId"
               class="focusable bg-zinc-200 dark:bg-zinc-700 text-zinc-900 dark:text-zinc-50 w-20 rounded border px-2 py-1 text-sm"
-              :class="roomIdFormatError ? 'border-red-500 dark:border-red-400' : 'border-zinc-400 dark:border-zinc-500'"
+              :class="roomIdFormatError ? 'border-red-500 dark:border-red-400' : 'border-zinc-500'"
             />
             <span class="text-zinc-500 dark:text-zinc-400 select-none">.</span>
             <input
@@ -482,7 +482,7 @@ onBeforeUnmount(() => {
               :aria-invalid="Boolean(roomIdFormatError)"
               :aria-describedby="idHintId"
               class="focusable bg-zinc-200 dark:bg-zinc-700 text-zinc-900 dark:text-zinc-50 flex-grow rounded border px-2 py-1 text-sm"
-              :class="roomIdFormatError ? 'border-red-500 dark:border-red-400' : 'border-zinc-400 dark:border-zinc-500'"
+              :class="roomIdFormatError ? 'border-red-500 dark:border-red-400' : 'border-zinc-500'"
             />
           </div>
           <input

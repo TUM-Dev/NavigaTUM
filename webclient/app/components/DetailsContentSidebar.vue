@@ -194,7 +194,7 @@ const actions = computed<DetailAction[]>(() => [
     >
       <button
         type="button"
-        class="w-full flex flex-col items-center justify-center text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:border-zinc-400 dark:group-hover:border-zinc-500 transition-colors"
+        class="w-full flex flex-col items-center justify-center text-zinc-600 dark:text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:border-zinc-400 dark:group-hover:border-zinc-500 transition-colors"
         :class="mobileSheetState === 'up' ? 'h-32' : 'h-20'"
         @click="suggestImage"
       >
@@ -216,7 +216,7 @@ const actions = computed<DetailAction[]>(() => [
         v-if="clipboardIsSupported"
         :title="t('header.copy_link')"
         type="button"
-        class="hidden group-hover:block text-zinc-800 dark:text-zinc-100"
+        class="focusable sr-only group-hover:not-sr-only focus-visible:not-sr-only rounded-sm text-zinc-800 dark:text-zinc-100"
         @click="copy(`https://nav.tum.de${route.fullPath}`)"
       >
         <MdiIcon :path="mdiClipboardCheck" :size="20" v-if="copied"/>

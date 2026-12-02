@@ -13,6 +13,7 @@ import { useTemplateRef } from "vue";
 import type { components } from "~/api_types";
 import { useKnownUsages } from "~/composables/knownUsages";
 import { FACET_OPTIONS, type SearchFilters } from "~/composables/searchFilters";
+import { SEARCH_HIGHLIGHT_POST, SEARCH_HIGHLIGHT_PRE } from "~/utils/searchHighlight";
 
 type SearchResponse = components["schemas"]["SearchResponse"];
 
@@ -50,8 +51,8 @@ const {
     params.append("limit_buildings", "8");
     params.append("limit_rooms", "0");
     params.append("limit_pois", "0");
-    params.append("pre_highlight", "<b class='text-blue'>");
-    params.append("post_highlight", "</b>");
+    params.append("pre_highlight", SEARCH_HIGHLIGHT_PRE);
+    params.append("post_highlight", SEARCH_HIGHLIGHT_POST);
     return `${runtimeConfig.public.apiURL}/api/search?${params.toString()}`;
   },
   {
@@ -168,24 +169,25 @@ function dismissLocation() {
         <label
           v-for="opt in FACET_OPTIONS"
           :key="opt"
-          class="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-100 text-zinc-800 dark:text-zinc-100"
+          class="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-100"
         >
+          <!-- The input comes first so the visible box can show its focus through `peer`. -->
+          <input
+            type="checkbox"
+            class="peer sr-only"
+            :checked="props.filters.typeFilter.value.includes(opt)"
+            @change="props.filters.toggleFilterValue('type', opt)"
+          />
           <span
-            class="flex h-4 w-4 items-center justify-center rounded-sm border"
+            class="flex h-4 w-4 items-center justify-center rounded-sm border peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2"
             :class="
               props.filters.typeFilter.value.includes(opt)
                 ? 'bg-blue-500 dark:bg-blue-400 border-blue-500 dark:border-blue-400 text-white dark:text-black'
-                : 'border-zinc-400 dark:border-zinc-500'
+                : 'border-zinc-500 dark:border-zinc-400'
             "
           >
             <MdiIcon v-if="props.filters.typeFilter.value.includes(opt)" :path="mdiCheck" :size="12"/>
           </span>
-          <input
-            type="checkbox"
-            class="sr-only"
-            :checked="props.filters.typeFilter.value.includes(opt)"
-            @change="props.filters.toggleFilterValue('type', opt)"
-          />
           {{ t(`types.${opt}`) }}
         </label>
       </PopoverPanel>
@@ -273,7 +275,7 @@ function dismissLocation() {
           {{ knownUsages.labelFor(v) }}
           <button
             type="button"
-            class="focusable rounded-full hover:bg-blue-200 dark:hover:bg-blue-700"
+            class="focusable rounded-full p-1 hover:bg-blue-200 dark:hover:bg-blue-700"
             :aria-label="t('remove_usage', { label: knownUsages.labelFor(v) })"
             @click="props.filters.removeFilter('usage', v)"
           >
@@ -284,14 +286,14 @@ function dismissLocation() {
 
       <div class="p-3">
         <div
-          class="border-zinc-300 dark:border-zinc-600 flex items-center gap-2 rounded-sm border bg-white dark:bg-black px-2 py-1.5 focus-within:border-blue-500 dark:focus-within:border-blue-400 focus-within:ring-1 focus-within:ring-blue-500 dark:focus-within:ring-blue-400">
+          class="border-zinc-500 flex items-center gap-2 rounded-sm border bg-white dark:bg-black px-2 py-1.5 focus-within:border-blue-500 dark:focus-within:border-blue-400 focus-within:ring-1 focus-within:ring-blue-500 dark:focus-within:ring-blue-400">
           <MdiIcon :path="mdiMagnify" :size="16" class="text-zinc-400 dark:text-zinc-500"/>
           <input
             ref="usageInput"
             v-model="usageSearch"
             type="text"
             aria-labelledby="usage-filter-title"
-            class="flex-grow bg-transparent text-sm text-zinc-800 dark:text-zinc-100 outline-0 placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
+            class="flex-grow bg-transparent text-sm text-zinc-800 dark:text-zinc-100 outline-0 placeholder:text-zinc-500 dark:placeholder:text-zinc-400"
             :placeholder="t('usage_placeholder')"
             autocomplete="off"
             spellcheck="false"
@@ -305,14 +307,20 @@ function dismissLocation() {
         <ul v-else-if="filteredUsages.length" class="mt-2 max-h-64 overflow-y-auto">
           <li v-for="opt in filteredUsages" :key="opt.slug">
             <label
-              class="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-100"
+              class="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-700"
             >
+              <input
+                type="checkbox"
+                class="peer sr-only"
+                :checked="props.filters.usageFilter.value.includes(opt.slug)"
+                @change="props.filters.toggleFilterValue('usage', opt.slug)"
+              />
               <span
-                class="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-sm border"
+                class="flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-sm border peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2"
                 :class="
                   props.filters.usageFilter.value.includes(opt.slug)
                     ? 'bg-blue-500 dark:bg-blue-400 border-blue-500 dark:border-blue-400 text-white dark:text-black'
-                    : 'border-zinc-400 dark:border-zinc-500'
+                    : 'border-zinc-500 dark:border-zinc-400'
                 "
               >
                 <MdiIcon
@@ -321,12 +329,6 @@ function dismissLocation() {
                   :size="12"
                 />
               </span>
-              <input
-                type="checkbox"
-                class="sr-only"
-                :checked="props.filters.usageFilter.value.includes(opt.slug)"
-                @change="props.filters.toggleFilterValue('usage', opt.slug)"
-              />
               <UsageOptionContent :usage="opt" />
             </label>
           </li>
@@ -368,7 +370,7 @@ function dismissLocation() {
           {{ v }}
           <button
             type="button"
-            class="focusable rounded-full hover:bg-blue-200 dark:hover:bg-blue-700"
+            class="focusable rounded-full p-1 hover:bg-blue-200 dark:hover:bg-blue-700"
             :aria-label="t('remove_location', { id: v })"
             @click="props.filters.removeFilter('in', v)"
           >
@@ -379,14 +381,14 @@ function dismissLocation() {
 
       <div class="p-3">
         <div
-          class="border-zinc-300 dark:border-zinc-600 flex items-center gap-2 rounded-sm border bg-white dark:bg-black px-2 py-1.5 focus-within:border-blue-500 dark:focus-within:border-blue-400 focus-within:ring-1 focus-within:ring-blue-500 dark:focus-within:ring-blue-400">
+          class="border-zinc-500 flex items-center gap-2 rounded-sm border bg-white dark:bg-black px-2 py-1.5 focus-within:border-blue-500 dark:focus-within:border-blue-400 focus-within:ring-1 focus-within:ring-blue-500 dark:focus-within:ring-blue-400">
           <MdiIcon :path="mdiMagnify" :size="16" class="text-zinc-400 dark:text-zinc-500"/>
           <input
             ref="locationInput"
             v-model="locationSearch"
             type="text"
             aria-labelledby="location-filter-title"
-            class="flex-grow bg-transparent text-sm text-zinc-800 dark:text-zinc-100 outline-0 placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
+            class="flex-grow bg-transparent text-sm text-zinc-800 dark:text-zinc-100 outline-0 placeholder:text-zinc-500 dark:placeholder:text-zinc-400"
             :placeholder="t('location_placeholder')"
             autocomplete="off"
             spellcheck="false"
@@ -397,11 +399,11 @@ function dismissLocation() {
           <li v-for="suggestion in locationSuggestions" :key="suggestion.id">
             <button
               type="button"
-              class="focusable block w-full cursor-pointer rounded-sm px-2 py-2 text-start text-sm hover:bg-zinc-100 dark:hover:bg-zinc-100"
+              class="focusable block w-full cursor-pointer rounded-sm px-2 py-2 text-start text-sm hover:bg-zinc-100 dark:hover:bg-zinc-700"
               @click="selectLocation(suggestion.id)"
             >
               <span class="block text-zinc-800 dark:text-zinc-100" v-html="suggestion.name"/>
-              <span v-if="suggestion.subtext" class="block text-xs text-zinc-500 dark:text-zinc-400">
+              <span v-if="suggestion.subtext" class="block text-xs text-zinc-600 dark:text-zinc-300">
                 {{ suggestion.subtext }}
               </span>
             </button>
@@ -419,7 +421,7 @@ function dismissLocation() {
         >
           {{ t("no_results") }}
         </p>
-        <p v-else class="mt-2 px-2 py-1 text-xs text-zinc-400 dark:text-zinc-500">
+        <p v-else class="mt-2 px-2 py-1 text-xs text-zinc-500 dark:text-zinc-400">
           {{ t("location_hint") }}
         </p>
       </div>
