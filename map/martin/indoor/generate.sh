@@ -12,6 +12,9 @@ LEVELS="${LEVELS:--2 -1 0 1 2 3 4 5 6 7}"
 MIN_ZOOM="${MIN_ZOOM:-16}"
 MAX_ZOOM="${MAX_ZOOM:-18}"
 : "${DATABASE_URL:?DATABASE_URL must point at the osm2pgsql database}"
+# Byte-identical to the other sources' attribution: MapLibre only merges identical strings, so any
+# difference shows "© OpenStreetMap contributors" twice on every map.
+ATTRIBUTION='<a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap contributors</a>'
 
 mkdir -p "$OUT_DIR"
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v "levels={${LEVELS// /,}}" -f "$HERE/prepare.sql"
@@ -27,7 +30,7 @@ for level in $LEVELS; do
   rm -f "$out"
   martin cp --mode bulk --config "$config" --format mvt \
     --min-zoom "$MIN_ZOOM" --max-zoom "$MAX_ZOOM" \
-    --set-meta "attribution=© OpenStreetMap contributors" --output-file "$out"
+    --set-meta "attribution=$ATTRIBUTION" --output-file "$out"
   # A schema-only archive is nonempty on disk, so count the tiles.
   tiles="$(sqlite3 "$out" 'SELECT count(*) FROM tiles')"
   [ "$tiles" -gt 0 ] || { echo "ERROR: no tiles written for level $level" >&2; exit 1; }

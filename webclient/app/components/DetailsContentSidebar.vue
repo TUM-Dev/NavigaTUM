@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import {
   mdiCalendarMonth,
+  mdiCameraPlusOutline,
   mdiClipboardCheck,
   mdiDirections,
   mdiLink,
   mdiPencil,
-  mdiPlus,
   mdiShareVariant,
 } from "@mdi/js";
 import { useClipboard } from "@vueuse/core";
@@ -126,6 +126,13 @@ const suggestLocationFix = () => {
   editProposal.value.open = true;
 };
 
+// The last word is the copy button's anchor: the button is positioned just after it.
+const titleSplit = computed(() => {
+  const name = props.data.name;
+  const cut = name.lastIndexOf(" ") + 1;
+  return { head: name.slice(0, cut), tail: name.slice(cut) };
+});
+
 const actions = computed<DetailAction[]>(() => [
   {
     key: "calendar",
@@ -143,6 +150,7 @@ const actions = computed<DetailAction[]>(() => [
     label: t("header.start_navigation"),
     shortLabel: t("header.start_navigation_short"),
     visible: navigationEnabled.value,
+    primary: true,
     href: `/navigate?coming_from=${props.data.id}&coming_from_type=${props.data.type}&to=${props.data.id}&q_to=${props.data.name}`,
   },
   {
@@ -181,18 +189,15 @@ const actions = computed<DetailAction[]>(() => [
         />
       </button>
     </div>
-    <div
-      v-else-if="!data?.imgs?.length"
-      class="bg-zinc-100 dark:bg-zinc-800 shrink-0 group hover:border-zinc-400 dark:hover:border-zinc-500 hover:bg-zinc-200 dark:hover:bg-zinc-700 border-2 rounded-2xl border-dashed border-zinc-300 dark:border-zinc-600 md:m-2 md:mb-0"
-      :class="mobileSheetState === 'up' ? 'px-2' : 'mt-1'"
-    >
+    <!-- A slim, boxy prompt: the entity's name is the page's subject, so an empty photo slot should
+         not outweigh it. -->
+    <div v-else-if="!data?.imgs?.length" class="px-5 pt-3">
       <button
         type="button"
-        class="w-full flex flex-col items-center justify-center text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-700 dark:group-hover:text-zinc-200 group-hover:border-zinc-400 dark:group-hover:border-zinc-500 transition-colors"
-        :class="mobileSheetState === 'up' ? 'h-32' : 'h-20'"
+        class="focusable w-full flex flex-row items-center justify-center gap-2 rounded-sm border border-dashed border-zinc-300 dark:border-zinc-600 bg-zinc-100 dark:bg-zinc-800 py-2.5 text-zinc-600 dark:text-zinc-300 hover:border-zinc-400 dark:hover:border-zinc-500 hover:bg-zinc-200 dark:hover:bg-zinc-700 hover:text-zinc-800 dark:hover:text-zinc-100 transition-colors"
         @click="suggestImage"
       >
-        <MdiIcon :path="mdiPlus" :size="32" class="mb-2"/>
+        <MdiIcon :path="mdiCameraPlusOutline" :size="20" aria-hidden="true"/>
         <span class="text-sm font-medium">{{ t("add_first_image") }}</span>
       </button>
     </div>
@@ -204,18 +209,24 @@ const actions = computed<DetailAction[]>(() => [
     <BreadcrumbList :items="breadcrumbItems" class="mb-2" />
 
     <!-- Title & Actions -->
-    <div class="group flex py-1 rounded transition-colors flex-row items-center gap-2">
-      <h1 class="text-zinc-800 dark:text-zinc-100 text-2xl font-bold leading-tight">{{ data.name }}</h1>
-      <button
-        v-if="clipboardIsSupported"
-        :title="t('header.copy_link')"
-        type="button"
-        class="hidden group-hover:block text-zinc-800 dark:text-zinc-100"
-        @click="copy(`https://nav.tum.de${route.fullPath}`)"
-      >
-        <MdiIcon :path="mdiClipboardCheck" :size="20" v-if="copied"/>
-        <MdiIcon :path="mdiLink" :size="20" v-else/>
-      </button>
+    <!-- The copy button hangs off the last word out of flow (into the sidebar's padding) and only fades
+         in, so it never takes width from the title: neither idle nor on hover does "MI)" wrap because of
+         it. Pointer-only, as before. -->
+    <div class="group py-1">
+      <!-- `aria-label` keeps the copy button's label out of the heading's accessible name. -->
+      <h1 :aria-label="data.name" class="text-zinc-800 dark:text-zinc-100 text-2xl font-bold leading-tight">
+        {{ titleSplit.head }}<span class="relative">{{ titleSplit.tail }}<button
+          v-if="clipboardIsSupported"
+          :title="t('header.copy_link')"
+          :aria-label="t('header.copy_link')"
+          type="button"
+          class="focusable hidden [@media(hover:hover)]:flex absolute start-full top-1/2 -translate-y-1/2 ms-0.5 rounded-sm text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-100 opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+          @click="copy(`https://nav.tum.de${route.fullPath}`)"
+        >
+          <MdiIcon :path="mdiClipboardCheck" :size="18" v-if="copied"/>
+          <MdiIcon :path="mdiLink" :size="18" v-else/>
+        </button></span>
+      </h1>
     </div>
 
     <!-- Type -->

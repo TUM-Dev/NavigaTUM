@@ -17,7 +17,7 @@ const target = (maneuverIndex: number) => ({ router: "valhalla", maneuverIndex }
 <template>
   <div>
     <div v-for="(l, i) in data.legs" :key="i" class="gap-1">
-      <p class="text-zinc-500 dark:text-zinc-400 mt-3 flex items-center gap-5 pb-4 font-semibold">
+      <p class="text-zinc-600 dark:text-zinc-400 mt-3 flex items-center gap-5 pb-4 font-semibold">
         <span>{{
           l.summary.length_meters >= 1000
             ? t("kilometers", [(l.summary.length_meters / 1000).toFixed(1)])
@@ -40,19 +40,20 @@ const target = (maneuverIndex: number) => ({ router: "valhalla", maneuverIndex }
         @mouseleave="hover(null)"
       >
         <div
-          class="bg-zinc-200 dark:bg-zinc-700 flex flex-row items-center gap-3 overflow-auto rounded-md p-2 py-1 group-hover:bg-zinc-300 dark:group-hover:bg-zinc-600"
+          class="bg-zinc-200 dark:bg-zinc-700 flex flex-row items-center gap-3 overflow-auto rounded-sm px-2 py-1 pe-3 group-hover:bg-zinc-300 dark:group-hover:bg-zinc-600"
           :class="{ 'ring-2 ring-blue-400 dark:ring-blue-500': isEmphasised(target(j)) }"
           :aria-label="m.verbal_transition_alert_instruction ?? undefined"
         >
           <NavigationRoutingManeuverIcon :type="m.type" />
-          <div class="text-zinc-900 dark:text-zinc-50">{{ m.instruction }}</div>
+          <div class="text-zinc-900 dark:text-zinc-50 grow">{{ m.instruction }}</div>
+          <!-- Inside the step's card: below it, the distance read as the heading of the next step. -->
+          <small
+            v-if="m.length_meters"
+            class="text-zinc-600 dark:text-zinc-300 shrink-0 tabular-nums"
+            :aria-label="m.verbal_post_transition_instruction ?? undefined"
+            >{{ t("meters", m.length_meters) }}</small
+          >
         </div>
-        <small
-          v-if="m.length_meters"
-          class="text-zinc-500 dark:text-zinc-400"
-          :aria-label="m.verbal_post_transition_instruction ?? undefined"
-          >{{ t("meters", m.length_meters) }}</small
-        >
       </div>
     </div>
   </div>
@@ -60,13 +61,13 @@ const target = (maneuverIndex: number) => ({ router: "valhalla", maneuverIndex }
 
 <i18n lang="yaml">
 de:
-  minutes: "sofort | eine Minute | {count} Minuten"
-  seconds: "sofort | eine Sekunde | {count} Sekunden"
-  meters: "hier | einen Meter | {count} Meter"
-  kilometers: "{0} Kilometer"
+  minutes: "sofort | 1 min | {count} min"
+  seconds: "sofort | 1 s | {count} s"
+  meters: "hier | 1 m | {count} m"
+  kilometers: "{0} km"
 en:
-  minutes: "instant | one minute | {count} minutes"
-  seconds: "instant | one second | {count} seconds"
-  meters: "here | one meter | {count} meters"
-  kilometers: "{0} kilometers"
+  minutes: "instant | 1 min | {count} min"
+  seconds: "instant | 1 s | {count} s"
+  meters: "here | 1 m | {count} m"
+  kilometers: "{0} km"
 </i18n>

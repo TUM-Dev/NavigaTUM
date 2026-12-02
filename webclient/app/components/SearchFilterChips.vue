@@ -122,14 +122,14 @@ function closeLocation() {
 </script>
 
 <template>
-  <span class="text-zinc-500 dark:text-zinc-400 hidden items-center sm:inline-flex" :title="t('filter')" :aria-label="t('filter')">
+  <span class="text-zinc-500 dark:text-zinc-400 hidden items-center sm:inline-flex" :title="t('filter')" aria-hidden="true">
     <MdiIcon :path="mdiFilterVariant" :size="18"/>
   </span>
 
   <!-- Type chip with popover -->
   <Popover class="relative">
     <PopoverButton
-      class="focusable inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm transition-colors"
+      class="focusable inline-flex items-center gap-1 rounded-sm border px-3 py-1 text-sm transition-colors"
       :class="
         props.filters.typeFilter.value.length
           ? 'bg-blue-100 dark:bg-blue-800 border-blue-400 dark:border-blue-500 text-blue-800 dark:text-blue-100'
@@ -182,7 +182,7 @@ function closeLocation() {
   <!-- Usage toggle: opens the inline panel below -->
   <button
     type="button"
-    class="focusable inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm transition-colors"
+    class="focusable inline-flex items-center gap-1 rounded-sm border px-3 py-1 text-sm transition-colors"
     :class="
       props.filters.usageFilter.value.length || usageOpen
         ? 'bg-blue-100 dark:bg-blue-800 border-blue-400 dark:border-blue-500 text-blue-800 dark:text-blue-100'
@@ -202,7 +202,7 @@ function closeLocation() {
   <!-- Location toggle: opens the inline panel below -->
   <button
     type="button"
-    class="focusable inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm transition-colors"
+    class="focusable inline-flex items-center gap-1 rounded-sm border px-3 py-1 text-sm transition-colors"
     :class="
       props.filters.inFilter.value.length || locationOpen
         ? 'bg-blue-100 dark:bg-blue-800 border-blue-400 dark:border-blue-500 text-blue-800 dark:text-blue-100'
@@ -253,7 +253,7 @@ function closeLocation() {
         <span
           v-for="v in props.filters.usageFilter.value"
           :key="v"
-          class="inline-flex items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-900 px-2 py-0.5 text-xs text-blue-700 dark:text-blue-200"
+          class="inline-flex items-center gap-1 rounded-sm bg-blue-50 dark:bg-blue-900 px-2 py-0.5 text-xs text-blue-700 dark:text-blue-200"
         >
           {{ knownUsages.labelFor(v) }}
           <button
@@ -347,7 +347,7 @@ function closeLocation() {
         <span
           v-for="v in props.filters.inFilter.value"
           :key="v"
-          class="inline-flex items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-900 px-2 py-0.5 text-xs text-blue-700 dark:text-blue-200"
+          class="inline-flex items-center gap-1 rounded-sm bg-blue-50 dark:bg-blue-900 px-2 py-0.5 text-xs text-blue-700 dark:text-blue-200"
         >
           {{ v }}
           <button

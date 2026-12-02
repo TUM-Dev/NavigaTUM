@@ -173,7 +173,9 @@ const { data, error } = useFetch<SearchResponse>(url, {
 </script>
 
 <template>
-  <div ref="searchWrapper" class="contents">
+  <!-- Below md the panel spans the whole header (`contents` leaves positioning to it); from md the
+       wrapper is the positioning box, so the panel tracks the input group's width at any layout. -->
+  <div ref="searchWrapper" class="contents md:relative md:block">
     <form action="/search" autocomplete="off" method="GET" role="search" class="flex flex-row" @submit="searchGo(false)">
       <div
         class="bg-zinc-200 dark:bg-zinc-700 border-zinc-400 dark:border-zinc-500 flex flex-grow flex-row rounded-s-sm border focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-blue-600 dark:focus-within:outline-blue-300"
@@ -212,7 +214,7 @@ const { data, error } = useFetch<SearchResponse>(url, {
     <ClientOnly>
       <div
         v-if="searchBarFocused && query.length !== 0"
-        class="shadow-4xl bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 absolute inset-x-0 top-3 mt-16 flex max-h-[calc(100vh-80px)] flex-col gap-4 overflow-auto border p-3.5 shadow-zinc-700/30 dark:shadow-zinc-200/30 md:inset-x-auto md:-ms-2 md:me-3 md:max-w-xl md:rounded-sm"
+        class="shadow-xl bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 absolute inset-x-0 top-3 mt-16 flex max-h-[calc(100vh-80px)] flex-col gap-4 overflow-auto border p-3.5 shadow-zinc-700/30 dark:shadow-zinc-200/30 md:top-full md:mt-2 md:rounded-sm"
       >
         <div class="flex flex-wrap items-center gap-2">
           <SearchFilterChips :filters="filters" />
@@ -263,7 +265,7 @@ const { data, error } = useFetch<SearchResponse>(url, {
               {{ t("no_results.clear_filters") }}
             </Btn>
           </div>
-          <ul
+          <section
             v-for="s in data.sections"
             v-else
             v-cloak
@@ -272,37 +274,36 @@ const { data, error } = useFetch<SearchResponse>(url, {
             @mousedown.prevent
           >
             <template v-if="s.estimatedTotalHits > 0">
-              <div class="flex items-center">
-                <span class="text-md text-zinc-800 dark:text-zinc-100 me-4 flex-shrink">{{ t(`sections.${s.facet}`) }}</span>
-                <div class="border-zinc-800 dark:border-zinc-100 flex-grow border-t" />
-              </div>
-
-              <template v-for="(e, i) in tagSectionEntries(s)" :key="e.id">
-                <SearchResultRow
-                  v-if="expandedFacets.has(s.facet) || i < s.n_visible"
-                  :highlighted="resultHighlighted(e)"
-                  :item="e"
-                  @click="onResultFollowed"
-                  @mouseover="highlighted = undefined"
-                />
-              </template>
-              <li class="-mt-2">
-                <Btn
-                  v-if="!expandedFacets.has(s.facet) && s.n_visible < s.entries.length"
-                  variant="linkButton"
-                  size="sm"
-                  @click="nav.expandFacet(s.facet)"
-                >
-                  {{ t("show_hidden", s.entries.length - s.n_visible) }}
-                </Btn>
-                <span class="text-zinc-400 dark:text-zinc-500 text-sm">
+              <div class="flex items-baseline justify-between gap-3">
+                <h2 class="text-md text-zinc-800 dark:text-zinc-100 font-semibold">{{ t(`sections.${s.facet}`) }}</h2>
+                <span class="text-zinc-500 dark:text-zinc-400 text-sm">
                   {{
                     s.estimatedTotalHits > 20 ? t("approx_results", s.estimatedTotalHits) : t("results", s.estimatedTotalHits)
                   }}
                 </span>
-              </li>
+              </div>
+              <ul class="flex flex-col gap-2">
+                <template v-for="(e, i) in tagSectionEntries(s)" :key="e.id">
+                  <SearchResultRow
+                    v-if="expandedFacets.has(s.facet) || i < s.n_visible"
+                    :highlighted="resultHighlighted(e)"
+                    :item="e"
+                    @click="onResultFollowed"
+                    @mouseover="highlighted = undefined"
+                  />
+                </template>
+              </ul>
+              <Btn
+                v-if="!expandedFacets.has(s.facet) && s.n_visible < s.entries.length"
+                variant="linkButton"
+                size="sm"
+                class="self-start"
+                @click="nav.expandFacet(s.facet)"
+              >
+                {{ t("show_hidden", s.entries.length - s.n_visible) }}
+              </Btn>
             </template>
-          </ul>
+          </section>
         </template>
       </div>
     </ClientOnly>

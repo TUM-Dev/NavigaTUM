@@ -107,7 +107,7 @@ function rowTitle(entry: StopTimeEntry): string {
         >
           <div class="flex items-center gap-2 min-w-0 flex-1">
             <span class="text-zinc-800 dark:text-zinc-100 font-medium truncate" :title="station.name">{{ station.name }}</span>
-            <span class="text-zinc-500 dark:text-zinc-400 text-sm shrink-0">{{ formatDistance(station.distance_meters) }}</span>
+            <span class="text-zinc-600 dark:text-zinc-400 text-sm shrink-0">{{ formatDistance(station.distance_meters) }}</span>
           </div>
           <div class="flex items-center gap-1 shrink-0">
             <MotisTransitModeIcon

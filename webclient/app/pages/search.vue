@@ -93,27 +93,6 @@ useSeoMeta({
 
 <template>
   <div v-if="data" class="flex flex-col gap-5 pt-5">
-    <small class="text-zinc-500 dark:text-zinc-400">
-      {{ t("runtime") }}: {{ data.time_ms }}ms -
-      <button
-        data-cy="open-feedback-search"
-        type="button"
-        class="focusable text-blue-600 dark:text-blue-300 visited:text-blue-600 dark:visited:text-blue-300 hover:text-blue-500 dark:hover:text-blue-400"
-        :aria-label="t('feedback.open')"
-        @click="
-          () => {
-            feedback.open = true;
-            feedback.data = {
-              category: 'search',
-              subject: '',
-              body: '',
-            };
-          }
-        "
-      >
-        {{ t("feedback.give") }}
-      </button>
-    </small>
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
       <SearchFilterChips :filters="filters" />
       <div class="ms-auto">
@@ -137,6 +116,28 @@ useSeoMeta({
         :query-limit-lectures="query_limit_lectures"
       />
     </ClientOnly>
+    <!-- Diagnostics and feedback sit after the results so the first row is the filters. -->
+    <small class="text-zinc-500 dark:text-zinc-400 border-t border-zinc-200 dark:border-zinc-700 pt-4">
+      {{ t("runtime") }}: {{ data.time_ms }}ms -
+      <button
+        data-cy="open-feedback-search"
+        type="button"
+        class="focusable text-blue-600 dark:text-blue-300 visited:text-blue-600 dark:visited:text-blue-300 hover:text-blue-500 dark:hover:text-blue-400"
+        :aria-label="t('feedback.open')"
+        @click="
+          () => {
+            feedback.open = true;
+            feedback.data = {
+              category: 'search',
+              subject: '',
+              body: '',
+            };
+          }
+        "
+      >
+        {{ t("feedback.give") }}
+      </button>
+    </small>
   </div>
 </template>
 

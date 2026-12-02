@@ -48,6 +48,9 @@ const localePath = useLocalePath();
 // three StudiTUM/RiWa ids use their canonical building ids (`studitum-garching`,
 // `s1`, `riwa1`) rather than the legacy aliases `5532`/`0201`/`2910`, which would
 // 301-redirect to exactly these on a direct hit.
+//
+// `n_visible` pairs up per grid row (4 and 4, then 5 and 5), so the two cards of a row end level
+// without one of them carrying empty space.
 const sites_overview: readonly SitesOverview[] = [
   {
     id: "garching",
@@ -67,7 +70,7 @@ const sites_overview: readonly SitesOverview[] = [
     id: "stammgelaende",
     name: "Stammgelände",
     type: "campus",
-    n_visible: 3,
+    n_visible: 4,
     children: [
       { id: "zentralgelaende", name: "Zentralgelände", type: "area" },
       { id: "nordgelaende", name: "Nordgelände", type: "area" },
@@ -81,7 +84,7 @@ const sites_overview: readonly SitesOverview[] = [
     id: "wzw",
     name: "Weihenstephan (Freising)",
     type: "campus",
-    n_visible: 3,
+    n_visible: 5,
     children: [
       { id: "wzw-berg", name: "Gebiet 4100 Berg", type: "area" },
       { id: "wzw-mitte", name: "Gebiet 4200 Mitte", type: "area" },
@@ -142,7 +145,7 @@ const openPanels = ref<(boolean | undefined)[]>([]);
       <NuxtLink
         :to="localePath({ path: '/map', query: { [FILTER_QUERY_PARAM]: FREE_ROOMS_FILTER_ID } })"
         :aria-label="t('free_rooms_aria')"
-        class="focusable bg-blue-600 dark:bg-blue-500 hover:bg-blue-700 dark:hover:bg-blue-400 text-white dark:text-zinc-950 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md px-4 text-sm font-semibold !no-underline sm:min-h-10"
+        class="focusable bg-blue-600 dark:bg-blue-400 hover:bg-blue-700 dark:hover:bg-blue-300 text-white dark:text-zinc-950 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-md px-4 text-sm font-semibold !no-underline sm:min-h-10"
       >
         <MdiIcon :path="mdiDoorOpen" :size="18" />
         {{ t("free_rooms") }}
@@ -157,7 +160,7 @@ const openPanels = ref<(boolean | undefined)[]>([]);
       <div
         v-for="(site, siteIndex) in sites_overview"
         :key="site.id"
-        class="border-zinc-200 dark:border-zinc-700 flex flex-col gap-4 rounded-lg border-2 p-5"
+        class="border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 flex flex-col gap-4 rounded-md border p-5"
       >
         <div>
           <NuxtLink

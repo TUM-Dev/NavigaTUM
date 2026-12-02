@@ -95,6 +95,7 @@ const map = shallowRef<MapLibreMap | undefined>(undefined);
 const mapContainer = ref<HTMLElement | undefined>(undefined);
 const { supported: webglSupport, attach: attachWebglGuard } = useWebglGuard();
 const initialLoaded = ref(false);
+const revealed = ref(false);
 const currentZoom = ref(INITIAL_ZOOM);
 // The floor control's active OSM level; `null` while all floors are hidden.
 const currentLevel = ref<number | null>(null);
@@ -388,8 +389,13 @@ async function initMap(): Promise<MapLibreMap> {
     currentZoom.value = m.getZoom();
   });
 
+  // `load` fires once the style is parsed, while tiles are still streaming in; revealing then showed the
+  // map assembling itself tile by tile. Reveal on the first `idle` (all visible tiles drawn) instead,
+  // capped so a slow tile never keeps the spinner up for long.
+  m.once("idle", () => (revealed.value = true));
   m.on("load", () => {
     initialLoaded.value = true;
+    setTimeout(() => (revealed.value = true), 2500);
     // Seed from the hash-set zoom; `load` can precede the first `zoom` event.
     currentZoom.value = m.getZoom();
     m.addControl(new NavigationControl({ showCompass: false }), "top-right");
@@ -466,10 +472,16 @@ onBeforeUnmount(() => {
   >
     <ClientOnly>
       <template v-if="webglSupport">
-        <div v-if="!initialLoaded" class="absolute inset-0 z-10 flex items-center justify-center">
+        <!-- The basemap's land colour underneath (as on the detail map), then one fade once drawn. -->
+        <div v-if="!revealed" class="absolute inset-0 z-10 flex items-center justify-center bg-[#efefef] dark:bg-zinc-800">
           <Spinner class="h-12 w-12 text-blue-500 dark:text-blue-400" />
         </div>
-        <div id="map-browse" ref="mapContainer" class="h-full w-full" />
+        <div
+          id="map-browse"
+          ref="mapContainer"
+          class="h-full w-full transition-opacity duration-300"
+          :class="{ 'opacity-0': !revealed }"
+        />
         <MapLayerPanel
           :filters="FILTER_REGISTRY"
           :active="activeFilters"

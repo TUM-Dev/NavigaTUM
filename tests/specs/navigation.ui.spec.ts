@@ -158,7 +158,7 @@ test.describe("Navigation Page - Turn-by-Turn Directions", () => {
   test.skip("should display turn-by-turn directions with distances", async ({ page }) => {
     await page.goto("/navigate?from=mi&to=mw&mode=pedestrian", { waitUntil: "networkidle" });
 
-    const quickSummaryMinutes = page.getByText("Minuten");
+    const quickSummaryMinutes = page.getByText(/\d+ min\b/);
     await expect(quickSummaryMinutes).toBeVisible();
 
     const turnInstruction = page.getByText("Richtung Osten laufen");

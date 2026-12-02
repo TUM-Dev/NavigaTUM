@@ -60,21 +60,25 @@ function viewMoreQuery(facet: string) {
   <template v-else>
     <div v-for="s in data.sections" :key="s.facet">
       <section v-if="s.entries.length" class="flex flex-col gap-2">
-        <h2 class="text-md text-zinc-500 dark:text-zinc-400 font-semibold">{{ t(`sections.${s.facet}`) }}</h2>
-        <ul v-for="(e, i) in tagSectionEntries(s)" :key="e.id" class="flex flex-col gap-3">
-          <SearchResultRow v-if="i < s.n_visible" :highlighted="false" :item="e" />
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 class="text-md text-zinc-800 dark:text-zinc-100 font-semibold">{{ t(`sections.${s.facet}`) }}</h2>
+          <p class="text-zinc-500 dark:text-zinc-400 text-sm">
+            <template v-if="s.estimatedTotalHits > 10">
+              {{ t("approx_results", s.estimatedTotalHits) }} ·
+              <NuxtLinkLocale
+                :to="{ path: '/search', query: viewMoreQuery(s.facet) }"
+                class="focusable text-blue-600 dark:text-blue-300 rounded-sm underline underline-offset-2 visited:text-blue-600 dark:visited:text-blue-300"
+                >{{ t("view_more") }}</NuxtLinkLocale
+              >
+            </template>
+            <template v-else>{{ t("results", s.estimatedTotalHits) }}</template>
+          </p>
+        </div>
+        <ul class="flex flex-col gap-2">
+          <template v-for="(e, i) in tagSectionEntries(s)" :key="e.id">
+            <SearchResultRow v-if="i < s.n_visible" :highlighted="false" :item="e" />
+          </template>
         </ul>
-        <p v-if="s.estimatedTotalHits > 10" class="text-zinc-500 dark:text-zinc-400 text-sm">
-          {{ t("approx_results", s.estimatedTotalHits) }}
-          <NuxtLinkLocale
-            :to="{ path: '/search', query: viewMoreQuery(s.facet) }"
-            class="focusable text-blue-500 dark:text-blue-400 rounded-sm visited:text-blue-500 dark:visited:text-blue-400 hover:text-blue-600 dark:hover:text-blue-300 hover:underline"
-            >{{ t("view_more") }}
-          </NuxtLinkLocale>
-        </p>
-        <p v-else class="text-zinc-500 dark:text-zinc-400 text-sm">
-          {{ t("results", s.estimatedTotalHits) }}
-        </p>
       </section>
     </div>
   </template>
@@ -89,7 +93,7 @@ de:
     pois: POIs
     lectures: Vorlesungen
   view_more: mehr anzeigen
-  approx_results: ca. {count} Ergebnisse, bitte grenze die Suche weiter ein
+  approx_results: ca. {count} Ergebnisse
   results: 1 Ergebnis | {count} Ergebnisse
   no_results:
     title: Keine Ergebnisse gefunden
@@ -104,7 +108,7 @@ en:
     pois: POIs
     lectures: Lectures
   view_more: view more
-  approx_results: approx. {count} results, please narrow the search further
+  approx_results: approx. {count} results
   results: 1 result | {count} results
   no_results:
     title: No results found

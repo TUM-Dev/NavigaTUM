@@ -4,7 +4,8 @@
 // the button via attribute fall-through. Only the box sizing (width and padding)
 // varies between controls, so callers pass that as a `class` (e.g. `w-full px-3
 // py-2`); the ring and selected/unselected styling is kept identical across the
-// app so the controls never drift apart.
+// app so the controls never drift apart. The ring offset is focus-scoped: Tailwind 4
+// paints an unscoped `ring-offset-*` permanently, which outlined every selected tab.
 defineProps<{ selected: boolean }>();
 </script>
 
@@ -13,10 +14,10 @@ defineProps<{ selected: boolean }>();
     type="button"
     :class="[
       'rounded-md text-sm font-medium leading-5 transition-all',
-      'ring-white/60 dark:ring-black/60 ring-offset-2 ring-offset-blue-400 dark:ring-offset-blue-500 focus:outline-none focus:ring-2',
+      'focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:focus-visible:ring-blue-300 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-800',
       selected
-        ? 'bg-white dark:bg-black text-zinc-700 dark:text-zinc-200 shadow'
-        : 'text-zinc-500 dark:text-zinc-400 hover:bg-white/[0.12] dark:hover:bg-black/[0.12] hover:text-zinc-700 dark:hover:text-zinc-200',
+        ? 'bg-blue-500 dark:bg-blue-400 text-white dark:text-zinc-950 shadow-sm'
+        : 'text-zinc-600 dark:text-zinc-300 hover:bg-white/70 dark:hover:bg-zinc-700 hover:text-zinc-800 dark:hover:text-zinc-100',
     ]"
   >
     <slot />

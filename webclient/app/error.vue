@@ -28,15 +28,17 @@ useSeoMeta({
 </script>
 
 <template>
-  <NuxtLayout>
-    <div class="mx-auto max-w-xl pt-4" v-if="is404">
+  <!-- Pinned to the default layout: the failing route's own layout (e.g. the fullscreen detail
+       layout) has no header offset, so the illustration would slide under the fixed header. -->
+  <NuxtLayout name="default">
+    <div class="mx-auto max-w-xl pt-6" v-if="is404">
       <img src="./assets/404_navigatum.svg" :alt="t('img_alt')" />
-      <div class="flex flex-col items-center gap-1 p-5">
-        <h5 class="text-zinc-800 dark:text-zinc-100 text-lg">{{ t("header") }}</h5>
+      <div class="flex flex-col items-center gap-1 p-5 text-center">
+        <h1 class="text-zinc-800 dark:text-zinc-100 text-xl font-semibold text-balance">{{ t("header") }}</h1>
         <p class="text-md text-zinc-600 dark:text-zinc-300">{{ t("description") }}</p>
       </div>
       <div class="flex flex-row items-center justify-evenly">
-        <div class="flex flex-row gap-4">
+        <div class="flex flex-row flex-wrap items-center justify-center gap-4">
           <Btn to="/" variant="primary">
             {{ t("go_home") }}
           </Btn>
@@ -61,7 +63,7 @@ useSeoMeta({
     </div>
     <div v-else class="mx-auto max-w-xl pt-4">
       <div class="flex flex-col items-center gap-4 p-5">
-        <h5 class="text-zinc-800 dark:text-zinc-100 text-xl font-bold">{{ error?.statusCode || t("title_generic") }}</h5>
+        <h1 class="text-zinc-800 dark:text-zinc-100 text-xl font-bold">{{ error?.statusCode || t("title_generic") }}</h1>
         <p class="text-md text-zinc-600 dark:text-zinc-300">{{ error?.statusMessage || t("generic_error") }}</p>
         <p v-if="error?.message" class="text-sm text-zinc-500 dark:text-zinc-400 mt-2">
           {{ error.message }}
@@ -88,11 +90,11 @@ de:
 en:
   description: This could be because we made a mistake.
   got_here: "I have found the error by:\r\n1. ..."
-  header: The requested website could not be found.
+  header: The requested page could not be found.
   img_alt: illustration of a female and male person sitting on large '404'-letters in front of the tum main building
   go_home: Go home
-  call_to_action: Give Feedback
+  call_to_action: Give feedback
   generic_error: An error occurred.
-  title_404: 404 - Page Not Found
+  title_404: 404 - Page not found
   title_generic: Error
 </i18n>

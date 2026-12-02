@@ -22,7 +22,7 @@ function setSort(next: SortBy) {
   <ClientOnly>
     <Popover class="relative">
       <PopoverButton
-        class="focusable inline-flex items-center justify-center rounded-full border p-1.5 transition-colors"
+        class="focusable inline-flex items-center justify-center rounded-sm border p-1.5 transition-colors"
         :class="
           sortBy === 'distance'
             ? 'bg-blue-100 dark:bg-blue-800 border-blue-400 dark:border-blue-500 text-blue-800 dark:text-blue-100'

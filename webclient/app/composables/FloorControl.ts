@@ -119,9 +119,10 @@ export class FloorControl
       const isAvailable = this.availableFloors.size === 0 || this.availableFloors.has(level.id);
 
       if (!isAvailable) {
-        btn.style.opacity = "0.4";
+        // Dimmed rather than recoloured, so the label keeps the theme's own text colour and stays
+        // legible on both the light and the dark control background.
+        btn.style.opacity = "0.5";
         btn.style.cursor = "not-allowed";
-        btn.style.color = "#999";
       }
 
       btn.addEventListener("click", () => {

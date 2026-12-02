@@ -58,6 +58,12 @@ const shownImage = ref<ImageInfoResponse | undefined>(
   data.value?.imgs?.length ? data.value.imgs[0] : undefined
 );
 const slideshowOpen = ref(false);
+// The slideshow is lazy-loaded, so its first open waited ~2s on a slow connection for the chunk and the
+// carousel library with no feedback at all. Fetch them in the background once the page is idle;
+// `LazyDetailsImageSlideshowModal` then resolves from the module cache.
+onNuxtReady(() => {
+  if (data.value?.imgs?.length) void import("~/components/DetailsImageSlideshowModal.vue");
+});
 
 watchEffect(async () => {
   if (route.params.id === "root") {
