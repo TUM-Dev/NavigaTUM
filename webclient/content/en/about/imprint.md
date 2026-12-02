@@ -8,40 +8,36 @@ description: Legal notice for NavigaTUM, including publisher information, the re
 
 ## Publisher
 
-```plain
-Technische Universität München
-Postanschrift: Arcisstraße 21, 80333 München
-Telefon: +49-(0)89-289-17123
-E-Mail: poststelle (at-symbol) tum.de
-```
+::contact-card
+Technical University of Munich (Technische Universität München)\
+Arcisstraße 21, 80333 Munich, Germany\
+Phone: +49 89 289-17123\
+Email: poststelle (at-symbol) tum.de
+::
 
 ## Legal representative
 
-Die Technische Universität München wird gesetzlich vertreten durch den Präsidenten Prof. Dr. Thomas F. Hofmann.
+The Technical University of Munich is legally represented by its President, Prof. Dr. Thomas F. Hofmann.
 
-## Sales tax identification number
+## VAT identification number
 
-`DE811193231` (gemäß § 27a Umsatzsteuergesetz)
+DE811193231 (according to § 27a of the German VAT Act, Umsatzsteuergesetz)
 
 ## Responsible for the content
 
-```plain
-Frank Elsinga
-Postal address: Josef-Fischhaber-Straße 46, 82319 Starnberg, Germany
-Telephone: +49-(0)176 - 56-727-579
-E-mail: navigatum (at-symbol) tum.de
-```
-
-<br>
+::contact-card
+Frank Elsinga\
+Josef-Fischhaber-Straße 46, 82319 Starnberg, Germany\
+Phone: +49 176 56727579\
+Email: navigatum (at-symbol) tum.de
+::
 
 ---
 
-<br>
-
 ## Terms of use
 
-Texts, images, graphics and the design of these Internet pages may be subject to copyright.
-The following are not protected by copyright according to § 5 of the Copyright Act (UrhG)
+Texts, images, graphics, and the design of these Internet pages may be subject to copyright.
+The following are not protected by copyright according to § 5 of the German Copyright Act (UrhG):
 
 - laws, ordinances, official decrees and notices as well as decisions and officially written guidelines for decisions and
 - other official works that have been published in the official interest for general knowledge, with the restriction that the provisions on the prohibition of alteration and indication of source in Section 62 (1) to (3) and Section 63 (1) and (2) of the Copyright Act apply accordingly.

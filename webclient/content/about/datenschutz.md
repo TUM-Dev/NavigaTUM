@@ -6,368 +6,246 @@ description: Datenschutzerklärung von NavigaTUM. Welche Daten werden erhoben, w
 
 # Datenschutzerklärung
 
-## A. Allgemeine Informationen
+Diese Datenschutzerklärung beschreibt, welche personenbezogenen Daten NavigaTUM ([nav.tum.de](https://nav.tum.de)) verarbeitet, zu welchem Zweck, auf welcher Rechtsgrundlage und wie lange.
 
-### Name und Kontaktdaten des Verantwortlichen
+## Verantwortlicher
 
 Verantwortlicher im Sinne der Datenschutzgesetze, insbesondere der EU-Datenschutzgrundverordnung (DSGVO), ist:
 
-```plain
-Frank Elsinga in Vertretung für "OpenSource @ TUM e.V."
-Postanschrift: Boltzmannstr. 3, 85748 Garching b. München, Germany.
-Telephone: 089/289-17052
+::contact-card
+Frank Elsinga in Vertretung für [OpenSource @ TUM e.V.](https://tum.dev)\
+Boltzmannstr. 3, 85748 Garching b. München\
+Telefon: 089/289-17052\
 E-Mail: navigatum (at-symbol) tum.de
-https://tum.dev
-```
+::
 
-### Kontaktdaten des Datenschutzbeauftragten
+## Datenschutzbeauftragter
 
-```plain
-Der/Die Datenschutzbeauftragte der Technischen Universität München
-Postanschrift: Arcisstr. 21, 80333 München
-Telefon: 089/289-17052
+::contact-card
+Der/Die Datenschutzbeauftragte der Technischen Universität München\
+Arcisstr. 21, 80333 München\
+Telefon: 089/289-17052\
 E-Mail: beauftragter(at)datenschutz.tum.de
-```
+::
 
-### Zwecke und Rechtsgrundlagen für die Verarbeitung
+Bei Fragen zum Datenschutz schreiben Sie uns eine E-Mail oder wenden Sie sich direkt an die für den Datenschutz verantwortliche Person in unserer Organisation.
+Sie erreichen diese Person über die im [Impressum](/about/impressum) genannten Kontaktmöglichkeiten.
 
-#### Feedback
+## Betrieb der Website
 
-Die Nutzung des Feedbackformulars erfolgt auf einer rein freiwilligen Basis.
-Die Verarbeitung basiert auf Grundlage des Art. 6 Abs.1 lit. a DSGVO.
-Für die Nutzung des Feedbackformulars muss den [Tearms of Service und den Datenschutzbestimmungen von GitHub](https://docs.github.com/en/github/site-policy) zugestimmt werden.
-Auf die mögliche Übertragung der Daten außerhalb der Europäischen Union wird hingewiesen.
-Für nicht öffentliche Kommunikation wird auf die Kontaktmöglichkeit über das [Impressum](/about/impressum) hingewiesen.
-
-#### Navigation - Standort
-
-Die Nutzung der Navigation erfolgt auf einer rein freiwilligen Basis.
-Die Verarbeitung basiert auf Grundlage des Art. 6 Abs.1 lit. a DSGVO.
-Während der Nutzung der Navigation können Nutzer neben Adressen oder Räumen auch ihren momentanen Standort als Startpunkt angeben.
-Dies wird anschließend an unseren Server übertragen und die Route wird an den Nutzer zurückgegeben.
-
-#### Karte - Standort
-
-Die Nutzung der Naigation erfolgt auf einer rein freiwilligen Basis.
-Die Verarbeitung basiert auf Grundlage des Art. 6 Abs.1 lit. a DSGVO.
-Während der Nutzung der Karte können Nutzer ihren eigenen Standort auf der Karte anzeigen lassen.
-
-#### Naheliegender öffentlicher Verkehr
-
-Die Detailseiten zu Gebäuden und Räumen enthalten den Abschnitt "Naheliegender öffentlicher Verkehr", in dem die nächsten Abfahrten von Haltestellen in der Nähe des angezeigten Ortes aufgelistet werden.
-Das Laden der Abfahrten einer Haltestelle erfolgt rein freiwillig - der Abschnitt kontaktiert einen Drittanbieter erst, sobald die Nutzer:in eine konkrete Haltestelle aufklappt.
-Die Verarbeitung basiert auf Grundlage des Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Bereitstellung von Abfahrts-/Ankunftsinformationen für den angezeigten Ort).
-Der Browser der Nutzer:in kontaktiert die [Transitous-API für den öffentlichen Verkehr](https://transitous.org) (`https://api.transitous.org`) **direkt** für die Echtzeit-Abfahrten.
-NavigaTUM proxyt diese Anfragen nicht und sieht die Antwort nicht.
-
-#### Lernraum-Verfügbarkeit
-
-Detailseiten von Gebäuden bzw. Bereichen, für die eine Lernraum-Abdeckung vorliegt, enthalten den Abschnitt "Lernräume", der den aktuellen Belegungsstatus von Lernräumen des Gebäudes anzeigt.
-Die Verarbeitung basiert auf Grundlage des Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Anzeige der aktuellen Lernraum-Verfügbarkeit für das angezeigte Gebäude).
-Der Browser der Nutzer:in kontaktiert hierfür die [IRIS-Lernraum-Anzeige der Studentischen Vertretung](https://iris.asta.tum.de) (`https://iris.asta.tum.de/api/`) **direkt**.
-Anders als beim öffentlichen Verkehr wird diese Anfrage nicht erst durch eine ausdrückliche Aktion ausgelöst, sondern automatisch, sobald der Abschnitt sichtbar ist, und danach etwa alle 60 Sekunden wiederholt (Details siehe Abschnitt "Empfänger").
-NavigaTUM proxyt diese Anfragen nicht und sieht die Antwort nicht.
-
-### Empfänger von personenbezogenen Daten
-
-Der technische Betrieb unserer Datenverarbeitungssysteme erfolgt durch:
-
-```plain
-Leibniz-Rechenzentrum (LRZ) der Bayerischen Akademie der Wissenschaften
-Boltzmannstraße 1
-D-85748 Garching bei München
-Telefon: (089) 35831 8000
-Fax: (089) 35831 9700
-E-Mail: lrzpost(at)lrz.de
-www.lrz.de
-```
-
-#### Browser-seitig kontaktierte Drittanbieter-Dienste
-
-Einige Funktionen zeigen Live-Daten an, indem der Browser der Nutzer:in einen Drittanbieter **direkt** kontaktiert.
-Für alle diese Dienste gilt gleichermaßen: NavigaTUM proxyt diese Anfragen nicht, sieht die Antworten nicht und speichert daraus keine Daten.
-Bei jeder Anfrage erreichen den jeweiligen Drittanbieter die technisch notwendigen Angaben - insbesondere die IP-Adresse der Nutzer:in sowie die vom Browser standardmäßig gesendeten HTTP-Header (`User-Agent`, `Referer`).
-Der `Referer` ist durch die Referrer-Policy von NavigaTUM auf den Origin `https://nav.tum.de/` beschränkt.
-Es werden **keine** NavigaTUM-Kennungen der Nutzer:in und **keine** an anderer Stelle eingegebene Suchanfrage mitgesendet.
-NavigaTUM hat mit keinem dieser Anbieter einen Vertrag.
-
-Derzeit betrifft das folgende Dienste:
-
-**Naheliegender öffentlicher Verkehr - Transitous**
-
-```plain
-Transitous - Community-betriebenes freies und offenes ÖPNV-Routing
-https://transitous.org
-Quelle / Kontakt: https://github.com/public-transport/transitous
-```
-
-Der Browser kontaktiert `https://api.transitous.org` erst, sobald die Nutzer:in eine konkrete Haltestelle aufklappt.
-Zusätzlich zu den oben genannten Angaben werden dabei übermittelt:
-
-- die Haltestellen-ID (z.B. eine DELFI-/GTFS-Stop-ID) der aufgeklappten Haltestelle
-- das angefragte Sprach-Tag (`de` oder `en`)
-
-Wie Transitous die Anfragen verarbeitet, ist in deren [Datenschutzerklärung](https://transitous.org/privacy/) beschrieben (Kurzfassung: IP, Zeitpunkt, angefragte URL und `User-Agent` werden bis zu 2 Tage protokolliert).
-
-**Lernraum-Verfügbarkeit - Studentische Vertretung IRIS**
-
-```plain
-IRIS - Lernraum-Anzeige der Studentischen Vertretung der TU München
-Verantwortliche Stelle: Technische Universität München, Arcisstraße 21, 80333 München
-https://iris.asta.tum.de
-```
-
-Auf Gebäude-/Bereichsseiten mit Lernraum-Abdeckung kontaktiert der Browser `https://iris.asta.tum.de/api/` automatisch, sobald der Abschnitt "Lernräume" sichtbar ist, und danach etwa alle 60 Sekunden erneut.
-Sobald der Abschnitt aus dem Sichtfeld scrollt oder der Browser-Tab in den Hintergrund wechselt, pausiert die Aktualisierung.
-Über die oben genannten Angaben hinaus werden **keine** weiteren Parameter übermittelt: Die Anfrage ruft stets die vollständige, für alle Nutzer:innen identische Iris-Raumliste ab und enthält insbesondere **keine** Angabe dazu, welches Gebäude die Nutzer:in gerade betrachtet.
-
-Wie die Anfragen verarbeitet werden, ist in der [Datenschutzerklärung von IRIS der Studentischen Vertretung](https://www.devapp.it.tum.de/iris/app/about) beschrieben (Kurzfassung: Der Webserver protokolliert u.a. IP-Adresse, Zeitpunkt und angefragte URL; Logeinträge, die älter als sieben Tage sind, werden durch Kürzung der IP-Adresse anonymisiert; der Betrieb erfolgt durch das LRZ).
-
-Gegebenenfalls werden Ihre Daten an die zuständigen Aufsichts- und Rechnungsprüfungsbehörden zur Wahrnehmung der jeweiligen Kontrollrechte übermittelt.
-
-Zur Abwehr von Gefahren für die Sicherheit in der Informationstechnik können bei elektronischer Übermittlung Daten an das Landesamt für Sicherheit in der Informationstechnik weitergeleitet werden und dort auf Grundlage der Art. 12 ff. des Bayerischen E-Government-Gesetzes verarbeitet werden.
-
-### Dauer der Speicherung der personenbezogenen Daten
-
-#### Feedback
-
-Die Daten von einem Nutzer freiwillig bereitgestellten Daten werden technisch nicht gelöscht, außer er wünscht dies.
-
-Zudem kann ein Nutzer seinen Kommentar jederzeit durch uns löschen lassen.
-Schreiben Sie dafür bitte eine E-Mail an uns (navigatum (at-symbol) tum.de) und übermitteln den Link zu Ihrem Kommentar.
-Darüber hinaus können Sie sich auch an den unten aufgeführten Datenschutzbeauftragten bzw. die für den Datenschutz zuständige Person werden.
-
-#### Navigation - Standort
-
-Die Daten werden nach der Errechnung der Navigationsroute verworfen und damit nicht gespeichert.
-
-#### Karte - Standort
-
-Die Daten werden nicht an unseren Server übermittelt und damit nicht gespeichert.
-
-#### Naheliegender öffentlicher Verkehr
-
-NavigaTUM speichert keine Daten aus der Funktion "Naheliegender öffentlicher Verkehr".
-Die Anfrage verlässt den Browser der Nutzer:in direkt in Richtung der Transitous-API und die Antwort wird ausschließlich clientseitig dargestellt.
-
-Laut der [Datenschutzerklärung von Transitous](https://transitous.org/privacy/) speichert Transitous selbst auf der Empfängerseite folgende Daten für maximal **2 Tage** (berechtigtes Interesse zur Fehleranalyse und Missbrauchsabwehr):
-
-- die IP-Adresse der anfragenden Stelle
-- den Zeitpunkt der Anfrage
-- die angefragte URL (in unserem Fall enthält diese die Haltestellen-ID und das Sprach-Tag)
-- den `User-Agent`-Header
-
-Nach 2 Tagen werden die Logeinträge gelöscht. Eine frühere Löschung von Einträgen, die einer Person zugeordnet werden können (z.B. über IP-Adresse und Zeitfenster), kann per E-Mail direkt bei der Transitous-Serverbetreibung angefragt werden; die entsprechende Adresse ist auf <https://transitous.org/privacy/> veröffentlicht.
-
-#### Lernraum-Verfügbarkeit
-
-NavigaTUM speichert keine Daten aus der Funktion "Lernräume".
-Die Anfrage verlässt den Browser der Nutzer:in direkt in Richtung der IRIS-Anzeige der Studentischen Vertretung und die Antwort wird ausschließlich clientseitig dargestellt.
-Eine etwaige Protokollierung erfolgt allein auf Seiten der Studentischen Vertretung IRIS als Betreiber: Laut dessen [Datenschutzerklärung](https://www.devapp.it.tum.de/iris/app/about) protokolliert der Webserver u.a. die IP-Adresse, den Zeitpunkt und die angefragte URL; Logeinträge, die älter als sieben Tage sind, werden durch Kürzung der IP-Adresse anonymisiert (Betrieb durch das LRZ).
-
-## Ihre Rechte
-
-Soweit wir von Ihnen personenbezogene Daten verarbeiten, stehen Ihnen als Betroffener nachfolgende Rechte zu:
-
-- Sie haben das Recht auf Auskunft über die zu Ihrer Person gespeicherten Daten (Art. 15 DSGVO).
-- Sollten unrichtige personenbezogene Daten verarbeitet werden, steht Ihnen ein Recht auf Berichtigung zu (Art. 16 DSGVO).
-- Liegen die gesetzlichen Voraussetzungen vor, so können Sie die Löschung oder Einschränkung der Verarbeitung verlangen (Art. 17 und 18 DSGVO).
-- Wenn Sie in die Verarbeitung eingewilligt haben oder ein Vertrag zur Datenverarbeitung besteht und die Datenverarbeitung mithilfe automatisierter Verfahren durchgeführt wird, steht Ihnen gegebenenfalls ein Recht auf Datenübertragbarkeit zu (Art. 20 DSGVO).
-- Falls Sie in die Verarbeitung eingewilligt haben und die Verarbeitung auf dieser Einwilligung beruht, können Sie die Einwilligung jederzeit für die Zukunft widerrufen.
-  Die Rechtmäßigkeit der aufgrund der Einwilligung bis zum Widerruf erfolgten Datenverarbeitung wird durch diesen nicht berührt.
-
-Sie haben das Recht, aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit gegen die Verarbeitung Ihrer Daten Widerspruch einzulegen, wenn die Verarbeitung ausschließlich auf Grundlage des Art. 6 Abs. 1 Buchst. e oder f DSGVO erfolgt (Art. 21 Abs. 1 Satz 1 DSGVO).
-
-### Beschwerderecht bei der Aufsichtsbehörde
-
-Weiterhin besteht ein Beschwerderecht beim Bayerischen Landesbeauftragten für den Datenschutz.
-Diesen können Sie unter folgenden Kontaktdaten erreichen:
-
-```plain
-Postanschrift: Postfach 22 12 19, 80502 München
-Adresse: Wagmüllerstraße 18, 80538 München
-Telefon: 089 212672-0
-Telefax: 089 212672-50
-E-Mail: poststelle(at)datenschutz-bayern.de
-https://www.datenschutz-bayern.de/
-```
-
-## Änderung unserer Datenschutzbestimmungen
-
-Wir behalten uns vor, diese Datenschutzerklärung anzupassen, damit sie stets den aktuellen rechtlichen Anforderungen entspricht oder um Änderungen unserer Leistungen in der Datenschutzerklärung umzusetzen, z.B. bei der Einführung neuer Services.
-Für Ihren erneuten Besuch gilt dann die neue Datenschutzerklärung.
-
-## Fragen an den Datenschutzbeauftragten
-
-Wenn Sie Fragen zum Datenschutz haben, schreiben Sie uns bitte eine E-Mail oder wenden Sie sich direkt an die für den Datenschutz verantwortliche Person in unserer Organisation.
-Diese Person finden Sie unter den im Impressum genannten Kontaktmöglichkeiten.
-
-## B. Informationen zum Internetauftritt
-
-### Weitere Informationen
-
-Für nähere Informationen zur Verarbeitung Ihrer Daten und zu Ihren Rechten können Sie uns unter den oben (zu Beginn von A.) genannten Kontaktdaten erreichen.
-
-## Informationen zum Internetauftritt
-
-### Technische Umsetzung
+### Hosting
 
 Unser Webserver wird durch das Leibniz-Rechenzentrum der Bayerischen Akademie der Wissenschaften (LRZ) betrieben.
-Die von Ihnen im Rahmen des Besuchs unseres Webauftritts übermittelten personenbezogenen Daten werden daher in unserem Auftrag durch das LRZ verarbeitet:
+Die personenbezogenen Daten, die Sie beim Besuch unserer Website übermitteln, verarbeitet daher das LRZ in unserem Auftrag:
 
-```plain
-Leibniz-Rechenzentrum (LRZ) der Bayerischen Akademie der Wissenschaften
-Boltzmannstraße 1
-D-85748 Garching bei München
-Telefon: (089) 35831 8000
-Fax: (089) 35831 9700
-E-Mail: lrzpost(at)lrz.de
-www.lrz.de
-```
-
-### Protokollierung
-
-Wenn Sie diese oder andere Internetseiten aufrufen, übermitteln Sie über Ihren Internetbrowser Daten an unseren Webserver.
-Die folgenden Daten werden während einer laufenden Verbindung zur Kommunikation zwischen Ihrem Internetbrowser und unserem Webserver temporär in einer Logdatei aufgezeichnet:
-
-- Datum und Uhrzeit der Anfrage
-- Zeitbetrag, den die Anfrage gedauert hat
-- Name der angeforderten Datei
-- Seite, von der aus die Datei angefordert wurde
-- Zugriffsstatus (Datei übertragen, Datei nicht gefunden, etc.)
-- Verwendete Webbrowser und verwendetes Betriebssystem
-- Übertragene Datenmenge.
-
-**Insbesondere werden keine IP-Adressen oder Standortdaten protokolliert.**
-
-Die Verarbeitung der Daten in dieser Logdatei geschieht wie folgt:
-
-- Die Logeinträge werden kontinuierlich automatisch ausgewertet, um Angriffe auf die Webserver erkennen und entsprechend reagieren zu können.
-- In Einzelfällen, d.h. bei gemeldeten Störungen, Fehlern und Sicherheitsvorfällen, erfolgt eine manuelle Analyse.
-
-Da keine eindeutig auf Personen zurückführbaren Informationen geloggt werden, ist so kein Rückschluss auf einzelne Personen möglich ist.
-
-Logeinträge werden nach maximal 2 Wochen automatisiert gelöscht.
-
-### Externe Dienstleister
+::contact-card
+Leibniz-Rechenzentrum (LRZ) der Bayerischen Akademie der Wissenschaften\
+Boltzmannstraße 1, 85748 Garching bei München\
+Telefon: (089) 35831 8000\
+Fax: (089) 35831 9700\
+E-Mail: lrzpost(at)lrz.de\
+[www.lrz.de](https://www.lrz.de)
+::
 
 Wir haben keine laufenden Verträge mit externen Dienstleistern.
 
-### Aktive Komponenten
+### Protokollierung
 
-Auf dieser Website werden aktive Komponenten wie JavaScript, Java-Applets oder Active-X-Controls verwendet.
-Diese Funktion kann durch die Einstellung Ihres Internetbrowsers von Ihnen abgeschaltet werden.
+Wenn Sie diese oder andere Internetseiten aufrufen, übermittelt Ihr Browser Daten an unseren Webserver.
+Während einer laufenden Verbindung zeichnet der Webserver die folgenden Daten temporär in einer Logdatei auf:
 
-## SSL-Verschlüsselung
+- Datum und Uhrzeit der Anfrage
+- Dauer der Anfrage
+- Name der angeforderten Datei
+- Seite, von der aus die Datei angefordert wurde
+- Zugriffsstatus (Datei übertragen, Datei nicht gefunden usw.)
+- verwendeter Webbrowser und verwendetes Betriebssystem
+- übertragene Datenmenge
 
-Um die Sicherheit Ihrer Daten bei der Übertragung zu schützen, verwenden wir dem aktuellen Stand der Technik entsprechende Verschlüsselungsverfahren (z. B. SSL) über HTTPS.
+**Insbesondere werden keine IP-Adressen oder Standortdaten protokolliert.**
+Da keine eindeutig auf Personen zurückführbaren Informationen protokolliert werden, ist kein Rückschluss auf einzelne Personen möglich.
 
-## Suchanfragen
+Die Logeinträge werden kontinuierlich automatisch ausgewertet, um Angriffe auf die Webserver zu erkennen und darauf reagieren zu können.
+In Einzelfällen, also bei gemeldeten Störungen, Fehlern und Sicherheitsvorfällen, analysieren wir sie manuell.
+Logeinträge werden nach höchstens 2 Wochen automatisch gelöscht.
 
-Suchanfragen werden über die reguläre Protokollierung (siehe oben) hinaus nicht gespeichert.
-Zur Reduktion der Antwortzeiten des Servers können Anfragen jedoch im Arbeitsspeicher des Server gecacht (zwischengespeichert) werden.
-Die Cachingdauer beträgt höchstens eine Woche.
+### Verschlüsselung
 
-## Anonyme Statistiken
+Um Ihre Daten bei der Übertragung zu schützen, verwenden wir dem aktuellen Stand der Technik entsprechende Verschlüsselung (TLS) über HTTPS.
 
-Zur Erkennung von Problemen und zur weiteren Verbesserung des Angebots werden bei der Benutzung der Dienste anonyme Statistiken erhoben.
-Diese erlauben keine Rückführung auf die Personen, die die Dienste nutzen.
+### Suchanfragen
 
-### Cookies
+Suchanfragen werden über die reguläre Protokollierung hinaus nicht gespeichert.
+Um die Antwortzeiten zu verkürzen, kann der Server eine begrenzte Anzahl von Suchanfragen und deren Ergebnissen im Arbeitsspeicher zwischenspeichern.
+Dieser Zwischenspeicher fasst höchstens 200 Anfragen und wird bei jedem Neustart des Servers geleert.
+Ihr Browser kann Suchergebnisse bis zu 2 Tage zwischenspeichern.
 
-Wie viele andere Webseiten verwenden wir auch sogenannte "Cookies".
-Cookies sind kleine Textdateien, die auf Ihrem Endgerät (Laptop, Tablet, Smartphone o.ä.) gespeichert werden, wenn Sie unsere Webseite besuchen.
+### Anonyme Statistiken
 
-Sie können Sie einzelne Cookies oder den gesamten Cookie-Bestand löschen.
-Darüber hinaus erhalten Sie Informationen und Anleitungen, wie diese Cookies gelöscht oder deren Speicherung vorab blockiert werden können.
-Je nach Anbieter Ihres Browsers finden Sie die notwendigen Informationen unter den nachfolgenden Links:
+Um Probleme zu erkennen und das Angebot zu verbessern, erheben wir bei der Nutzung anonyme Statistiken.
+Diese lassen keine Rückschlüsse auf die Personen zu, die die Dienste nutzen.
 
-- Mozilla Firefox: <https://support.mozilla.org/de/kb/cookies-loeschen-daten-von-websites-entfernen>
-- Internet Explorer: <https://support.microsoft.com/de-de/help/17442/windows-internet-explorer-delete-manage-cookies>
-- Google Chrome: <https://support.google.com/accounts/answer/61416?hl=de>
-- Opera: <http://www.opera.com/de/help>
-- Safari: <https://support.apple.com/kb/PH17191?locale=de_DE&viewlocale=de_DE>
+### JavaScript
 
-#### Technisch notwendige Cookies
+Diese Website verwendet JavaScript.
+Sie können JavaScript in den Einstellungen Ihres Browsers abschalten.
+NavigaTUM funktioniert dann nur eingeschränkt.
 
-##### Art und Zweck der Verarbeitung
+## Cookies und lokale Speicherung
 
-Wir setzen Cookies ein, um unsere Website nutzerfreundlicher zu gestalten.
-Einige Elemente unserer Internetseite erfordern es, dass vom Benutzer gewählte Einstellungen auch nach einem Seitenwechsel vorhanden sind.
-Der Zweck der Verwendung technisch notwendiger Cookies ist, die Nutzung von Websites für die Nutzer zu vereinfachen.
-Einige Funktionen unserer Internetseite können ohne den Einsatz von Cookies nicht angeboten werden.
+Wir verwenden ausschließlich technisch notwendige Cookies und den lokalen Speicher Ihres Browsers (`localStorage`), um Einstellungen auch nach einem Seitenwechsel beizubehalten.
+Einige Funktionen der Website können wir ohne sie nicht anbieten.
+Die gespeicherten Werte werden serverseitig weder protokolliert noch gespeichert.
+Ein Tracking über Cookies ist daher nicht möglich.
 
-Für folgende Anwendungen benötigen wir Cookies:
+| Name                                          | Art          | Zweck                                                        | Speicherdauer                                                |
+| --------------------------------------------- | ------------ | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| `lang`                                        | Cookie       | gewählte Sprache                                             | 1 Jahr                                                       |
+| `user-routing-preferences`                    | Cookie       | Einstellungen für die Navigation                             | bis zum Schließen des Browsers                               |
+| `shownToasts`, `dismissedNotices`             | Cookie       | bereits geschlossene Hinweise                                | bis zum Schließen des Browsers                               |
+| `theme`                                       | localStorage | helles oder dunkles Design                                   | bis Sie ihn löschen                                          |
+| `feedback-token`                              | localStorage | Schutz des Feedback-Formulars vor Spam                       | bis Sie ihn löschen (der Token selbst ist 12 Stunden gültig) |
+| `mensa-price-role`, `mensa-allergen-warnings` | localStorage | Preisgruppe und Allergen-Hinweise im Speiseplan              | bis Sie ihn löschen                                          |
+| `map:activeFilters`, `map:panelCollapsed`     | localStorage | Filter und Seitenleiste der Karte                            | bis Sie ihn löschen                                          |
+| `lastOutdatedBrowserWarningTime`              | localStorage | Zeitpunkt des letzten Hinweises auf einen veralteten Browser | bis Sie ihn löschen                                          |
 
-- Übernahme von Spracheinstellungen
-- Übernahme von Themeeinstellungen
+Sie können einzelne oder alle Cookies und gespeicherten Websitedaten jederzeit in Ihrem Browser löschen oder ihre Speicherung vorab blockieren.
+Anleitungen finden Sie bei den Browserherstellern:
 
-Diese Webseite verwendet diese Cookies ausschließlich zum Zwecke der Speicherung der Sprachen- und Theme-Einstellung.
-Ein entsprechendes, nicht-personenbezogenes, Cookie wird erst gesetzt, wenn die Standardeinstellung geändert wird.
+- [Mozilla Firefox](https://support.mozilla.org/de/kb/cookies-loeschen-daten-von-websites-entfernen)
+- [Google Chrome](https://support.google.com/accounts/answer/61416?hl=de)
+- [Opera](http://www.opera.com/de/help)
+- [Safari](https://support.apple.com/kb/PH17191?locale=de_DE&viewlocale=de_DE)
 
-##### Speicherdauer
+## Verarbeitungen einzelner Funktionen
 
-Die Cookies werden serverseitig nicht protokolliert oder gespeichert.
-Daher ist kein Tracking über Cookies möglich.
-Im Browser beträgt die Speicherdauer ein Jahr.
+### Feedback-Formular
 
-## C. Informationen zu einzelnen Verarbeitungen
+Über das Feedback-Formular können Sie uns Fehler und Anregungen melden.
+Übertragen werden der Betreff, der Text und die gewählte Kategorie.
+Eine Rückführung auf Ihre Person ist nur möglich, soweit Sie selbst personenbezogene Daten in den Text schreiben.
 
-### Feedback
+- **Rechtsgrundlage:** Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO.
+  Für die Nutzung des Formulars müssen Sie den [Nutzungs- und Datenschutzbestimmungen von GitHub](https://docs.github.com/en/github/site-policy) zustimmen.
+- **Empfänger:** Im Rahmen unseres Commitments zur Transparenz speichern wir das Feedback als öffentlich zugängliches Issue auf [GitHub](https://github.com/TUM-Dev/navigatum/issues).
+  Es ist damit technisch nicht auf einen Personenkreis beschränkt.
+  Ihre Daten können dabei außerhalb der Europäischen Union übertragen werden.
+  Sie erhalten einen Link auf das Issue, um die Bearbeitung zu verfolgen.
+- **Speicherdauer:** Das Issue wird nicht automatisch gelöscht.
+  Sie können es jederzeit löschen lassen: Schreiben Sie dazu eine E-Mail an navigatum (at-symbol) tum.de mit dem Link zu Ihrem Issue, oder wenden Sie sich an den oben genannten Datenschutzbeauftragten.
+- **Bereitstellung:** freiwillig.
+  Für nicht öffentliche Kommunikation nutzen Sie bitte die Kontaktmöglichkeiten im [Impressum](/about/impressum).
 
-Bei der Kontaktaufnahme mit uns per Feedbackformular werden die Angaben des Nutzers zur Bearbeitung der Kontaktanfrage und deren Abwicklung gem. Art. 6 Abs. 1 lit. b) DSGVO verarbeitet.
-Eine Rückführung auf die Person ist dabei nur insoweit möglich, wie personenbezogene Daten im versendeten Text enthalten sind.
-Neben dem vom Nutzer bereitgestellten Daten wird außerdem der Raum, über den Feedback abgegeben wurde, das Datum und die Uhrzeit der Feedbackserstellung gesendet.
-Es wird zudem gespeichert, ob der Nutzer die Löschung der übertragenen Daten nach Beendigung der Feedbackbearbeitung wünscht.
+### Navigation mit aktuellem Standort
 
-**Empfänger:**
-Das übertragene Feedback wird, im Rahmen unserem Commitment zur Transparenz, öffentlich zugänglich auf [Github](https://github.com/TUM-Dev/navigatum/issues) gespeichert.
-Sie sind also technisch nicht auf einen Personenkreis beschränkt.
-Dem Nutzer wird ein Issue-link präsentiert, um die Bearbeitung des Feedbacks nachvollziehen zu können.
-Falls der Nutzer die sofortige Löschung gewünscht hat, kann diese Funktion nicht mehr technisch bereitgestellt werden.
+Bei der Navigation können Sie neben Adressen und Räumen auch Ihren aktuellen Standort als Startpunkt angeben.
+Ihr Browser überträgt den Standort an unseren Server, und der Server gibt die berechnete Route zurück.
 
-**Bereitstellung vorgeschrieben oder erforderlich:**
-Die Bereitstellung dieser nicht personenbezogenen Daten erfolgt freiwillig.
+- **Rechtsgrundlage:** Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO.
+- **Empfänger:** Während der Routenberechnung hat unser Server Zugriff auf die gewünschte Route.
+- **Speicherdauer:** Der Server verwirft den Standort nach der Routenberechnung und speichert ihn nicht.
+- **Bereitstellung:** freiwillig.
 
-#### Navigation - Standort
+### Eigener Standort auf der Karte
 
-Im Verlauf der Navigation können Nutzer neben Adressen oder Räumen auch ihren aktuellen Standort als Startpunkt angeben.
-Dies wird anschließend an unseren Server übertragen und die Route wird an den Nutzer zurückgegeben.
-Der Standort wird hierbei nicht gespeichert.
+Sie können sich Ihren eigenen Standort auf der Karte anzeigen lassen.
 
-**Empfänger:**
-Während der Errechnung der Navigationsroute hat unser Server Zugriff auf die vom Nutzer gewünschte Route.
-Anschließend werden diese Informationen wieder gelöscht.
+- **Rechtsgrundlage:** Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO.
+- **Empfänger:** keine.
+  Der Standort wird nur lokal in Ihrem Browser verarbeitet und nicht an einen Server übermittelt.
+- **Speicherdauer:** Der Standort wird nicht gespeichert.
+- **Bereitstellung:** freiwillig.
 
-**Bereitstellung vorgeschrieben oder erforderlich:**
-Die Bereitstellung dieser personenbezogenen Daten erfolgt freiwillig.
+### Direkt vom Browser kontaktierte Drittanbieter
 
-#### Karte - Standort
+Einige Funktionen zeigen Live-Daten an, indem Ihr Browser einen Drittanbieter **direkt** kontaktiert.
+Für alle diese Dienste gilt:
 
-Während der Nutzung der Karte können Nutzer ihren Standort auf der Karte anzeigen lassen.
+- NavigaTUM leitet die Anfragen nicht weiter, sieht die Antworten nicht und speichert daraus keine Daten.
+- Bei jeder Anfrage erhält der Drittanbieter die technisch notwendigen Angaben, die jeder Browser mitsendet: Ihre IP-Adresse, Ihren Browser und Ihr Betriebssystem (HTTP-Header `User-Agent`) und die Seite, von der die Anfrage kommt (HTTP-Header `Referer`).
+  Statt der vollständigen Adresse erfährt der Drittanbieter dabei nur, dass die Anfrage von [nav.tum.de](https://nav.tum.de) kommt.
+- Es werden **keine** NavigaTUM-Kennungen und **keine** an anderer Stelle eingegebenen Suchanfragen mitgesendet.
+- NavigaTUM hat mit keinem dieser Anbieter einen Vertrag.
 
-**Empfänger:**
-Die Daten werden nicht an Server übermittelt und erfolgt rein lokal.
+#### Naheliegender öffentlicher Verkehr (Transitous)
 
-**Bereitstellung vorgeschrieben oder erforderlich:**
-Es besteht keine Bereitstellung dieser personenbezogenen Daten.
+Die Detailseiten zu Gebäuden und Räumen enthalten den Abschnitt "Naheliegender öffentlicher Verkehr".
+Er listet die nächsten Abfahrten an Haltestellen in der Nähe auf.
 
-#### Naheliegender öffentlicher Verkehr
+::contact-card
+Transitous, community-betriebenes freies und offenes ÖPNV-Routing\
+[transitous.org](https://transitous.org)\
+Quelle und Kontakt: [github.com/public-transport/transitous](https://github.com/public-transport/transitous)
+::
 
-Auf den Detailseiten zu Gebäuden und Räumen kann die Nutzer:in eine naheliegende Haltestelle aufklappen, um deren nächste Abfahrten zu sehen. Solange die Nutzer:in keine Haltestelle ausdrücklich aufklappt, wird keine Anfrage an einen Drittanbieter gesendet.
+- **Wann:** Ihr Browser kontaktiert [api.transitous.org](https://api.transitous.org) erst, sobald Sie eine konkrete Haltestelle aufklappen.
+- **Übermittelt:** zusätzlich zu den oben genannten Angaben die Haltestellen-ID (zum Beispiel eine DELFI- oder GTFS-Stop-ID) und die Sprache der Seite (Deutsch oder Englisch).
+- **Rechtsgrundlage:** Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Bereitstellung von Abfahrts- und Ankunftsinformationen für den angezeigten Ort).
+- **Speicherdauer:** NavigaTUM speichert keine Daten aus dieser Funktion.
+  Laut der [Datenschutzerklärung von Transitous](https://transitous.org/privacy/) protokolliert Transitous zur Fehleranalyse und Missbrauchsabwehr die IP-Adresse, den Zeitpunkt, die angefragte URL (mit Haltestellen-ID und Sprache) und den `User-Agent` für höchstens **2 Tage**.
+  Eine frühere Löschung von Einträgen, die Ihnen zugeordnet werden können (zum Beispiel über IP-Adresse und Zeitfenster), können Sie per E-Mail direkt bei der Transitous-Serverbetreibung anfragen.
+  Die Adresse steht in der [Datenschutzerklärung von Transitous](https://transitous.org/privacy/).
+- **Bereitstellung:** freiwillig.
+  Solange Sie keine Haltestelle aufklappen, werden keine Daten an Transitous übermittelt.
 
-**Empfänger:**
-Die Anfrage geht direkt vom Browser der Nutzer:in an die Transitous-API für den öffentlichen Verkehr (`https://api.transitous.org`). NavigaTUM proxyt diese Anfragen nicht, sieht die Antwort nicht und speichert keine Daten aus dieser Funktion. Auf der Transitous-Seite werden IP-Adresse, Zeitpunkt, angefragte URL und `User-Agent` bis zu 2 Tage protokolliert; die [Datenschutzerklärung von Transitous](https://transitous.org/privacy/) nennt die Adresse für Löschanfragen.
+#### Lernraum-Verfügbarkeit (IRIS)
 
-**Bereitstellung vorgeschrieben oder erforderlich:**
-Die Bereitstellung der Haltestellen-ID und der Anfrage erfolgt freiwillig; klappt die Nutzer:in den Abschnitt nicht auf, werden keine Daten an Transitous übermittelt.
+Detailseiten von Gebäuden und Bereichen mit Lernraum-Abdeckung enthalten den Abschnitt "Lernräume".
+Er zeigt den aktuellen Belegungsstatus der Lernräume des Gebäudes.
 
-#### Lernraum-Verfügbarkeit
+::contact-card
+IRIS, Lernraum-Anzeige der Studentischen Vertretung der TU München\
+Verantwortliche Stelle: Technische Universität München, Arcisstraße 21, 80333 München\
+[iris.asta.tum.de](https://iris.asta.tum.de)
+::
 
-Auf Gebäude-/Bereichsseiten mit Lernraum-Abdeckung zeigt der Abschnitt "Lernräume" den aktuellen Belegungsstatus der Lernräume. Sobald dieser Abschnitt sichtbar ist, lädt der Browser den Status automatisch und aktualisiert ihn etwa alle 60 Sekunden; bei nicht sichtbarem Abschnitt oder im Hintergrund liegendem Tab pausiert die Aktualisierung.
+- **Wann:** Anders als beim öffentlichen Verkehr ist keine ausdrückliche Aktion nötig.
+  Ihr Browser kontaktiert [iris.asta.tum.de](https://iris.asta.tum.de) automatisch, sobald der Abschnitt "Lernräume" sichtbar ist, und danach etwa alle 60 Sekunden erneut.
+  Scrollt der Abschnitt aus dem Sichtfeld oder wechselt der Tab in den Hintergrund, pausiert die Aktualisierung.
+- **Übermittelt:** nur die oben genannten Angaben.
+  Die Anfrage ruft immer die vollständige, für alle Nutzer:innen identische Raumliste ab und enthält **keine** Angabe dazu, welches Gebäude Sie gerade betrachten.
+- **Rechtsgrundlage:** Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Anzeige der aktuellen Lernraum-Verfügbarkeit für das angezeigte Gebäude).
+- **Speicherdauer:** NavigaTUM speichert keine Daten aus dieser Funktion.
+  Laut der [Datenschutzerklärung von IRIS](https://www.devapp.it.tum.de/iris/app/about) protokolliert der Webserver unter anderem die IP-Adresse, den Zeitpunkt und die angefragte URL.
+  Logeinträge, die älter als sieben Tage sind, werden durch Kürzung der IP-Adresse anonymisiert.
+  Der Betrieb erfolgt durch das LRZ.
+- **Bereitstellung:** freiwillig.
+  Rufen Sie keine Seite mit Lernraum-Abdeckung auf oder ist der Abschnitt nicht sichtbar, werden keine Daten an IRIS übermittelt.
 
-**Empfänger:**
-Die Anfrage geht direkt vom Browser der Nutzer:in an die IRIS-Anzeige der Studentischen Vertretung (`https://iris.asta.tum.de/api/`). NavigaTUM proxyt diese Anfragen nicht, sieht die Antwort nicht und speichert keine Daten aus dieser Funktion. Die Anfrage enthält keine NavigaTUM-Kennung und keine Angabe zum betrachteten Gebäude. Wie die Studentische Vertretung IRIS als Betreiber die Anfragen verarbeitet, ist in dessen [Datenschutzerklärung](https://www.devapp.it.tum.de/iris/app/about) beschrieben.
+## Weitere Empfänger
 
-**Bereitstellung vorgeschrieben oder erforderlich:**
-Die Bereitstellung erfolgt freiwillig; ruft die Nutzer:in keine Gebäude-/Bereichsseite mit Lernraum-Abdeckung auf bzw. ist der Abschnitt nicht sichtbar, werden keine Daten an die IRIS-Anzeige der Studentischen Vertretung übermittelt.
+Gegebenenfalls werden Ihre Daten an die zuständigen Aufsichts- und Rechnungsprüfungsbehörden zur Wahrnehmung der jeweiligen Kontrollrechte übermittelt.
+
+Zur Abwehr von Gefahren für die Sicherheit in der Informationstechnik können bei elektronischer Übermittlung Daten an das Landesamt für Sicherheit in der Informationstechnik weitergeleitet und dort auf Grundlage der Art. 12 ff. des Bayerischen E-Government-Gesetzes verarbeitet werden.
+
+## Ihre Rechte
+
+Soweit wir personenbezogene Daten von Ihnen verarbeiten, haben Sie als betroffene Person die folgenden Rechte:
+
+- **Auskunft** über die zu Ihrer Person gespeicherten Daten (Art. 15 DSGVO).
+- **Berichtigung**, falls unrichtige personenbezogene Daten verarbeitet werden (Art. 16 DSGVO).
+- **Löschung oder Einschränkung der Verarbeitung**, wenn die gesetzlichen Voraussetzungen vorliegen (Art. 17 und 18 DSGVO).
+- **Datenübertragbarkeit**, wenn Sie in die Verarbeitung eingewilligt haben oder ein Vertrag zur Datenverarbeitung besteht und die Verarbeitung mithilfe automatisierter Verfahren erfolgt (Art. 20 DSGVO).
+- **Widerruf einer Einwilligung** jederzeit mit Wirkung für die Zukunft, wenn die Verarbeitung auf Ihrer Einwilligung beruht.
+  Die Rechtmäßigkeit der bis zum Widerruf erfolgten Verarbeitung bleibt davon unberührt.
+- **Widerspruch** aus Gründen, die sich aus Ihrer besonderen Situation ergeben, jederzeit, wenn die Verarbeitung ausschließlich auf Grundlage des Art. 6 Abs. 1 Buchst. e oder f DSGVO erfolgt (Art. 21 Abs. 1 Satz 1 DSGVO).
+
+Für nähere Informationen zur Verarbeitung Ihrer Daten und zu Ihren Rechten erreichen Sie uns unter den oben genannten Kontaktdaten des [Verantwortlichen](#verantwortlicher).
+
+### Beschwerderecht bei der Aufsichtsbehörde
+
+Sie haben außerdem das Recht, sich beim Bayerischen Landesbeauftragten für den Datenschutz zu beschweren:
+
+::contact-card
+Postanschrift: Postfach 22 12 19, 80502 München\
+Adresse: Wagmüllerstraße 18, 80538 München\
+Telefon: 089 212672-0\
+Telefax: 089 212672-50\
+E-Mail: poststelle(at)datenschutz-bayern.de\
+[www.datenschutz-bayern.de](https://www.datenschutz-bayern.de/)
+::
+
+## Änderungen dieser Datenschutzerklärung
+
+Wir behalten uns vor, diese Datenschutzerklärung anzupassen, damit sie stets den aktuellen rechtlichen Anforderungen entspricht oder um Änderungen unserer Leistungen umzusetzen, zum Beispiel bei der Einführung neuer Dienste.
+Für Ihren nächsten Besuch gilt dann die neue Datenschutzerklärung.
