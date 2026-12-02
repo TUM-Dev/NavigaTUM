@@ -8,6 +8,7 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n({ useScope: "local" });
+const headingId = useId();
 
 type SortBy = "relevance" | "distance";
 
@@ -43,14 +44,17 @@ function setSort(next: SortBy) {
       >
         <PopoverPanel
           class="ring-black/5 dark:ring-white/5 absolute right-0 z-20 mt-2 w-52 rounded-sm bg-white p-1 shadow-lg ring-1 dark:bg-zinc-800"
+          role="group"
+          :aria-labelledby="headingId"
         >
-          <div class="text-zinc-500 dark:text-zinc-400 px-2 py-1 text-xs font-semibold uppercase tracking-wide">
+          <div :id="headingId" class="text-zinc-500 dark:text-zinc-400 px-2 py-1 text-xs font-semibold uppercase tracking-wide">
             {{ t("sort_by") }}
           </div>
           <button
             v-for="opt in (['relevance', 'distance'] as const)"
             :key="opt"
             type="button"
+            :aria-pressed="sortBy === opt"
             class="focusable flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-start text-sm hover:bg-zinc-100 dark:hover:bg-zinc-100"
             :class="sortBy === opt ? 'text-blue-800 dark:text-blue-100' : 'text-zinc-800 dark:text-zinc-100'"
             @click="setSort(opt)"

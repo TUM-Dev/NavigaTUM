@@ -93,6 +93,7 @@ useSeoMeta({
 
 <template>
   <div v-if="data" class="flex flex-col gap-5 pt-5">
+    <h1 class="sr-only">{{ title }}</h1>
     <small class="text-zinc-500 dark:text-zinc-400">
       {{ t("runtime") }}: {{ data.time_ms }}ms -
       <button

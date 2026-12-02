@@ -25,6 +25,7 @@ const { t } = useI18n({ useScope: "local" });
   <div
     v-if="!dismissable || !isDismissed"
     v-bind="{ id }"
+    :role="level === 'error' ? 'alert' : 'status'"
     :data-cy="'toast-' + level"
     class="text-pretty rounded border p-1.5 text-sm leading-5"
     :class="{

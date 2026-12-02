@@ -32,7 +32,7 @@ useSeoMeta({
     <div class="mx-auto max-w-xl pt-4" v-if="is404">
       <img src="./assets/404_navigatum.svg" :alt="t('img_alt')" />
       <div class="flex flex-col items-center gap-1 p-5">
-        <h5 class="text-zinc-800 dark:text-zinc-100 text-lg">{{ t("header") }}</h5>
+        <h1 class="text-zinc-800 dark:text-zinc-100 text-lg">{{ t("header") }}</h1>
         <p class="text-md text-zinc-600 dark:text-zinc-300">{{ t("description") }}</p>
       </div>
       <div class="flex flex-row items-center justify-evenly">
@@ -61,7 +61,7 @@ useSeoMeta({
     </div>
     <div v-else class="mx-auto max-w-xl pt-4">
       <div class="flex flex-col items-center gap-4 p-5">
-        <h5 class="text-zinc-800 dark:text-zinc-100 text-xl font-bold">{{ error?.statusCode || t("title_generic") }}</h5>
+        <h1 class="text-zinc-800 dark:text-zinc-100 text-xl font-bold">{{ error?.statusCode || t("title_generic") }}</h1>
         <p class="text-md text-zinc-600 dark:text-zinc-300">{{ error?.statusMessage || t("generic_error") }}</p>
         <p v-if="error?.message" class="text-sm text-zinc-500 dark:text-zinc-400 mt-2">
           {{ error.message }}

@@ -63,12 +63,13 @@ useSeoMeta({
         />
       </ClientOnly>
     </div>
-    <div v-else class="flex flex-1 items-center justify-center">
+    <div v-else class="flex flex-1 items-center justify-center" role="status">
       <Spinner class="h-8 w-8" />
+      <span class="sr-only">{{ t("loading") }}</span>
     </div>
     <div class="flex shrink-0 items-center gap-3 border-t border-zinc-200 dark:border-zinc-700 bg-white dark:bg-black px-3 py-2">
       <div class="min-w-0 flex-1">
-        <div class="truncate text-sm font-semibold text-zinc-800 dark:text-zinc-100">{{ data?.name }}</div>
+        <h1 class="truncate text-sm font-semibold text-zinc-800 dark:text-zinc-100">{{ data?.name }}</h1>
         <div v-if="data?.type_common_name" class="truncate text-xs text-zinc-500 dark:text-zinc-400">
           {{ data.type_common_name }}
         </div>
@@ -103,6 +104,8 @@ useSeoMeta({
 <i18n lang="yaml">
 de:
   view_in_navigatum: In NavigaTUM ansehen
+  loading: Wird geladen…
 en:
   view_in_navigatum: View details in NavigaTUM
+  loading: Loading…
 </i18n>
