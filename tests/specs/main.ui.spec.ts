@@ -156,7 +156,7 @@ test.describe("Language Switching", () => {
     await expect(settingsButton).toBeVisible();
     await settingsButton.first().click();
 
-    const languageSwitcherGerman = page.getByRole("tab", { name: "Deutsch" });
+    const languageSwitcherGerman = page.getByRole("radio", { name: "Deutsch" });
     await expect(languageSwitcherGerman).toBeVisible();
     await languageSwitcherGerman.first().click();
     await expect(page).toHaveURL("/");
@@ -164,7 +164,7 @@ test.describe("Language Switching", () => {
     const prefDe = page.getByRole("heading", { name: "Präferenzen" });
     await expect(prefDe).toBeVisible();
 
-    const languageSwitcherEnglish = page.getByRole("tab", { name: "English" });
+    const languageSwitcherEnglish = page.getByRole("radio", { name: "English" });
     await expect(languageSwitcherEnglish).toBeVisible();
     await languageSwitcherEnglish.first().click();
     await expect(page).toHaveURL("/en");

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Tab, TabGroup, TabList } from "@headlessui/vue";
 import {
   mdiAccountGroup,
   mdiAccountMultiple,
@@ -21,6 +20,7 @@ import {
   mdiWheelchairAccessibility,
   mdiWhiteBalanceSunny,
 } from "@mdi/js";
+import type { SegmentedOption } from "~/components/SegmentedRadioGroup.vue";
 import { type EatApiLocale, labelText } from "~/utils/eatApiLabels";
 import {
   allergenIcon,
@@ -46,6 +46,7 @@ const mensaRoleIcons: Record<MensaPriceRole, string> = {
 const switchLocalePath = useSwitchLocalePath();
 
 const allergenSection = ref<HTMLElement | null>(null);
+const allergenHeadingId = useId();
 
 function toggleAllergen(code: string): void {
   const next = new Set(allergenWarnings.value);
@@ -53,6 +54,76 @@ function toggleAllergen(code: string): void {
   else next.add(code);
   allergenWarnings.value = SELECTABLE_ALLERGENS.filter((allergen) => next.has(allergen));
 }
+
+type RoutingPreferences = ReturnType<typeof useUserPreferences>["preferences"]["value"];
+type ColorModePreference = "system" | "light" | "dark";
+
+// Each setting is a segmented radio group; the models write straight through to its store.
+function preferenceModel<K extends keyof RoutingPreferences>(key: K) {
+  return computed<RoutingPreferences[K]>({
+    get: () => preferences.value[key],
+    set: (value) => updatePreference(key, value),
+  });
+}
+const routeCosting = preferenceModel("route_costing");
+const pedestrianType = preferenceModel("pedestrian_type");
+const bicycleType = preferenceModel("bicycle_type");
+const ptwType = preferenceModel("ptw_type");
+const theme = computed<ColorModePreference>({
+  get: () => colorMode.preference as ColorModePreference,
+  set: (value) => {
+    colorMode.preference = value;
+  },
+});
+const language = computed<"de" | "en">({
+  get: () => (locale.value === "de" ? "de" : "en"),
+  set: (value) => {
+    locale.value = value;
+  },
+});
+
+const themeOptions = computed<SegmentedOption<ColorModePreference>[]>(() => [
+  { value: "system", label: t("theme.system"), icon: mdiMonitor },
+  { value: "light", label: t("theme.light"), icon: mdiWhiteBalanceSunny },
+  { value: "dark", label: t("theme.dark"), icon: mdiMoonWaningCrescent },
+]);
+const languageOptions: SegmentedOption<"de" | "en">[] = [
+  { value: "de", label: "Deutsch", lang: "de" },
+  { value: "en", label: "English", lang: "en" },
+];
+const priceRoleOptions = computed<SegmentedOption<MensaPriceRole>[]>(() =>
+  MENSA_PRICE_ROLES.map((role) => ({
+    value: role,
+    label: t(`mensaRole.${role}`),
+    icon: mensaRoleIcons[role],
+  }))
+);
+const transportOptions = computed<SegmentedOption<RoutingPreferences["route_costing"]>[]>(() => [
+  { value: "pedestrian", label: t("transport.pedestrian"), icon: mdiWalk },
+  { value: "bicycle", label: t("transport.bicycle"), icon: mdiBike },
+  { value: "motorcycle", label: t("transport.motorcycle"), icon: mdiMotorbike },
+  { value: "car", label: t("transport.car"), icon: mdiCar },
+  { value: "public_transit", label: t("transport.publicTransit"), icon: mdiBus },
+]);
+const pedestrianOptions = computed<SegmentedOption<RoutingPreferences["pedestrian_type"]>[]>(() => [
+  { value: "standard", label: t("pedestrian.standard"), icon: mdiAccountMultiple },
+  { value: "wheelchair", label: t("pedestrian.wheelchair"), icon: mdiWheelchairAccessibility },
+  { value: "blind", label: t("pedestrian.blind"), icon: mdiEye },
+]);
+const bicycleOptions = computed<SegmentedOption<RoutingPreferences["bicycle_type"]>[]>(() => [
+  { value: "hybrid", label: t("bicycle.hybrid"), icon: mdiBike },
+  { value: "road", label: t("bicycle.road"), icon: mdiSpeedometer },
+  { value: "cross", label: t("bicycle.cross"), icon: mdiRoadVariant },
+  { value: "mountain", label: t("bicycle.mountain"), icon: mdiImageFilterHdr },
+]);
+const ptwOptions = computed<SegmentedOption<RoutingPreferences["ptw_type"]>[]>(() => [
+  { value: "motorcycle", label: t("ptw.motorcycle"), icon: mdiMotorbike },
+  { value: "moped", label: t("ptw.moped"), icon: mdiBike },
+]);
+
+const HEADING = "text-lg font-semibold text-zinc-800 dark:text-zinc-100";
+const HELP = "text-sm text-zinc-600 dark:text-zinc-300 mb-4";
+const LIST = "flex space-x-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 p-1";
 
 // Deep-linked opens (from the menu) scroll to the section; wait a tick for the lazy modal to mount.
 watch(isOpen, async (open) => {
@@ -77,6 +148,8 @@ async function updateLocale(value: "de" | "en") {
     <slot name="trigger" :open="() => (isOpen = true)">
       <button
         id="preferences"
+        type="button"
+        aria-haspopup="dialog"
         class="focusable relative flex rounded-full bg-transparent p-2 text-sm ring-2 ring-white/0 dark:ring-white/0 hover:bg-zinc-200 dark:hover:bg-zinc-700 hover:ring-white/20 dark:hover:ring-white/20 focus:outline-none focus:ring-white/100 dark:focus:ring-white/100"
         @click="isOpen = true"
       >
@@ -90,79 +163,38 @@ async function updateLocale(value: "de" | "en") {
     <ClientOnly>
       <LazyModal v-model="isOpen" :title="t('preferences')" class="bg-white dark:bg-black" @close="isOpen = false">
         <div class="space-y-8">
-          <!-- Theme Setting -->
-          <div>
-            <h3 class="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-4">{{ t("theme") }}</h3>
-            <TabGroup :default-index="colorMode.preference === 'system' ? 0 : colorMode.preference === 'light' ? 1 : 2">
-              <TabList class="flex space-x-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 p-1">
-                <Tab as="template" v-slot="{ selected }">
-                  <SegmentedTab :selected="selected" class="w-full py-2.5 px-3" @click="colorMode.preference = 'system'">
-                    <div class="flex items-center justify-center gap-2">
-                      <MdiIcon :path="mdiMonitor" :size="16" />
-                      {{ t("theme.system") }}
-                    </div>
-                  </SegmentedTab>
-                </Tab>
-                <Tab as="template" v-slot="{ selected }">
-                  <SegmentedTab :selected="selected" class="w-full py-2.5 px-3" @click="colorMode.preference = 'light'">
-                    <div class="flex items-center justify-center gap-2">
-                      <MdiIcon :path="mdiWhiteBalanceSunny" :size="16" />
-                      {{ t("theme.light") }}
-                    </div>
-                  </SegmentedTab>
-                </Tab>
-                <Tab as="template" v-slot="{ selected }">
-                  <SegmentedTab :selected="selected" class="w-full py-2.5 px-3" @click="colorMode.preference = 'dark'">
-                    <div class="flex items-center justify-center gap-2">
-                      <MdiIcon :path="mdiMoonWaningCrescent" :size="16" />
-                      {{ t("theme.dark") }}
-                    </div>
-                  </SegmentedTab>
-                </Tab>
-              </TabList>
-            </TabGroup>
-          </div>
+          <SegmentedRadioGroup
+            v-model="theme"
+            :label="t('theme')"
+            :label-class="`${HEADING} mb-4`"
+            :options="themeOptions"
+            :list-class="LIST"
+            option-class="w-full py-2.5 px-3"
+          />
 
-          <!-- Language Setting -->
-          <div>
-            <h3 class="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-4">{{ t("language") }}</h3>
-            <TabGroup :default-index="locale === 'de' ? 0 : 1">
-              <TabList class="flex space-x-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 p-1">
-                <Tab as="template" v-slot="{ selected }">
-                  <SegmentedTab :selected="selected" class="w-full py-2.5 px-3" @click="locale = 'de'">
-                    Deutsch
-                  </SegmentedTab>
-                </Tab>
-                <Tab as="template" v-slot="{ selected }">
-                  <SegmentedTab :selected="selected" class="w-full py-2.5 px-3" @click="locale = 'en'">
-                    English
-                  </SegmentedTab>
-                </Tab>
-              </TabList>
-            </TabGroup>
-          </div>
+          <SegmentedRadioGroup
+            v-model="language"
+            :label="t('language')"
+            :label-class="`${HEADING} mb-4`"
+            :options="languageOptions"
+            :list-class="LIST"
+            option-class="w-full py-2.5 px-3"
+          />
 
-          <!-- Mensa Price Role Setting -->
-          <div>
-            <h3 class="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-2">{{ t("mensaPriceRole") }}</h3>
-            <p class="text-sm text-zinc-600 dark:text-zinc-300 mb-4">{{ t("mensaPriceRole.help") }}</p>
-            <TabGroup :default-index="MENSA_PRICE_ROLES.indexOf(priceRole)">
-              <TabList class="flex space-x-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 p-1">
-                <Tab v-for="role in MENSA_PRICE_ROLES" :key="role" as="template" v-slot="{ selected }">
-                  <SegmentedTab :selected="selected" class="w-full py-3 px-4" @click="priceRole = role">
-                    <div class="flex items-center justify-center gap-2">
-                      <MdiIcon :path="mensaRoleIcons[role]" :size="16" />
-                      {{ t(`mensaRole.${role}`) }}
-                    </div>
-                  </SegmentedTab>
-                </Tab>
-              </TabList>
-            </TabGroup>
-          </div>
+          <SegmentedRadioGroup
+            v-model="priceRole"
+            :label="t('mensaPriceRole')"
+            :label-class="`${HEADING} mb-2`"
+            :description="t('mensaPriceRole.help')"
+            :description-class="HELP"
+            :options="priceRoleOptions"
+            :list-class="LIST"
+            option-class="w-full py-3 px-4"
+          />
 
           <!-- Mensa Allergy Warnings Setting -->
-          <div ref="allergenSection">
-            <h3 class="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-2">{{ t("allergyWarnings") }}</h3>
+          <div ref="allergenSection" role="group" :aria-labelledby="allergenHeadingId">
+            <h3 :id="allergenHeadingId" class="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-2">{{ t("allergyWarnings") }}</h3>
             <p class="text-sm text-zinc-600 dark:text-zinc-300 mb-4">{{ t("allergyWarnings.help") }}</p>
             <div class="flex flex-wrap gap-2">
               <button
@@ -191,88 +223,30 @@ async function updateLocale(value: "de" | "en") {
             </div>
           </div>
 
-          <!-- Preferred Transport Mode Setting -->
-          <div>
-            <h3 class="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-2">{{ t("preferredTransportMode") }}</h3>
-            <p class="text-sm text-zinc-600 dark:text-zinc-300 mb-4">{{ t("preferredTransportMode.help") }}</p>
-            <TabGroup :default-index="['pedestrian', 'bicycle', 'motorcycle', 'car', 'public_transit'].indexOf(preferences.route_costing)">
-              <TabList class="flex flex-wrap gap-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 p-2">
-                <Tab as="template" v-slot="{ selected }">
-                  <SegmentedTab :selected="selected" class="px-4 py-3" @click="updatePreference('route_costing', 'pedestrian')">
-                    <div class="flex items-center gap-2">
-                      <MdiIcon :path="mdiWalk" :size="20" />
-                      {{ t("transport.pedestrian") }}
-                    </div>
-                  </SegmentedTab>
-                </Tab>
-                <Tab as="template" v-slot="{ selected }">
-                  <SegmentedTab :selected="selected" class="px-4 py-3" @click="updatePreference('route_costing', 'bicycle')">
-                    <div class="flex items-center gap-2">
-                      <MdiIcon :path="mdiBike" :size="20" />
-                      {{ t("transport.bicycle") }}
-                    </div>
-                  </SegmentedTab>
-                </Tab>
-                <Tab as="template" v-slot="{ selected }">
-                  <SegmentedTab :selected="selected" class="px-4 py-3" @click="updatePreference('route_costing', 'motorcycle')">
-                    <div class="flex items-center gap-2">
-                      <MdiIcon :path="mdiMotorbike" :size="20" />
-                      {{ t("transport.motorcycle") }}
-                    </div>
-                  </SegmentedTab>
-                </Tab>
-                <Tab as="template" v-slot="{ selected }">
-                  <SegmentedTab :selected="selected" class="px-4 py-3" @click="updatePreference('route_costing', 'car')">
-                    <div class="flex items-center gap-2">
-                      <MdiIcon :path="mdiCar" :size="20" />
-                      {{ t("transport.car") }}
-                    </div>
-                  </SegmentedTab>
-                </Tab>
-                <Tab as="template" v-slot="{ selected }">
-                  <SegmentedTab :selected="selected" class="px-4 py-3" @click="updatePreference('route_costing', 'public_transit')">
-                    <div class="flex items-center gap-2">
-                      <MdiIcon :path="mdiBus" :size="20" />
-                      {{ t("transport.publicTransit") }}
-                    </div>
-                  </SegmentedTab>
-                </Tab>
-              </TabList>
-            </TabGroup>
-          </div>
+          <SegmentedRadioGroup
+            v-model="routeCosting"
+            :label="t('preferredTransportMode')"
+            :label-class="`${HEADING} mb-2`"
+            :description="t('preferredTransportMode.help')"
+            :description-class="HELP"
+            :options="transportOptions"
+            list-class="flex flex-wrap gap-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 p-2"
+            option-class="px-4 py-3"
+            content-class="flex items-center gap-2"
+            :icon-size="20"
+          />
 
-          <!-- Pedestrian Type Setting -->
           <div>
-            <h3 class="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-2">{{ t("pedestrianType") }}</h3>
-            <p class="text-sm text-zinc-600 dark:text-zinc-300 mb-4">{{ t("pedestrianType.help") }}</p>
-            <TabGroup :default-index="preferences.pedestrian_type === 'blind' ? 2 : preferences.pedestrian_type === 'wheelchair' ? 1 : 0">
-              <TabList class="flex space-x-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 p-1">
-                <Tab as="template" v-slot="{ selected }">
-                  <SegmentedTab :selected="selected" class="w-full py-3 px-4" @click="updatePreference('pedestrian_type', 'standard')">
-                    <div class="flex items-center justify-center gap-2">
-                      <MdiIcon :path="mdiAccountMultiple" :size="16" />
-                      {{ t("pedestrian.standard") }}
-                    </div>
-                  </SegmentedTab>
-                </Tab>
-                <Tab as="template" v-slot="{ selected }">
-                  <SegmentedTab :selected="selected" class="w-full py-3 px-4" @click="updatePreference('pedestrian_type', 'wheelchair')">
-                    <div class="flex items-center justify-center gap-2">
-                      <MdiIcon :path="mdiWheelchairAccessibility" :size="16" />
-                      {{ t("pedestrian.wheelchair") }}
-                    </div>
-                  </SegmentedTab>
-                </Tab>
-                <Tab as="template" v-slot="{ selected }">
-                  <SegmentedTab :selected="selected" class="w-full py-3 px-4" @click="updatePreference('pedestrian_type', 'blind')">
-                    <div class="flex items-center justify-center gap-2">
-                      <MdiIcon :path="mdiEye" :size="16" />
-                      {{ t("pedestrian.blind") }}
-                    </div>
-                  </SegmentedTab>
-                </Tab>
-              </TabList>
-            </TabGroup>
+            <SegmentedRadioGroup
+              v-model="pedestrianType"
+              :label="t('pedestrianType')"
+              :label-class="`${HEADING} mb-2`"
+              :description="t('pedestrianType.help')"
+              :description-class="HELP"
+              :options="pedestrianOptions"
+              :list-class="LIST"
+              option-class="w-full py-3 px-4"
+            />
             <Toast
               v-if="preferences.pedestrian_type === 'blind'"
               id="pedestrian-blind-fallback"
@@ -282,73 +256,27 @@ async function updateLocale(value: "de" | "en") {
             />
           </div>
 
-          <!-- Bicycle Type Setting -->
-          <div>
-            <h3 class="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-2">{{ t("bicycleType") }}</h3>
-            <p class="text-sm text-zinc-600 dark:text-zinc-300 mb-4">{{ t("bicycleType.help") }}</p>
-            <TabGroup :default-index="['hybrid', 'road', 'cross', 'mountain'].indexOf(preferences.bicycle_type || 'hybrid')">
-              <TabList class="grid grid-cols-4 gap-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 p-2">
-                <Tab as="template" v-slot="{ selected }">
-                  <SegmentedTab :selected="selected" class="px-3 py-3" @click="updatePreference('bicycle_type', 'hybrid')">
-                    <div class="flex items-center justify-center gap-2">
-                      <MdiIcon :path="mdiBike" :size="16" />
-                      {{ t("bicycle.hybrid") }}
-                    </div>
-                  </SegmentedTab>
-                </Tab>
-                <Tab as="template" v-slot="{ selected }">
-                  <SegmentedTab :selected="selected" class="px-3 py-3" @click="updatePreference('bicycle_type', 'road')">
-                    <div class="flex items-center justify-center gap-2">
-                      <MdiIcon :path="mdiSpeedometer" :size="16" />
-                      {{ t("bicycle.road") }}
-                    </div>
-                  </SegmentedTab>
-                </Tab>
-                <Tab as="template" v-slot="{ selected }">
-                  <SegmentedTab :selected="selected" class="px-3 py-3" @click="updatePreference('bicycle_type', 'cross')">
-                    <div class="flex items-center justify-center gap-2">
-                      <MdiIcon :path="mdiRoadVariant" :size="16" />
-                      {{ t("bicycle.cross") }}
-                    </div>
-                  </SegmentedTab>
-                </Tab>
-                <Tab as="template" v-slot="{ selected }">
-                  <SegmentedTab :selected="selected" class="px-3 py-3" @click="updatePreference('bicycle_type', 'mountain')">
-                    <div class="flex items-center justify-center gap-2">
-                      <MdiIcon :path="mdiImageFilterHdr" :size="16" />
-                      {{ t("bicycle.mountain") }}
-                    </div>
-                  </SegmentedTab>
-                </Tab>
-              </TabList>
-            </TabGroup>
-          </div>
+          <SegmentedRadioGroup
+            v-model="bicycleType"
+            :label="t('bicycleType')"
+            :label-class="`${HEADING} mb-2`"
+            :description="t('bicycleType.help')"
+            :description-class="HELP"
+            :options="bicycleOptions"
+            list-class="grid grid-cols-4 gap-2 rounded-lg bg-zinc-100 dark:bg-zinc-800 p-2"
+            option-class="px-3 py-3"
+          />
 
-          <!-- Motorcycle Type Setting -->
-          <div>
-            <h3 class="text-lg font-semibold text-zinc-800 dark:text-zinc-100 mb-2">{{ t("ptwType") }}</h3>
-            <p class="text-sm text-zinc-600 dark:text-zinc-300 mb-4">{{ t("ptwType.help") }}</p>
-            <TabGroup :default-index="['motorcycle', 'moped'].indexOf(preferences.ptw_type || 'motorcycle')">
-              <TabList class="flex space-x-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 p-1">
-                <Tab as="template" v-slot="{ selected }">
-                  <SegmentedTab :selected="selected" class="w-full py-3 px-4" @click="updatePreference('ptw_type', 'motorcycle')">
-                    <div class="flex items-center justify-center gap-2">
-                      <MdiIcon :path="mdiMotorbike" :size="16" />
-                      {{ t("ptw.motorcycle") }}
-                    </div>
-                  </SegmentedTab>
-                </Tab>
-                <Tab as="template" v-slot="{ selected }">
-                  <SegmentedTab :selected="selected" class="w-full py-3 px-4" @click="updatePreference('ptw_type', 'moped')">
-                    <div class="flex items-center justify-center gap-2">
-                      <MdiIcon :path="mdiBike" :size="16" />
-                      {{ t("ptw.moped") }}
-                    </div>
-                  </SegmentedTab>
-                </Tab>
-              </TabList>
-            </TabGroup>
-          </div>
+          <SegmentedRadioGroup
+            v-model="ptwType"
+            :label="t('ptwType')"
+            :label-class="`${HEADING} mb-2`"
+            :description="t('ptwType.help')"
+            :description-class="HELP"
+            :options="ptwOptions"
+            :list-class="LIST"
+            option-class="w-full py-3 px-4"
+          />
         </div>
       </LazyModal>
     </ClientOnly>

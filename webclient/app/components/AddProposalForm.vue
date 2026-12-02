@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Tab, TabGroup, TabList } from "@headlessui/vue";
 import { mdiCalendarStar, mdiDomain, mdiMapMarker, mdiSofa } from "@mdi/js";
 import { refDebounced } from "@vueuse/core";
 import type { components } from "~/api_types";
@@ -45,9 +44,15 @@ const kindOptions: { value: AdditionKind; icon: string }[] = [
   { value: "poi", icon: mdiMapMarker },
   { value: "event", icon: mdiCalendarStar },
 ];
-const kindIndex = computed(() => {
-  const k = editProposal.value.pendingAddition.kind;
-  return k ? kindOptions.findIndex((o) => o.value === k) : -1;
+
+const kindRadioOptions = computed(() =>
+  kindOptions.map((o) => ({ value: o.value, icon: o.icon, label: t(`kind.${o.value}`) }))
+);
+const kindModel = computed<AdditionKind | undefined>({
+  get: () => editProposal.value.pendingAddition.kind ?? undefined,
+  set: (k) => {
+    if (k) pickKind(k);
+  },
 });
 
 function pickKind(k: AdditionKind) {
@@ -377,20 +382,15 @@ onBeforeUnmount(() => {
     <Toast v-if="localError" id="add-proposal-local-error" class="mb-3" :msg="localError" level="error" />
 
     <div class="space-y-3">
-      <TabGroup :selected-index="kindIndex < 0 ? 0 : kindIndex" :default-index="0">
-        <TabList class="bg-zinc-100 dark:bg-zinc-800 flex space-x-1 rounded-lg p-1">
-          <Tab v-for="opt in kindOptions" :key="opt.value" as="template">
-            <SegmentedTab :selected="kindIndex === kindOptions.indexOf(opt)" class="w-full px-3 py-2.5" @click="pickKind(opt.value)">
-              <div class="flex items-center justify-center gap-2">
-                <span class="hidden md:inline-flex">
-                  <MdiIcon :path="opt.icon" :size="16" />
-                </span>
-                {{ t(`kind.${opt.value}`) }}
-              </div>
-            </SegmentedTab>
-          </Tab>
-        </TabList>
-      </TabGroup>
+      <SegmentedRadioGroup
+        v-model="kindModel"
+        :label="t('kind_label')"
+        label-sr-only
+        :options="kindRadioOptions"
+        list-class="bg-zinc-100 dark:bg-zinc-800 flex space-x-1 rounded-lg p-1"
+        option-class="w-full px-3 py-2.5"
+        icon-class="hidden md:inline-flex"
+      />
 
       <template v-if="editProposal.pendingAddition.kind">
         <div v-if="editProposal.pendingAddition.kind !== 'event'">
@@ -524,6 +524,7 @@ onBeforeUnmount(() => {
 
 <i18n lang="yaml">
 de:
+  kind_label: Art des Eintrags
   alt_name: Anzeigename
   alt_name_help: Wie der Raum auf der Detailseite angezeigt wird (z.B. {example})
   alt_name_help_example: Hörsaal 1
@@ -556,6 +557,7 @@ de:
     id_room_incomplete: Bitte fülle Etage und Nummer aus.
     incomplete: Bitte fülle alle Pflichtfelder aus.
 en:
+  kind_label: Entry type
   alt_name: Display name
   alt_name_help: How the room is shown on its detail page (e.g. {example})
   alt_name_help_example: Lecture Hall 1
