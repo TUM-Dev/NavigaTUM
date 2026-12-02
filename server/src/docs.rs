@@ -43,8 +43,12 @@ where
     add_static_openapi_docs(&mut openapi);
     register_extra_schemas(&mut openapi);
     app.app_data(web::Data::new(openapi.clone()))
-        .service(Redoc::with_url("/api", openapi.clone()))
+        .service(Redoc::with_url("/api", openapi.clone()).custom_html(REDOC_HTML))
 }
+
+/// `utoipa-redoc`'s page with Redoc pinned to 2.5.4. Its own page loads `redoc/latest`, which since Redoc 3 is an ES
+/// module that its classic `<script>` cannot run, so the page stays blank.
+const REDOC_HTML: &str = include_str!("redoc.html");
 
 /// Registers schemas that are referenced via `$ref` from `IntoParams`-derived
 /// query structs but are otherwise invisible to `utoipa-actix-web`'s automatic
@@ -138,4 +142,29 @@ If you'd like to help out or join us in this adventure, we would love to talk to
             .into(),
     );
     openapi.schema = "http://json-schema.org/draft-07/schema".to_string();
+}
+
+#[cfg(test)]
+mod tests {
+    use std::str;
+
+    use actix_web::test::{TestRequest, call_and_read_body, init_service};
+    use utoipa_actix_web::AppExt as _;
+
+    use super::*;
+
+    #[actix_web::test]
+    async fn the_api_docs_load_a_pinned_redoc_with_the_spec_filled_in() {
+        let app = init_service(add_openapi_docs(App::new().into_utoipa_app())).await;
+        let body = call_and_read_body(&app, TestRequest::get().uri("/api").to_request()).await;
+        let page = str::from_utf8(&body).expect("the page is UTF-8");
+        assert!(
+            page.contains(r#"src="https://cdn.redoc.ly/redoc/v2.5.4/bundles/redoc.standalone.js""#)
+        );
+        assert!(
+            page.contains(r#""title":"NavigaTUM""#),
+            "the spec is in the page"
+        );
+        assert!(!page.contains("$spec") && !page.contains("$config"));
+    }
 }
