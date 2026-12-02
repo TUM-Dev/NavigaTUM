@@ -35,6 +35,7 @@ const knownUsages = useKnownUsages();
 const locationOpen = ref(false);
 const locationSearch = ref("");
 const locationInput = useTemplateRef<HTMLInputElement>("locationInput");
+const locationToggle = useTemplateRef<HTMLButtonElement>("locationToggle");
 
 const {
   data: locationData,
@@ -97,6 +98,7 @@ function selectLocation(id: string) {
 const usageOpen = ref(false);
 const usageSearch = ref("");
 const usageInput = useTemplateRef<HTMLInputElement>("usageInput");
+const usageToggle = useTemplateRef<HTMLButtonElement>("usageToggle");
 
 const filteredUsages = computed(() => knownUsages.filter(usageSearch.value));
 
@@ -119,10 +121,21 @@ function closeLocation() {
   locationOpen.value = false;
   locationSearch.value = "";
 }
+
+// Closing a panel removes the focused control with it; hand focus back to the chip that opened it.
+function dismissUsage() {
+  closeUsage();
+  usageToggle.value?.focus();
+}
+
+function dismissLocation() {
+  closeLocation();
+  locationToggle.value?.focus();
+}
 </script>
 
 <template>
-  <span class="text-zinc-500 dark:text-zinc-400 hidden items-center sm:inline-flex" :title="t('filter')" :aria-label="t('filter')">
+  <span class="text-zinc-500 dark:text-zinc-400 hidden items-center sm:inline-flex" :title="t('filter')" aria-hidden="true">
     <MdiIcon :path="mdiFilterVariant" :size="18"/>
   </span>
 
@@ -181,6 +194,7 @@ function closeLocation() {
 
   <!-- Usage toggle: opens the inline panel below -->
   <button
+    ref="usageToggle"
     type="button"
     class="focusable inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm transition-colors"
     :class="
@@ -189,7 +203,7 @@ function closeLocation() {
         : 'bg-zinc-100 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-600 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700'
     "
     :aria-expanded="usageOpen"
-    aria-controls="usage-filter-panel"
+    :aria-controls="usageOpen ? 'usage-filter-panel' : undefined"
     @click="toggleUsagePanel"
   >
     {{ t("usage") }}
@@ -201,6 +215,7 @@ function closeLocation() {
 
   <!-- Location toggle: opens the inline panel below -->
   <button
+    ref="locationToggle"
     type="button"
     class="focusable inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm transition-colors"
     :class="
@@ -209,7 +224,7 @@ function closeLocation() {
         : 'bg-zinc-100 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-600 text-zinc-700 dark:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-700'
     "
     :aria-expanded="locationOpen"
-    aria-controls="location-filter-panel"
+    :aria-controls="locationOpen ? 'location-filter-panel' : undefined"
     @click="toggleLocationPanel"
   >
     {{ t("location") }}
@@ -229,10 +244,10 @@ function closeLocation() {
   </button>
 
   <!-- Inline usage panel -->
-  <div v-if="usageOpen" id="usage-filter-panel" class="order-1 basis-full">
+  <div v-if="usageOpen" id="usage-filter-panel" class="order-1 basis-full" @keydown.esc.stop="dismissUsage">
     <div class="border-zinc-200 dark:border-zinc-700 bg-white rounded-sm border shadow-sm dark:bg-zinc-800">
       <div class="border-zinc-200 dark:border-zinc-700 flex items-center justify-between border-b px-3 py-2">
-        <span class="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-700 dark:text-zinc-200">
+        <span id="usage-filter-title" class="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-700 dark:text-zinc-200">
           <MdiIcon :path="mdiTagOutline" :size="16"/>
           {{ t("usage_panel_title") }}
         </span>
@@ -240,7 +255,7 @@ function closeLocation() {
           type="button"
           class="focusable text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 rounded-sm p-1"
           :aria-label="t('close')"
-          @click="closeUsage"
+          @click="dismissUsage"
         >
           <MdiIcon :path="mdiClose" :size="16"/>
         </button>
@@ -259,7 +274,7 @@ function closeLocation() {
           <button
             type="button"
             class="focusable rounded-full hover:bg-blue-200 dark:hover:bg-blue-700"
-            :aria-label="t('remove_usage')"
+            :aria-label="t('remove_usage', { label: knownUsages.labelFor(v) })"
             @click="props.filters.removeFilter('usage', v)"
           >
             <MdiIcon :path="mdiClose" :size="12"/>
@@ -275,6 +290,7 @@ function closeLocation() {
             ref="usageInput"
             v-model="usageSearch"
             type="text"
+            aria-labelledby="usage-filter-title"
             class="flex-grow bg-transparent text-sm text-zinc-800 dark:text-zinc-100 outline-0 placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
             :placeholder="t('usage_placeholder')"
             autocomplete="off"
@@ -323,10 +339,10 @@ function closeLocation() {
   </div>
 
   <!-- Inline location panel -->
-  <div v-if="locationOpen" id="location-filter-panel" class="order-1 basis-full">
+  <div v-if="locationOpen" id="location-filter-panel" class="order-1 basis-full" @keydown.esc.stop="dismissLocation">
     <div class="border-zinc-200 dark:border-zinc-700 bg-white rounded-sm border shadow-sm dark:bg-zinc-800">
       <div class="border-zinc-200 dark:border-zinc-700 flex items-center justify-between border-b px-3 py-2">
-        <span class="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-700 dark:text-zinc-200">
+        <span id="location-filter-title" class="inline-flex items-center gap-1.5 text-sm font-medium text-zinc-700 dark:text-zinc-200">
           <MdiIcon :path="mdiMapMarker" :size="16"/>
           {{ t("location_panel_title") }}
         </span>
@@ -334,7 +350,7 @@ function closeLocation() {
           type="button"
           class="focusable text-zinc-500 dark:text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 rounded-sm p-1"
           :aria-label="t('close')"
-          @click="closeLocation"
+          @click="dismissLocation"
         >
           <MdiIcon :path="mdiClose" :size="16"/>
         </button>
@@ -369,6 +385,7 @@ function closeLocation() {
             ref="locationInput"
             v-model="locationSearch"
             type="text"
+            aria-labelledby="location-filter-title"
             class="flex-grow bg-transparent text-sm text-zinc-800 dark:text-zinc-100 outline-0 placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
             :placeholder="t('location_placeholder')"
             autocomplete="off"
@@ -377,16 +394,17 @@ function closeLocation() {
         </div>
 
         <ul v-if="locationSuggestions.length" class="mt-2 max-h-56 overflow-y-auto">
-          <li
-            v-for="suggestion in locationSuggestions"
-            :key="suggestion.id"
-            class="cursor-pointer rounded-sm px-2 py-2 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-100"
-            @click="selectLocation(suggestion.id)"
-          >
-            <div class="text-zinc-800 dark:text-zinc-100" v-html="suggestion.name"/>
-            <div v-if="suggestion.subtext" class="text-xs text-zinc-500 dark:text-zinc-400">
-              {{ suggestion.subtext }}
-            </div>
+          <li v-for="suggestion in locationSuggestions" :key="suggestion.id">
+            <button
+              type="button"
+              class="focusable block w-full cursor-pointer rounded-sm px-2 py-2 text-start text-sm hover:bg-zinc-100 dark:hover:bg-zinc-100"
+              @click="selectLocation(suggestion.id)"
+            >
+              <span class="block text-zinc-800 dark:text-zinc-100" v-html="suggestion.name"/>
+              <span v-if="suggestion.subtext" class="block text-xs text-zinc-500 dark:text-zinc-400">
+                {{ suggestion.subtext }}
+              </span>
+            </button>
           </li>
         </ul>
         <p
@@ -416,7 +434,7 @@ de:
   usage: Nutzung
   usage_panel_title: Nach Nutzung filtern
   usage_placeholder: Nutzungsart suchen...
-  remove_usage: Nutzung entfernen
+  remove_usage: "Nutzung {label} entfernen"
   location: Standort
   location_panel_title: Standort einschränken
   location_placeholder: Gebäude oder Standort suchen...
@@ -438,7 +456,7 @@ en:
   usage: Usage
   usage_panel_title: Filter by usage
   usage_placeholder: Search usage type...
-  remove_usage: Remove usage
+  remove_usage: "Remove usage {label}"
   location: Location
   location_panel_title: Restrict to location
   location_placeholder: Search building or site...

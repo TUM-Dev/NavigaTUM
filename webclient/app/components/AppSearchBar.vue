@@ -31,11 +31,23 @@ const nav = useSearchDropdownNav(sections, shortcutCategories);
 const { expandedFacets, highlighted, highlightedEntry, lectureNav } = nav;
 provide(LectureNavKey, lectureNav);
 
+// Escape closes the dropdown but keeps focus in the field; typing or arrowing reopens it.
+const dismissed = ref(false);
+const dropdownOpen = computed(
+  () => searchBarFocused.value && query.value.length !== 0 && !dismissed.value
+);
+
 watch(wrapperFocused, (isFocused) => {
   searchBarFocused.value = isFocused;
-  if (isFocused) highlighted.value = undefined;
+  if (isFocused) {
+    highlighted.value = undefined;
+    dismissed.value = false;
+  }
 });
-watch(query, () => nav.resetAll());
+watch(query, () => {
+  nav.resetAll();
+  dismissed.value = false;
+});
 watch(searchBarFocused, (focused) => {
   if (!focused) nav.clearLectureExpansion();
 });
@@ -53,6 +65,15 @@ function shortcutHighlighted(category: FilterId): boolean {
 const hasNoResults = computed(
   () => data.value?.sections.every((s) => s.estimatedTotalHits === 0) ?? false
 );
+
+// Results stream in while typing; a polite status lets screen-reader users know without moving focus.
+const resultSummary = computed(() => {
+  if (!dropdownOpen.value || !data.value) return "";
+  if (hasNoResults.value) return t("no_results.title");
+  const total = data.value.sections.reduce((sum, s) => sum + s.estimatedTotalHits, 0);
+  const approximate = data.value.sections.some((s) => s.estimatedTotalHits > 20);
+  return approximate ? t("approx_results", total) : t("results", total);
+});
 
 async function searchGo(cleanQuery: boolean): Promise<void> {
   if (query.value.length === 0) return;
@@ -121,14 +142,19 @@ onKeyStroke("Escape", () => {
 function onKeyDown(e: KeyboardEvent): void {
   switch (e.key) {
     case "Escape":
-      closeSearchBar();
+      // The global handler below would blur the field and drop focus onto the page.
+      e.stopPropagation();
+      if (dropdownOpen.value) dismissed.value = true;
+      else closeSearchBar();
       break;
     case "ArrowDown":
       e.preventDefault();
+      dismissed.value = false;
       nav.arrowDown();
       break;
     case "ArrowUp":
       e.preventDefault();
+      dismissed.value = false;
       nav.arrowUp();
       break;
     case "Enter": {
@@ -208,10 +234,11 @@ const { data, error } = useFetch<SearchResponse>(url, {
         <MdiIcon :path="mdiMagnify" :size="28" class="text-zinc-100 dark:text-zinc-800 my-auto" />
       </button>
     </form>
+    <p class="sr-only" role="status">{{ resultSummary }}</p>
     <!-- Autocomplete -->
     <ClientOnly>
       <div
-        v-if="searchBarFocused && query.length !== 0"
+        v-if="dropdownOpen"
         class="shadow-4xl bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 absolute inset-x-0 top-3 mt-16 flex max-h-[calc(100vh-80px)] flex-col gap-4 overflow-auto border p-3.5 shadow-zinc-700/30 dark:shadow-zinc-200/30 md:inset-x-auto md:-ms-2 md:me-3 md:max-w-xl md:rounded-sm"
       >
         <div class="flex flex-wrap items-center gap-2">
@@ -246,7 +273,6 @@ const { data, error } = useFetch<SearchResponse>(url, {
         <template v-if="data">
           <div
             v-if="hasNoResults"
-            role="status"
             class="flex flex-col items-center gap-1 px-2 py-6 text-center"
           >
             <MdiIcon :path="mdiMagnifyClose" :size="32" class="text-zinc-400 dark:text-zinc-500" />
@@ -268,14 +294,16 @@ const { data, error } = useFetch<SearchResponse>(url, {
             v-else
             v-cloak
             :key="s.facet"
+            :aria-label="s.estimatedTotalHits > 0 ? t(`sections.${s.facet}`) : undefined"
             class="flex flex-col gap-2"
             @mousedown.prevent
           >
             <template v-if="s.estimatedTotalHits > 0">
-              <div class="flex items-center">
+              <!-- The list itself carries the section name; this visual header would only repeat it. -->
+              <li class="flex items-center" aria-hidden="true">
                 <span class="text-md text-zinc-800 dark:text-zinc-100 me-4 flex-shrink">{{ t(`sections.${s.facet}`) }}</span>
                 <div class="border-zinc-800 dark:border-zinc-100 flex-grow border-t" />
-              </div>
+              </li>
 
               <template v-for="(e, i) in tagSectionEntries(s)" :key="e.id">
                 <SearchResultRow
