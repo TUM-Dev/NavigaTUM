@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { usePreferredReducedMotion } from "@vueuse/core";
 import "vue3-carousel/dist/carousel.css";
-import { Carousel, Navigation, Pagination, Slide } from "vue3-carousel";
+import { Carousel, type I18nKeys, Navigation, Pagination, Slide } from "vue3-carousel";
 import type { components } from "~/api_types";
 
 type ImageInfoResponse = components["schemas"]["ImageInfoResponse"];
@@ -27,6 +28,33 @@ function onSlide(slide: unknown): void {
   shownImage.value = props.imgs[currentSlideIndex];
 }
 
+// vue3-carousel fills these `{placeholders}` itself, so they are passed through vue-i18n verbatim.
+const carouselI18n = computed<Partial<Record<I18nKeys, string>>>(() => ({
+  ariaGallery: t("carousel.gallery"),
+  ariaNavigateToSlide: t("carousel.navigate_to_slide", { slideNumber: "{slideNumber}" }),
+  ariaNextSlide: t("carousel.next_slide"),
+  ariaPreviousSlide: t("carousel.previous_slide"),
+  iconArrowLeft: t("carousel.previous_slide"),
+  iconArrowRight: t("carousel.next_slide"),
+  itemXofY: t("carousel.item_x_of_y", {
+    currentSlide: "{currentSlide}",
+    slidesCount: "{slidesCount}",
+  }),
+}));
+
+// Autoplay must not move content under a keyboard or screen reader user, nor for anyone who asked
+// for reduced motion (WCAG 2.2.2). vue3-carousel only pauses on hover, and restarts on prop change.
+const AUTOPLAY_MS = 10_000;
+const reducedMotion = usePreferredReducedMotion();
+const focusWithin = ref(false);
+const autoplay = computed(() =>
+  reducedMotion.value === "reduce" || focusWithin.value ? 0 : AUTOPLAY_MS
+);
+function onFocusOut(event: FocusEvent): void {
+  const container = event.currentTarget as HTMLElement;
+  focusWithin.value = container.contains(event.relatedTarget as Node | null);
+}
+
 interface SubTitle {
   title: string;
   url?: string | null;
@@ -44,12 +72,13 @@ const subtitles = computed<SubTitle[]>(() => {
 
 <template>
   <Modal v-model="slideshowOpen" :title="t('header')" class="!min-w-[60vw]">
-    <div class="-mx-6 -mt-3">
+    <div class="-mx-6 -mt-3" @focusin="focusWithin = true" @focusout="onFocusOut">
       <Carousel
         :items-to-show="1.1"
         snap-align="center"
-        :autoplay="10_000"
+        :autoplay="autoplay"
         :pause-autoplay-on-hover="true"
+        :i18n="carouselI18n"
         @slide-end="onSlide"
       >
         <Slide v-for="img in imgs" :key="img.name">
@@ -73,9 +102,9 @@ const subtitles = computed<SubTitle[]>(() => {
     <div v-if="shownImage" class="pt-5">
       <div class="grid min-h-20 auto-cols-auto grid-cols-2 gap-5 text-center">
         <div v-for="(sub, i) in subtitles" :key="i" class="text-balance col-span-2 md:col-span-1">
-          <h6 class="text-zinc-600 dark:text-zinc-300 text-sm font-semibold">
+          <h3 class="text-zinc-600 dark:text-zinc-300 text-sm font-semibold">
             {{ sub.title }}
-          </h6>
+          </h3>
           <div class="wrap- text-zinc-600 dark:text-zinc-300 text-sm" :class="[sub.text.length > 100 ? 'text-xs' : '']">
             <Btn v-if="sub.url" variant="link" size="-ps-1 !inline" :to="sub.url">
               {{ sub.text }}
@@ -95,10 +124,22 @@ de:
   image_alt: Ein Bild welches das Gebäude zeigt
   license: Lizenz
   source: Quelle
+  carousel:
+    gallery: Bildergalerie
+    navigate_to_slide: "Zu Bild {slideNumber}"
+    next_slide: Nächstes Bild
+    previous_slide: Vorheriges Bild
+    item_x_of_y: "Bild {currentSlide} von {slidesCount}"
 en:
   author: Author
   header: Image Showcase
   image_alt: Image showing the building
   license: License
   source: Source
+  carousel:
+    gallery: Image gallery
+    navigate_to_slide: "Go to image {slideNumber}"
+    next_slide: Next image
+    previous_slide: Previous image
+    item_x_of_y: "Image {currentSlide} of {slidesCount}"
 </i18n>

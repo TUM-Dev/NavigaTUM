@@ -38,6 +38,7 @@ const { open: openPreferences } = usePreferencesPopup();
           v-for="role in MENSA_PRICE_ROLES"
           :key="role"
           type="button"
+          :aria-pressed="priceRole === role"
           class="focusable flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-start text-sm hover:bg-zinc-100 dark:hover:bg-zinc-700"
           :class="
             priceRole === role

@@ -45,6 +45,8 @@ const {
   isSupported: embedClipboardSupported,
 } = useClipboard({ source: embedSnippet });
 
+const embedDescriptionId = useId();
+
 const tabs = [
   { key: "share", label: () => t("share"), icon: mdiShare },
   { key: "qr_code", label: () => t("qr_code"), icon: mdiQrcode },
@@ -88,6 +90,8 @@ const tabs = [
                 />
                 {{ copied ? t("copied") : t("copy_link") }}
               </Btn>
+              <!-- Focus stays on the button, so its new label alone is not announced. -->
+              <span class="sr-only" role="status">{{ copied ? t("copied") : "" }}</span>
             </div>
             <div class="flex flex-col gap-1">
               <h3 class="text-sm font-semibold text-zinc-600 dark:text-zinc-300">{{ t("open_in") }}</h3>
@@ -120,9 +124,11 @@ const tabs = [
             </div>
           </TabPanel>
           <TabPanel class="flex flex-col gap-2 focus:outline-none">
-            <p class="text-sm text-zinc-500 dark:text-zinc-400">{{ t("embed_description") }}</p>
+            <p :id="embedDescriptionId" class="text-sm text-zinc-500 dark:text-zinc-400">{{ t("embed_description") }}</p>
             <textarea
               readonly
+              :aria-label="t('embed_code')"
+              :aria-describedby="embedDescriptionId"
               rows="3"
               class="focusable rounded-sm border border-zinc-300 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-900 p-2 font-mono text-xs text-zinc-700 dark:text-zinc-200"
               :value="embedSnippet"
@@ -136,6 +142,7 @@ const tabs = [
               />
               {{ embedCopied ? t("copied") : t("copy_embed") }}
             </Btn>
+            <span class="sr-only" role="status">{{ embedCopied ? t("copied") : "" }}</span>
           </TabPanel>
         </TabPanels>
       </TabGroup>
@@ -148,6 +155,7 @@ de:
   copied: Kopiert
   copy_link: Link kopieren
   copy_embed: Einbettungs-Code kopieren
+  embed_code: Einbettungs-Code
   open_in: Öffnen in
   other_app: Andere App ...
   share: Teilen
@@ -160,6 +168,7 @@ en:
   copied: Copied
   copy_link: Copy link
   copy_embed: Copy embed code
+  embed_code: Embed code
   open_in: Open in
   other_app: Other app ...
   share: Share

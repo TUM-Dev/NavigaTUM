@@ -82,7 +82,7 @@ const lastUpdated = computed(() => {
 <template>
   <section class="flex flex-col gap-3 print:!hidden">
     <div class="flex flex-row items-baseline justify-between gap-2">
-      <p class="text-zinc-800 dark:text-zinc-100 text-lg font-semibold">{{ t("title") }}</p>
+      <p role="heading" aria-level="2" class="text-zinc-800 dark:text-zinc-100 text-lg font-semibold">{{ t("title") }}</p>
       <Btn v-if="menu" :to="menu.source_url" variant="link" size="text-xs gap-1 rounded">
         {{ t("source") }}
         <MdiIcon :path="mdiOpenInNew" :size="14" class="my-auto" aria-hidden="true" />
@@ -109,7 +109,7 @@ const lastUpdated = computed(() => {
     >
       <div v-if="headlineDay" class="border-zinc-200 dark:border-zinc-700 border-b p-3">
         <div class="mb-2.5 flex items-center justify-between gap-2">
-          <p class="text-zinc-800 dark:text-zinc-100 flex min-w-0 items-center gap-1.5 font-medium">
+          <p role="heading" aria-level="3" class="text-zinc-800 dark:text-zinc-100 flex min-w-0 items-center gap-1.5 font-medium">
             <MdiIcon :path="mdiSilverwareForkKnife" :size="16" class="shrink-0" aria-hidden="true" />
             <span class="truncate">
               {{ headlineIsToday ? t("today") : t("next_open", { day: formatDayLabel(headlineDay.date) }) }}
@@ -146,7 +146,7 @@ const lastUpdated = computed(() => {
       >
         <div v-for="day in remainingDays" :key="day.date" class="flex flex-col gap-2.5">
           <div class="flex items-center justify-between gap-2">
-            <p class="text-zinc-700 dark:text-zinc-200 min-w-0 truncate font-medium">
+            <p role="heading" aria-level="3" class="text-zinc-700 dark:text-zinc-200 min-w-0 truncate font-medium">
               {{ formatDayLabel(day.date) }}
             </p>
             <DetailsMensaMenuRoleSelect class="shrink-0" />

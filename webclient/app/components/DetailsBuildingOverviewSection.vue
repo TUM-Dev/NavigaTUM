@@ -56,6 +56,7 @@ const runtimeConfig = useRuntimeConfig();
     <div v-if="props.buildings.n_visible < props.buildings.entries.length" class="mt-2">
       <Btn
         variant="linkButton"
+        :aria-expanded="buildingsExpanded"
         :aria-label="buildingsExpanded ? t('show_less_buildings') : t('show_more_buildings')"
         @click="toggleBuildingsExpanded()"
       >

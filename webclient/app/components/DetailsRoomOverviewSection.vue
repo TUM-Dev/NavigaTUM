@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { Listbox, ListboxButton, ListboxOption, ListboxOptions } from "@headlessui/vue";
+import {
+  Listbox,
+  ListboxButton,
+  ListboxLabel,
+  ListboxOption,
+  ListboxOptions,
+} from "@headlessui/vue";
 import { mdiCheck, mdiFilter, mdiMagnify, mdiMapMarker, mdiUnfoldMoreHorizontal } from "@mdi/js";
 import { useVirtualList } from "@vueuse/core";
 import type { components } from "~/api_types";
@@ -56,11 +62,12 @@ const { list, containerProps, wrapperProps } = useVirtualList<RoomsOverviewUsage
     class="flex flex-col gap-3 print:!hidden"
   >
     <div class="flex flex-row items-baseline justify-between gap-2">
-      <p class="text-zinc-800 dark:text-zinc-100 text-lg font-semibold">{{ t("title") }}</p>
+      <p role="heading" aria-level="2" class="text-zinc-800 dark:text-zinc-100 text-lg font-semibold">{{ t("title") }}</p>
       <MapBridgeLink :to="props.browseMapUrl">{{ t("view_on_map") }}</MapBridgeLink>
     </div>
     <div class="flex flex-col gap-2">
       <Listbox v-model="selectedUsage" as="div" class="relative z-10">
+        <ListboxLabel class="sr-only">{{ t("filter_by_usage") }}</ListboxLabel>
         <ListboxButton
           class="focusable text-zinc-600 dark:text-zinc-300 bg-zinc-200 dark:bg-zinc-700 border-zinc-400 dark:border-zinc-500 relative w-full rounded-sm border py-2 pr-10 text-left sm:text-sm"
         >
@@ -147,13 +154,10 @@ const { list, containerProps, wrapperProps } = useVirtualList<RoomsOverviewUsage
           :title="t('search')"
           :aria-label="t('search_rooms_of_building')"
           rows="1"
-          aria-autocomplete="both"
-          aria-haspopup="false"
           autocomplete="off"
           autocapitalize="off"
           spellcheck="false"
           maxlength="2048"
-          type="text"
           class="focusable text-zinc-800 dark:text-zinc-100 bg-zinc-200 dark:bg-zinc-700 w-full flex-grow resize-none rounded-sm py-2 ps-6 font-semibold placeholder:text-zinc-800 dark:placeholder:text-zinc-100 focus-within:placeholder:text-zinc-500 dark:focus-within:placeholder:text-zinc-400 placeholder:font-normal"
           :placeholder="t('search')"
         />
@@ -166,10 +170,8 @@ const { list, containerProps, wrapperProps } = useVirtualList<RoomsOverviewUsage
         class="bg-zinc-100 border-zinc-400 dark:border-zinc-500 max-h-96 overflow-y-scroll border p-2 dark:bg-zinc-700"
       >
         <ul v-bind="wrapperProps">
-          <li>
+          <li v-for="(room, index) in list" :key="index">
             <NuxtLinkLocale
-              v-for="(room, index) in list"
-              :key="index"
               :to="entityPath(room.data.id, 'room')"
               class="flex h-[36px] max-h-[36px] min-h-[36px] flex-row gap-2 p-1.5 px-3 hover:text-white dark:hover:text-black hover:bg-blue-500 dark:hover:bg-blue-400"
             >
@@ -193,7 +195,7 @@ const { list, containerProps, wrapperProps } = useVirtualList<RoomsOverviewUsage
           >{{ t("clear_filter") }}
         </Btn>
       </div>
-      <small class="p-4">
+      <small class="p-4" role="status">
         {{ t("results", filteredList.length) }}
       </small>
     </div>

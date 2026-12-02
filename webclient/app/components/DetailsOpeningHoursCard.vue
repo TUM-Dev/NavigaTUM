@@ -105,7 +105,7 @@ function formatIsoDate(iso: string): string {
 <template>
   <section v-if="week || parseFailed" class="flex flex-col gap-3 print:!hidden">
     <div class="flex flex-row items-baseline justify-between gap-2">
-      <p class="text-zinc-800 dark:text-zinc-100 text-lg font-semibold">{{ t("title") }}</p>
+      <p role="heading" aria-level="2" class="text-zinc-800 dark:text-zinc-100 text-lg font-semibold">{{ t("title") }}</p>
       <Btn :to="openingHours.source_url" variant="link" size="text-xs gap-1 rounded">
         {{ t("source") }}
         <MdiIcon :path="mdiOpenInNew" :size="14" class="my-auto" aria-hidden="true" />
@@ -173,6 +173,8 @@ function formatIsoDate(iso: string): string {
             <template v-if="day.ranges.length">
               <span v-for="(range, index) in day.ranges" :key="index" class="block" :title="range.comment">
                 {{ range.from }}&#8211;{{ range.to }}
+                <!-- `title` alone never reaches keyboard, touch, or most screen reader users. -->
+                <span v-if="range.comment" class="sr-only">({{ range.comment }})</span>
               </span>
             </template>
             <span v-else class="text-zinc-500 dark:text-zinc-400">{{ t("closed") }}</span>
