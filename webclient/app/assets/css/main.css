@@ -66,32 +66,75 @@ body {
   @apply text-zinc-900 dark:text-zinc-50 pb-3 pt-4 text-3xl font-semibold;
 }
 #contentwrapper h2 {
-  @apply text-zinc-900 dark:text-zinc-50 pb-2 pt-5 text-2xl font-semibold;
+  @apply text-zinc-900 dark:text-zinc-50 pb-2 pt-8 text-2xl font-semibold;
 }
 #contentwrapper h3 {
-  @apply text-zinc-800 dark:text-zinc-100 pb-1 pt-3 text-lg font-semibold;
+  @apply text-zinc-800 dark:text-zinc-100 pb-1 pt-5 text-lg font-semibold;
+}
+/* Body size, not smaller: a heading must never read as less important than the text below it. */
+#contentwrapper h4,
+#contentwrapper h5,
+#contentwrapper h6 {
+  @apply text-zinc-800 dark:text-zinc-100 pb-0.5 pt-3 text-base font-semibold;
 }
 #contentwrapper p,
 #contentwrapper ul,
 #contentwrapper ol {
   @apply text-zinc-700 dark:text-zinc-200 py-1.5 text-base leading-7;
 }
-#contentwrapper h4,
-#contentwrapper h5,
-#contentwrapper h6 {
-  @apply text-zinc-700 dark:text-zinc-200 py-1 text-sm font-semibold uppercase leading-6;
+#contentwrapper ul {
+  @apply list-outside list-disc ps-5;
+}
+#contentwrapper ol {
+  @apply list-outside list-decimal ps-5;
 }
 #contentwrapper li {
-  @apply ms-5 list-outside list-disc;
+  @apply py-0.5;
 }
+#contentwrapper li > ul,
+#contentwrapper li > ol {
+  @apply py-0;
+}
+#contentwrapper strong {
+  @apply text-zinc-900 dark:text-zinc-50 font-semibold;
+}
+#contentwrapper hr {
+  @apply border-zinc-200 dark:border-zinc-700 my-8;
+}
+#contentwrapper hr + h2 {
+  @apply pt-0;
+}
+/* Block display lets a wide table scroll sideways on phones instead of being clipped. */
+#contentwrapper table {
+  @apply my-3 block max-w-full overflow-x-auto border-collapse text-left text-sm;
+}
+#contentwrapper th {
+  @apply text-zinc-900 dark:text-zinc-50 border-zinc-300 dark:border-zinc-600 border-b min-w-28 py-2 pe-4 font-semibold;
+}
+#contentwrapper td {
+  @apply text-zinc-700 dark:text-zinc-200 border-zinc-200 dark:border-zinc-700 border-b min-w-28 py-2 pe-4 align-top;
+}
+/* Inline code stays part of the sentence. `leading-none` keeps the monospace font's taller
+   metrics from stretching the surrounding line box. */
 #contentwrapper code {
-  @apply text-blue-900 dark:text-blue-50 bg-blue-100 dark:bg-blue-900 mb-4 flex max-w-full flex-col items-start space-x-4 overflow-auto rounded-md px-4 py-3 text-left font-mono text-xs;
+  @apply text-zinc-800 dark:text-zinc-100 bg-zinc-200/70 dark:bg-zinc-700/70 rounded-sm px-[0.3em] py-[0.15em] font-mono text-[0.85em] leading-none break-words;
 }
-#contentwrapper code span {
-  @apply !ms-0;
+#contentwrapper pre {
+  @apply bg-zinc-100 dark:bg-zinc-800 my-3 max-w-full overflow-x-auto rounded-md px-4 py-3 text-sm leading-6;
 }
-#contentwrapper p a {
-  @apply text-blue-600 dark:text-blue-300 gap-1 rounded bg-transparent underline decoration-blue-600/40 dark:decoration-blue-300/40 underline-offset-2 visited:text-blue-600 dark:visited:text-blue-300 hover:decoration-current focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 focus:ring-offset-2 focus-visible:outline-0;
+#contentwrapper pre code {
+  @apply bg-transparent p-0 text-[inherit] leading-[inherit];
+}
+/* Postal contact blocks (components/content/ContactCard.vue). */
+#contentwrapper address {
+  @apply bg-zinc-100 dark:bg-zinc-800 my-3 rounded-md px-4 py-3 not-italic;
+}
+#contentwrapper address p {
+  @apply py-0 leading-7;
+}
+/* Heading anchors (h2 > a) keep the heading's look; only links in running text are styled. */
+#contentwrapper :is(p, li, td, address) a {
+  @apply text-blue-600 dark:text-blue-300 rounded bg-transparent underline decoration-blue-600/40 dark:decoration-blue-300/40 underline-offset-2 visited:text-blue-600 dark:visited:text-blue-300 hover:decoration-current focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 focus:ring-offset-2 focus-visible:outline-0 break-words;
 }
 
 /* see https://www.youtube.com/watch?v=cH8VbLM1958 why this is here */

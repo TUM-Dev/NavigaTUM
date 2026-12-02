@@ -6,52 +6,52 @@ description: NavigaTUM ist ein von Studierenden für Studierende entwickeltes Op
 
 # Über NavigaTUM
 
-NavigaTUM hilft dir, Räume, Gebäude und Standorte der [TUM](https://tum.de) zu finden - in München, Garching, Weihenstephan, Heilbronn und Straubing.
-Das Projekt ist [Open Source](https://github.com/TUM-Dev/NavigaTUM) und wird von Studierenden für Studierende entwickelt.
-Es funktioniert ohne Login, ohne Werbung und ohne Tracking.
-Dahinter steht keine offizielle Stelle der TUM, sondern eine Gruppe Freiwilliger des [OpenSource @ TUM e.V.](https://tum.dev) - und vielleicht bald auch du.
+NavigaTUM hilft dir, Räume, Gebäude und Standorte der [TUM](https://tum.de) in München, Garching, Weihenstephan, Heilbronn und Straubing zu finden.
+Du brauchst dafür keinen Login, und wir zeigen keine Werbung und tracken dich nicht.
+
+NavigaTUM ist kein offizieller Dienst der TUM.
+Wir sind Freiwillige des [OpenSource @ TUM e.V.](https://tum.dev) und entwickeln das Projekt als [Open Source](https://github.com/TUM-Dev/NavigaTUM) von Studierenden für Studierende.
 
 ## Woher die Daten kommen
 
-Gute Navigation steht und fällt mit guten Daten.
-Deswegen kombinieren wir mehrere Quellen.
-Die Grundlage liefert [TUMonline](https://campus.tum.de): Gebäude, Räume, Organisationen und Kalendereinträge.
-Wir übernehmen diese Daten regelmäßig automatisiert.
-Dabei strukturieren wir sie teilweise um (etwa bei Gebäudekomplexen) und korrigieren Fehler.
-Den alten TUM Roomfinder haben wir abgelöst.
-Seine Lagepläne und Raum-Metadaten leben bei uns als Archivbestand weiter.
-Vieles pflegen wir von Hand nach: Koordinaten, Namen, das Suchranking, Öffnungszeiten mit Quellenangabe je Eintrag und einige selbst gezeichnete Lagepläne.
-Hinweise aus der Community helfen dabei oft.
+NavigaTUM kombiniert mehrere Quellen und pflegt sie nach.
 
-Das Rückgrat unserer Karte ist [OpenStreetMap](https://www.openstreetmap.org).
-Gebäudeumrisse, Innenraumdaten, Points of Interest und viele Öffnungszeiten stammen aus OSM.
-Das ist keine Einbahnstraße: Was wir vor Ort verbessern, tragen wir in OSM ein.
-Davon profitieren auch alle anderen Karten.
-Kartendaten © OpenStreetMap-Mitwirkende.
+- **[TUMonline](https://campus.tum.de)** liefert die Grundlage: Gebäude, Räume, Organisationen und Kalendereinträge.
+  Wir übernehmen diese Daten regelmäßig und automatisch, strukturieren sie teilweise um (etwa bei Gebäudekomplexen) und korrigieren Fehler.
+- **[OpenStreetMap](https://www.openstreetmap.org)** ist die Grundlage der Karte: Gebäudeumrisse, Innenraumdaten, Points of Interest und viele Öffnungszeiten.
+  Was wir vor Ort korrigieren, tragen wir auch in OpenStreetMap ein, damit alle anderen Karten ebenfalls davon profitieren.
+  Kartendaten © OpenStreetMap-Mitwirkende.
+- **Der frühere TUM Roomfinder** ist durch NavigaTUM abgelöst.
+  Seine Lagepläne und Raum-Metadaten führen wir als Archivbestand weiter.
+- **Von Hand gepflegt** sind Koordinaten, Namen, das Suchranking, Öffnungszeiten (mit Quellenangabe je Eintrag) und einige selbst gezeichnete Lagepläne.
+  Hinweise aus der Community helfen uns dabei.
 
-Einige Inhalte sind live.
-Haltestellen und Abfahrten kommen vom community-betriebenen ÖPNV-Projekt [Transitous](https://transitous.org).
-Die aktuelle Lernraum-Verfügbarkeit liefert [IRIS](https://iris.asta.tum.de), die Lernraum-Anzeige der Studentischen Vertretung.
-Speisepläne und Mensa-Öffnungszeiten kommen von der [eat-api](https://github.com/TUM-Dev/eat-api), aufbereitet aus den Daten des Studierendenwerks.
-Die Informationen zu den Teilbibliotheken stammen von der [TUM Universitätsbibliothek](https://www.ub.tum.de/teilbibliotheken).
+Einige Inhalte laden wir live:
+
+- Haltestellen und Abfahrten vom community-betriebenen ÖPNV-Projekt [Transitous](https://transitous.org).
+- Die aktuelle Lernraum-Verfügbarkeit von [IRIS](https://iris.asta.tum.de), der Lernraum-Anzeige der Studentischen Vertretung.
+- Speisepläne und Mensa-Öffnungszeiten von der [eat-api](https://github.com/TUM-Dev/eat-api), die die Daten des Studierendenwerks aufbereitet.
+- Informationen zu den Teilbibliotheken von der [TUM Universitätsbibliothek](https://www.ub.tum.de/teilbibliotheken).
 
 ## Bilder
 
 Die Fotos von Gebäuden und Räumen stammen aus der Community.
 Zu jedem Bild speichern wir, wer es aufgenommen hat und unter welcher Lizenz es steht (zum Beispiel CC0 oder CC BY).
 Beides kannst du dir direkt am Bild anzeigen lassen.
-Du warst mit der Kamera unterwegs?
-Über den Bearbeiten-Knopf auf jeder Detailseite kannst du eigene Fotos beisteuern.
+
+Eigene Fotos kannst du über den Bearbeiten-Knopf auf jeder Detailseite beisteuern.
 
 ## Mitmachen
 
 NavigaTUM lebt davon, dass Leute Fehler melden und Lücken füllen.
-Am meisten hilfst du uns mit direkten Korrekturen.
-Falsche Koordinaten oder Namen kannst du auf jeder Detailseite bearbeiten.
-Fehlende Einträge kannst du [vorschlagen](/propose).
-Aus deinem Vorschlag wird automatisch ein Pull Request, den wir oft direkt übernehmen können.
-Für alles andere gibt es das Feedback-Formular auf jeder Seite.
-Daraus entsteht ein öffentliches Issue [auf GitHub](https://github.com/TUM-Dev/NavigaTUM/issues), dessen Bearbeitung du nachverfolgen kannst.
-Wer lieber an der Karte arbeitet, trägt fehlende Details direkt in [OpenStreetMap](https://www.openstreetmap.org) ein.
-Sie erscheinen automatisch auch bei uns.
-Und der Code ist [Open Source](https://github.com/TUM-Dev/NavigaTUM) - wir freuen uns über neue Mitwirkende.
+Am meisten helfen uns direkte Korrekturen:
+
+- **Falsche Koordinaten oder Namen** bearbeitest du direkt auf der jeweiligen Detailseite.
+- **Fehlende Einträge** kannst du [vorschlagen](/propose).
+  Aus deinem Vorschlag wird automatisch ein Pull Request, den wir oft unverändert übernehmen können.
+- **Fehlende Kartendetails** trägst du in [OpenStreetMap](https://www.openstreetmap.org) ein.
+  Sie erscheinen danach automatisch auch bei uns.
+- **Alles andere** meldest du über das Feedback-Formular auf jeder Seite.
+  Daraus entsteht ein öffentliches Issue [auf GitHub](https://github.com/TUM-Dev/NavigaTUM/issues), dessen Bearbeitung du verfolgen kannst.
+
+Der Code ist [Open Source](https://github.com/TUM-Dev/NavigaTUM), und wir freuen uns über neue Mitwirkende.
