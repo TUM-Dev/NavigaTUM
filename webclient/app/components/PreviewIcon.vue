@@ -17,9 +17,9 @@ defineProps<{ item: ResultEntryItem }>();
         item.kind === 'location' &&
         (item.type === 'room' || item.type === 'virtual_room' || item.type === 'poi')
       "
-      class="text-zinc-900 dark:text-zinc-50 p-2"
+      class="text-blue-700 dark:text-blue-200 bg-blue-100 dark:bg-blue-900 rounded-full p-2"
     >
-      <MdiIcon :path="mdiMapMarker" :size="20" class="md:!w-6 md:!h-6" />
+      <MdiIcon :path="mdiMapMarker" :size="20" class="mx-auto md:!w-6 md:!h-6" />
     </div>
     <div v-else class="text-white dark:text-black bg-blue-500 dark:bg-blue-400 rounded-full p-2">
       <MdiIcon :path="mdiSchool" :size="20" v-if="item.kind === 'lecture'" class="mx-auto md:!w-6 md:!h-6" />

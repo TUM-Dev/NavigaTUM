@@ -133,13 +133,11 @@ export class FloorControl
       const isAvailable = this.availableFloors.size === 0 || this.availableFloors.has(level.id);
 
       if (!isAvailable) {
-        // Really disabled, not only greyed out: it leaves the tab order and is announced as unavailable.
+        // Really disabled, so it leaves the tab order and is announced as unavailable. Dimmed rather
+        // than recoloured, so the label keeps the theme's text colour on both control backgrounds.
         btn.disabled = true;
-        btn.style.opacity = "0.4";
+        btn.style.opacity = "0.5";
         btn.style.cursor = "not-allowed";
-        btn.style.color = "#999";
-        // Not `disabled`: the floor stays discoverable, it just has no plan to show.
-        btn.setAttribute("aria-disabled", "true");
       }
 
       btn.addEventListener("click", () => {

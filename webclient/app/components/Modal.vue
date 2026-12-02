@@ -77,25 +77,25 @@ function close() {
           :aria-labelledby="props.chromeless ? props.labelledby : props.title ? titleId : undefined"
           tabindex="-1"
           class="fixed inset-0 z-50 flex h-screen w-full items-center justify-center outline-none backdrop-blur-sm backdrop-brightness-95"
-          :class="{ 'p-4': props.chromeless }"
+          :class="props.chromeless ? 'p-4' : 'sm:p-6'"
           @click.self="close"
           @keydown="trapTab"
         >
           <slot v-if="props.chromeless" />
-          <div v-else class="relative flex max-h-screen w-full max-w-2xl flex-col rounded-md shadow-2xl" :class="props.class">
-            <div class="bg-zinc-200 dark:bg-zinc-700 flex w-full flex-row justify-between rounded-t-md p-5">
+          <div v-else class="relative flex max-h-full w-full max-w-2xl flex-col rounded-md shadow-2xl" :class="props.class">
+            <div class="bg-zinc-200 dark:bg-zinc-700 flex w-full flex-row items-center justify-between rounded-t-md px-5 py-3">
               <h2 v-if="props.title" :id="titleId" class="text-zinc-800 dark:text-zinc-100 text-lg font-semibold">{{ props.title }}</h2>
               <button
                 v-if="!props.disableClose"
                 type="button"
                 :aria-label="t('close')"
-                class="focusable text-zinc-800 dark:text-zinc-100 mx-2 p-2 text-xl"
+                class="focusable text-zinc-800 dark:text-zinc-100 -me-2 rounded-sm p-2 text-xl hover:bg-zinc-300 dark:hover:bg-zinc-600"
                 @click.prevent="close"
               >
                 <MdiIcon :path="mdiClose" :size="16" />
               </button>
             </div>
-            <div class="bg-white text-zinc-600 dark:text-zinc-300 max-h-screen w-full overflow-auto rounded-b-md p-6 dark:bg-zinc-800">
+            <div class="scroll-shadow-y bg-white text-zinc-600 dark:text-zinc-300 min-h-0 w-full overflow-auto rounded-b-md p-6 dark:bg-zinc-800">
               <slot />
             </div>
           </div>

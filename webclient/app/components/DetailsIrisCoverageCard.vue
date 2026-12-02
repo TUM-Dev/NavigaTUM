@@ -133,7 +133,7 @@ function statusAriaLabel(status: string): string {
 </script>
 
 <template>
-  <section v-if="visible" ref="cardEl" class="flex flex-col gap-3 print:!hidden">
+  <section v-if="visible" ref="cardEl" class="@container flex flex-col gap-3 print:!hidden">
     <div class="flex flex-row items-baseline justify-between gap-2">
       <p role="heading" aria-level="2" class="text-zinc-800 dark:text-zinc-100 text-lg font-semibold">{{ t("title") }}</p>
       <Btn :to="IRIS_SITE_URL" variant="link" size="text-xs gap-1 rounded">
@@ -149,22 +149,24 @@ function statusAriaLabel(status: string): string {
     >
       {{ t("loading") }}
     </div>
-    <div v-else class="text-zinc-600 dark:text-zinc-300 grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <!-- Two columns only when the card itself is wide: room names are long German compounds that
+         a ~220px tile cuts mid-word, and the detail sidebar is narrow at every viewport width. -->
+    <div v-else class="text-zinc-600 dark:text-zinc-300 grid grid-cols-1 @xl:grid-cols-2 gap-2">
       <NuxtLinkLocale
         v-for="room in visibleRooms"
         :key="room.archName"
         :to="room.path"
-        class="focusable border-zinc-200 dark:border-zinc-700 flex flex-row items-center justify-between gap-3 rounded-sm border border-solid p-3.5 !no-underline hover:bg-zinc-100 dark:hover:bg-zinc-800"
+        class="focusable border-zinc-200 dark:border-zinc-700 flex flex-row items-center justify-between gap-3 rounded-sm border border-solid px-3.5 py-2.5 !no-underline hover:bg-zinc-100 dark:hover:bg-zinc-800"
       >
         <div class="flex flex-row items-center gap-3 min-w-0">
           <div
-            class="text-white dark:text-black min-w-11 h-11 w-11 rounded-full p-2 flex items-center justify-center shrink-0"
+            class="text-white dark:text-black min-w-8 h-8 w-8 rounded-full p-1.5 flex items-center justify-center shrink-0"
             :class="avatarClass(room.status)"
             :style="avatarStyle(room)"
             role="img"
             :aria-label="statusAriaLabel(room.status)"
           >
-            <MdiIcon :path="avatarIcon(room.status)" :size="24" aria-hidden="true" />
+            <MdiIcon :path="avatarIcon(room.status)" :size="20" aria-hidden="true" />
           </div>
           <div class="flex flex-col justify-evenly min-w-0">
             <div class="line-clamp-2 text-balance text-zinc-800 dark:text-zinc-100">{{ room.name }}</div>

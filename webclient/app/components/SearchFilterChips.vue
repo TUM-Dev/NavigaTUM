@@ -143,7 +143,7 @@ function dismissLocation() {
   <!-- Type chip with popover -->
   <Popover class="relative">
     <PopoverButton
-      class="focusable inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm transition-colors"
+      class="focusable inline-flex items-center gap-1 rounded-sm border px-3 py-1 text-sm transition-colors"
       :class="
         props.filters.typeFilter.value.length
           ? 'bg-blue-100 dark:bg-blue-800 border-blue-400 dark:border-blue-500 text-blue-800 dark:text-blue-100'
@@ -198,7 +198,7 @@ function dismissLocation() {
   <button
     ref="usageToggle"
     type="button"
-    class="focusable inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm transition-colors"
+    class="focusable inline-flex items-center gap-1 rounded-sm border px-3 py-1 text-sm transition-colors"
     :class="
       props.filters.usageFilter.value.length || usageOpen
         ? 'bg-blue-100 dark:bg-blue-800 border-blue-400 dark:border-blue-500 text-blue-800 dark:text-blue-100'
@@ -219,7 +219,7 @@ function dismissLocation() {
   <button
     ref="locationToggle"
     type="button"
-    class="focusable inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm transition-colors"
+    class="focusable inline-flex items-center gap-1 rounded-sm border px-3 py-1 text-sm transition-colors"
     :class="
       props.filters.inFilter.value.length || locationOpen
         ? 'bg-blue-100 dark:bg-blue-800 border-blue-400 dark:border-blue-500 text-blue-800 dark:text-blue-100'
@@ -270,7 +270,7 @@ function dismissLocation() {
         <span
           v-for="v in props.filters.usageFilter.value"
           :key="v"
-          class="inline-flex items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-900 px-2 py-0.5 text-xs text-blue-700 dark:text-blue-200"
+          class="inline-flex items-center gap-1 rounded-sm bg-blue-50 dark:bg-blue-900 px-2 py-0.5 text-xs text-blue-700 dark:text-blue-200"
         >
           {{ knownUsages.labelFor(v) }}
           <button
@@ -365,7 +365,7 @@ function dismissLocation() {
         <span
           v-for="v in props.filters.inFilter.value"
           :key="v"
-          class="inline-flex items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-900 px-2 py-0.5 text-xs text-blue-700 dark:text-blue-200"
+          class="inline-flex items-center gap-1 rounded-sm bg-blue-50 dark:bg-blue-900 px-2 py-0.5 text-xs text-blue-700 dark:text-blue-200"
         >
           {{ v }}
           <button

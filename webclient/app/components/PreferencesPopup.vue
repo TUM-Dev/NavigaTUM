@@ -151,7 +151,7 @@ async function updateLocale(value: "de" | "en") {
         id="preferences"
         type="button"
         aria-haspopup="dialog"
-        class="focusable relative flex rounded-full bg-transparent p-2 text-sm ring-2 ring-white/0 dark:ring-white/0 hover:bg-zinc-200 dark:hover:bg-zinc-700 hover:ring-white/20 dark:hover:ring-white/20 focus:outline-none focus:ring-white/100 dark:focus:ring-white/100"
+        class="focusable relative flex rounded-sm bg-transparent p-2 text-sm ring-2 ring-white/0 dark:ring-white/0 hover:bg-zinc-200 dark:hover:bg-zinc-700 hover:ring-white/20 dark:hover:ring-white/20 focus:outline-none focus:ring-white/100 dark:focus:ring-white/100"
         @click="isOpen = true"
       >
         <span class="absolute -inset-1.5" />
@@ -203,7 +203,7 @@ async function updateLocale(value: "de" | "en") {
                 :key="code"
                 type="button"
                 :aria-pressed="allergenWarnings.includes(code)"
-                class="focusable inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium ring-1 transition-colors"
+                class="focusable inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-sm font-medium ring-1 transition-colors"
                 :class="
                   allergenWarnings.includes(code)
                     ? 'bg-red-100 text-red-800 ring-red-300 dark:bg-red-900/40 dark:text-red-200 dark:ring-red-800'
@@ -338,7 +338,7 @@ en:
   mensaRole.guests: Guests
   allergyWarnings: Allergy warnings
   allergyWarnings.help: Dishes containing the selected allergens are highlighted in red in the menu.
-  preferredTransportMode: Preferred Transport Mode
+  preferredTransportMode: Preferred transport mode
   preferredTransportMode.help: This will be used as the default for navigation.
   transport.pedestrian: Walking
   transport.bicycle: Bicycle

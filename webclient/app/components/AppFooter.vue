@@ -36,12 +36,12 @@ const navigation = computed(() => [
 
 <template>
   <footer data-cy="main-footer" class="bg-zinc-100 dark:bg-zinc-800 print:!hidden" :class="props.class">
-    <div class="mx-auto max-w-7xl overflow-hidden px-6 py-20 sm:py-14 lg:px-8">
+    <div class="mx-auto max-w-7xl overflow-hidden px-6 py-10 sm:py-14 lg:px-8">
       <nav class="-mb-6 columns-2 text-center sm:columns-3 sm:justify-center sm:space-x-12 md:flex" :aria-label="t('footer_nav')">
-        <div v-for="item in navigation" :key="item.name" class="pb-6 text-sm leading-6">
+        <div v-for="item in navigation" :key="item.name" class="pb-1 text-sm leading-6 sm:pb-6">
           <Btn variant="link" :to="item.href">{{ item.name }}</Btn>
         </div>
-        <div class="pb-6 text-sm leading-6">
+        <div class="pb-1 text-sm leading-6 sm:pb-6">
           <Btn
             variant="link"
             @click="
@@ -111,7 +111,7 @@ de:
     link: /about/datenschutz
     text: Datenschutz
   sourcecode:
-    text: Source Code
+    text: Quellcode
   theme: Theme
   tum_logo_alt: Technische Universität München
   madewithlove: Made with {heart} by OpenSource {'@'} TUM e.V.
@@ -135,7 +135,7 @@ en:
     link: /en/about/privacy
     text: Privacy
   sourcecode:
-    text: Source Code
+    text: Source code
   theme: Theme
   tum_logo_alt: Technical University of Munich
   madewithlove: Made with {heart} by OpenSource {'@'} TUM e.V.

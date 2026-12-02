@@ -207,9 +207,11 @@ onBeforeUnmount(() => {
     id="interactive-legacy-map-container"
     class="mb-2.5 aspect-4/3 print:!hidden relative"
     :class="{
-      'dark:bg-black bg-white border-zinc-300 dark:border-zinc-600 border': webglSupport,
+      'bg-[#efefef] dark:bg-zinc-800 border-zinc-300 dark:border-zinc-600 border': webglSupport,
     }"
   >
+    <!-- The placeholder is the basemap's own land colour, so the map fades in over its own background
+         instead of over a white box. -->
     <div v-if="webglSupport && !initialLoaded" class="absolute inset-0 z-10 flex items-center justify-center" role="status">
       <Spinner class="h-12 w-12 text-blue-500 dark:text-blue-400" />
       <span class="sr-only">{{ t("loading") }}</span>

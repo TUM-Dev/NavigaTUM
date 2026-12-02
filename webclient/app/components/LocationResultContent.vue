@@ -20,20 +20,20 @@ const subtextBold = computed(() => (isRoomLike.value ? props.item.subtext_bold :
 </script>
 
 <template>
-  <div class="flex gap-1 px-2 py-3 md:gap-3 md:px-4" :class="{ 'bg-blue-200 dark:bg-blue-700': highlighted }">
+  <div class="flex gap-3 px-2 py-3 md:px-4" :class="{ 'bg-blue-200 dark:bg-blue-700': highlighted }">
     <PreviewIcon :item="item" />
-    <div class="text-zinc-600 dark:text-zinc-300 flex flex-1 flex-col gap-0.5">
+    <div class="text-zinc-600 dark:text-zinc-300 flex flex-1 flex-col justify-center gap-0.5">
       <div class="flex flex-col">
         <div v-if="parsedId" class="flex flex-row items-center">
           <span class="text-zinc-900 dark:text-zinc-50 shrink-0" v-html="parsedId" />
           <MdiIcon :path="mdiChevronRight" :size="16" class="text-zinc-400 dark:text-zinc-500 shrink-0" />
           <span class="text-zinc-600 dark:text-zinc-300 line-clamp-1 shrink text-sm" v-html="item.name" />
         </div>
-        <span v-else class="line-clamp-1" v-html="item.name" />
+        <span v-else class="line-clamp-2" v-html="item.name" />
       </div>
       <small v-if="item.subtext || subtextBold">
-        {{ item.subtext }}
-        <template v-if="subtextBold"><template v-if="item.subtext">, </template><b v-html="subtextBold" /></template>
+        <!-- Kept on one line: a line break before the comma would render as " , ". -->
+        {{ item.subtext }}<template v-if="subtextBold"><template v-if="item.subtext">, </template><b v-html="subtextBold" /></template>
       </small>
     </div>
   </div>

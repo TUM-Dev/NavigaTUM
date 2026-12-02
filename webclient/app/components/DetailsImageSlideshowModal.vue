@@ -81,13 +81,22 @@ const subtitles = computed<SubTitle[]>(() => {
         @slide-end="onSlide"
       >
         <Slide v-for="img in imgs" :key="img.name">
-          <div itemscope itemtype="http://schema.org/ImageObject" class="px-2">
-            <NuxtImg
-              itemprop="contentUrl"
-              :alt="t('image_alt')"
-              :src="`${runtimeConfig.public.cdnURL}/cdn/lg/${img.name}`"
-              class="max-h-2/3 w-full rounded sm:max-h-[20rem]"
-            />
+          <div itemscope itemtype="http://schema.org/ImageObject" class="w-full px-2">
+            <!-- The box reserves its height before any pixels arrive, so the dialog opens at its final size
+                 instead of growing when the photo lands; the blurred placeholder fills it meanwhile.
+                 `sizes` follows the dialog (at least 60vw), so IPX serves a copy that is sharp but not the 3840px
+                 original. -->
+            <div class="bg-zinc-100 dark:bg-zinc-900 aspect-[3/2] max-h-[60vh] w-full overflow-hidden rounded-sm">
+              <NuxtImg
+                itemprop="contentUrl"
+                :alt="t('image_alt')"
+                :src="`${runtimeConfig.public.cdnURL}/cdn/lg/${img.name}`"
+                sizes="100vw sm:640px md:800px lg:960px xl:1200px 2xl:1600px"
+                densities="x1 x2"
+                placeholder
+                class="h-full w-full object-contain"
+              />
+            </div>
             <span class="hidden" itemprop="license">{{ img.license.url ?? img.license.text}}</span>
             <span class="hidden" itemprop="author">{{ img.author.url ?? img.author.text }}</span>
           </div>

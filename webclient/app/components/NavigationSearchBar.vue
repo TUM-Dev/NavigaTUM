@@ -187,6 +187,8 @@ const { data, error } = await useFetch<SearchResponse>(url, {
     <div
       class="bg-zinc-200 dark:bg-zinc-700 border-zinc-500 flex flex-row rounded-s-sm border focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-blue-600 dark:focus-within:outline-blue-300"
     >
+      <!-- `field-sizing: content` fits the field to the name, so short names take one line; engines
+           without it fall back to `rows="2"`, which leaves room for long names to wrap. -->
       <textarea
         :id="queryId"
         v-model="query"
@@ -201,7 +203,7 @@ const { data, error } = await useFetch<SearchResponse>(url, {
         maxlength="2048"
         :name="queryId"
         type="text"
-        class="text-zinc-800 dark:text-zinc-100 flex-grow resize-none bg-transparent py-2.5 ps-3 pe-2 text-sm font-semibold placeholder:text-zinc-800 dark:placeholder:text-zinc-100 focus-within:placeholder:text-zinc-600 dark:focus-within:placeholder:text-zinc-300 placeholder:font-normal focus:outline-0"
+        class="text-zinc-800 dark:text-zinc-100 flex-grow resize-none bg-transparent py-2.5 ps-3 pe-2 text-sm font-semibold [field-sizing:content] placeholder:text-zinc-800 dark:placeholder:text-zinc-100 focus-within:placeholder:text-zinc-600 dark:focus-within:placeholder:text-zinc-300 placeholder:font-normal focus:outline-0"
         :placeholder="t('input.placeholder-' + queryId)"
         :aria-label="t('input.placeholder-' + queryId)"
         @focus="
@@ -250,7 +252,7 @@ const { data, error } = await useFetch<SearchResponse>(url, {
     <ClientOnly>
       <div
         v-if="dropdownOpen && data"
-        class="shadow-4xl bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 absolute inset-x-0 top-full z-30 mt-1 flex max-h-[calc(100vh-80px)] flex-col gap-4 overflow-auto rounded border p-3.5 shadow-zinc-700/30 dark:shadow-zinc-200/30"
+        class="shadow-xl bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 absolute inset-x-0 top-full z-30 mt-1 flex max-h-[calc(100vh-80px)] flex-col gap-4 overflow-auto rounded border p-3.5 shadow-zinc-700/30 dark:shadow-zinc-200/30"
       >
         <Toast v-if="error" id="search-error" level="error">
           <p class="text-md font-bold">{{ t("error.header") }}</p>
