@@ -3,23 +3,22 @@
 //! Once a room is mapped in OSM and tagged `ref:tum`, its polygon is the authoritative
 //! location. osm2pgsql materialises those polygons into the `rooms` table (same database,
 //! separate ownership); here we project each onto a point and rewrite the matching
-//! location's `coords`.
+//! location's coordinates.
 
+use sqlx::{Postgres, Transaction};
 use tracing::{debug, info};
 
 /// Per-language override; `{TABLE}` is substituted with a trusted, hard-coded table name.
 ///
-/// We rewrite `data->'coords'` rather than the columns directly, because `lat`, `lon`,
-/// `coordinate_source`, and `coordinate_accuracy` are `GENERATED` from it. The point lands
-/// on the polygon (`ST_PointOnSurface`, inside even concave rooms), reprojected from web
-/// mercator to WGS84; `accuracy` is dropped because this is a precise room-level coordinate.
+/// The point lands on the polygon (`ST_PointOnSurface`, inside even concave rooms), reprojected
+/// from web mercator to WGS84; `coordinate_accuracy` is cleared because this is a precise
+/// room-level coordinate.
 const OVERRIDE_TEMPLATE: &str = r#"
 UPDATE {TABLE} AS t
-SET data = jsonb_set(jsonb_set(jsonb_set(
-        t.data #- '{coords,accuracy}',
-        '{coords,lat}',    to_jsonb(c.lat), true),
-        '{coords,lon}',    to_jsonb(c.lon), true),
-        '{coords,source}', '"osm"'::jsonb, true)
+SET lat                 = c.lat,
+    lon                 = c.lon,
+    coordinate_source   = 'osm',
+    coordinate_accuracy = NULL
 FROM (
     SELECT DISTINCT ON (ref_tum)
            ref_tum                                           AS key,
@@ -35,17 +34,17 @@ WHERE c.key = t.key
 /// The per-language location tables `OVERRIDE_TEMPLATE` is applied to.
 const LOCALISED_TABLES: [&str; 2] = ["de", "en"];
 
-/// Rewrites `coords` for every location whose key matches a `ref:tum` tagged room.
+/// Rewrites the coordinates of every location whose key matches a `ref:tum` tagged room.
 ///
 /// `rooms` is owned by osm2pgsql and absent in migration-only setups (local dev, tests), so
 /// it is not part of the schema the `sqlx::query!` macro verifies against: we guard on its
-/// existence and use runtime queries. Idempotent, and run on every load so a restart picks
-/// up newly tagged rooms and re-applies the override after the pipeline rewrites a `coords`.
-#[tracing::instrument(skip(pool))]
-pub(super) async fn override_room_coords(pool: &sqlx::PgPool) -> anyhow::Result<()> {
+/// existence and use runtime queries. Idempotent, and run within every load, as the load
+/// rewrites every location's coordinates from the pipeline's data.
+#[tracing::instrument(skip(tx))]
+pub(super) async fn override_room_coords(tx: &mut Transaction<'_, Postgres>) -> anyhow::Result<()> {
     let rooms_table: Option<String> =
         sqlx::query_scalar("SELECT to_regclass('public.rooms')::text")
-            .fetch_one(pool)
+            .fetch_one(&mut **tx)
             .await?;
     if rooms_table.is_none() {
         debug!("rooms table absent (osm2pgsql not loaded); skipping ref:tum coordinate override");
@@ -56,7 +55,7 @@ pub(super) async fn override_room_coords(pool: &sqlx::PgPool) -> anyhow::Result<
     for table in LOCALISED_TABLES {
         // `table` is a hard-coded literal, never user input, so the interpolation is safe.
         let sql = sqlx::AssertSqlSafe(OVERRIDE_TEMPLATE.replace("{TABLE}", table));
-        let updated = sqlx::query(sql).execute(pool).await?.rows_affected();
+        let updated = sqlx::query(sql).execute(&mut **tx).await?.rows_affected();
         info!(table, updated, "applied ref:tum coordinate override");
     }
     Ok(())
@@ -67,8 +66,7 @@ mod tests {
     use crate::setup::tests::PostgresTestContainer;
     use rstest::rstest;
 
-    /// `replace` must substitute the `{TABLE}` token only, leaving the JSON-path braces
-    /// (`{coords,lat}` …) intact - otherwise the generated SQL is silently corrupted.
+    /// `replace` must substitute the `{TABLE}` token, and the result must name the table.
     /// The cases mirror `LOCALISED_TABLES`, so every table the override runs against is covered.
     #[rstest]
     #[case::de("de")]
@@ -85,14 +83,6 @@ mod tests {
             "table not substituted:{sql}"
         );
         assert!(!sql.contains("{TABLE}"), "placeholder left behind:{sql}");
-        for path in [
-            "{coords,accuracy}",
-            "{coords,lat}",
-            "{coords,lon}",
-            "{coords,source}",
-        ] {
-            assert!(sql.contains(path), "json path `{path}` was mangled:{sql}");
-        }
     }
 
     /// Mirrors the osm2pgsql-owned table: generic geometry in web mercator plus `ref:tum`.
@@ -106,24 +96,14 @@ mod tests {
     /// Seeds a `de`+`en` room at (0,0) with a building-accurate non-OSM coordinate, as the
     /// data pipeline would produce it.
     async fn seed_room(pool: &sqlx::Pool<sqlx::Postgres>, key: &str) {
-        let data = serde_json::json!({
-            "name": key,
-            "type": "room",
-            "type_common_name": "room",
-            "coords": { "lat": 0.0, "lon": 0.0, "source": "inferred", "accuracy": "building" },
-        });
-        sqlx::query("INSERT INTO de(key, data, hash) VALUES ($1, $2, 0)")
-            .bind(key)
-            .bind(&data)
-            .execute(pool)
-            .await
-            .unwrap();
-        sqlx::query("INSERT INTO en(key, data) VALUES ($1, $2)")
-            .bind(key)
-            .bind(&data)
-            .execute(pool)
-            .await
-            .unwrap();
+        for sql in [
+            "INSERT INTO de(key, name, type, type_common_name, lat, lon, coordinate_source, coordinate_accuracy) \
+             VALUES ($1, $1, 'room', 'room', 0, 0, 'inferred', 'building')",
+            "INSERT INTO en(key, name, type, type_common_name, lat, lon, coordinate_source, coordinate_accuracy) \
+             VALUES ($1, $1, 'room', 'room', 0, 0, 'inferred', 'building')",
+        ] {
+            sqlx::query(sql).bind(key).execute(pool).await.unwrap();
+        }
     }
 
     /// Inserts a square `ref:tum` room of half-width `half` degrees centred on (`lon`, `lat`),
@@ -153,19 +133,26 @@ mod tests {
         .unwrap();
     }
 
-    async fn coords(
-        pool: &sqlx::Pool<sqlx::Postgres>,
-        query: &'static str,
-        key: &str,
-    ) -> serde_json::Value {
-        sqlx::query_scalar(query)
+    /// `(lat, lon, coordinate_source, coordinate_accuracy)` of one location.
+    type Coords = (f64, f64, String, Option<String>);
+
+    async fn coords(pool: &sqlx::Pool<sqlx::Postgres>, query: &'static str, key: &str) -> Coords {
+        sqlx::query_as(query)
             .bind(key)
             .fetch_one(pool)
             .await
             .unwrap()
     }
-    const DE_COORDS: &str = "SELECT data->'coords' FROM de WHERE key=$1";
-    const EN_COORDS: &str = "SELECT data->'coords' FROM en WHERE key=$1";
+    const DE_COORDS: &str =
+        "SELECT lat, lon, coordinate_source, coordinate_accuracy FROM de WHERE key=$1";
+    const EN_COORDS: &str =
+        "SELECT lat, lon, coordinate_source, coordinate_accuracy FROM en WHERE key=$1";
+
+    async fn override_room_coords(pool: &sqlx::Pool<sqlx::Postgres>) {
+        let mut tx = pool.begin().await.unwrap();
+        super::override_room_coords(&mut tx).await.unwrap();
+        tx.commit().await.unwrap();
+    }
 
     #[tokio::test]
     #[tracing_test::traced_test]
@@ -173,11 +160,11 @@ mod tests {
         let pg = PostgresTestContainer::new().await;
         seed_room(&pg.pool, "0101.01.116").await;
 
-        super::override_room_coords(&pg.pool).await.unwrap();
+        override_room_coords(&pg.pool).await;
 
-        let c = coords(&pg.pool, DE_COORDS, "0101.01.116").await;
-        assert_eq!(c["source"], "inferred");
-        assert_eq!(c["lat"], 0.0);
+        let (lat, _, source, _) = coords(&pg.pool, DE_COORDS, "0101.01.116").await;
+        assert_eq!(source, "inferred");
+        assert!(lat.abs() < f64::EPSILON, "lat was {lat}");
     }
 
     #[tokio::test]
@@ -189,27 +176,21 @@ mod tests {
         seed_room(&pg.pool, "0101.01.117").await; // untagged, must stay untouched
         insert_osm_room(&pg.pool, "0101.01.116", 11.6674, 48.2624, 0.0005).await;
 
-        super::override_room_coords(&pg.pool).await.unwrap();
+        override_room_coords(&pg.pool).await;
 
         for query in [DE_COORDS, EN_COORDS] {
-            let c = coords(&pg.pool, query, "0101.01.116").await;
-            assert_eq!(c["source"], "osm");
+            let (lat, lon, source, accuracy) = coords(&pg.pool, query, "0101.01.116").await;
+            assert_eq!(source, "osm");
             assert!(
-                c.get("accuracy").is_none(),
-                "OSM coords are room-precise: {c}"
+                accuracy.is_none(),
+                "OSM coords are room-precise: {accuracy:?}"
             );
-            assert!(
-                (c["lat"].as_f64().unwrap() - 48.2624).abs() < 0.001,
-                "lat was {c}"
-            );
-            assert!(
-                (c["lon"].as_f64().unwrap() - 11.6674).abs() < 0.001,
-                "lon was {c}"
-            );
+            assert!((lat - 48.2624).abs() < 0.001, "lat was {lat}");
+            assert!((lon - 11.6674).abs() < 0.001, "lon was {lon}");
         }
 
-        let untouched = coords(&pg.pool, DE_COORDS, "0101.01.117").await;
-        assert_eq!(untouched["source"], "inferred");
+        let (_, _, untouched, _) = coords(&pg.pool, DE_COORDS, "0101.01.117").await;
+        assert_eq!(untouched, "inferred");
     }
 
     #[tokio::test]
@@ -221,16 +202,10 @@ mod tests {
         insert_osm_room(&pg.pool, "0101.01.116", 11.0, 48.0, 0.0001).await; // small
         insert_osm_room(&pg.pool, "0101.01.116", 12.0, 49.0, 0.001).await; // large, wins
 
-        super::override_room_coords(&pg.pool).await.unwrap();
+        override_room_coords(&pg.pool).await;
 
-        let c = coords(&pg.pool, DE_COORDS, "0101.01.116").await;
-        assert!(
-            (c["lat"].as_f64().unwrap() - 49.0).abs() < 0.001,
-            "lat was {c}"
-        );
-        assert!(
-            (c["lon"].as_f64().unwrap() - 12.0).abs() < 0.001,
-            "lon was {c}"
-        );
+        let (lat, lon, _, _) = coords(&pg.pool, DE_COORDS, "0101.01.116").await;
+        assert!((lat - 49.0).abs() < 0.001, "lat was {lat}");
+        assert!((lon - 12.0).abs() < 0.001, "lon was {lon}");
     }
 }

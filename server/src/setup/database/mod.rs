@@ -1,19 +1,16 @@
 use std::collections::HashSet;
 use std::hash::Hash;
 
-use tracing::{Instrument as _, debug, info, info_span};
-
-use crate::limited::vec::LimitedVec;
+use tracing::{Instrument as _, info, info_span};
 
 mod alias;
-mod data;
 mod locations;
 mod osm;
 
 /// Rows per insert statement.
 ///
 /// One row per statement spent most of the load in round trips (about 200k of them). Larger batches
-/// gain little more, while each one is a single message that holds the whole batch's JSON.
+/// gain little more, while each one is a single message that holds the whole batch.
 const BATCH_SIZE: usize = 2_000;
 
 /// Keeps only the last item for each key, in their original order.
@@ -40,41 +37,19 @@ pub async fn setup(pool: &sqlx::PgPool) -> anyhow::Result<()> {
 }
 #[tracing::instrument(skip(pool))]
 pub async fn load_data(pool: &sqlx::PgPool) -> anyhow::Result<()> {
-    debug!("starting to download the status");
-    let (new_keys, new_hashes) = data::download_status().await?;
-    debug!("loaded new keys/hashes successfully");
+    let locations = locations::Locations::download().await?;
+    // One transaction, so readers see either the old locations or the new ones, never a mix.
     async {
         let mut tx = pool.begin().await?;
-        cleanup_deleted(&new_keys, &mut tx).await?;
-        tx.commit().await?;
-        anyhow::Ok(())
-    }
-    .instrument(info_span!("deleting old data"))
-    .await?;
-    let keys_which_need_updating =
-        find_keys_which_need_updating(pool, &new_keys, &new_hashes).await?;
-    if !keys_which_need_updating.is_empty() {
-        async {
-            let data = data::download_updates(&keys_which_need_updating).await?;
-            let mut tx = pool.begin().await?;
-            data::load_all_to_db(data, &mut tx).await?;
-            tx.commit().await?;
-            anyhow::Ok(())
-        }
-        .instrument(info_span!("loading changed data"))
-        .await?;
-    }
-    async {
-        let mut tx = pool.begin().await?;
+        cleanup_deleted(locations.keys(), &mut tx).await?;
+        locations.upsert(&mut tx).await?;
         locations::load_all(&mut tx).await?;
+        osm::override_room_coords(&mut tx).await?;
         tx.commit().await?;
         anyhow::Ok(())
     }
-    .instrument(info_span!("loading the location tables"))
+    .instrument(info_span!("loading the locations"))
     .await?;
-    osm::override_room_coords(pool)
-        .instrument(info_span!("overriding coordinates from OpenStreetMap"))
-        .await?;
     {
         let aliases = alias::download_updates().await?;
         let mut tx = pool.begin().await?;
@@ -84,34 +59,11 @@ pub async fn load_data(pool: &sqlx::PgPool) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[tracing::instrument(skip(pool))]
-pub(crate) async fn find_keys_which_need_updating(
-    pool: &sqlx::PgPool,
-    keys: &LimitedVec<String>,
-    hashes: &LimitedVec<i64>,
-) -> anyhow::Result<LimitedVec<String>> {
-    let keys_which_need_updating = sqlx::query_scalar!(
-        r#"
-SELECT expected.key AS "key!"
-FROM (SELECT * FROM UNNEST($1::text[], $2::int8[])) as expected(key,hash)
-LEFT JOIN de ON de.key = expected.key
-WHERE de.key IS NULL OR de.hash != expected.hash
-"#,
-        keys.as_ref(),
-        hashes.as_ref(),
-    )
-    .fetch_all(pool)
-    .await?;
-    debug!(cnt = keys_which_need_updating.len(), "keys to (re)load");
-    Ok(LimitedVec(keys_which_need_updating))
-}
-
 #[tracing::instrument(skip(tx))]
 async fn cleanup_deleted(
-    keys: &LimitedVec<String>,
+    keys: &[String],
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
 ) -> anyhow::Result<()> {
-    let keys = &keys.0;
     sqlx::query!(
         "DELETE FROM aliases WHERE NOT EXISTS (SELECT * FROM UNNEST($1::text[]) AS expected(key) WHERE aliases.key = expected.key)",
         keys

@@ -298,31 +298,19 @@ mod tests {
     use crate::setup::tests::PostgresTestContainer;
     use jiff::{SignedDuration, Timestamp};
 
-    /// Minimal `de` row payload; `de.calendar_url` is generated from `props.calendar_url`,
-    /// so a missing `calendar_url` makes the room unscrapeable.
-    fn room_data(key: &str, calendar_url: Option<&str>) -> serde_json::Value {
-        let mut props = serde_json::Map::new();
-        if let Some(url) = calendar_url {
-            props.insert("calendar_url".into(), url.into());
-        }
-        serde_json::json!({
-            "coords": {"lat": 48.1, "lon": 11.5, "source": "inferred"},
-            "name": key,
-            "type": "room",
-            "type_common_name": "Serverraum",
-            "props": props,
-        })
-    }
-
     async fn insert_room(
         pool: &PgPool,
         key: &str,
         calendar_url: Option<&str>,
         scraped_at: Option<Timestamp>,
     ) {
-        sqlx::query("INSERT INTO de(key, data, last_calendar_scrape_at) VALUES ($1, $2, $3)")
-            .bind(key)
-            .bind(room_data(key, calendar_url))
+        // A room without a `calendar_url` cannot be scraped.
+        sqlx::query(
+            "INSERT INTO de(key, name, type, type_common_name, lat, lon, coordinate_source, calendar_url, last_calendar_scrape_at) \
+             VALUES ($1, $1, 'room', 'Serverraum', 48.1, 11.5, 'inferred', $2, $3)",
+        )
+        .bind(key)
+        .bind(calendar_url)
             .bind(scraped_at.map(jiff_sqlx::Timestamp::from))
             .execute(pool)
             .await
