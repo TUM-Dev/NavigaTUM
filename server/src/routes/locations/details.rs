@@ -57,42 +57,47 @@ pub async fn get_handler(
             .content_type("text/plain")
             .body("Not found");
     };
-    let result = if args.lang == LanguageOptions::En {
-        sqlx::query_scalar!("SELECT data FROM en WHERE key = $1", probable_id)
-            .fetch_optional(&data.pool)
-            .await
+    let lang = if args.lang == LanguageOptions::En {
+        "en"
     } else {
-        sqlx::query_scalar!("SELECT data FROM de WHERE key = $1", probable_id)
-            .fetch_optional(&data.pool)
-            .await
+        "de"
     };
+    // `location_details` builds the document from the location tables (see its migration).
+    let result = sqlx::query_scalar!(
+        "SELECT location_details(key, $2) AS data FROM de WHERE key = $1",
+        probable_id,
+        lang
+    )
+    .fetch_optional(&data.pool)
+    .await;
     match result {
-        Ok(d) => {
-            if let Some(d) = d {
-                let res = serde_json::from_value::<LocationDetailsResponse>(d);
-                match res {
-                    Err(e) => {
-                        error!(error = ?e, id,"cannot serialise detail");
-                        HttpResponse::InternalServerError()
-                            .content_type("text/plain")
-                            .body("Failed to fetch details, please try again later")
-                    }
-                    Ok(mut res) => {
-                        res.redirect_url = redirect_url;
-                        HttpResponse::Ok()
-                            .insert_header(CacheControl(vec![
-                                CacheDirective::MaxAge(24 * 60 * 60), // valid for 1d
-                                CacheDirective::Public,
-                            ]))
-                            .json(res)
-                    }
-                }
-            } else {
-                HttpResponse::NotFound()
+        Ok(Some(Some(d))) => match serde_json::from_value::<LocationDetailsResponse>(d) {
+            Err(e) => {
+                error!(error = ?e, id,"cannot serialise detail");
+                HttpResponse::InternalServerError()
                     .content_type("text/plain")
-                    .body("Not found")
+                    .body("Failed to fetch details, please try again later")
             }
+            Ok(mut res) => {
+                res.redirect_url = redirect_url;
+                HttpResponse::Ok()
+                    .insert_header(CacheControl(vec![
+                        CacheDirective::MaxAge(24 * 60 * 60), // valid for 1d
+                        CacheDirective::Public,
+                    ]))
+                    .json(res)
+            }
+        },
+        Ok(Some(None)) => {
+            // The location exists, but the tables its details come from have no row for it.
+            error!(probable_id, "the location has no details");
+            HttpResponse::InternalServerError()
+                .content_type("text/plain")
+                .body("Failed to fetch details, please try again later")
         }
+        Ok(None) => HttpResponse::NotFound()
+            .content_type("text/plain")
+            .body("Not found"),
         Err(e) => {
             error!(error = ?e, probable_id, "Error requesting details");
             HttpResponse::InternalServerError()

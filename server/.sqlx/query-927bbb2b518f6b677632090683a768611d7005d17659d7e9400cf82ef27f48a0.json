@@ -1,28 +1,24 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT data FROM en WHERE key = $1",
+  "query": "SELECT location_details(key, $2) AS data FROM de WHERE key = $1",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
         "name": "data",
         "type_info": "Jsonb",
-        "origin": {
-          "Table": {
-            "table": "en",
-            "name": "data"
-          }
-        }
+        "origin": "Expression"
       }
     ],
     "parameters": {
       "Left": [
+        "Text",
         "Text"
       ]
     },
     "nullable": [
-      false
+      null
     ]
   },
-  "hash": "a16d239da728e396e283aea0782d9b32f08c86626db9f4d63249dfc2cd77b80c"
+  "hash": "927bbb2b518f6b677632090683a768611d7005d17659d7e9400cf82ef27f48a0"
 }
