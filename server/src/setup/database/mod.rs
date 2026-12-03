@@ -7,6 +7,7 @@ use crate::limited::vec::LimitedVec;
 
 mod alias;
 mod data;
+mod locations;
 mod osm;
 
 /// Rows per insert statement.
@@ -63,6 +64,14 @@ pub async fn load_data(pool: &sqlx::PgPool) -> anyhow::Result<()> {
         .instrument(info_span!("loading changed data"))
         .await?;
     }
+    async {
+        let mut tx = pool.begin().await?;
+        locations::load_all(&mut tx).await?;
+        tx.commit().await?;
+        anyhow::Ok(())
+    }
+    .instrument(info_span!("loading the location tables"))
+    .await?;
     osm::override_room_coords(pool)
         .instrument(info_span!("overriding coordinates from OpenStreetMap"))
         .await?;
