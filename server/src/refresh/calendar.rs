@@ -142,7 +142,7 @@ async fn entries_which_need_scraping(pool: &PgPool) -> anyhow::Result<LimitedVec
     let res = sqlx::query_as!(LocationKey,r#"
 WITH ENTRIES_TO_SCRAPE AS (SELECT KEY,
                                   CASE WHEN last_calendar_scrape_at IS NULL THEN 100 ELSE 1 END          AS boost_if_never_scraped,
-                                  CAST(data -> 'ranking_factors' ->> 'rank_combined' AS INTEGER)         AS rank_combined,
+                                  (SELECT r.rank_combined FROM ranking_factors r WHERE r.id = de.key) AS rank_combined,
                                   (LAST_CALENDAR_SCRAPE_AT < DATE_SUBTRACT(NOW(), '60 minutes'::INTERVAL, 'Europe/Berlin')
                                       OR LAST_CALENDAR_SCRAPE_AT IS NULL)                                AS would_need_scraping,
                                   EXTRACT(EPOCH FROM (NOW() - LAST_CALENDAR_SCRAPE_AT))                  AS seconds_ago,
