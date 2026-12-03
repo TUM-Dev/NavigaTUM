@@ -616,7 +616,7 @@ en:
     now: No events here right now.
     2weeks: No events here in the next 2 weeks.
     organising: Organising one?
-    propose: Propose it to us
+    propose: Propose one
   wcs_filters:
     legend: Filters for toilets & showers
     gender_legend: Gender
