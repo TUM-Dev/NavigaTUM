@@ -24,7 +24,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SOURCE=https://download.versatiles.org/landcover-vector/landcover-vector.versatiles
 REGION_BBOX=8.6,46.9,13.2,49.8
 # renovate: datasource=docker depName=versatiles/versatiles
-VERSATILES_IMAGE=versatiles/versatiles:v5.16.0
+VERSATILES_IMAGE=versatiles/versatiles:v5.17.0
 
 versatiles() {
   docker run --rm -u "$(id -u):$(id -g)" -v "$HERE":/out "$VERSATILES_IMAGE" "$@"
