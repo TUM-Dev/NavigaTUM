@@ -239,10 +239,16 @@ export function useEventMarkers(
   readonly activeEvent: Ref<EventPopupProps | null>;
   readonly markerScreenPos: Ref<ScreenPos | null>;
   closeActiveEvent: () => void;
+  /**
+   * Whether a shown feed has an event in view that has not ended. `null` while that is unknown:
+   * below the marker zoom, with no feed shown, or before the tiles for the view have loaded.
+   */
+  readonly hasEventsInView: Ref<boolean | null>;
 } {
   const { public: publicConfig } = useRuntimeConfig();
   const { sources } = options;
   const layerIds = sources.map(layerIdFor);
+  const hasEventsInView = shallowRef<boolean | null>(null);
   // Images already kicked off, so concurrent missing-image events don't double-fetch the same URL.
   const pending = new Set<string>();
   const registered = new Set<string>();
@@ -255,8 +261,11 @@ export function useEventMarkers(
     }
   };
 
+  const visibleSources = (): readonly EventSourceId[] =>
+    options.visibleSources ? toValue(options.visibleSources) : sources;
+
   const applyVisibility = (target: MapLibreMap): void => {
-    const visible = new Set(options.visibleSources ? toValue(options.visibleSources) : sources);
+    const visible = new Set(visibleSources());
     for (const source of sources) {
       const layerId = layerIdFor(source);
       if (!target.getLayer(layerId)) continue;
@@ -264,9 +273,35 @@ export function useEventMarkers(
     }
   };
 
+  // A hidden layer's source loads no tiles, so only a shown feed can answer. `querySourceFeatures`
+  // ignores the layer filter and returns the buffer tiles around the view too, hence the expiry
+  // filter and the bounds check.
+  const updateEventsInView = (target: MapLibreMap): void => {
+    const shown = visibleSources().filter((source) => target.getLayer(layerIdFor(source)));
+    if (shown.length === 0 || target.getZoom() < MARKER_MINZOOM) {
+      hasEventsInView.value = null;
+      return;
+    }
+    const bounds = target.getBounds();
+    const filter = eventsExpiryFilter(Date.now()) as FilterSpecification;
+    hasEventsInView.value = shown.some((source) =>
+      target
+        .querySourceFeatures(source, { sourceLayer: source, filter })
+        .some(
+          (feature) =>
+            feature.geometry.type === "Point" &&
+            bounds.contains(feature.geometry.coordinates as [number, number])
+        )
+    );
+  };
+
   watchEffect((onCleanup) => {
     const target = toValue(map);
     if (!target) return;
+
+    // `idle` fires only once every source has loaded the tiles for the view, so an empty answer
+    // there is final rather than "still loading". It also follows each minute's expiry refresh.
+    const onIdle = () => updateEventsInView(target);
 
     // Rasterise and register one event's photo. `pending` is only set once a queryable feature is
     // found, so a request raised before the feature's tile is ready stays retryable rather than
@@ -341,6 +376,7 @@ export function useEventMarkers(
       applyExpiry(target);
       applyVisibility(target);
       target.on("sourcedata", onSourceData);
+      target.on("idle", onIdle);
     };
     if (target.loaded()) attach();
     else target.once("load", attach);
@@ -349,6 +385,8 @@ export function useEventMarkers(
       target.off("load", attach);
       removeImageResolver();
       target.off("sourcedata", onSourceData);
+      target.off("idle", onIdle);
+      hasEventsInView.value = null;
       for (const source of sources) {
         const layerId = layerIdFor(source);
         if (target.getLayer(layerId)) target.removeLayer(layerId);
@@ -368,6 +406,16 @@ export function useEventMarkers(
     if (target) applyVisibility(target);
   });
 
+  // The answer belonged to the previous feed; the next `idle` answers for the new one. Keyed on the
+  // ids rather than the array, which `/map` recreates on every filter toggle: an unchanged set
+  // changes no layout, so no `idle` would follow to fill the answer in again.
+  watch(
+    () => visibleSources().join(","),
+    () => {
+      hasEventsInView.value = null;
+    }
+  );
+
   // The expiry filter compares against the clock at evaluation time; re-evaluate it periodically so
   // markers drop off as their events end while the page stays open.
   useIntervalFn(() => {
@@ -375,5 +423,5 @@ export function useEventMarkers(
     if (target) applyExpiry(target);
   }, EXPIRY_INTERVAL_MS);
 
-  return useEventPopup(map, layerIds);
+  return { ...useEventPopup(map, layerIds), hasEventsInView };
 }

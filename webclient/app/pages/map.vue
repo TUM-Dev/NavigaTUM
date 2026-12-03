@@ -112,10 +112,17 @@ const wcsGender = ref<WcsGender | null>(null);
 const eventsVisibleSources = computed<EventSourceId[]>(() =>
   activeFilters.value.has(EVENTS_FILTER_ID) ? [EVENT_SOURCE_BY_WINDOW[eventsWindow.value]] : []
 );
-const { activeEvent, markerScreenPos, closeActiveEvent } = useEventMarkers(map, {
+const { activeEvent, markerScreenPos, closeActiveEvent, hasEventsInView } = useEventMarkers(map, {
   sources: ["events_active", "events_upcoming"],
   visibleSources: eventsVisibleSources,
 });
+// Below this zoom the panel asks to zoom in instead; "no events here" would contradict it.
+const EVENTS_HINT_ZOOM =
+  FILTER_REGISTRY.find((filter) => filter.id === EVENTS_FILTER_ID)?.hintBelowZoom ?? 0;
+// An empty view is the moment to ask organisers for their events.
+const showEventsTip = computed(
+  () => hasEventsInView.value === false && currentZoom.value >= EVENTS_HINT_ZOOM
+);
 const { popupTarget, roomPopup, closeRoomPopup, openDomPopup, resolveRoomPopupFromClick } =
   useIndoorRoomPopup(map, {
     getZoom: () => currentZoom.value,
@@ -536,6 +543,16 @@ onBeforeUnmount(() => {
                 {{ t(`events_window.${window}`) }}
               </MapFilterChip>
             </div>
+            <p v-if="showEventsTip" class="text-zinc-600 dark:text-zinc-300 px-2 text-sm" role="status">
+              {{ t(`events_empty.${eventsWindow}`) }}
+              {{ t("events_empty.organising") }}
+              <NuxtLinkLocale
+                :to="{ path: '/propose', query: { kind: 'event' } }"
+                class="text-blue-600 dark:text-blue-300 underline hover:no-underline"
+              >
+                {{ t("events_empty.propose") }}
+              </NuxtLinkLocale>
+            </p>
           </template>
         </MapLayerPanel>
         <!-- Beside the panel on wide screens; over the map's top edge on phones. -->
@@ -567,6 +584,11 @@ de:
     legend: Zeitfenster für Veranstaltungen
     now: Gerade aktiv
     2weeks: Nächste 2 Wochen
+  events_empty:
+    now: Hier findet gerade keine Veranstaltung statt.
+    2weeks: Hier gibt es in den nächsten 2 Wochen keine Veranstaltungen.
+    organising: Du organisierst eine?
+    propose: Schlage sie uns vor
   wcs_filters:
     legend: Filter für Toiletten & Duschen
     gender_legend: Geschlecht
@@ -591,6 +613,11 @@ en:
     legend: Time window for events
     now: Happening now
     2weeks: Next 2 weeks
+  events_empty:
+    now: No events here right now.
+    2weeks: No events here in the next 2 weeks.
+    organising: Organising one?
+    propose: Propose one
   wcs_filters:
     legend: Filters for toilets & showers
     gender_legend: Gender
