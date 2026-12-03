@@ -56,6 +56,7 @@ osm:
         - leisure
         - man_made
         - maritime
+        - maxheight
         - military
         - min_height
         - motor_vehicle
@@ -79,11 +80,29 @@ osm:
         - vending
         - waterway
         - wetland
+        - width
       relations:
         # Many border ways carry no tags of their own; they are drawn through their relations.
         admin:
           where: "type == 'boundary' && boundary == 'administrative' && admin_level in ['2', '4']"
           tags: [admin_level]
+        # Simple 3D Buildings: the outline of a building relation is drawn by its parts in 3D.
+        building:
+          where: "type == 'building'"
+      # Objects inside a building: its parts, and the passages through it.
+      inside:
+        building_parts:
+          where: "feature['building:part'] != null && feature['building:part'] != 'no'"
+        # The passages the `streets` layer draws.
+        building_passages:
+          where: >-
+            tunnel == 'building_passage' &&
+            highway in ['motorway', 'motorway_link', 'trunk', 'trunk_link', 'primary', 'primary_link', 'secondary',
+            'secondary_link', 'tertiary', 'tertiary_link', 'unclassified', 'residential', 'living_street', 'service',
+            'pedestrian', 'track', 'footway', 'steps', 'path', 'cycleway']
+          tags: [highway, maxheight, width]
+          # So a closed footway around a courtyard cuts a ring, not the whole courtyard.
+          geometry: line
       layers:
 
         ## Water
@@ -318,39 +337,106 @@ osm:
             - { maxzoom: 14, min_area: 1 }
             - { minzoom: 15, min_area: 0.0025 }
 
+        # Up to z14, whole buildings: a building passage is at most a pixel wide there.
         buildings:
           <<: *merged
           geometry: polygon
           minzoom: 13
+          maxzoom: 14
+          # `*merged` sets 0.05 for the tileset's z15, but `simplify_at_maxzoom` applies at this layer's z14.
+          simplify_at_maxzoom: 1
           # building:part is emitted alongside building outlines, the same way OpenMapTiles does.
-          where: >-
+          where: &building_where >-
             (building != null || feature['building:part'] != null) &&
             !(building == 'no' || feature['building:part'] == 'no')
-          attributes:
-            # In metres; `height` wins over `building:levels` (3 m each), 4 m when neither is a whole number.
+          attributes: &building_attributes
+            # In metres, rounded; `height` wins over `building:levels` (3 m each), 4 m when the tag it reads is not a
+            # number.
             height:
-              expr: >-
-                height != null ? (height.matches('^[0-9]+ ?m?$') ? int(height.replace(' m', '').replace('m', '')) : 4)
+              expr: &building_height >-
+                height != null
+                ? (height.matches('^[0-9]+(\\.[0-9]+)? ?m?$')
+                ? int(double(height.replace(' m', '').replace('m', '')) + 0.5) : 4)
                 : feature['building:levels'] != null
                 ? (feature['building:levels'].matches('^[0-9]+$') ? int(feature['building:levels']) * 3 : 4)
                 : 4
               minzoom: 14
-            # Starts at the ground when neither tag is a whole number.
+            # Starts at the ground when the tag it reads is not a number.
             min_height:
               expr: >-
                 min_height != null
-                ? (min_height.matches('^[0-9]+ ?m?$') ? int(min_height.replace(' m', '').replace('m', '')) : 0)
+                ? (min_height.matches('^[0-9]+(\\.[0-9]+)? ?m?$')
+                ? int(double(min_height.replace(' m', '').replace('m', '')) + 0.5) : 0)
                 : feature['building:min_level'] != null
                 ? (feature['building:min_level'].matches('^[0-9]+$') ? int(feature['building:min_level']) * 3 : 0)
                 : 0
               minzoom: 14
-            # Always false until a per-tile step can flag outlines covered by their parts (Simple 3D Buildings).
+            # Simple 3D Buildings: an outline with parts inside, or the outline of a building relation, is drawn by its
+            # parts in 3D. A way that is both a building and a part is a part.
             hide_3d:
-              expr: "false"
+              expr: &building_hide_3d >-
+                building != null && feature['building:part'] == null &&
+                (size(inside.building_parts) > 0 || relations.building.exists(r, r.role == 'outline'))
               minzoom: 14
           merge_polygons:
             - { maxzoom: 14, min_area: 2 }
             - { minzoom: 15, min_area: 0.0025 }
+
+        # From z15, a building passage cuts a gap through the building, which `building_passage_roofs` spans.
+        buildings_around_passages:
+          <<: *merged
+          layer: buildings
+          geometry: polygon
+          minzoom: 15
+          where: *building_where
+          cut: &passage_cut
+            inside: building_passages
+            # Wall narrower than this beside a passage, such as the pillars of an arcade, goes to the roof too.
+            min_width: 3
+            # In metres: the `width` tag, else 2.5 for paths, 4 for service and slow streets, and 6 for other roads.
+            width: >-
+              width != null && width.matches('^[0-9]+(\\.[0-9]+)? ?m?$')
+              ? double(width.replace(' m', '').replace('m', ''))
+              : highway in ['footway', 'path', 'steps', 'cycleway'] ? 2.5
+              : highway in ['service', 'pedestrian', 'track', 'living_street'] ? 4.0
+              : 6.0
+          attributes: *building_attributes
+
+        # The building above its passages, from their highest clearance up (`maxheight`, else 3 m over paths and 4 m
+        # over roads), but at least a metre thick. 2D styles draw it fainter, so the passage shows through.
+        building_passage_roofs:
+          <<: *merged
+          layer: buildings
+          geometry: polygon
+          minzoom: 15
+          where: >-
+            (building != null || feature['building:part'] != null) &&
+            !(building == 'no' || feature['building:part'] == 'no') && size(inside.building_passages) > 0
+          cut:
+            <<: *passage_cut
+            keep: covered
+          attributes:
+            height: *building_height
+            min_height: >-
+              max(
+              (min_height != null
+              ? (min_height.matches('^[0-9]+(\\.[0-9]+)? ?m?$')
+              ? int(double(min_height.replace(' m', '').replace('m', '')) + 0.5) : 0)
+              : feature['building:min_level'] != null
+              ? (feature['building:min_level'].matches('^[0-9]+$') ? int(feature['building:min_level']) * 3 : 0)
+              : 0),
+              min(
+              inside.building_passages.map(p, p.maxheight != null && p.maxheight.matches('^[0-9]+(\\.[0-9]+)? ?m?$')
+              ? int(double(p.maxheight.replace(' m', '').replace('m', '')) + 0.5)
+              : p.highway in ['footway', 'path', 'steps', 'cycleway'] ? 3 : 4).max(),
+              (height != null
+              ? (height.matches('^[0-9]+(\\.[0-9]+)? ?m?$')
+              ? int(double(height.replace(' m', '').replace('m', '')) + 0.5) : 4)
+              : feature['building:levels'] != null
+              ? (feature['building:levels'].matches('^[0-9]+$') ? int(feature['building:levels']) * 3 : 4)
+              : 4) - 1))
+            hide_3d: *building_hide_3d
+            passage: { value: true }
 
         addresses:
           <<: *defaults
