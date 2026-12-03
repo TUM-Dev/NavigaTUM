@@ -31,6 +31,8 @@ from processors import (
 )
 from processors.df_utils import ensure_columns
 from processors.exports import location_images as location_images_export
+from processors.exports import location_view_tables as location_view_tables_export
+from processors.exports import locations as locations_export
 from processors.exports import operators as operators_export
 from processors.exports import parents as parents_export
 from processors.exports import ranking_factors as ranking_factors_export
@@ -302,6 +304,9 @@ def _run_pipeline(
     urls_export.export_urls_en_parquet(df)
     parents_export.export_parents_parquet(df)
     location_images_export.export_location_images_parquet(df)
+    # Both read back the api_data.json written above, so their tables hold exactly its data.
+    locations_export.export_location_tables()
+    location_view_tables_export.export_location_view_tables()
     sitemap.generate_sitemap(
         old_data=fut_old_data.result(),
         old_sitemaps=fut_old_sitemaps.result(),
