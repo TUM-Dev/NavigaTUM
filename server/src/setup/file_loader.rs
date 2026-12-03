@@ -4,7 +4,6 @@ use std::time::Duration;
 use bytes::Bytes;
 use parquet::file::reader::{FileReader as _, SerializedFileReader};
 use parquet::record::{Field, Row};
-use serde::de::DeserializeOwned;
 use serde_json::{Map, Number, Value};
 use tokio::fs;
 use tokio::time::sleep;
@@ -157,23 +156,6 @@ async fn download_file(filename: &str, cdn_url: &str) -> anyhow::Result<Vec<u8>>
 
     Err(last_error
         .unwrap_or_else(|| anyhow::anyhow!("Download failed after {max_retries} retries")))
-}
-
-/// Loads a JSON file from disk or downloads it, then parses it.
-///
-/// # Arguments
-///   * `filename` - The name of the JSON file to load
-///   * `cdn_url` - The CDN URL to use for downloading if the file is not found locally
-///
-/// # Returns
-/// The parsed JSON value
-pub async fn load_json_or_download<T>(filename: &str, cdn_url: &str) -> anyhow::Result<T>
-where
-    T: DeserializeOwned,
-{
-    let bytes = load_file_or_download(filename, cdn_url).await?;
-    let value = serde_json::from_slice(&bytes)?;
-    Ok(value)
 }
 
 /// Loads a parquet file from disk or downloads it, then converts each row into a

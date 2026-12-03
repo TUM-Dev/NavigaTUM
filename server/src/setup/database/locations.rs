@@ -19,7 +19,7 @@ use tracing::debug;
 
 use super::BATCH_SIZE;
 use crate::setup::file_loader;
-use ColumnType::{Boolean, Integer, SmallInt, Text};
+use ColumnType::{Boolean, Float, Integer, SmallInt, Text};
 
 /// The Postgres type of a column, which decides how its parquet values are read and bound.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -27,6 +27,7 @@ enum ColumnType {
     Text,
     SmallInt,
     Integer,
+    Float,
     Boolean,
 }
 
@@ -37,6 +38,7 @@ impl ColumnType {
             Self::Text => "text[]",
             Self::SmallInt => "int2[]",
             Self::Integer => "int4[]",
+            Self::Float => "float8[]",
             Self::Boolean => "bool[]",
         }
     }
@@ -231,6 +233,7 @@ enum Column {
     Text(Vec<Option<String>>),
     SmallInt(Vec<Option<i16>>),
     Integer(Vec<Option<i32>>),
+    Float(Vec<Option<f64>>),
     Boolean(Vec<Option<bool>>),
 }
 
@@ -240,6 +243,7 @@ impl Column {
             Text => Self::Text(Vec::new()),
             SmallInt => Self::SmallInt(Vec::new()),
             Integer => Self::Integer(Vec::new()),
+            Float => Self::Float(Vec::new()),
             Boolean => Self::Boolean(Vec::new()),
         }
     }
@@ -249,6 +253,7 @@ impl Column {
             Self::Text(values) => values.len(),
             Self::SmallInt(values) => values.len(),
             Self::Integer(values) => values.len(),
+            Self::Float(values) => values.len(),
             Self::Boolean(values) => values.len(),
         }
     }
@@ -259,10 +264,12 @@ impl Column {
             (Self::Text(values), Field::Null) => values.push(None),
             (Self::SmallInt(values), Field::Null) => values.push(None),
             (Self::Integer(values), Field::Null) => values.push(None),
+            (Self::Float(values), Field::Null) => values.push(None),
             (Self::Boolean(values), Field::Null) => values.push(None),
             (Self::Text(values), Field::Str(value)) => values.push(Some(value.clone())),
             (Self::SmallInt(values), Field::Short(value)) => values.push(Some(*value)),
             (Self::Integer(values), Field::Int(value)) => values.push(Some(*value)),
+            (Self::Float(values), Field::Double(value)) => values.push(Some(*value)),
             (Self::Boolean(values), Field::Bool(value)) => values.push(Some(*value)),
             (_, field) => anyhow::bail!("the column cannot hold the value {field:?}"),
         }
@@ -283,6 +290,7 @@ impl Column {
             Self::Text(values) => query.bind(batch(values, start, len)),
             Self::SmallInt(values) => query.bind(batch(values, start, len)),
             Self::Integer(values) => query.bind(batch(values, start, len)),
+            Self::Float(values) => query.bind(batch(values, start, len)),
             Self::Boolean(values) => query.bind(batch(values, start, len)),
         }
     }
@@ -384,6 +392,190 @@ pub(super) async fn load_all(tx: &mut Transaction<'_, Postgres>) -> anyhow::Resu
 
 fn cdn_url() -> String {
     env::var("CDN_URL").unwrap_or_else(|_| "https://nav.tum.de/cdn".to_string())
+}
+
+/// `locations.parquet`: the scalar columns of `de` and `en`, with `_de`/`_en` pairs for localised ones.
+const LOCATIONS: Table = Table {
+    name: "locations",
+    columns: &[
+        ("key", Text),
+        ("type", Text),
+        ("lat", Float),
+        ("lon", Float),
+        ("coordinate_source", Text),
+        ("coordinate_accuracy", Text),
+        ("calendar_url", Text),
+        ("tumonline_room_nr", Integer),
+        ("operator_id", Integer),
+        ("name_de", Text),
+        ("name_en", Text),
+        ("type_common_name_de", Text),
+        ("type_common_name_en", Text),
+        ("comment_de", Text),
+        ("comment_en", Text),
+        ("usage_name_de", Text),
+        ("usage_name_en", Text),
+    ],
+};
+
+/// Upserts `de` from the [`UPSERT_DE_COLUMNS`] of `locations.parquet`, in that order.
+const UPSERT_DE: &str = r"INSERT INTO de (key, type, lat, lon, coordinate_source, coordinate_accuracy, calendar_url, tumonline_room_nr, operator_id, name, type_common_name, comment, usage_id)
+SELECT key, type, lat, lon, coordinate_source, coordinate_accuracy, calendar_url, tumonline_room_nr, operator_id, name, type_common_name, comment, hashtext(usage_name)
+FROM UNNEST($1::text[],
+              $2::text[],
+              $3::float8[],
+              $4::float8[],
+              $5::text[],
+              $6::text[],
+              $7::text[],
+              $8::int4[],
+              $9::int4[],
+              $10::text[],
+              $11::text[],
+              $12::text[],
+              $13::text[])
+    AS l (key, type, lat, lon, coordinate_source, coordinate_accuracy, calendar_url, tumonline_room_nr, operator_id, name, type_common_name, comment, usage_name)
+ON CONFLICT (key) DO UPDATE SET
+    type = EXCLUDED.type,
+    lat = EXCLUDED.lat,
+    lon = EXCLUDED.lon,
+    coordinate_source = EXCLUDED.coordinate_source,
+    coordinate_accuracy = EXCLUDED.coordinate_accuracy,
+    calendar_url = EXCLUDED.calendar_url,
+    tumonline_room_nr = EXCLUDED.tumonline_room_nr,
+    operator_id = EXCLUDED.operator_id,
+    name = EXCLUDED.name,
+    type_common_name = EXCLUDED.type_common_name,
+    comment = EXCLUDED.comment,
+    usage_id = EXCLUDED.usage_id";
+const UPSERT_DE_COLUMNS: &[&str] = &[
+    "key",
+    "type",
+    "lat",
+    "lon",
+    "coordinate_source",
+    "coordinate_accuracy",
+    "calendar_url",
+    "tumonline_room_nr",
+    "operator_id",
+    "name_de",
+    "type_common_name_de",
+    "comment_de",
+    "usage_name_de",
+];
+
+/// Upserts `en` from the [`UPSERT_EN_COLUMNS`] of `locations.parquet`, in that order.
+const UPSERT_EN: &str = r"INSERT INTO en (key, type, lat, lon, coordinate_source, coordinate_accuracy, calendar_url, tumonline_room_nr, operator_id, name, type_common_name, comment, usage_id)
+SELECT key, type, lat, lon, coordinate_source, coordinate_accuracy, calendar_url, tumonline_room_nr, operator_id, name, type_common_name, comment, hashtext(usage_name)
+FROM UNNEST($1::text[],
+              $2::text[],
+              $3::float8[],
+              $4::float8[],
+              $5::text[],
+              $6::text[],
+              $7::text[],
+              $8::int4[],
+              $9::int4[],
+              $10::text[],
+              $11::text[],
+              $12::text[],
+              $13::text[])
+    AS l (key, type, lat, lon, coordinate_source, coordinate_accuracy, calendar_url, tumonline_room_nr, operator_id, name, type_common_name, comment, usage_name)
+ON CONFLICT (key) DO UPDATE SET
+    type = EXCLUDED.type,
+    lat = EXCLUDED.lat,
+    lon = EXCLUDED.lon,
+    coordinate_source = EXCLUDED.coordinate_source,
+    coordinate_accuracy = EXCLUDED.coordinate_accuracy,
+    calendar_url = EXCLUDED.calendar_url,
+    tumonline_room_nr = EXCLUDED.tumonline_room_nr,
+    operator_id = EXCLUDED.operator_id,
+    name = EXCLUDED.name,
+    type_common_name = EXCLUDED.type_common_name,
+    comment = EXCLUDED.comment,
+    usage_id = EXCLUDED.usage_id";
+const UPSERT_EN_COLUMNS: &[&str] = &[
+    "key",
+    "type",
+    "lat",
+    "lon",
+    "coordinate_source",
+    "coordinate_accuracy",
+    "calendar_url",
+    "tumonline_room_nr",
+    "operator_id",
+    "name_en",
+    "type_common_name_en",
+    "comment_en",
+    "usage_name_en",
+];
+
+/// The rows of `locations.parquet`, which become the rows of `de` and `en`.
+///
+/// They are upserted rather than replaced: `de` keeps `last_calendar_scrape_at` across loads, and
+/// the tables that reference it are not all reloaded.
+#[derive(Debug)]
+pub(super) struct Locations {
+    columns: HashMap<&'static str, Column>,
+    keys: Vec<String>,
+}
+
+impl Locations {
+    #[tracing::instrument]
+    pub(super) async fn download() -> anyhow::Result<Self> {
+        let body = file_loader::load_file_or_download("locations.parquet", &cdn_url()).await?;
+        let columns: HashMap<&'static str, Column> = LOCATIONS
+            .columns
+            .iter()
+            .map(|(name, _)| *name)
+            .zip(LOCATIONS.decode(body)?)
+            .collect();
+        let Some(Column::Text(keys)) = columns.get("key") else {
+            anyhow::bail!("locations.parquet has no key column");
+        };
+        let keys = keys
+            .iter()
+            .map(|key| key.clone().context("locations.parquet has a NULL key"))
+            .collect::<anyhow::Result<Vec<String>>>()?;
+        Ok(Self { columns, keys })
+    }
+
+    /// Every location's key.
+    pub(super) fn keys(&self) -> &[String] {
+        &self.keys
+    }
+
+    /// Inserts or updates every location in `de` and `en`, within `tx`.
+    #[tracing::instrument(skip(self, tx))]
+    pub(super) async fn upsert(&self, tx: &mut Transaction<'_, Postgres>) -> anyhow::Result<()> {
+        // `en` references `de`, so it goes second.
+        self.upsert_into(UPSERT_DE, UPSERT_DE_COLUMNS, tx).await?;
+        self.upsert_into(UPSERT_EN, UPSERT_EN_COLUMNS, tx).await
+    }
+
+    async fn upsert_into(
+        &self,
+        sql: &'static str,
+        names: &'static [&'static str],
+        tx: &mut Transaction<'_, Postgres>,
+    ) -> anyhow::Result<()> {
+        let columns = names
+            .iter()
+            .map(|name| {
+                self.columns
+                    .get(name)
+                    .with_context(|| format!("locations.parquet has no column {name}"))
+            })
+            .collect::<anyhow::Result<Vec<&Column>>>()?;
+        for start in (0..self.keys.len()).step_by(BATCH_SIZE) {
+            let mut query = sqlx::query(sql);
+            for column in &columns {
+                query = column.bind_batch(query, start, BATCH_SIZE);
+            }
+            query.execute(&mut **tx).await?;
+        }
+        Ok(())
+    }
 }
 
 #[cfg(test)]

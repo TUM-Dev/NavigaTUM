@@ -189,17 +189,13 @@ mod tests {
     }
 
     async fn seed_entry(pg: &PostgresTestContainer) {
-        let data = serde_json::json!({
-            "name": "present",
-            "type": "room",
-            "type_common_name": "room",
-            "coords": { "lat": 0.0, "lon": 0.0, "source": "inferred", "accuracy": "building" },
-        });
-        sqlx::query("INSERT INTO de(key, data, hash) VALUES ('present', $1, 0)")
-            .bind(&data)
-            .execute(&pg.pool)
-            .await
-            .unwrap();
+        sqlx::query(
+            "INSERT INTO de(key, name, type, type_common_name, lat, lon, coordinate_source, coordinate_accuracy) \
+             VALUES ('present', 'present', 'room', 'room', 0, 0, 'inferred', 'building')",
+        )
+        .execute(&pg.pool)
+        .await
+        .unwrap();
     }
 
     async fn load(pg: &PostgresTestContainer, aliases: Vec<Alias>) -> Vec<(String, String)> {

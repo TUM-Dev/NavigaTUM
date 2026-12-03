@@ -413,12 +413,18 @@ mod db_tests {
         let (locations, events) = sample_data();
         for (key, data) in locations {
             for lang in ["de", "en"] {
+                // The fixtures keep the API's JSON shape; the columns are taken from it the way
+                // the pipeline's `locations.parquet` export does.
                 let sql = match lang {
                     "de" => {
-                        "INSERT INTO de(key,data,last_calendar_scrape_at) VALUES ($1, $2, $3::timestamptz)"
+                        "INSERT INTO de(key, name, type, type_common_name, lat, lon, coordinate_source, coordinate_accuracy, calendar_url, last_calendar_scrape_at) \
+                         SELECT $1, d->>'name', d->>'type', d->>'type_common_name', (d->'coords'->>'lat')::float8, (d->'coords'->>'lon')::float8, d->'coords'->>'source', d->'coords'->>'accuracy', d->'props'->>'calendar_url', $3::timestamptz \
+                         FROM (SELECT $2::jsonb AS d) AS fixture"
                     }
                     "en" => {
-                        "INSERT INTO en(key,data,last_calendar_scrape_at) VALUES ($1, $2, $3::timestamptz)"
+                        "INSERT INTO en(key, name, type, type_common_name, lat, lon, coordinate_source, coordinate_accuracy, calendar_url, last_calendar_scrape_at) \
+                         SELECT $1, d->>'name', d->>'type', d->>'type_common_name', (d->'coords'->>'lat')::float8, (d->'coords'->>'lon')::float8, d->'coords'->>'source', d->'coords'->>'accuracy', d->'props'->>'calendar_url', $3::timestamptz \
+                         FROM (SELECT $2::jsonb AS d) AS fixture"
                     }
                     _ => unreachable!(),
                 };
