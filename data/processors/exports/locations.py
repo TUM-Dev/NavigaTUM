@@ -65,6 +65,7 @@ _PROPS_KEYS = frozenset(
         "links",
         "comment",
         "calendar_url",
+        # Nothing reads it, so no table holds it.
         "tumonline_room_nr",
         "operator",
         "iris_coverage_building_ids",
@@ -125,24 +126,18 @@ class LocationTables:
     def _add_location(self, key: str, entry: Entry, props: Mapping[str, Json]) -> None:
         coords = entry["coords"]
         _check_keys(f"{key}.coords", coords, ("lat", "lon", "source", "accuracy"))
-        operator = props.get("operator")
-        usage = entry.get("usage")
         row: Row = {
             "key": key,
-            "hash": entry["hash"],
             "type": entry["type"],
             "lat": coords["lat"],
             "lon": coords["lon"],
             "coordinate_source": coords["source"],
             "coordinate_accuracy": coords.get("accuracy"),
             "calendar_url": _plain(f"{key}.props.calendar_url", props.get("calendar_url")),
-            "tumonline_room_nr": props.get("tumonline_room_nr"),
-            "operator_id": operator["id"] if operator is not None else None,
         }
         _both(row, "name", entry["name"])
         _both(row, "type_common_name", entry["type_common_name"])
         _both(row, "comment", props.get("comment"))
-        _both(row, "usage_name", usage.get("name") if usage is not None else None)
         self.rows["locations"].append(row)
 
     def _add_details(self, key: str, entry: Entry, props: Mapping[str, Json]) -> None:

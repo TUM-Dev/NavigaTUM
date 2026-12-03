@@ -25,23 +25,18 @@ class _OrderedSchema(_KeyedSchema):
 class LocationsSchema(_KeyedSchema):
     """The scalar columns of the server's `de` and `en` tables."""
 
-    hash = dy.Int64(nullable=False)
     type = dy.String(nullable=False)
     lat = dy.Float64(nullable=False)
     lon = dy.Float64(nullable=False)
     coordinate_source = dy.String(nullable=False)
     coordinate_accuracy = dy.String(nullable=True)
     calendar_url = dy.String(nullable=True)
-    tumonline_room_nr = dy.Int32(nullable=True)
-    operator_id = dy.Int32(nullable=True)
     name_de = dy.String(nullable=False)
     name_en = dy.String(nullable=False)
     type_common_name_de = dy.String(nullable=False)
     type_common_name_en = dy.String(nullable=False)
     comment_de = dy.String(nullable=True)
     comment_en = dy.String(nullable=True)
-    usage_name_de = dy.String(nullable=True)
-    usage_name_en = dy.String(nullable=True)
 
 
 class LocationDetailsSchema(_KeyedSchema):
@@ -149,51 +144,3 @@ class LocationOpeningHoursSchema(_KeyedSchema):
     valid_from = dy.String(nullable=True)
     valid_until = dy.String(nullable=True)
     service = dy.String(nullable=True)
-
-
-# The tables below replace the materialized views of the same names, column for column.
-
-
-class ComputedPropertiesSchema(dy.Schema):
-    """
-    Selected German computed facts, one row per distinct combination.
-
-    Not keyed: an entry with two facts of the same name gets one row per combination.
-    """
-
-    key = dy.String(nullable=False)
-    building_codes = dy.String(nullable=True)
-    address = dy.String(nullable=True)
-    postcode = dy.Int32(nullable=True)
-    city = dy.String(nullable=True)
-    level = dy.String(nullable=True)
-    arch_name = dy.String(nullable=True)
-    room_cnt = dy.Int32(nullable=True)
-    room_cnt_without_corridors = dy.Int32(nullable=True)
-    building_cnt = dy.Int32(nullable=True)
-
-
-class BuildingsSectionSchema(dy.Schema):
-    key = dy.String(nullable=False)
-    id = dy.String(nullable=True)
-    name = dy.String(nullable=True)
-    thumb = dy.String(nullable=True)
-    subtext = dy.String(nullable=True)
-    visible = dy.Bool(nullable=True)
-
-
-class RoomsSectionSchema(dy.Schema):
-    key = dy.String(nullable=False)
-    usage_name = dy.String(nullable=True)
-    location_id = dy.String(nullable=True)
-    location_name = dy.String(nullable=True)
-
-
-class FloorsSchema(dy.Schema):
-    """Every distinct floor of any entry, in one language."""
-
-    id = dy.Int32(nullable=True)
-    floor = dy.String(nullable=True)
-    tumonline = dy.String(nullable=True)
-    type = dy.String(nullable=True)
-    name = dy.String(nullable=True)

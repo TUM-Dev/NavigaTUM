@@ -3,11 +3,6 @@ import copy
 import pytest
 from pipeline_types import Entry
 
-from processors.exports.location_view_tables import (
-    buildings_section_rows,
-    computed_properties_rows,
-    floors_rows,
-)
 from processors.exports.locations import localised, location_tables
 
 
@@ -53,23 +48,18 @@ def test_location_tables_split_an_entry_in_order() -> None:
 
     assert tables["locations"].row(0, named=True) | {"lat": 0} == {
         "key": "5602.EG.001",
-        "hash": -42,
         "type": "room",
         "lat": 0,
         "lon": 11.668,
         "coordinate_source": "navigatum",
         "coordinate_accuracy": None,
         "calendar_url": None,
-        "tumonline_room_nr": None,
-        "operator_id": 1,
         "name_de": "5602.EG.001 (MI HS 1)",
         "name_en": "5602.EG.001 (MI HS 1)",
         "type_common_name_de": "Hörsaal",
         "type_common_name_en": "Lecture hall",
         "comment_de": None,
         "comment_en": None,
-        "usage_name_de": None,
-        "usage_name_en": None,
     }
     assert tables["locations"]["lat"].to_list() == [48.26244490906312], "floats pass through unrounded"
     assert tables["location_aliases"]["alias"].to_list() == ["MI HS 1", "00.02.001"]
@@ -149,65 +139,3 @@ def test_location_tables_reject_a_localised_value_in_a_single_language_column() 
     entry = _entry(opening_hours={"osm": {"de": "Mo", "en": "Mo"}, "source_url": "u", "last_update": "2026-01-01"})
     with pytest.raises(ValueError, match="holds a single language"):
         location_tables([entry])
-
-
-def test_computed_properties_multiply_repeated_fact_names_like_the_view() -> None:
-    """Like the view's left joins, two facts of one name give two rows."""
-    entry = _entry()
-    entry["props"]["computed"] = [
-        {"name": {"de": "Adresse", "en": "Address"}, "text": "Boltzmannstr. 3, 85748 Garching b. München"},
-        {"name": {"de": "Anzahl Räume", "en": "Rooms"}, "text": "12 (10 ohne Flure)"},
-        {"name": {"de": "Stockwerk", "en": "Floor"}, "text": "0"},
-        {"name": {"de": "Stockwerk", "en": "Floor"}, "text": "1"},
-        {"name": {"de": "Architekten-Name", "en": "Architect name"}, "text": ""},
-    ]
-    rows = list(computed_properties_rows(entry))
-    assert [row["level"] for row in rows] == ["0", "1"]
-    assert rows[0] | {"level": None} == {
-        "key": "5602.EG.001",
-        "building_codes": None,
-        "address": "Boltzmannstr. 3",
-        "postcode": 85748,
-        "city": "Garching",
-        "level": None,
-        "arch_name": None,
-        "room_cnt": 12,
-        "room_cnt_without_corridors": 10,
-        "building_cnt": None,
-    }
-
-
-def test_computed_properties_skip_entries_without_non_empty_facts() -> None:
-    """The view drops empty facts, so an entry with only empty facts has no row."""
-    entry = _entry()
-    entry["props"]["computed"] = [{"name": {"de": "Adresse", "en": "Address"}, "text": ""}]
-    assert list(computed_properties_rows(entry)) == []
-
-
-def test_buildings_section_sorts_nulls_first_and_shows_fewer_than_n_visible() -> None:
-    """`ORDER BY ... DESC` puts NULL first, and `visible` is `row_number < n_visible`."""
-    overview = {
-        "n_visible": 2,
-        "entries": [
-            {"id": "a", "type": "building", "name": "A", "subtext": {"de": "3 Räume", "en": "3 rooms"}},
-            {"id": "b", "type": "building", "name": "B", "subtext": {"de": "Turm", "en": "Tower"}},
-            {"id": "c", "type": "area", "name": "C", "subtext": {"de": "2 Gebäude, 9 Räume", "en": "x"}},
-        ],
-    }
-    rows = list(buildings_section_rows(_entry(sections={"buildings_overview": overview})))
-    assert [(row["id"], row["visible"]) for row in rows] == [("b", True), ("a", False), ("c", False)]
-
-
-def test_floors_are_distinct_per_language() -> None:
-    """A floor shared by several entries is listed once."""
-    floor = {
-        "id": 0,
-        "floor": "0",
-        "tumonline": "EG",
-        "type": "ground",
-        "name": {"de": "Erdgeschoss", "en": "Ground floor"},
-    }
-    entries = [_entry(props={"floors": [floor]}), _entry(id="5602", props={"floors": [floor]})]
-    assert floors_rows(entries, "en") == [
-        {"id": 0, "floor": "0", "tumonline": "EG", "type": "ground", "name": "Ground floor"}
-    ]
