@@ -79,7 +79,6 @@ The following files are loaded during server setup:
 - `alias_data.parquet` - Alias mappings for locations (baked into Docker image)
 - `locations.parquet` - The location rows of the `de` and `en` tables (baked into Docker image)
 - `location_*.parquet` - The details of each location, one file per table (baked into Docker image)
-- `computed_properties.parquet`, `buildings_section.parquet`, `rooms_section.parquet`, `floors_de.parquet`, `floors_en.parquet` - Summary tables (baked into Docker image)
 - `search_data.parquet` - Search index data for MeiliSearch (baked into Docker image)
 - `public_transport.parquet` - Public transportation station data (baked into Docker image)
 

@@ -19,14 +19,13 @@ use tracing::debug;
 
 use super::BATCH_SIZE;
 use crate::setup::file_loader;
-use ColumnType::{BigInt, Boolean, Float, Integer, Text};
+use ColumnType::{Boolean, Float, Integer, Text};
 
 /// The Postgres type of a column, which decides how its parquet values are read and bound.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum ColumnType {
     Text,
     Integer,
-    BigInt,
     Float,
     Boolean,
 }
@@ -37,7 +36,6 @@ impl ColumnType {
         match self {
             Self::Text => "text[]",
             Self::Integer => "int4[]",
-            Self::BigInt => "int8[]",
             Self::Float => "float8[]",
             Self::Boolean => "bool[]",
         }
@@ -197,58 +195,6 @@ const TABLES: &[Table] = &[
             ("service", Text),
         ],
     },
-    // The tables below replace the materialized views of the same names.
-    Table {
-        name: "computed_properties",
-        columns: &[
-            ("key", Text),
-            ("building_codes", Text),
-            ("address", Text),
-            ("postcode", Integer),
-            ("city", Text),
-            ("level", Text),
-            ("arch_name", Text),
-            ("room_cnt", Integer),
-            ("room_cnt_without_corridors", Integer),
-            ("building_cnt", Integer),
-        ],
-    },
-    Table {
-        name: "buildings_section",
-        columns: &[
-            ("key", Text),
-            ("id", Text),
-            ("name", Text),
-            ("thumb", Text),
-            ("subtext", Text),
-            ("visible", Boolean),
-        ],
-    },
-    Table {
-        name: "rooms_section",
-        columns: &[
-            ("key", Text),
-            ("usage_name", Text),
-            ("location_id", Text),
-            ("location_name", Text),
-        ],
-    },
-    Table {
-        name: "floors_de",
-        columns: FLOORS_COLUMNS,
-    },
-    Table {
-        name: "floors_en",
-        columns: FLOORS_COLUMNS,
-    },
-];
-
-const FLOORS_COLUMNS: &[(&str, ColumnType)] = &[
-    ("id", Integer),
-    ("floor", Text),
-    ("tumonline", Text),
-    ("type", Text),
-    ("name", Text),
 ];
 
 /// The values of one column, in row order.
@@ -256,7 +202,6 @@ const FLOORS_COLUMNS: &[(&str, ColumnType)] = &[
 enum Column {
     Text(Vec<Option<String>>),
     Integer(Vec<Option<i32>>),
-    BigInt(Vec<Option<i64>>),
     Float(Vec<Option<f64>>),
     Boolean(Vec<Option<bool>>),
 }
@@ -266,7 +211,6 @@ impl Column {
         match column_type {
             Text => Self::Text(Vec::new()),
             Integer => Self::Integer(Vec::new()),
-            BigInt => Self::BigInt(Vec::new()),
             Float => Self::Float(Vec::new()),
             Boolean => Self::Boolean(Vec::new()),
         }
@@ -276,7 +220,6 @@ impl Column {
         match self {
             Self::Text(values) => values.len(),
             Self::Integer(values) => values.len(),
-            Self::BigInt(values) => values.len(),
             Self::Float(values) => values.len(),
             Self::Boolean(values) => values.len(),
         }
@@ -287,14 +230,12 @@ impl Column {
         match (self, field) {
             (Self::Text(values), Field::Null) => values.push(None),
             (Self::Integer(values), Field::Null) => values.push(None),
-            (Self::BigInt(values), Field::Null) => values.push(None),
             (Self::Float(values), Field::Null) => values.push(None),
             (Self::Boolean(values), Field::Null) => values.push(None),
             (Self::Text(values), Field::Str(value)) => values.push(Some(value.clone())),
             // Polars writes `Int16` as a parquet short; accepting it keeps a narrower export loadable.
             (Self::Integer(values), Field::Short(value)) => values.push(Some(i32::from(*value))),
             (Self::Integer(values), Field::Int(value)) => values.push(Some(*value)),
-            (Self::BigInt(values), Field::Long(value)) => values.push(Some(*value)),
             (Self::Float(values), Field::Double(value)) => values.push(Some(*value)),
             (Self::Boolean(values), Field::Bool(value)) => values.push(Some(*value)),
             (_, field) => anyhow::bail!("the column cannot hold the value {field:?}"),
@@ -315,7 +256,6 @@ impl Column {
         match self {
             Self::Text(values) => query.bind(batch(values, start, len)),
             Self::Integer(values) => query.bind(batch(values, start, len)),
-            Self::BigInt(values) => query.bind(batch(values, start, len)),
             Self::Float(values) => query.bind(batch(values, start, len)),
             Self::Boolean(values) => query.bind(batch(values, start, len)),
         }
@@ -425,78 +365,24 @@ const LOCATIONS: Table = Table {
     name: "locations",
     columns: &[
         ("key", Text),
-        ("hash", BigInt),
         ("type", Text),
         ("lat", Float),
         ("lon", Float),
         ("coordinate_source", Text),
         ("coordinate_accuracy", Text),
         ("calendar_url", Text),
-        ("tumonline_room_nr", Integer),
-        ("operator_id", Integer),
         ("name_de", Text),
         ("name_en", Text),
         ("type_common_name_de", Text),
         ("type_common_name_en", Text),
         ("comment_de", Text),
         ("comment_en", Text),
-        ("usage_name_de", Text),
-        ("usage_name_en", Text),
     ],
 };
 
 /// Upserts `de` from the [`UPSERT_DE_COLUMNS`] of `locations.parquet`, in that order.
-const UPSERT_DE: &str = r"INSERT INTO de (key, hash, type, lat, lon, coordinate_source, coordinate_accuracy, calendar_url, tumonline_room_nr, operator_id, name, type_common_name, comment, usage_id)
-SELECT key, hash, type, lat, lon, coordinate_source, coordinate_accuracy, calendar_url, tumonline_room_nr, operator_id, name, type_common_name, comment, hashtext(usage_name)
-FROM UNNEST($1::text[],
-              $2::int8[],
-              $3::text[],
-              $4::float8[],
-              $5::float8[],
-              $6::text[],
-              $7::text[],
-              $8::text[],
-              $9::int4[],
-              $10::int4[],
-              $11::text[],
-              $12::text[],
-              $13::text[],
-              $14::text[])
-    AS l (key, hash, type, lat, lon, coordinate_source, coordinate_accuracy, calendar_url, tumonline_room_nr, operator_id, name, type_common_name, comment, usage_name)
-ON CONFLICT (key) DO UPDATE SET
-    hash = EXCLUDED.hash,
-    type = EXCLUDED.type,
-    lat = EXCLUDED.lat,
-    lon = EXCLUDED.lon,
-    coordinate_source = EXCLUDED.coordinate_source,
-    coordinate_accuracy = EXCLUDED.coordinate_accuracy,
-    calendar_url = EXCLUDED.calendar_url,
-    tumonline_room_nr = EXCLUDED.tumonline_room_nr,
-    operator_id = EXCLUDED.operator_id,
-    name = EXCLUDED.name,
-    type_common_name = EXCLUDED.type_common_name,
-    comment = EXCLUDED.comment,
-    usage_id = EXCLUDED.usage_id";
-const UPSERT_DE_COLUMNS: &[&str] = &[
-    "key",
-    "hash",
-    "type",
-    "lat",
-    "lon",
-    "coordinate_source",
-    "coordinate_accuracy",
-    "calendar_url",
-    "tumonline_room_nr",
-    "operator_id",
-    "name_de",
-    "type_common_name_de",
-    "comment_de",
-    "usage_name_de",
-];
-
-/// Upserts `en` from the [`UPSERT_EN_COLUMNS`] of `locations.parquet`, in that order.
-const UPSERT_EN: &str = r"INSERT INTO en (key, type, lat, lon, coordinate_source, coordinate_accuracy, calendar_url, tumonline_room_nr, operator_id, name, type_common_name, comment, usage_id)
-SELECT key, type, lat, lon, coordinate_source, coordinate_accuracy, calendar_url, tumonline_room_nr, operator_id, name, type_common_name, comment, hashtext(usage_name)
+const UPSERT_DE: &str = r"INSERT INTO de (key, type, lat, lon, coordinate_source, coordinate_accuracy, calendar_url, name, type_common_name, comment)
+SELECT key, type, lat, lon, coordinate_source, coordinate_accuracy, calendar_url, name, type_common_name, comment
 FROM UNNEST($1::text[],
               $2::text[],
               $3::float8[],
@@ -504,13 +390,10 @@ FROM UNNEST($1::text[],
               $5::text[],
               $6::text[],
               $7::text[],
-              $8::int4[],
-              $9::int4[],
-              $10::text[],
-              $11::text[],
-              $12::text[],
-              $13::text[])
-    AS l (key, type, lat, lon, coordinate_source, coordinate_accuracy, calendar_url, tumonline_room_nr, operator_id, name, type_common_name, comment, usage_name)
+              $8::text[],
+              $9::text[],
+              $10::text[])
+    AS l (key, type, lat, lon, coordinate_source, coordinate_accuracy, calendar_url, name, type_common_name, comment)
 ON CONFLICT (key) DO UPDATE SET
     type = EXCLUDED.type,
     lat = EXCLUDED.lat,
@@ -518,12 +401,46 @@ ON CONFLICT (key) DO UPDATE SET
     coordinate_source = EXCLUDED.coordinate_source,
     coordinate_accuracy = EXCLUDED.coordinate_accuracy,
     calendar_url = EXCLUDED.calendar_url,
-    tumonline_room_nr = EXCLUDED.tumonline_room_nr,
-    operator_id = EXCLUDED.operator_id,
     name = EXCLUDED.name,
     type_common_name = EXCLUDED.type_common_name,
-    comment = EXCLUDED.comment,
-    usage_id = EXCLUDED.usage_id";
+    comment = EXCLUDED.comment";
+const UPSERT_DE_COLUMNS: &[&str] = &[
+    "key",
+    "type",
+    "lat",
+    "lon",
+    "coordinate_source",
+    "coordinate_accuracy",
+    "calendar_url",
+    "name_de",
+    "type_common_name_de",
+    "comment_de",
+];
+
+/// Upserts `en` from the [`UPSERT_EN_COLUMNS`] of `locations.parquet`, in that order.
+const UPSERT_EN: &str = r"INSERT INTO en (key, type, lat, lon, coordinate_source, coordinate_accuracy, calendar_url, name, type_common_name, comment)
+SELECT key, type, lat, lon, coordinate_source, coordinate_accuracy, calendar_url, name, type_common_name, comment
+FROM UNNEST($1::text[],
+              $2::text[],
+              $3::float8[],
+              $4::float8[],
+              $5::text[],
+              $6::text[],
+              $7::text[],
+              $8::text[],
+              $9::text[],
+              $10::text[])
+    AS l (key, type, lat, lon, coordinate_source, coordinate_accuracy, calendar_url, name, type_common_name, comment)
+ON CONFLICT (key) DO UPDATE SET
+    type = EXCLUDED.type,
+    lat = EXCLUDED.lat,
+    lon = EXCLUDED.lon,
+    coordinate_source = EXCLUDED.coordinate_source,
+    coordinate_accuracy = EXCLUDED.coordinate_accuracy,
+    calendar_url = EXCLUDED.calendar_url,
+    name = EXCLUDED.name,
+    type_common_name = EXCLUDED.type_common_name,
+    comment = EXCLUDED.comment";
 const UPSERT_EN_COLUMNS: &[&str] = &[
     "key",
     "type",
@@ -532,12 +449,9 @@ const UPSERT_EN_COLUMNS: &[&str] = &[
     "coordinate_source",
     "coordinate_accuracy",
     "calendar_url",
-    "tumonline_room_nr",
-    "operator_id",
     "name_en",
     "type_common_name_en",
     "comment_en",
-    "usage_name_en",
 ];
 
 /// The rows of `locations.parquet`, which become the rows of `de` and `en`.

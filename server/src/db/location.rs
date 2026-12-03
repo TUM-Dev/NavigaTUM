@@ -1,22 +1,13 @@
 use sqlx::PgPool;
 
-#[expect(dead_code, reason = "used for testing out the repo pattern")]
+/// The columns of a location the preview image shows.
 #[derive(Debug)]
 pub struct Location {
-    /// The `jiff-sqlx` wrapper, as `query_as!` cannot `.into()` an `Option` of it.
-    pub last_calendar_scrape_at: Option<jiff_sqlx::Timestamp>,
     pub lat: f64,
     pub lon: f64,
     pub name: String,
     pub type_common_name: String,
     pub r#type: String,
-    pub calendar_url: Option<String>,
-    pub tumonline_room_nr: Option<i32>,
-    pub coordinate_accuracy: Option<String>,
-    pub coordinate_source: String,
-    pub comment: Option<String>,
-    pub usage_id: Option<i32>,
-    pub operator_id: Option<i32>,
 }
 impl Location {
     #[tracing::instrument(skip(pool))]
@@ -28,19 +19,23 @@ impl Location {
         if should_use_english {
             sqlx::query_as!(
                 Self,
-                r#"SELECT last_calendar_scrape_at,lat,lon,name,type_common_name,type,calendar_url,tumonline_room_nr,coordinate_accuracy,coordinate_source,comment,usage_id,operator_id
+                r#"SELECT lat,lon,name,type_common_name,type
                 FROM en
                 WHERE key=$1"#,
-                id)
-                .fetch_optional(pool).await
+                id
+            )
+            .fetch_optional(pool)
+            .await
         } else {
             sqlx::query_as!(
                 Self,
-                r#"SELECT last_calendar_scrape_at,lat,lon,name,type_common_name,type,calendar_url,tumonline_room_nr,coordinate_accuracy,coordinate_source,comment,usage_id,operator_id
+                r#"SELECT lat,lon,name,type_common_name,type
                 FROM de
                 WHERE key=$1"#,
-                id)
-                .fetch_optional(pool).await
+                id
+            )
+            .fetch_optional(pool)
+            .await
         }
     }
 }
