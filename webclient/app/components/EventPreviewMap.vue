@@ -107,6 +107,7 @@ onMounted(async () => {
     validateStyle: import.meta.env.DEV,
   });
   attachWebglGuard(instance);
+  addRoadShields(instance);
   map.value = instance;
   instance.on("load", () => {
     loaded.value = true;

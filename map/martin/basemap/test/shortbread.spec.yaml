@@ -62,6 +62,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -249,6 +255,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -436,6 +448,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -904,6 +922,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -1235,6 +1259,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -1547,6 +1577,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "street_polygons: dropped, `where` is false"
   - "street_polygons: dropped, `area` is null in `where`"
@@ -1706,6 +1742,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "street_polygons: dropped, `where` is false"
   - "street_polygons: dropped, `area` is null in `where`"
@@ -1865,6 +1907,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "street_polygons: dropped, `where` is false"
   - "street_polygons: dropped, `area` is null in `where`"
@@ -1948,7 +1996,7 @@ cases:
     attributes:
       admin_level: 2
       name: Name
-      way_area: 492066726.2278699
+      way_area: 492066726.22787005
   per_tile:
   - layer: land
     op: merge_polygons
@@ -3407,6 +3455,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -3622,6 +3676,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -3821,6 +3881,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -4018,6 +4084,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -4214,6 +4286,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -4414,6 +4492,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -4614,6 +4698,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -4808,6 +4898,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -5025,6 +5121,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -5233,6 +5335,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -5427,6 +5535,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -5596,6 +5710,11 @@ cases:
   - "buildings: attributes.height, `feature['building:levels'] != null` is false"
   - "buildings: attributes.min_height `(feature['building:min_level'] != null) ? (feature['building:min_level'].matches('^[0-9]+$') ? (int(feature['building:min_level']) * 3) : 0) : 0`, `min_height != null` is false"
   - "buildings: attributes.min_height, `feature['building:min_level'] != null` is false"
+  - "buildings_around_passages: kept by `where`"
+  - "buildings_around_passages: attributes.height `(feature['building:levels'] != null) ? (feature['building:levels'].matches('^[0-9]+$') ? (int(feature['building:levels']) * 3) : 4) : 4`, `height != null` is false"
+  - "buildings_around_passages: attributes.height, `feature['building:levels'] != null` is false"
+  - "buildings_around_passages: attributes.min_height `(feature['building:min_level'] != null) ? (feature['building:min_level'].matches('^[0-9]+$') ? (int(feature['building:min_level']) * 3) : 0) : 0`, `min_height != null` is false"
+  - "buildings_around_passages: attributes.min_height, `feature['building:min_level'] != null` is false"
   - "water_polygons: dropped, `where` is false"
   - "water_polygons: dropped, `landuse` is null in `where`"
   - "water_polygons: dropped, `natural` is null in `where`"
@@ -5637,6 +5756,9 @@ cases:
   - "sites: dropped, `leisure` is null in `where`"
   - "sites: dropped, `military` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -5788,8 +5910,10 @@ cases:
     features_out: 0
 - source: shortbread
   paths:
-  - "buildings: attributes.height `height.matches('^[0-9]+ ?m?$') ? int(height.replace(' m', '').replace('m', '')) : 4`, `height != null` is true"
-  - "buildings: attributes.height, `height.matches('^[0-9]+ ?m?$')` is true"
+  - "buildings: attributes.height `height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$') ? int(double(height.replace(' m', '').replace('m', '')) + 0.5) : 4`, `height != null` is true"
+  - "buildings: attributes.height, `height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$')` is true"
+  - "buildings_around_passages: attributes.height `height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$') ? int(double(height.replace(' m', '').replace('m', '')) + 0.5) : 4`, `height != null` is true"
+  - "buildings_around_passages: attributes.height, `height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$')` is true"
   - "water_polygons: dropped, `where` is false"
   - "water_polygons: dropped, `landuse` is null in `where`"
   - "water_polygons: dropped, `natural` is null in `where`"
@@ -5835,6 +5959,13 @@ cases:
   - "buildings: attributes.height, `feature['building:levels'] != null` is false"
   - "buildings: attributes.min_height `(feature['building:min_level'] != null) ? (feature['building:min_level'].matches('^[0-9]+$') ? (int(feature['building:min_level']) * 3) : 0) : 0`, `min_height != null` is false"
   - "buildings: attributes.min_height, `feature['building:min_level'] != null` is false"
+  - "buildings_around_passages: kept by `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: attributes.height, `feature['building:levels'] != null` is false"
+  - "buildings_around_passages: attributes.min_height `(feature['building:min_level'] != null) ? (feature['building:min_level'].matches('^[0-9]+$') ? (int(feature['building:min_level']) * 3) : 0) : 0`, `min_height != null` is false"
+  - "buildings_around_passages: attributes.min_height, `feature['building:min_level'] != null` is false"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -5986,7 +6117,8 @@ cases:
     features_out: 0
 - source: shortbread
   paths:
-  - "buildings: attributes.height, `height.matches('^[0-9]+ ?m?$')` is false"
+  - "buildings: attributes.height, `height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$')` is false"
+  - "buildings_around_passages: attributes.height, `height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$')` is false"
   - "water_polygons: dropped, `where` is false"
   - "water_polygons: dropped, `landuse` is null in `where`"
   - "water_polygons: dropped, `natural` is null in `where`"
@@ -6029,10 +6161,18 @@ cases:
   - "sites: dropped, `military` is null in `where`"
   - "buildings: kept by `where`"
   - "buildings: dropped, `building:part` is null in `where`"
-  - "buildings: attributes.height `height.matches('^[0-9]+ ?m?$') ? int(height.replace(' m', '').replace('m', '')) : 4`, `height != null` is true"
+  - "buildings: attributes.height `height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$') ? int(double(height.replace(' m', '').replace('m', '')) + 0.5) : 4`, `height != null` is true"
   - "buildings: attributes.height, `feature['building:levels'] != null` is false"
   - "buildings: attributes.min_height `(feature['building:min_level'] != null) ? (feature['building:min_level'].matches('^[0-9]+$') ? (int(feature['building:min_level']) * 3) : 0) : 0`, `min_height != null` is false"
   - "buildings: attributes.min_height, `feature['building:min_level'] != null` is false"
+  - "buildings_around_passages: kept by `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: attributes.height `height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$') ? int(double(height.replace(' m', '').replace('m', '')) + 0.5) : 4`, `height != null` is true"
+  - "buildings_around_passages: attributes.height, `feature['building:levels'] != null` is false"
+  - "buildings_around_passages: attributes.min_height `(feature['building:min_level'] != null) ? (feature['building:min_level'].matches('^[0-9]+$') ? (int(feature['building:min_level']) * 3) : 0) : 0`, `min_height != null` is false"
+  - "buildings_around_passages: attributes.min_height, `feature['building:min_level'] != null` is false"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -6094,9 +6234,9 @@ cases:
     disputed: null
     emergency: null
     geometry: POLYGON((1 1,1.0013733 1,1.0013733 1.0013733,1 1.0013733,1 1))
-    height: "12.5"
+    height: 12,5
     highway: null
-    id: 1152
+    id: 2152
     information: null
     landuse: null
     layer: null
@@ -6128,7 +6268,7 @@ cases:
     wetland: null
   output:
   - layer: buildings
-    id: 1152
+    id: 2152
     geometry: polygon
     zooms: 13-15
     attributes:
@@ -6188,6 +6328,10 @@ cases:
   - "buildings: attributes.height, `feature['building:levels'].matches('^[0-9]+$')` is true"
   - "buildings: attributes.min_height, `feature['building:min_level'] != null` is true"
   - "buildings: attributes.min_height, `feature['building:min_level'].matches('^[0-9]+$')` is true"
+  - "buildings_around_passages: attributes.height, `feature['building:levels'] != null` is true"
+  - "buildings_around_passages: attributes.height, `feature['building:levels'].matches('^[0-9]+$')` is true"
+  - "buildings_around_passages: attributes.min_height, `feature['building:min_level'] != null` is true"
+  - "buildings_around_passages: attributes.min_height, `feature['building:min_level'].matches('^[0-9]+$')` is true"
   - "water_polygons: dropped, `where` is false"
   - "water_polygons: dropped, `landuse` is null in `where`"
   - "water_polygons: dropped, `natural` is null in `where`"
@@ -6232,6 +6376,12 @@ cases:
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: attributes.height `(feature['building:levels'] != null) ? (feature['building:levels'].matches('^[0-9]+$') ? (int(feature['building:levels']) * 3) : 4) : 4`, `height != null` is false"
   - "buildings: attributes.min_height `(feature['building:min_level'] != null) ? (feature['building:min_level'].matches('^[0-9]+$') ? (int(feature['building:min_level']) * 3) : 0) : 0`, `min_height != null` is false"
+  - "buildings_around_passages: kept by `where`"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: attributes.height `(feature['building:levels'] != null) ? (feature['building:levels'].matches('^[0-9]+$') ? (int(feature['building:levels']) * 3) : 4) : 4`, `height != null` is false"
+  - "buildings_around_passages: attributes.min_height `(feature['building:min_level'] != null) ? (feature['building:min_level'].matches('^[0-9]+$') ? (int(feature['building:min_level']) * 3) : 0) : 0`, `min_height != null` is false"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -6292,7 +6442,7 @@ cases:
     covered: null
     disputed: null
     emergency: null
-    geometry: POLYGON((1 1,1.0013733 1,1.0013733 1.0013733,1 1.0013733,1 1))
+    geometry: POLYGON((1.3076172 1,1.3089905 1,1.3089905 1.0013733,1.3076172 1.0013733,1.3076172 1))
     height: null
     highway: null
     id: 182
@@ -6384,6 +6534,7 @@ cases:
 - source: shortbread
   paths:
   - "buildings: attributes.height, `feature['building:levels'].matches('^[0-9]+$')` is false"
+  - "buildings_around_passages: attributes.height, `feature['building:levels'].matches('^[0-9]+$')` is false"
   - "water_polygons: dropped, `where` is false"
   - "water_polygons: dropped, `landuse` is null in `where`"
   - "water_polygons: dropped, `natural` is null in `where`"
@@ -6430,6 +6581,14 @@ cases:
   - "buildings: attributes.height, `feature['building:levels'] != null` is true"
   - "buildings: attributes.min_height `(feature['building:min_level'] != null) ? (feature['building:min_level'].matches('^[0-9]+$') ? (int(feature['building:min_level']) * 3) : 0) : 0`, `min_height != null` is false"
   - "buildings: attributes.min_height, `feature['building:min_level'] != null` is false"
+  - "buildings_around_passages: kept by `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: attributes.height `(feature['building:levels'] != null) ? (feature['building:levels'].matches('^[0-9]+$') ? (int(feature['building:levels']) * 3) : 4) : 4`, `height != null` is false"
+  - "buildings_around_passages: attributes.height, `feature['building:levels'] != null` is true"
+  - "buildings_around_passages: attributes.min_height `(feature['building:min_level'] != null) ? (feature['building:min_level'].matches('^[0-9]+$') ? (int(feature['building:min_level']) * 3) : 0) : 0`, `min_height != null` is false"
+  - "buildings_around_passages: attributes.min_height, `feature['building:min_level'] != null` is false"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -6581,8 +6740,10 @@ cases:
     features_out: 0
 - source: shortbread
   paths:
-  - "buildings: attributes.min_height `min_height.matches('^[0-9]+ ?m?$') ? int(min_height.replace(' m', '').replace('m', '')) : 0`, `min_height != null` is true"
-  - "buildings: attributes.min_height, `min_height.matches('^[0-9]+ ?m?$')` is true"
+  - "buildings: attributes.min_height `min_height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$') ? int(double(min_height.replace(' m', '').replace('m', '')) + 0.5) : 0`, `min_height != null` is true"
+  - "buildings: attributes.min_height, `min_height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$')` is true"
+  - "buildings_around_passages: attributes.min_height `min_height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$') ? int(double(min_height.replace(' m', '').replace('m', '')) + 0.5) : 0`, `min_height != null` is true"
+  - "buildings_around_passages: attributes.min_height, `min_height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$')` is true"
   - "water_polygons: dropped, `where` is false"
   - "water_polygons: dropped, `landuse` is null in `where`"
   - "water_polygons: dropped, `natural` is null in `where`"
@@ -6628,6 +6789,13 @@ cases:
   - "buildings: attributes.height `(feature['building:levels'] != null) ? (feature['building:levels'].matches('^[0-9]+$') ? (int(feature['building:levels']) * 3) : 4) : 4`, `height != null` is false"
   - "buildings: attributes.height, `feature['building:levels'] != null` is false"
   - "buildings: attributes.min_height, `feature['building:min_level'] != null` is false"
+  - "buildings_around_passages: kept by `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: attributes.height `(feature['building:levels'] != null) ? (feature['building:levels'].matches('^[0-9]+$') ? (int(feature['building:levels']) * 3) : 4) : 4`, `height != null` is false"
+  - "buildings_around_passages: attributes.height, `feature['building:levels'] != null` is false"
+  - "buildings_around_passages: attributes.min_height, `feature['building:min_level'] != null` is false"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -6779,7 +6947,8 @@ cases:
     features_out: 0
 - source: shortbread
   paths:
-  - "buildings: attributes.min_height, `min_height.matches('^[0-9]+ ?m?$')` is false"
+  - "buildings: attributes.min_height, `min_height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$')` is false"
+  - "buildings_around_passages: attributes.min_height, `min_height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$')` is false"
   - "water_polygons: dropped, `where` is false"
   - "water_polygons: dropped, `landuse` is null in `where`"
   - "water_polygons: dropped, `natural` is null in `where`"
@@ -6824,8 +6993,16 @@ cases:
   - "buildings: dropped, `building:part` is null in `where`"
   - "buildings: attributes.height `(feature['building:levels'] != null) ? (feature['building:levels'].matches('^[0-9]+$') ? (int(feature['building:levels']) * 3) : 4) : 4`, `height != null` is false"
   - "buildings: attributes.height, `feature['building:levels'] != null` is false"
-  - "buildings: attributes.min_height `min_height.matches('^[0-9]+ ?m?$') ? int(min_height.replace(' m', '').replace('m', '')) : 0`, `min_height != null` is true"
+  - "buildings: attributes.min_height `min_height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$') ? int(double(min_height.replace(' m', '').replace('m', '')) + 0.5) : 0`, `min_height != null` is true"
   - "buildings: attributes.min_height, `feature['building:min_level'] != null` is false"
+  - "buildings_around_passages: kept by `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: attributes.height `(feature['building:levels'] != null) ? (feature['building:levels'].matches('^[0-9]+$') ? (int(feature['building:levels']) * 3) : 4) : 4`, `height != null` is false"
+  - "buildings_around_passages: attributes.height, `feature['building:levels'] != null` is false"
+  - "buildings_around_passages: attributes.min_height `min_height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$') ? int(double(min_height.replace(' m', '').replace('m', '')) + 0.5) : 0`, `min_height != null` is true"
+  - "buildings_around_passages: attributes.min_height, `feature['building:min_level'] != null` is false"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -6889,7 +7066,7 @@ cases:
     geometry: POLYGON((1 1,1.0013733 1,1.0013733 1.0013733,1 1.0013733,1 1))
     height: null
     highway: null
-    id: 1212
+    id: 2162
     information: null
     landuse: null
     layer: null
@@ -6897,7 +7074,7 @@ cases:
     man_made: null
     maritime: null
     military: null
-    min_height: "2.5"
+    min_height: 2,5
     motor_vehicle: null
     name: null
     "name:de": null
@@ -6921,7 +7098,7 @@ cases:
     wetland: null
   output:
   - layer: buildings
-    id: 1212
+    id: 2162
     geometry: polygon
     zooms: 13-15
     attributes:
@@ -6978,6 +7155,7 @@ cases:
 - source: shortbread
   paths:
   - "buildings: attributes.min_height, `feature['building:min_level'].matches('^[0-9]+$')` is false"
+  - "buildings_around_passages: attributes.min_height, `feature['building:min_level'].matches('^[0-9]+$')` is false"
   - "water_polygons: dropped, `where` is false"
   - "water_polygons: dropped, `landuse` is null in `where`"
   - "water_polygons: dropped, `natural` is null in `where`"
@@ -7024,6 +7202,14 @@ cases:
   - "buildings: attributes.height, `feature['building:levels'] != null` is false"
   - "buildings: attributes.min_height `(feature['building:min_level'] != null) ? (feature['building:min_level'].matches('^[0-9]+$') ? (int(feature['building:min_level']) * 3) : 0) : 0`, `min_height != null` is false"
   - "buildings: attributes.min_height, `feature['building:min_level'] != null` is true"
+  - "buildings_around_passages: kept by `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: attributes.height `(feature['building:levels'] != null) ? (feature['building:levels'].matches('^[0-9]+$') ? (int(feature['building:levels']) * 3) : 4) : 4`, `height != null` is false"
+  - "buildings_around_passages: attributes.height, `feature['building:levels'] != null` is false"
+  - "buildings_around_passages: attributes.min_height `(feature['building:min_level'] != null) ? (feature['building:min_level'].matches('^[0-9]+$') ? (int(feature['building:min_level']) * 3) : 0) : 0`, `min_height != null` is false"
+  - "buildings_around_passages: attributes.min_height, `feature['building:min_level'] != null` is true"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -7148,6 +7334,229 @@ cases:
     tiles: 3
     features_in: 3
     features_out: 3
+  - layer: streets
+    op: merge_lines
+    tiles: 0
+    features_in: 0
+    features_out: 0
+  - layer: street_polygons
+    op: merge_polygons
+    tiles: 0
+    features_in: 0
+    features_out: 0
+  - layer: bridges
+    op: merge_polygons
+    tiles: 0
+    features_in: 0
+    features_out: 0
+  - layer: platform_polygons
+    op: merge_polygons
+    tiles: 0
+    features_in: 0
+    features_out: 0
+  - layer: barrier_lines
+    op: merge_lines
+    tiles: 0
+    features_in: 0
+    features_out: 0
+- source: shortbread
+  paths:
+  - "building_passage_roofs: kept by `where`"
+  - "building_passage_roofs: attributes.height `height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$') ? int(double(height.replace(' m', '').replace('m', '')) + 0.5) : 4`, `height != null` is true"
+  - "building_passage_roofs: attributes.height, `height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$')` is true"
+  - "building_passage_roofs: attributes.height, `feature['building:levels'] != null` is false"
+  - "building_passage_roofs: attributes.height, `building:levels` is null in `feature['building:levels'] != null`"
+  - "building_passage_roofs: attributes.height, `building:levels` is null in `feature['building:levels'].matches('^[0-9]+$')`"
+  - "building_passage_roofs: attributes.min_height, `min_height != null` is false"
+  - "building_passage_roofs: attributes.min_height, `min_height` is null in `min_height != null`"
+  - "building_passage_roofs: attributes.min_height, `min_height` is null in `min_height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$')`"
+  - "building_passage_roofs: attributes.min_height, `feature['building:min_level'] != null` is false"
+  - "building_passage_roofs: attributes.min_height, `building:min_level` is null in `feature['building:min_level'] != null`"
+  - "building_passage_roofs: attributes.min_height, `building:min_level` is null in `feature['building:min_level'].matches('^[0-9]+$')`"
+  - "building_passage_roofs: attributes.min_height, `height != null` is true"
+  - "building_passage_roofs: attributes.min_height, `height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$')` is true"
+  - "building_passage_roofs: attributes.min_height, `feature['building:levels'] != null` is false"
+  - "building_passage_roofs: attributes.min_height, `building:levels` is null in `feature['building:levels'] != null`"
+  - "building_passage_roofs: attributes.min_height, `building:levels` is null in `feature['building:levels'].matches('^[0-9]+$')`"
+  - "water_polygons: dropped, `where` is false"
+  - "water_polygons: dropped, `landuse` is null in `where`"
+  - "water_polygons: dropped, `natural` is null in `where`"
+  - "water_polygons: dropped, `waterway` is null in `where`"
+  - "water_polygons_labels: dropped, `where` is false"
+  - "water_polygons_labels: dropped, `landuse` is null in `where`"
+  - "water_polygons_labels: dropped, `name` is null in `where`"
+  - "water_polygons_labels: dropped, `natural` is null in `where`"
+  - "water_polygons_labels: dropped, `waterway` is null in `where`"
+  - "water_lines: dropped, `where` is false"
+  - "water_lines: dropped, `waterway` is null in `where`"
+  - "water_lines_labels: dropped, `where` is false"
+  - "water_lines_labels: dropped, `name` is null in `where`"
+  - "water_lines_labels: dropped, `waterway` is null in `where`"
+  - "dam_lines: dropped, `where` is false"
+  - "dam_lines: dropped, `waterway` is null in `where`"
+  - "dam_polygons: dropped, `where` is false"
+  - "dam_polygons: dropped, `waterway` is null in `where`"
+  - "pier_lines: dropped, `where` is false"
+  - "pier_lines: dropped, `man_made` is null in `where`"
+  - "pier_polygons: dropped, `where` is false"
+  - "pier_polygons: dropped, `man_made` is null in `where`"
+  - "boundaries: dropped, `where` is false"
+  - "boundaries: dropped, `admin_level` is null in `where`"
+  - "boundaries: dropped, `boundary` is null in `where`"
+  - "boundary_labels: dropped, `where` is false"
+  - "boundary_labels: dropped, `admin_level` is null in `where`"
+  - "boundary_labels: dropped, `boundary` is null in `where`"
+  - "land: dropped, `where` is false"
+  - "land: dropped, `amenity` is null in `where`"
+  - "land: dropped, `barrier` is null in `where`"
+  - "land: dropped, `landuse` is null in `where`"
+  - "land: dropped, `leisure` is null in `where`"
+  - "land: dropped, `natural` is null in `where`"
+  - "land: dropped, `wetland` is null in `where`"
+  - "sites: dropped, `where` is false"
+  - "sites: dropped, `amenity` is null in `where`"
+  - "sites: dropped, `landuse` is null in `where`"
+  - "sites: dropped, `leisure` is null in `where`"
+  - "sites: dropped, `military` is null in `where`"
+  - "buildings: kept by `where`"
+  - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings: attributes.height `height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$') ? int(double(height.replace(' m', '').replace('m', '')) + 0.5) : 4`, `height != null` is true"
+  - "buildings: attributes.height, `height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$')` is true"
+  - "buildings: attributes.height, `feature['building:levels'] != null` is false"
+  - "buildings: attributes.min_height `(feature['building:min_level'] != null) ? (feature['building:min_level'].matches('^[0-9]+$') ? (int(feature['building:min_level']) * 3) : 0) : 0`, `min_height != null` is false"
+  - "buildings: attributes.min_height, `feature['building:min_level'] != null` is false"
+  - "buildings_around_passages: kept by `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: attributes.height `height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$') ? int(double(height.replace(' m', '').replace('m', '')) + 0.5) : 4`, `height != null` is true"
+  - "buildings_around_passages: attributes.height, `height.matches('^[0-9]+(\\\\.[0-9]+)? ?m?$')` is true"
+  - "buildings_around_passages: attributes.height, `feature['building:levels'] != null` is false"
+  - "buildings_around_passages: attributes.min_height `(feature['building:min_level'] != null) ? (feature['building:min_level'].matches('^[0-9]+$') ? (int(feature['building:min_level']) * 3) : 0) : 0`, `min_height != null` is false"
+  - "buildings_around_passages: attributes.min_height, `feature['building:min_level'] != null` is false"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
+  - "addresses: dropped, `where` is false"
+  - "streets: dropped, `where` is false"
+  - "streets: dropped, `aeroway` is null in `where`"
+  - "streets: dropped, `highway` is null in `where`"
+  - "streets: dropped, `railway` is null in `where`"
+  - "street_polygons: dropped, `where` is false"
+  - "street_polygons: dropped, `area` is null in `where`"
+  - "street_polygons: dropped, `highway` is null in `where`"
+  - "street_labels: dropped, `where` is false"
+  - "street_labels: dropped, `highway` is null in `where`"
+  - "street_labels: dropped, `name` is null in `where`"
+  - "street_labels: dropped, `ref` is null in `where`"
+  - "street_polygons_labels: dropped, `where` is false"
+  - "street_polygons_labels: dropped, `area` is null in `where`"
+  - "street_polygons_labels: dropped, `highway` is null in `where`"
+  - "street_polygons_labels: dropped, `name` is null in `where`"
+  - "bridges: dropped, `where` is false"
+  - "bridges: dropped, `man_made` is null in `where`"
+  - "aerialways: dropped, `where` is false"
+  - "aerialways: dropped, `aerialway` is null in `where`"
+  - "ferries: dropped, `where` is false"
+  - "ferries: dropped, `route` is null in `where`"
+  - "public_transport: dropped, `where` is false"
+  - "public_transport: dropped, `aerialway` is null in `where`"
+  - "public_transport: dropped, `aeroway` is null in `where`"
+  - "public_transport: dropped, `amenity` is null in `where`"
+  - "public_transport: dropped, `highway` is null in `where`"
+  - "public_transport: dropped, `railway` is null in `where`"
+  - "pois_polygons: dropped, `where` is false"
+  - "pois_polygons: dropped, `amenity` is null in `where`"
+  - "pois_polygons: dropped, `emergency` is null in `where`"
+  - "pois_polygons: dropped, `leisure` is null in `where`"
+  - "pois_polygons: dropped, `shop` is null in `where`"
+  - "platform_polygons: dropped, `where` is false"
+  - "platform_polygons: dropped, `public_transport` is null in `where`"
+  - "tree_rows: dropped, `where` is false"
+  - "tree_rows: dropped, `natural` is null in `where`"
+  - "barrier_lines: dropped, `where` is false"
+  - "barrier_lines: dropped, `barrier` is null in `where`"
+  - "barrier_lines: dropped, `natural` is null in `where`"
+  input:
+    "addr:housenumber": null
+    admin_level: null
+    aerialway: null
+    aeroway: null
+    amenity: null
+    area: null
+    atm: null
+    barrier: null
+    boundary: null
+    bridge: null
+    building: "yes"
+    "building:levels": null
+    "building:min_level": null
+    "building:part": null
+    capacity: null
+    capital: null
+    covered: null
+    disputed: null
+    emergency: null
+    geometry: POLYGON((2.8896484 1,2.8910217 1,2.8910217 1.0013733,2.8896484 1.0013733,2.8896484 1))
+    height: "10"
+    highway: null
+    id: 2082
+    information: null
+    landuse: null
+    layer: null
+    leisure: null
+    man_made: null
+    maritime: null
+    military: null
+    min_height: null
+    motor_vehicle: null
+    name: null
+    "name:de": null
+    "name:en": null
+    natural: null
+    place: null
+    population: null
+    public_transport: null
+    railway: null
+    ref: null
+    route: null
+    service: null
+    shop: null
+    sport: null
+    subway: null
+    surface: null
+    tourism: null
+    tunnel: null
+    vending: null
+    waterway: null
+    wetland: null
+  output:
+  - layer: buildings
+    id: 2082
+    geometry: polygon
+    zooms: 13-15
+    attributes:
+      height:
+        value: 10
+        minzoom: 14
+      hide_3d:
+        value: false
+        minzoom: 14
+      min_height:
+        value: 0
+        minzoom: 14
+  per_tile:
+  - layer: land
+    op: merge_polygons
+    tiles: 0
+    features_in: 0
+    features_out: 0
+  - layer: sites
+    op: merge_polygons
+    tiles: 0
+    features_in: 0
+    features_out: 0
+  - layer: buildings
+    op: merge_polygons
+    tiles: 3
+    features_in: 4
+    features_out: 4
   - layer: streets
     op: merge_lines
     tiles: 0
@@ -9707,6 +10116,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "bridges: dropped, `where` is false"
   - "bridges: dropped, `man_made` is null in `where`"
@@ -9876,6 +10291,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: kept by `where`"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -10403,6 +10824,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `aeroway` is null in `where`"
@@ -11382,6 +11809,12 @@ cases:
   - "buildings: dropped, `where` is false"
   - "buildings: dropped, `building` is null in `where`"
   - "buildings: dropped, `building:part` is null in `where`"
+  - "buildings_around_passages: dropped, `where` is false"
+  - "buildings_around_passages: dropped, `building` is null in `where`"
+  - "buildings_around_passages: dropped, `building:part` is null in `where`"
+  - "building_passage_roofs: dropped, `where` is false"
+  - "building_passage_roofs: dropped, `building` is null in `where`"
+  - "building_passage_roofs: dropped, `building:part` is null in `where`"
   - "addresses: dropped, `where` is false"
   - "streets: dropped, `where` is false"
   - "streets: dropped, `highway` is null in `where`"
