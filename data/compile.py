@@ -30,6 +30,7 @@ from processors import (
     ub_tum as ub_tum_processor,
 )
 from processors.df_utils import ensure_columns
+from processors.exports import locations as locations_export
 from processors.sitemap import SimplifiedSitemaps
 from utils import DEV_MODE, setup_logging
 
@@ -286,6 +287,8 @@ def _run_pipeline(
     export.export_tumonline_orgs_parquet()
     export.export_known_orgs()
     export.export_events_parquet()
+    # Reads back the api_data.json written above, so the tables hold exactly its data.
+    locations_export.export_location_tables()
     sitemap.generate_sitemap(
         old_data=fut_old_data.result(),
         old_sitemaps=fut_old_sitemaps.result(),

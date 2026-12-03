@@ -32,7 +32,9 @@ RUN python3 compile.py \
     && test -f "./output/status_data.parquet" \
     && test -f "./output/search_data.parquet" \
     && test -f "./output/api_data.json" \
-    && test -f "./output/alias_data.parquet"
+    && test -f "./output/alias_data.parquet" \
+    && test -f "./output/locations.parquet" \
+    && test -f "./output/location_details.parquet"
 RUN cp external/results/public_transport.parquet output/public_transport.parquet \
     && cp -r sources/img/* output \
     && cp -r output/maps/site_plans output/maps/roomfinder \
