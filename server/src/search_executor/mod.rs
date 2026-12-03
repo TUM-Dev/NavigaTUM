@@ -1648,28 +1648,23 @@ mod test {
 
         // `calendar.room_code` is a foreign key into `en` (which references `de`),
         // so the hosting room must exist in both before any calendar row can.
-        // `name`/`type`/`lat`/`lon` are columns generated from `data`, so only
-        // `key` and `data` are insertable - mirroring the real loader.
         let room_code = "5606.EG.011";
-        let room_data = serde_json::json!({
-            "name": "Testhörsaal",
-            "type": "room",
-            "type_common_name": "Hörsaal",
-            "coords": { "lat": 48.0, "lon": 11.0, "source": "navigatum" },
-        })
-        .to_string();
-        sqlx::query("INSERT INTO de (key, data) VALUES ($1, $2::jsonb)")
-            .bind(room_code)
-            .bind(&room_data)
-            .execute(&pg.pool)
-            .await
-            .unwrap();
-        sqlx::query("INSERT INTO en (key, data) VALUES ($1, $2::jsonb)")
-            .bind(room_code)
-            .bind(&room_data)
-            .execute(&pg.pool)
-            .await
-            .unwrap();
+        sqlx::query(
+            "INSERT INTO de (key, name, type, type_common_name, lat, lon, coordinate_source) \
+             VALUES ($1, 'Testhörsaal', 'room', 'Hörsaal', 48.0, 11.0, 'navigatum')",
+        )
+        .bind(room_code)
+        .execute(&pg.pool)
+        .await
+        .unwrap();
+        sqlx::query(
+            "INSERT INTO en (key, name, type, type_common_name, lat, lon, coordinate_source) \
+             VALUES ($1, 'Testhörsaal', 'room', 'Hörsaal', 48.0, 11.0, 'navigatum')",
+        )
+        .bind(room_code)
+        .execute(&pg.pool)
+        .await
+        .unwrap();
 
         // The geo room document the lecture inherits its parent context from.
         // Its name cannot collide with the lecture title, so it never shows up
@@ -1827,26 +1822,23 @@ mod test {
         let entries = ms.client.index("entries");
 
         let room_code = "5606.EG.011";
-        let room_data = serde_json::json!({
-            "name": "Testhörsaal",
-            "type": "room",
-            "type_common_name": "Hörsaal",
-            "coords": { "lat": 48.0, "lon": 11.0, "source": "navigatum" },
-        })
-        .to_string();
         // `calendar.room_code` is a foreign key into `en` (which references `de`).
-        sqlx::query("INSERT INTO de (key, data) VALUES ($1, $2::jsonb)")
-            .bind(room_code)
-            .bind(&room_data)
-            .execute(&pg.pool)
-            .await
-            .unwrap();
-        sqlx::query("INSERT INTO en (key, data) VALUES ($1, $2::jsonb)")
-            .bind(room_code)
-            .bind(&room_data)
-            .execute(&pg.pool)
-            .await
-            .unwrap();
+        sqlx::query(
+            "INSERT INTO de (key, name, type, type_common_name, lat, lon, coordinate_source) \
+             VALUES ($1, 'Testhörsaal', 'room', 'Hörsaal', 48.0, 11.0, 'navigatum')",
+        )
+        .bind(room_code)
+        .execute(&pg.pool)
+        .await
+        .unwrap();
+        sqlx::query(
+            "INSERT INTO en (key, name, type, type_common_name, lat, lon, coordinate_source) \
+             VALUES ($1, 'Testhörsaal', 'room', 'Hörsaal', 48.0, 11.0, 'navigatum')",
+        )
+        .bind(room_code)
+        .execute(&pg.pool)
+        .await
+        .unwrap();
         entries
             .add_documents(
                 &[serde_json::json!({
