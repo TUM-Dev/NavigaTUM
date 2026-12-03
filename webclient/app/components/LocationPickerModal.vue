@@ -70,6 +70,7 @@ async function initMap() {
     zoom: props.zoom,
   });
   attachWebglGuard(mapInstance);
+  addRoadShields(mapInstance);
 
   mapInstance.on("load", () => {
     isMapLoaded.value = true;

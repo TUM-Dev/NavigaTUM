@@ -124,6 +124,7 @@ async function initMap(containerId: string): Promise<MapLibreMap> {
     maplibreLogo: true,
   });
   attachWebglGuard(mapInstance);
+  addRoadShields(mapInstance);
 
   // Each source / style change causes the map to get
   // into "loading" state, so map.loaded() is not reliable
