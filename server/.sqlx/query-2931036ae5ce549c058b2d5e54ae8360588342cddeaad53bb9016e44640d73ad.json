@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT lat,lon,name,type_common_name,type\n                FROM en\n                WHERE key=$1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "lat",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "en",
+            "name": "lat"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "lon",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "en",
+            "name": "lon"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "en",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "type_common_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "en",
+            "name": "type_common_name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "type",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "en",
+            "name": "type"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "2931036ae5ce549c058b2d5e54ae8360588342cddeaad53bb9016e44640d73ad"
+}
