@@ -4708,14 +4708,13 @@
       "minzoom": 7,
       "filter": [
         "all",
-        ["<=", ["coalesce", ["get", "ref_cols"], 7], 6],
+        ["<=", ["coalesce", ["get", "ref_cols"], 9], 8],
         [
           "match",
           ["get", "kind"],
           [
             "junction",
             "steps",
-            "tertiary",
             "service",
             "footway"
           ],
@@ -4726,65 +4725,18 @@
       "layout": {
         "icon-rotation-alignment": "viewport",
         "symbol-placement": "line",
-        "symbol-spacing": 200,
-        "text-field": [
-          "to-string",
-          ["get", "ref"]
-        ],
-        "text-font": ["Roboto Regular"],
-        "text-offset": [0, 0.1],
-        "text-rotation-alignment": "viewport",
-        "text-size": 10,
-        "icon-text-fit": "both",
-        "icon-size": 1.4,
+        "symbol-spacing": 400,
         "icon-anchor": "center",
-        "icon-padding": 3,
-        "icon-offset": [0, -0.5],
-        "icon-image": "rounded_rectangle",
+        "icon-padding": ["step", ["zoom"], 30, 15, 3],
+        "icon-image": [
+          "concat",
+          "road-shield:",
+          ["to-string", ["get", "kind"]],
+          ":",
+          ["to-string", ["get", "ref"]]
+        ],
         "symbol-z-order": "auto",
         "symbol-avoid-edges": false
-      },
-      "paint": {
-        "icon-color": [
-          "match",
-          [
-            "slice",
-            ["get", "ref"],
-            0,
-            1
-          ],
-          "A",
-          "#0841bf",
-          "B",
-          "#e6c100",
-          "#008000"
-        ],
-        "icon-halo-color": [
-          "match",
-          [
-            "slice",
-            ["get", "ref"],
-            0,
-            1
-          ],
-          "B",
-          "gray",
-          "white"
-        ],
-        "text-color": [
-          "match",
-          [
-            "slice",
-            ["get", "ref"],
-            0,
-            1
-          ],
-          "B",
-          "black",
-          "white"
-        ],
-        "icon-halo-width": 4,
-        "icon-halo-blur": 1
       }
     },
     {
@@ -6394,63 +6346,5 @@
       }
     }
   ],
-  "layout": {
-    "icon-image": [
-      "match",
-      ["slice", ["get", "ref"], 0, 1],
-      "A",
-      "rounded_rombos",
-      ["literal", "rounded_rectangle"]
-    ],
-    "icon-rotation-alignment": "viewport",
-    "symbol-placement": [
-      "step",
-      ["zoom"],
-      "point",
-      11,
-      "line"
-    ],
-    "symbol-spacing": 500,
-    "text-field": [
-      "to-string",
-      ["get", "ref"]
-    ],
-    "text-font": ["Roboto Regular"],
-    "text-offset": [0, 0.1],
-    "text-rotation-alignment": "viewport",
-    "text-size": 10,
-    "icon-text-fit": "both",
-    "icon-size": 1.4,
-    "icon-anchor": "center",
-    "icon-padding": 3,
-    "icon-offset": [0, -0.5]
-  },
-  "paint": {
-    "icon-color": [
-      "match",
-      ["slice", ["get", "ref"], 0, 1],
-      "A",
-      "#0841bf",
-      "B",
-      "#e6c100",
-      "#008000"
-    ],
-    "icon-halo-color": [
-      "match",
-      ["slice", ["get", "ref"], 0, 1],
-      "A",
-      "black",
-      "black"
-    ],
-    "text-color": [
-      "match",
-      ["slice", ["get", "ref"], 0, 1],
-      "A",
-      "white",
-      "black"
-    ],
-    "icon-halo-width": 3,
-    "icon-halo-blur": 0
-  },
   "id": "t627wed"
 }

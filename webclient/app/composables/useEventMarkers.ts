@@ -8,6 +8,7 @@ import type {
 } from "maplibre-gl";
 import type { MaybeRefOrGetter, Ref } from "vue";
 import { type EventSourceId, eventsExpiryFilter } from "~/composables/mapLayers";
+import { addMissingImageResolver } from "~/utils/mapImageResolvers";
 
 const IMAGE_PX = 64;
 // Markers fade to 0 below this zoom, so don't add layers or fetch tiles below it.
@@ -18,7 +19,7 @@ function layerIdFor(source: EventSourceId): string {
   return `${source}-symbols`;
 }
 
-// Per-event photos register on demand via `setMissingStyleImageResolver`.
+// Per-event photos register on demand via `addMissingImageResolver`.
 const MARKER_LAYOUT = {
   "icon-image": ["concat", "event-", ["to-string", ["id"]]],
   "icon-size": ["interpolate", ["linear"], ["zoom"], 14, 0.6, 16, 1.2, 19, 1.7],
@@ -298,9 +299,7 @@ export function useEventMarkers(
       }
     };
 
-    target.setMissingStyleImageResolver(async (id) => {
-      if (id.startsWith("event-")) await ensureImage(id);
-    });
+    const removeImageResolver = addMissingImageResolver(target, "event-", ensureImage);
 
     const onSourceData = (event: MapSourceDataEvent) => {
       if (!event.isSourceLoaded || !sources.some((source) => source === event.sourceId)) return;
@@ -348,7 +347,7 @@ export function useEventMarkers(
 
     onCleanup(() => {
       target.off("load", attach);
-      target.setMissingStyleImageResolver(null);
+      removeImageResolver();
       target.off("sourcedata", onSourceData);
       for (const source of sources) {
         const layerId = layerIdFor(source);
