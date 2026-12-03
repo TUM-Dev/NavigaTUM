@@ -3687,7 +3687,7 @@
           13,
           0,
           13.8,
-          1
+          ["case", ["to-boolean", ["get", "passage"]], 0.45, 1]
         ],
         "fill-antialias": true,
         "fill-outline-color": [
@@ -3708,6 +3708,7 @@
       "source-layer": "buildings",
       "minzoom": 14.2,
       "maxzoom": 16.5,
+      "filter": ["!", ["to-boolean", ["get", "hide_3d"]]],
       "paint": {
         "fill-extrusion-height": [
           "interpolate",
@@ -3716,17 +3717,25 @@
           14,
           0,
           14.5,
-          30,
+          ["to-number", ["get", "height"], 4],
           16.2,
-          30,
-          16.3,
-          20,
-          16.4,
-          3,
+          ["to-number", ["get", "height"], 4],
           16.5,
           0
         ],
-        "fill-extrusion-base": 0,
+        "fill-extrusion-base": [
+          "interpolate",
+          ["linear"],
+          ["zoom"],
+          14,
+          0,
+          14.5,
+          ["to-number", ["get", "min_height"], 0],
+          16.2,
+          ["to-number", ["get", "min_height"], 0],
+          16.5,
+          0
+        ],
         "fill-extrusion-opacity": [
           "interpolate",
           ["linear"],
