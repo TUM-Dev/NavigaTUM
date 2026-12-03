@@ -53,6 +53,18 @@ jobs:
           # See server/Dockerfile - disabling HTTP/2 multiplexing avoids the
           # framing-layer flake when cargo refreshes the registry.
           CARGO_HTTP_MULTIPLEXING: false
+      # The server tests load the location tables this pull request's exporter writes, not the ones
+      # production serves, so an export and its loader can change together.
+      - name: Set up uv
+        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with:
+          enable-cache: false
+      - name: Export the location tables
+        working-directory: data
+        run: |
+          mkdir -p output
+          curl --fail --silent --show-error --location --retry 5 --output output/api_data.json https://nav.tum.de/cdn/api_data.json
+          uv run --frozen python -m processors.exports.locations
       - run: cargo nextest run --locked --profile ci
         env:
           CARGO_INCREMENTAL: 0

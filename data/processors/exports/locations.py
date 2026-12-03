@@ -315,3 +315,7 @@ def export_location_tables() -> None:
     entries = orjson.loads((OUTPUT_DIR / "api_data.json").read_bytes())
     for name, frame in location_tables(entries).items():
         frame.write_parquet(OUTPUT_DIR / f"{name}.parquet")
+
+
+if __name__ == "__main__":
+    export_location_tables()

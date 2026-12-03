@@ -37,6 +37,9 @@ jobs:
               - 'motis-openapi-progenitor/**'
               - 'Cargo.toml'
               - 'Cargo.lock'
+              # The server tests load the location tables this exporter writes.
+              - 'data/processors/exports/locations.py'
+              - 'data/external/schemas/locations.py'
               - '.github/workflows/ci.yaml'
               - '.github/workflows/server-cicd.yml'
               - '.github/workflows/_docker-build.yml'
