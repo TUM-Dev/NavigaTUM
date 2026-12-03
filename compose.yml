@@ -301,7 +301,7 @@ services:
       - ./map/martin/:/map/:ro,z
       - tileserver-src:/data:ro
     healthcheck:
-      test: wget --spider http://0.0.0.0:3001/health || exit 1
+      test: ["CMD", "/usr/local/bin/martin", "health", "--url", "http://127.0.0.1:3001/health"]
       retries: 10
       interval: 1s
       start_period: 1s
