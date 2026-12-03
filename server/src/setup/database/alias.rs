@@ -193,9 +193,9 @@ mod tests {
             "INSERT INTO de(key, name, type, type_common_name, lat, lon, coordinate_source, coordinate_accuracy) \
              VALUES ('present', 'present', 'room', 'room', 0, 0, 'inferred', 'building')",
         )
-            .execute(&pg.pool)
-            .await
-            .unwrap();
+        .execute(&pg.pool)
+        .await
+        .unwrap();
     }
 
     async fn load(pg: &PostgresTestContainer, aliases: Vec<Alias>) -> Vec<(String, String)> {

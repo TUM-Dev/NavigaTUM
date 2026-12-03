@@ -544,6 +544,7 @@ const UPSERT_EN_COLUMNS: &[&str] = &[
 ///
 /// They are upserted rather than replaced: `de` keeps `last_calendar_scrape_at` across loads, and
 /// the tables that reference it are not all reloaded.
+#[derive(Debug)]
 pub(super) struct Locations {
     columns: HashMap<&'static str, Column>,
     keys: Vec<String>,
@@ -585,7 +586,7 @@ impl Locations {
     async fn upsert_into(
         &self,
         sql: &'static str,
-        names: &[&str],
+        names: &'static [&'static str],
         tx: &mut Transaction<'_, Postgres>,
     ) -> anyhow::Result<()> {
         let columns = names

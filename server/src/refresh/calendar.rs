@@ -311,10 +311,10 @@ mod tests {
         )
         .bind(key)
         .bind(calendar_url)
-            .bind(scraped_at.map(jiff_sqlx::Timestamp::from))
-            .execute(pool)
-            .await
-            .unwrap();
+        .bind(scraped_at.map(jiff_sqlx::Timestamp::from))
+        .execute(pool)
+        .await
+        .unwrap();
     }
 
     #[tokio::test]
