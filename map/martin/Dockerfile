@@ -4,16 +4,18 @@
 # Keep in sync with render-e2e.sh and compose.builder.yml (enforced by the martin-version-in-sync pre-commit hook;
 # Renovate bumps all three together).
 # renovate: datasource=github-releases depName=maplibre/martin extractVersion=^martin-v(?<version>.+)$
-ARG MARTIN_VERSION=2.0.0-beta.8
+ARG MARTIN_VERSION=2.0.0
 
 # -- indoor tiles --
 # Throwaway builder: runs a PostGIS server, ingests the OSM extract with osm2pgsql, and bulk-renders
 # one `indoor_level_<L>.mbtiles` per floor. Only the mbtiles reach the final image.
-FROM postgis/postgis:18-3.6 AS indoor-builder
-ARG MARTIN_VERSION
+FROM postgis/postgis:18-3.6 AS build-base
 RUN apt-get update && \
     apt-get install --no-install-recommends --yes ca-certificates wget osm2pgsql sqlite3 && \
     rm -rf /var/lib/apt/lists/*
+
+FROM build-base AS indoor-builder
+ARG MARTIN_VERSION
 RUN wget -q -O /tmp/martin.tar.gz "https://github.com/maplibre/martin/releases/download/martin-v${MARTIN_VERSION}/martin-x86_64-unknown-linux-musl.tar.gz" && \
     tar -xzf /tmp/martin.tar.gz -C /usr/local/bin martin && \
     rm /tmp/martin.tar.gz
@@ -36,27 +38,31 @@ FROM indoor-builder AS indoor-renderer
 COPY martin/indoor/ /map/martin/indoor/
 RUN /map/martin/indoor/build.sh render /out
 
-# -- runtime --
-# Only the `-full` image renders styles. Like all of martin 2's x86_64 builds, it needs an x86-64-v3 (AVX2) CPU.
-FROM ghcr.io/maplibre/martin:${MARTIN_VERSION}-full
-
-# The -full image is Ubuntu-based and ships without unzip.
+# Prepare assets outside the shell-free runtime image.
+FROM build-base AS assets
 RUN apt-get update && \
     apt-get install --no-install-recommends --yes unzip && \
     rm -rf /var/lib/apt/lists/*
 
 # -- fonts --
 RUN wget -q -O /tmp/roboto-android.zip https://github.com/googlefonts/roboto/releases/download/v2.138/roboto-android.zip && \
-    unzip -q /tmp/roboto-android.zip -d "$(dirname "$0")/fonts/" && \
+    mkdir -p /map/fonts/ && \
+    unzip -q /tmp/roboto-android.zip -d /map/fonts/ && \
     rm /tmp/roboto-android.zip
 
 # -- sprites --
 RUN wget -q -O /tmp/sprites_maki.zip https://github.com/mapbox/maki/zipball/main && \
-    mkdir -p "$(dirname "$0")/sprites/maki/" && \
+    mkdir -p /map/sprites/maki/ && \
     unzip -q /tmp/sprites_maki.zip -d /tmp/sprites && \
     rm /tmp/sprites_maki.zip && \
-    mv /tmp/sprites/mapbox-maki-*/icons/* "$(dirname "$0")/sprites/maki/" && \
+    mv /tmp/sprites/mapbox-maki-*/icons/* /map/sprites/maki/ && \
     rm -fr /tmp/sprites/
+
+# -- runtime --
+# Only the `-full` image renders styles. Like all of martin 2's x86_64 builds, it needs an x86-64-v3 (AVX2) CPU.
+FROM ghcr.io/maplibre/martin:${MARTIN_VERSION}-full
+COPY --from=assets /map/fonts/ /map/fonts/
+COPY --from=assets /map/sprites/maki/ /map/sprites/maki/
 
 # -- data --
 # Outside /map because compose bind-mounts over it.
