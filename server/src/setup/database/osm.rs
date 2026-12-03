@@ -13,7 +13,7 @@ use tracing::{debug, info};
 /// The point lands on the polygon (`ST_PointOnSurface`, inside even concave rooms), reprojected
 /// from web mercator to WGS84; `coordinate_accuracy` is cleared because this is a precise
 /// room-level coordinate.
-const OVERRIDE_TEMPLATE: &str = r#"
+const OVERRIDE_TEMPLATE: &str = r"
 UPDATE {TABLE} AS t
 SET lat                 = c.lat,
     lon                 = c.lon,
@@ -29,7 +29,7 @@ FROM (
     ORDER BY ref_tum, ST_Area(geom) DESC
 ) c
 WHERE c.key = t.key
-"#;
+";
 
 /// The per-language location tables `OVERRIDE_TEMPLATE` is applied to.
 const LOCALISED_TABLES: [&str; 2] = ["de", "en"];
