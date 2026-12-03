@@ -388,6 +388,7 @@ async function initMap(): Promise<MapLibreMap> {
     validateStyle: import.meta.env.DEV,
   });
   attachWebglGuard(m);
+  addRoadShields(m);
 
   m.on("zoom", () => {
     currentZoom.value = m.getZoom();

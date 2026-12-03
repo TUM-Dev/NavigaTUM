@@ -57,6 +57,7 @@ async function initMap() {
     zoom: props.zoom,
   });
   attachWebglGuard(mapInstance);
+  addRoadShields(mapInstance);
 
   mapInstance.on("load", () => {
     mapInstance.addControl(new NavigationControl({}), "top-left");
