@@ -15,6 +15,9 @@ Phone: +49 89 289-17123\
 Email: poststelle (at-symbol) tum.de
 ::
 
+::about-illustration{name="clock-tower" alt="Illustration of the clock tower of the TUM main building, with a student walking past"}
+::
+
 ## Legal representative
 
 The Technical University of Munich is legally represented by its President, Prof. Dr. Thomas F. Hofmann.

@@ -15,6 +15,9 @@ Telefon: +49 89 289-17123\
 E-Mail: poststelle (at-symbol) tum.de
 ::
 
+::about-illustration{name="clock-tower" alt="Illustration des Uhrenturms am TUM-Hauptgebäude, an dem eine Studentin vorbeiläuft"}
+::
+
 ## Vertretungsberechtigt
 
 Die Technische Universität München wird gesetzlich vertreten durch den Präsidenten Prof. Dr. Thomas F. Hofmann.
