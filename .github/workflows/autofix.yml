@@ -66,7 +66,7 @@ jobs:
               - '.github/actions/**'
       - name: Setup | uv
         if: github.event_name == 'pull_request'
-        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
       # the webclient-format hook and the type refresh shell out to the workspace's own tooling.
@@ -101,7 +101,7 @@ jobs:
         run: cargo install cargo-sort --version 2.1.4 --locked && cargo sort
       - name: Fix | Install cargo-insta
         if: steps.filter.outputs.rust == 'true'
-        uses: taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a # v2.90.12
+        uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2.90.13
         with:
           tool: cargo-insta
       - name: Fix | Update server snapshots
