@@ -12,15 +12,15 @@ Feel free to contribute, we are open to new people 😄.
 - [x] 🗘 Automatically update the data from upstream datasources
 - [x] 🗨️ Allow students/staff to easily submit feedback and data patches
 - [x] 🚶🏻 Generate turn by turn navigation advice for navigating end to end
-- [ ] 🏫 Generate maps from CAD data sources
 
 If you'd like to help out or join us in this adventure, we would love to talk to you.
 
 ## Screenshots
 
-<img alt="Screenshot of the main-index of the website" src="./resources/website-screenshots/main-index_light.png#gh-light-mode-only" width="50%"/><img alt="Screenshot of the main-index of the website" src="./resources/website-screenshots/main-index_dark.png#gh-dark-mode-only" width="50%"/><img alt="Screenshot of a building including an internal map" src="./resources/website-screenshots/building-with-internal-map_light.png#gh-light-mode-only" width="50%"/><img alt="Screenshot of a building including an internal map" src="./resources/website-screenshots/building-with-internal-map_dark.png#gh-dark-mode-only" width="50%"/>
-<img alt="Screenshot of the search-page" src="./resources/website-screenshots/example-search_light.png#gh-light-mode-only" width="50%"/><img alt="Screenshot of the search-page" src="./resources/website-screenshots/example-search_dark.png#gh-dark-mode-only" width="50%"/><img alt="Screenshot of the mechanical engineering buidlings plan" src="./data/sources/img/maps/site_plans/mw_0.webp" width="50%"/>
-<img alt="Screenshot of the navigation-page" src="./resources/website-screenshots/navigate_light.png#gh-light-mode-only" width="100%"/><img alt="Screenshot of the navigation-page" src="./resources/website-screenshots/navigate_dark.png#gh-dark-mode-only" width="100%"/>
+<img alt="Screenshot of the homepage with the campus overview" src="./resources/website-screenshots/home_light.png#gh-light-mode-only" width="50%"/><img alt="Screenshot of the homepage with the campus overview" src="./resources/website-screenshots/home_dark.png#gh-dark-mode-only" width="50%"/><img alt="Screenshot of the search results for audimax" src="./resources/website-screenshots/search_light.png#gh-light-mode-only" width="50%"/><img alt="Screenshot of the search results for audimax" src="./resources/website-screenshots/search_dark.png#gh-dark-mode-only" width="50%"/>
+<img alt="Screenshot of the Weihenstephan research brewery with its photo and the interactive map" src="./resources/website-screenshots/building_light.png#gh-light-mode-only" width="50%"/><img alt="Screenshot of the Weihenstephan research brewery with its photo and the interactive map" src="./resources/website-screenshots/building_dark.png#gh-dark-mode-only" width="50%"/><img alt="Screenshot of the Audimax highlighted on the indoor map of the main campus" src="./resources/website-screenshots/room_light.png#gh-light-mode-only" width="50%"/><img alt="Screenshot of the Audimax highlighted on the indoor map of the main campus" src="./resources/website-screenshots/room_dark.png#gh-dark-mode-only" width="50%"/>
+<img alt="Screenshot of turn-by-turn walking directions across the Garching campus" src="./resources/website-screenshots/navigate_light.png#gh-light-mode-only" width="100%"/><img alt="Screenshot of turn-by-turn walking directions across the Garching campus" src="./resources/website-screenshots/navigate_dark.png#gh-dark-mode-only" width="100%"/>
+<img alt="Screenshot of the explore map showing the TUNIX open-air festival next to the main campus" src="./resources/website-screenshots/event_light.png#gh-light-mode-only" width="100%"/><img alt="Screenshot of the explore map showing the TUNIX open-air festival next to the main campus" src="./resources/website-screenshots/event_dark.png#gh-dark-mode-only" width="100%"/>
 
 ## API Documentation and native clients
 
