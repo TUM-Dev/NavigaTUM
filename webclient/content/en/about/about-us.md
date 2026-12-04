@@ -12,6 +12,9 @@ You don't need a login, and we show no ads and don't track you.
 NavigaTUM is not an official TUM service.
 We are volunteers at [OpenSource @ TUM e.V.](https://tum.dev) and develop the project as [open source](https://github.com/TUM-Dev/NavigaTUM), by students for students.
 
+::about-illustration{name="mi-building" alt="Illustration of the entrance of the mathematics and informatics building in Garching, with the TUM, Bavarian, and German flags and students walking past"}
+::
+
 ## Where the data comes from
 
 NavigaTUM combines several sources and curates them.
