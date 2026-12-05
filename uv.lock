@@ -258,19 +258,19 @@ wheels = [
 
 [[package]]
 name = "dataframely"
-version = "3.1.3"
+version = "3.1.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy" },
     { name = "polars" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/bb/2c/62d44102cc5c64ffef897ff640080fa4e8e621715de18291d74c26cae849/dataframely-3.1.3.tar.gz", hash = "sha256:3cac894dfd7f7c00045bee2c1261b8c248aeab8bc0813a3c543e1147721dfbaa", size = 439970, upload-time = "2026-11-18T16:39:28.499Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/48/0b/838be11d0f4f9bad2a5f4a04664adde8ed9f74ef83d1fa5577ee48a06175/dataframely-3.1.4.tar.gz", hash = "sha256:a59967ad43a8473576d275ff077c0fe87ab76d1f51c40f82f0ad698345caab95", size = 441578, upload-time = "2026-12-03T10:04:43.126Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4b/82/cc2cc54102ff1b75ee33b70b58b95db6ea18254cbe8f6174de5a175cefb0/dataframely-3.1.3-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:67db912b7d95a511913652e60f07ba48e1ec8aa2aebaf37b626af6fd21aceb3b", size = 8622751, upload-time = "2026-11-18T16:39:17.424Z" },
-    { url = "https://files.pythonhosted.org/packages/af/7a/b483fbdcebf9587e339d2b398c7ded9fb9dfe83a865d0f877d35629c6da4/dataframely-3.1.3-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:d3a5da1e97a802a9d3ab14b02ee16764c2c836cb3b6b904f4401146b92761ea8", size = 8021779, upload-time = "2026-11-18T16:39:21.382Z" },
-    { url = "https://files.pythonhosted.org/packages/7f/69/d541aa7bf803a724a8143f2e707433265bb5e1203c60cc1ceb004595157a/dataframely-3.1.3-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:5504d993f7af4c0523a1c1143413b2b76595b5e45b22f0b0948d9198f9415bab", size = 8384898, upload-time = "2026-11-18T16:39:23.031Z" },
-    { url = "https://files.pythonhosted.org/packages/71/cc/86acceace55f38a9e558773b21b6ff934caa57cdee5c578b36411101dc16/dataframely-3.1.3-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:93a7c22d1184c85efa5936e7abb14e9c40a70831ae49cc02f5f2d410db72bb22", size = 9023829, upload-time = "2026-11-18T16:39:24.771Z" },
-    { url = "https://files.pythonhosted.org/packages/ac/c0/886c192f8874fd6b946d7810de5e4757d6b3bc4f6a1a16234b0e83cf07d6/dataframely-3.1.3-cp311-abi3-win_amd64.whl", hash = "sha256:77dc45ca186e5c9402ebf099801e8b00d666e0371f70e9b0ac8f5a740beb39a1", size = 9210307, upload-time = "2026-11-18T16:39:26.679Z" },
+    { url = "https://files.pythonhosted.org/packages/d1/1d/0701909d4ebfd66402ebb0073d7bdb49aa8b6146288261a20ade26845231/dataframely-3.1.4-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:63939f1ad193e331bfcfbef748ab060045c614e51e1dcbaba78a8fe0906417eb", size = 8626817, upload-time = "2026-12-03T10:04:32.61Z" },
+    { url = "https://files.pythonhosted.org/packages/b2/ff/6ecc40e7965a0b559cd32c993cd8a0a6a7954e09be7c230ed75551c0d16d/dataframely-3.1.4-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:0d4ea10e29ecfed2ac74f88f3150e3f0a5f223f5762a196e9800cbc2c93dfaf8", size = 8023646, upload-time = "2026-12-03T10:04:34.955Z" },
+    { url = "https://files.pythonhosted.org/packages/f2/10/5374c20ecd85e3c9e2ef6dc3f0358c049d0119ecf627ef40c52254472cfd/dataframely-3.1.4-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:fac7833c58561e922c404d98bb4aaab3b2f1d502b6e5d540547966cd91af395b", size = 8387192, upload-time = "2026-12-03T10:04:37.015Z" },
+    { url = "https://files.pythonhosted.org/packages/95/7e/27de9f522357670b62e511d78154c28a9d92f3236a8fef4e4bc5b503ba9d/dataframely-3.1.4-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:e8f7c1d5bc2f00e0679258492596c589360183e8238d2736232a2b93df3edc27", size = 9024684, upload-time = "2026-12-03T10:04:38.843Z" },
+    { url = "https://files.pythonhosted.org/packages/8f/4e/7dad5b69ca8a76f6d5daa5aaf479972410502d49ea09c44b71a41a3a8df0/dataframely-3.1.4-cp311-abi3-win_amd64.whl", hash = "sha256:fe3b32c8755f1713c9a53dce26f8c78de5934c6be86113977cee4ee195cde8c9", size = 9211023, upload-time = "2026-12-03T10:04:41.307Z" },
 ]
 
 [[package]]
@@ -581,7 +581,7 @@ requires-dist = [
     { name = "backoff", specifier = "==2.2.1" },
     { name = "beautifulsoup4", specifier = "==4.15.0" },
     { name = "brotli", specifier = ">=1.2.0" },
-    { name = "dataframely", specifier = "==3.1.3" },
+    { name = "dataframely", specifier = "==3.1.4" },
     { name = "defusedxml", specifier = "==0.7.1" },
     { name = "holidays", specifier = "==0.110" },
     { name = "lxml", specifier = "==6.2.1" },
