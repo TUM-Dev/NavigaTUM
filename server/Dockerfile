@@ -95,7 +95,7 @@ RUN     --mount=type=cache,id=navigatum-cargo-registry,target=/usr/local/cargo/r
 
 
 # RUN
-FROM alpine:3.24 AS production-stage
+FROM alpine:3.25 AS production-stage
 
 # Copy all static files from the data image (images, maps, sitemaps, data files)
 COPY    --from=data-stage /app/output/ /cdn
