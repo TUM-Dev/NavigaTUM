@@ -42,9 +42,7 @@ pub struct AppData {
     pool: PgPool,
     /// necessary, as otherwise we could return empty results during initialisation
     meilisearch_initialised: Arc<RwLock<()>>,
-    /// Set once the startup data load into meilisearch and postgis is done.
-    ///
-    /// Until then `/api/status` reports 503, so that a proxy routes requests only to instances that serve the complete data.
+    /// Set once the startup data load is done; until then `/api/status` reports 503, so proxies skip this instance.
     startup_load_finished: Arc<AtomicBool>,
     valhalla: external::valhalla::ValhallaWrapper,
     motis: external::motis::MotisWrapper,
@@ -81,8 +79,8 @@ impl From<PgPool> for AppData {
 
 /// API healthcheck
 ///
-/// Returns 503 while the API is still loading its data after a start, and when it cannot reach its database.
-/// Outside of a start, a 503 means that the API is experiencing a catastrophic outage.
+/// Returns 503 while the API loads its data after a start, or when it cannot reach its database.
+/// Outside of a start, a 503 means a catastrophic outage.
 #[utoipa::path(
     responses(
         (status = 200, description = "API is **healthy**", body = String, content_type = "text/plain", example="healthy\nsource_code: https://github.com/TUM-Dev/navigatum/tree/{hash}"),
