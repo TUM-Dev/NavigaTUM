@@ -2354,6 +2354,8 @@ components:
         - escalator_enter
         - building_enter
         - building_exit
+        - level_change
+        - park_vehicle
     MapsResponse:
       type: object
       required:

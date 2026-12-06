@@ -1367,7 +1367,9 @@ export type components = {
       | "steps_enter"
       | "escalator_enter"
       | "building_enter"
-      | "building_exit";
+      | "building_exit"
+      | "level_change"
+      | "park_vehicle";
     readonly MapsResponse: {
       /** @description type of the Map that should be shown by default */
       readonly default: components["schemas"]["DefaultMapsResponse"];
