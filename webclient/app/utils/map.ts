@@ -1,4 +1,4 @@
-import type { RequestTransformFunction, StyleSpecification } from "maplibre-gl";
+import type { Map as MapLibreMap, RequestTransformFunction, StyleSpecification } from "maplibre-gl";
 
 import type { components } from "~/api_types";
 
@@ -43,6 +43,14 @@ export async function loadBasemapStyle(): Promise<StyleSpecification> {
     if (source.type === "vector") source.encoding ??= "mlt";
   }
   return style;
+}
+
+// The basemap style fades the floors in just below this zoom, so from here on they are drawn in full.
+const FLOORS_ZOOM = 17;
+
+/** Zooms in to where the floors are drawn, so a floor picked while zoomed out does not show nothing. */
+export function zoomToFloors(map: MapLibreMap): void {
+  if (map.getZoom() < FLOORS_ZOOM) map.easeTo({ zoom: FLOORS_ZOOM, duration: 750 });
 }
 
 /** Zoom level for framing a single location of the given type. */

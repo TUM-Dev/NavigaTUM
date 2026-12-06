@@ -12,7 +12,7 @@ import { FloorControl } from "~/composables/FloorControl";
 import { mapUiStrings } from "~/composables/mapLayers";
 import { useIsMobile } from "~/composables/useIsMobile";
 import { useWebglGuard } from "~/composables/webglSupport";
-import { zoomForLocationType } from "~/utils/map";
+import { zoomForLocationType, zoomToFloors } from "~/utils/map";
 
 const props = defineProps<{
   coords: LocationDetailsResponse["coords"];
@@ -174,16 +174,7 @@ async function initMap(containerId: string): Promise<MapLibreMap> {
     currentLevel.value = event.level;
     // The open popup belongs to the floor that was visible; drop it when the floor switches.
     closeRoomPopup();
-    if (event.level !== null && mapInstance) {
-      const currentMapZoom = mapInstance.getZoom();
-      // Our floors are only visible at zoom level 17+
-      if (currentMapZoom < 17) {
-        mapInstance.easeTo({
-          zoom: 17,
-          duration: 2000,
-        });
-      }
-    }
+    if (event.level !== null && mapInstance) zoomToFloors(mapInstance);
   });
 
   return mapInstance;

@@ -88,7 +88,7 @@
       "type": "fill",
       "source": "landcover_global",
       "source-layer": "landcover",
-      "maxzoom": 12,
+      "maxzoom": 11,
       "paint": {
         "fill-color": [
           "match",
@@ -121,9 +121,9 @@
           "interpolate",
           ["linear"],
           ["zoom"],
-          11,
+          10,
           1,
-          12,
+          11,
           0
         ]
       }
@@ -134,7 +134,7 @@
       "source": "landcover_region",
       "source-layer": "landcover",
       "minzoom": 6,
-      "maxzoom": 6,
+      "maxzoom": 11,
       "paint": {
         "fill-color": [
           "match",
@@ -167,11 +167,9 @@
           "interpolate",
           ["linear"],
           ["zoom"],
-          12,
+          10,
           1,
-          13,
-          0.25,
-          14,
+          11,
           0
         ]
       }
@@ -3709,7 +3707,7 @@
       "source": "nav",
       "source-layer": "buildings",
       "minzoom": 14.2,
-      "maxzoom": 16.5,
+      "maxzoom": 16.8,
       "filter": ["!", ["to-boolean", ["get", "hide_3d"]]],
       "paint": {
         "fill-extrusion-height": [
@@ -3720,9 +3718,9 @@
           0,
           14.5,
           ["to-number", ["get", "height"], 4],
-          16.2,
+          16.6,
           ["to-number", ["get", "height"], 4],
-          16.5,
+          16.8,
           0
         ],
         "fill-extrusion-base": [
@@ -3733,9 +3731,9 @@
           0,
           14.5,
           ["to-number", ["get", "min_height"], 0],
-          16.2,
+          16.6,
           ["to-number", ["get", "min_height"], 0],
-          16.5,
+          16.8,
           0
         ],
         "fill-extrusion-opacity": [
@@ -3746,13 +3744,13 @@
           0,
           14.5,
           0.8,
-          16.2,
+          16.6,
           0.8,
-          16.3,
-          0.5,
-          16.4,
+          16.7,
+          0.4,
+          16.75,
           0.1,
-          16.5,
+          16.8,
           0
         ],
         "fill-extrusion-color": [
@@ -5371,7 +5369,7 @@
       "type": "fill",
       "source": "indoor",
       "source-layer": "indoor_rooms",
-      "minzoom": 16.5,
+      "minzoom": 16.8,
       "filter": [
         "any",
         ["has", "building"],
@@ -5383,9 +5381,9 @@
           "interpolate",
           ["linear"],
           ["zoom"],
-          16.5,
+          16.8,
           0,
-          18,
+          17,
           1
         ]
       }
@@ -5395,7 +5393,7 @@
       "type": "fill",
       "source": "indoor",
       "source-layer": "indoor_rooms",
-      "minzoom": 16,
+      "minzoom": 16.8,
       "filter": [
         "all",
         ["!=", "indoor", "level"]
@@ -5428,7 +5426,7 @@
           "interpolate",
           ["linear"],
           ["zoom"],
-          16.5,
+          16.8,
           0,
           17,
           1
@@ -5444,7 +5442,7 @@
       "type": "line",
       "source": "indoor",
       "source-layer": "indoor_walls",
-      "minzoom": 16.5,
+      "minzoom": 16.8,
       "filter": ["all"],
       "paint": {
         "line-color": "#000000",
@@ -5452,9 +5450,9 @@
           "interpolate",
           ["linear"],
           ["zoom"],
-          16.5,
+          16.8,
           0,
-          18,
+          17,
           1
         ],
         "line-width": {
@@ -5484,7 +5482,7 @@
           ["zoom"],
           17,
           0,
-          18,
+          17.5,
           1
         ]
       }
@@ -5515,7 +5513,7 @@
           ["zoom"],
           17,
           0,
-          19,
+          17.5,
           1
         ]
       }
