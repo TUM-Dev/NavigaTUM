@@ -4,9 +4,9 @@ This folder contains the configuration of how vector tiles server for NavigaTUM.
 
 ## Getting started
 
-As a basis of generating images it is important to have a tileset (`output.mbtiles`) and a style:
+As a basis of generating images it is important to have a tileset (`output.pmtiles`) and a style:
 - The style is a JSON file that defines how the map should look like.
-- The tileset is a sqlite database that contains the map data.
+- The tileset is a [PMTiles](https://docs.protomaps.com/pmtiles/) archive of [MLT](https://github.com/maplibre/maplibre-tile-spec) tiles that contains the map data.
 
 A tileserver takes these two components and produces a variety of
 formats ([MVT](https://github.com/mapbox/vector-tile-spec), png, webp, json, etc.) for the frontend.
@@ -52,7 +52,7 @@ It needs the martin release named in [`martin/Dockerfile`](./martin/Dockerfile) 
 ```bash
 # Bavaria: about 2 minutes and 9 GB of memory on 24 threads.
 AREA=europe/germany/bayern BBOX=8.97,47.22,14.10,50.57 \
-  map/martin/basemap/build.sh map/output.mbtiles
+  map/martin/basemap/build.sh map/output.pmtiles
 ```
 
 Set `BBOX` to the extract's bounds, since the ocean polygons otherwise make it render the whole world at low zooms.
@@ -60,7 +60,7 @@ Set `BBOX` to the extract's bounds, since the ocean polygons otherwise make it r
 
 ### Serve the tileset
 
-After generating `output.mbtiles` you can serve it with a tileserver.
+After generating `output.pmtiles` you can serve it with a tileserver.
 We use [martin](https://github.com/maplibre/martin) for this, but there are other ones out there.
 This may be one optimisation point in the future.
 
@@ -75,7 +75,7 @@ docker compose -f compose.local.yml up --build
 > ```bash
 > docker run -p 3000:3000 --rm --user=$UID -it -v "$(pwd)/map":/data \
 > ghcr.io/maplibre/martin:latest \
-> /data/output.mbtiles
+> /data/output.pmtiles
 > ```
 
 ### Fonts + Sprites for martin

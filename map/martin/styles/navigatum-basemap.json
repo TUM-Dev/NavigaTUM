@@ -41,7 +41,8 @@
     "nav": {
       "type": "vector",
       "url": "https://nav.tum.de/martin/shortbread",
-      "encoding": "mlt"
+      "encoding": "mlt",
+      "attribution": "<a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\">&copy; OpenStreetMap contributors</a>"
     },
     "landcover_global": {
       "type": "vector",

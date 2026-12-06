@@ -18,11 +18,9 @@ styles:
 mbtiles:
   paths:
     - /indoor
-  sources:
-    # named source matching source name to a single file
-    shortbread: /data/output.mbtiles
 pmtiles:
   sources:
+    shortbread: /data/output.pmtiles
     # Land cover underlay, see landcover/build.sh.
     landcover_global: /map/landcover/landcover_global.pmtiles
     landcover_region: /map/landcover/landcover_region.pmtiles

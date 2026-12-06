@@ -1,4 +1,5 @@
 output.mbtiles*
+output*.pmtiles
 tile_weights.tsv.gz
 sources/
 tmp/

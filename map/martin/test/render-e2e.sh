@@ -22,7 +22,7 @@ BBOX="${BBOX:-11.655,48.255,11.685,48.272}" # left,bottom,right,top
 RENDER_CAMERA="${RENDER_CAMERA:-11.6679,48.2627,18}"
 RENDER_SIZE="${RENDER_SIZE:-600x400}"
 FIXTURE_PBF="${FIXTURE_PBF:-/tmp/navigatum-e2e-fixture.osm.pbf}"
-MBTILES_OUT="${MBTILES_OUT:-/tmp/navigatum-e2e-output.mbtiles}"
+BASEMAP_OUT="${BASEMAP_OUT:-/tmp/navigatum-e2e-output.pmtiles}"
 OSM2PGSQL_IMAGE="iboates/osm2pgsql:latest"   # same image as compose.yml
 MARTIN_PORT=3001
 # config.yaml serves every source under /martin (route_prefix), which prod no longer strips
@@ -89,8 +89,9 @@ endlog
 log "bulk-render basemap"
 PATH="/tmp/martin-bin:$PATH" OSM_PBF="$FIXTURE_PBF" BBOX="$BBOX" \
   SOURCES_DIR="${BASEMAP_SOURCES:-data/sources}" TEMP_DIR="$(mktemp -d)" \
-  bash map/martin/basemap/build.sh "$MBTILES_OUT"
-tiles="$(sqlite3 "$MBTILES_OUT" 'SELECT count(*) FROM tiles')"
+  bash map/martin/basemap/build.sh "$BASEMAP_OUT"
+# The PMTiles v3 header stores the number of addressed tiles as a little-endian u64 at byte 72.
+tiles="$(od -An -t u8 -j 72 -N 8 --endian=little "$BASEMAP_OUT" | tr -d ' ')"
 [ "$tiles" -gt 0 ] || { echo "ERROR: no basemap tiles written" >&2; exit 1; }
 endlog
 
@@ -120,7 +121,7 @@ docker run -d --name martin-e2e \
   -e DATABASE_URL="$DATABASE_URL" \
   -e RUST_LOG=info \
   -v "$RUNDIR":/map:ro \
-  -v "$MBTILES_OUT":/data/output.mbtiles:ro \
+  -v "$BASEMAP_OUT":/data/output.pmtiles:ro \
   -v "$INDOOR_OUT":/indoor:ro \
   "ghcr.io/maplibre/martin:${MARTIN_VERSION}-full" --config /map/config.yaml
 endlog
