@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the basemap tileset (martin source `shortbread`) with `martin cp --mode bulk` from shortbread.yaml.
 #
-#   build.sh <output.mbtiles>
+#   build.sh <output.pmtiles>
 #
 # Downloads the OSM extract and the ocean polygons into $SOURCES_DIR, reusing them when present, renders into a
 # temporary file next to the output, and only then moves it into place, so a running martin never serves a half-written
@@ -19,7 +19,7 @@
 #   MARTIN_ARGS  Extra arguments for `martin cp`, such as `--memory 8GiB --temp-dir /scratch`.
 set -euo pipefail
 
-OUT="${1:?usage: build.sh <output.mbtiles>}"
+OUT="${1:?usage: build.sh <output.pmtiles>}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 AREA="${AREA:-planet}"
 SOURCES_DIR="${SOURCES_DIR:-$(dirname "$OUT")/sources}"
@@ -58,7 +58,7 @@ if [ -n "${BBOX:-}" ]; then
 fi
 
 # Keeps the extension, which tells martin the output format.
-tmp="${OUT%.mbtiles}.tmp.mbtiles"
+tmp="${OUT%.*}.tmp.${OUT##*.}"
 rm -f "$tmp"
 # shellcheck disable=SC2086 # MARTIN_ARGS is a list of arguments.
 "$MARTIN" cp --mode bulk --config "$HERE/shortbread.yaml" \
