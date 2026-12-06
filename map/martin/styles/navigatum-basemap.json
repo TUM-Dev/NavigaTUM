@@ -40,7 +40,8 @@
     },
     "nav": {
       "type": "vector",
-      "url": "https://nav.tum.de/martin/shortbread"
+      "url": "https://nav.tum.de/martin/shortbread",
+      "encoding": "mlt"
     },
     "landcover_global": {
       "type": "vector",

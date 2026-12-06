@@ -33,8 +33,8 @@ function fetchBasemapStyle(): Promise<string> {
 }
 
 // Defaults vector sources to encoding:"mlt" so MapLibre decodes the MLT mltTransformRequest asks for,
-// leaving a source that already names its encoding untouched. Done client-side to keep the shared
-// style MVT-compatible. Fresh object per call (MapLibre mutates it).
+// leaving a source that already names its encoding, such as the MLT-stored basemap, untouched.
+// Fresh object per call (MapLibre mutates it).
 export async function loadBasemapStyle(): Promise<StyleSpecification> {
   basemapStyleText ??= fetchBasemapStyle();
   const pending = basemapStyleText;
