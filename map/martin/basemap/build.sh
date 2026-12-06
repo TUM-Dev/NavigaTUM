@@ -63,8 +63,5 @@ rm -f "$tmp"
 # shellcheck disable=SC2086 # MARTIN_ARGS is a list of arguments.
 "$MARTIN" cp --mode bulk --config "$HERE/shortbread.yaml" \
   --format mlt --min-zoom 0 --max-zoom 15 --temp-dir "$TEMP_DIR" "${bbox_args[@]}" ${MARTIN_ARGS:-} \
-  --set-meta "name=Shortbread" \
-  --set-meta "description=NavigaTUM's basemap in the Shortbread schema (https://shortbread-tiles.org/)" \
-  --set-meta "attribution=<a href=\"https://www.openstreetmap.org/copyright\" target=\"_blank\">&copy; OpenStreetMap contributors</a>" \
   --output-file "$tmp"
 mv "$tmp" "$OUT"
