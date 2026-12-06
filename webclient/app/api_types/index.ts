@@ -322,8 +322,8 @@ export type paths = {
     };
     /**
      * API healthcheck
-     * @description If this endpoint does not return 200, the API is experiencing a catastrophic outage.
-     *     **Should never happen.**
+     * @description Returns 503 while the API loads its data after a start, or when it cannot reach its database.
+     *     Outside of a start, a 503 means a catastrophic outage.
      */
     readonly get: operations["health_status_handler"];
     readonly put?: never;
@@ -3394,7 +3394,7 @@ export interface operations {
           readonly "text/plain": string;
         };
       };
-      /** @description API is **NOT healthy** */
+      /** @description API is **starting** (`starting`) or **NOT healthy** (`unhealthy`) */
       readonly 503: {
         headers: {
           readonly [name: string]: unknown;
