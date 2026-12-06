@@ -20,7 +20,6 @@ mbtiles:
     - /indoor
 pmtiles:
   sources:
-    # The basemap, see basemap/build.sh. PMTiles names its tile type; martin guesses it for .mbtiles, and can take MLT for zlib.
     shortbread: /data/output.pmtiles
     # Land cover underlay, see landcover/build.sh.
     landcover_global: /map/landcover/landcover_global.pmtiles
