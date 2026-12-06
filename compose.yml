@@ -12,6 +12,7 @@ services:
       - "prometheus.port=3000"
       - "prometheus.path=/metrics"
       - "prometheus.job=navigatum-webclient"
+      - "docker-rollout.pre-stop-hook=touch /tmp/drain && sleep 20"
     networks:
       - traefik_traefik
     read_only: true
@@ -23,6 +24,14 @@ services:
       - no-new-privileges:true
     expose:
       - "3000"
+    # /tmp/drain marks the container unhealthy, so traefik stops routing to it before docker-rollout stops it.
+    healthcheck:
+      test: test ! -f /tmp/drain && curl --fail --silent localhost:3000/health || exit 1
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+      start_interval: 1s
     environment:
       TZ: Europe/Berlin
       # not server/data because we need the same URLs under SSR and not
@@ -42,6 +51,7 @@ services:
       - "prometheus.port=3003"
       - "prometheus.path=/api/metrics"
       - "prometheus.job=navigatum-api"
+      - "docker-rollout.pre-stop-hook=touch /tmp/drain && sleep 20"
     networks:
       - traefik_traefik
     read_only: true
@@ -53,6 +63,14 @@ services:
       - no-new-privileges:true
     expose:
       - "3003"
+    # /tmp/drain marks the container unhealthy, so traefik stops routing to it before docker-rollout stops it.
+    healthcheck:
+      test: test ! -f /tmp/drain && curl --fail --silent localhost:3003/api/status || exit 1
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+      start_interval: 1s
     command: /bin/navigatum-server
     user: 1000:3000
     environment:
