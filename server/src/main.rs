@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use std::env;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use actix_cors::Cors;
 use actix_governor::{GlobalKeyExtractor, GovernorConfigBuilder};
@@ -41,6 +42,10 @@ pub struct AppData {
     pool: PgPool,
     /// necessary, as otherwise we could return empty results during initialisation
     meilisearch_initialised: Arc<RwLock<()>>,
+    /// Set once the startup data load into meilisearch and postgis is done.
+    ///
+    /// Until then `/api/status` reports 503, so that a proxy routes requests only to instances that serve the complete data.
+    startup_load_finished: Arc<AtomicBool>,
     valhalla: external::valhalla::ValhallaWrapper,
     motis: external::motis::MotisWrapper,
     /// moka cache for search results (size ~= 0.1Mi per entry)
@@ -66,6 +71,7 @@ impl From<PgPool> for AppData {
         Self {
             pool,
             meilisearch_initialised: Arc::new(RwLock::default()),
+            startup_load_finished: Arc::new(AtomicBool::new(false)),
             valhalla: external::valhalla::ValhallaWrapper::default(),
             motis: external::motis::MotisWrapper::default(),
             search_cache: Cache::builder().max_capacity(200).build(),
@@ -75,12 +81,12 @@ impl From<PgPool> for AppData {
 
 /// API healthcheck
 ///
-/// If this endpoint does not return 200, the API is experiencing a catastrophic outage.
-/// **Should never happen.**
+/// Returns 503 while the API is still loading its data after a start, and when it cannot reach its database.
+/// Outside of a start, a 503 means that the API is experiencing a catastrophic outage.
 #[utoipa::path(
     responses(
         (status = 200, description = "API is **healthy**", body = String, content_type = "text/plain", example="healthy\nsource_code: https://github.com/TUM-Dev/navigatum/tree/{hash}"),
-        (status = 503, description = "API is **NOT healthy**", body = String, content_type = "text/plain", example="unhealthy\nsource_code: https://github.com/TUM-Dev/navigatum/tree/{hash}"),
+        (status = 503, description = "API is **starting** (`starting`) or **NOT healthy** (`unhealthy`)", body = String, content_type = "text/plain", example="unhealthy\nsource_code: https://github.com/TUM-Dev/navigatum/tree/{hash}"),
     )
 )]
 #[get("/api/status", wrap = "actix_middleware_etag::Etag::default()")]
@@ -89,6 +95,11 @@ async fn health_status_handler(data: web::Data<AppData>) -> HttpResponse {
         Some(hash) => format!("https://github.com/TUM-Dev/navigatum/tree/{hash}"),
         None => "unknown commit hash, probably running in development".to_string(),
     };
+    if !data.startup_load_finished.load(Ordering::Acquire) {
+        return HttpResponse::ServiceUnavailable()
+            .content_type("text/plain")
+            .body(format!("starting\nsource_code: {github_link}"));
+    }
     match data.pool.execute("SELECT 1").await {
         Ok(_) => HttpResponse::Ok()
             .content_type("text/plain")
@@ -163,6 +174,7 @@ pub fn setup_logging() {
 async fn run_maintenance_work(
     pool: Pool<Postgres>,
     meilisearch_initialised: Arc<RwLock<()>>,
+    startup_load_finished: Arc<AtomicBool>,
     initialisation_started: Arc<Barrier>,
     repo_pool: Arc<feedback::proposed_edits::repo_pool::RepoPool>,
     calendar_metrics: refresh::calendar::CalendarMetrics,
@@ -224,6 +236,9 @@ async fn run_maintenance_work(
         .instrument(debug_span!("updating postgis data"))
         .await;
     }
+    // A panic in the load above ends this task before this point, so a failed load keeps the status at 503.
+    startup_load_finished.store(true, Ordering::Release);
+    info!("startup data load finished");
     let mut set = JoinSet::new();
     let cal_pool = pool.clone();
     let scrape_metrics = calendar_metrics.clone();
@@ -271,6 +286,7 @@ async fn main() -> anyhow::Result<()> {
     let maintenance_thread = tokio::spawn(run_maintenance_work(
         data.pool.clone(),
         Arc::clone(&data.meilisearch_initialised),
+        Arc::clone(&data.startup_load_finished),
         Arc::clone(&initialisation_started),
         Arc::clone(&repo_pool),
         calendar_metrics,
@@ -364,4 +380,65 @@ fn build_metrics() -> PrometheusMetrics {
         .const_labels(labels)
         .build()
         .expect("specified metrics are valid")
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use actix_web::http::StatusCode;
+    use actix_web::test::{TestRequest, call_service, init_service, read_body};
+    use pretty_assertions::assert_eq;
+
+    use super::*;
+    use crate::setup::tests::PostgresTestContainer;
+
+    /// A pool that never connects: every query fails fast, as if postgis were down.
+    fn unreachable_pool() -> PgPool {
+        PgPoolOptions::new()
+            .acquire_timeout(Duration::from_millis(100))
+            .connect_lazy("postgres://postgres:postgres@127.0.0.1:1/postgres")
+            .expect("a syntactically valid connection string")
+    }
+
+    async fn get_status(data: AppData) -> (StatusCode, String) {
+        let app = init_service(
+            App::new()
+                .app_data(web::Data::new(data))
+                .service(health_status_handler),
+        )
+        .await;
+        let res = call_service(&app, TestRequest::get().uri("/api/status").to_request()).await;
+        let status = res.status();
+        let body = String::from_utf8(read_body(res).await.to_vec()).expect("a utf-8 body");
+        (status, body)
+    }
+
+    #[tokio::test]
+    async fn status_is_unavailable_until_the_startup_load_finished() {
+        let (status, body) = get_status(AppData::from(unreachable_pool())).await;
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+        assert!(body.starts_with("starting\n"), "unexpected body: {body}");
+    }
+
+    #[tokio::test]
+    async fn status_is_healthy_once_the_startup_load_finished() {
+        let pg = PostgresTestContainer::new().await;
+        let data = AppData::from(pg.pool.clone());
+        data.startup_load_finished.store(true, Ordering::Release);
+
+        let (status, body) = get_status(data).await;
+        assert_eq!(status, StatusCode::OK);
+        assert!(body.starts_with("healthy\n"), "unexpected body: {body}");
+    }
+
+    #[tokio::test]
+    async fn status_is_unhealthy_without_a_database_after_the_startup_load() {
+        let data = AppData::from(unreachable_pool());
+        data.startup_load_finished.store(true, Ordering::Release);
+
+        let (status, body) = get_status(data).await;
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+        assert!(body.starts_with("unhealthy\n"), "unexpected body: {body}");
+    }
 }
