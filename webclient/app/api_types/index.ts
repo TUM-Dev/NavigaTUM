@@ -322,8 +322,8 @@ export type paths = {
     };
     /**
      * API healthcheck
-     * @description Returns 503 while the API is still loading its data after a start, and when it cannot reach its database.
-     *     Outside of a start, a 503 means that the API is experiencing a catastrophic outage.
+     * @description Returns 503 while the API loads its data after a start, or when it cannot reach its database.
+     *     Outside of a start, a 503 means a catastrophic outage.
      */
     readonly get: operations["health_status_handler"];
     readonly put?: never;
