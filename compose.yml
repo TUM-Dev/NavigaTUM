@@ -69,8 +69,6 @@ services:
       CONNECTUM_OAUTH_CLIENT_SECRET: ${CONNECTUM_OAUTH_CLIENT_SECRET}
       GITHUB_TOKEN: ${GITHUB_TOKEN}
       JWT_KEY: ${JWT_KEY}
-    # Not osm2pgsql-init: compose would re-run the OSM download and import on every server start.
-    # The server also runs without the `rooms` table.
     depends_on:
       meilisearch:
         condition: service_healthy
