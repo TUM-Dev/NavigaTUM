@@ -11,9 +11,9 @@
 #   landcover_region.pmtiles  zooms 6-10 around the sites in data/sources/01_areas-extended.yaml (47.49-49.15 N and
 #                             9.21-12.58 E), plus 0.6 degrees.
 # Every tier is a source of its own because MapLibre draws nothing for a tile its source lacks, instead of
-# overzooming a lower one. The style fades the global tier out between zooms 11 and 12: the region tier is opaque
+# overzooming a lower one. The style fades the global tier out between zooms 10 and 11: the region tier is opaque
 # and hides it until then, and fades out itself from zoom 12, which would otherwise show the coarse global tier
-# through it. Past the region's edge the land cover ends at zoom 12, where a 1920 px wide map reaches 0.17 degrees
+# through it. Past the region's edge the land cover ends at zoom 11, where a 1920 px wide map reaches 0.33 degrees
 # either side of its centre.
 #
 # Only reads the blocks it needs from download.versatiles.org, which takes seconds. Needs docker.

@@ -87,7 +87,7 @@
       "type": "fill",
       "source": "landcover_global",
       "source-layer": "landcover",
-      "maxzoom": 12,
+      "maxzoom": 11,
       "paint": {
         "fill-color": [
           "match",
@@ -120,9 +120,9 @@
           "interpolate",
           ["linear"],
           ["zoom"],
-          11,
+          10,
           1,
-          12,
+          11,
           0
         ]
       }
