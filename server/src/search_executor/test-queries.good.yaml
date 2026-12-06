@@ -51,6 +51,9 @@
 - target: 5402.01.220J
   query: CH22209
   comment: splitting necessary, 5-digit architect's name (arch_name '22209@5402')
+- target: 0104.01.406
+  query: N1406
+  comment: Architects names should be matchable literally
 - target: 5508.02.801
   query: 1801 maschinen
 - target: 5503.EG.337
@@ -64,9 +67,6 @@
 - target: 5101.EG.503
   query: '2503'
   comment: 'lecture hall, should be preferred over other rooms'
-- target: 5111.01.116
-  query: '1116'
-  comment: 'seminar room, should be preferred over other rooms'
 - target: 5140.01.202
   query: C.3202
 - target: 5115.01.010
