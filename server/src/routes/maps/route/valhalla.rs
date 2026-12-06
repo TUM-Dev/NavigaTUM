@@ -256,6 +256,8 @@ pub enum ManeuverTypeResponse {
     EscalatorEnter,
     BuildingEnter,
     BuildingExit,
+    LevelChange,
+    ParkVehicle,
 }
 impl From<ManeuverType> for ManeuverTypeResponse {
     fn from(value: ManeuverType) -> Self {
@@ -306,9 +308,28 @@ impl From<ManeuverType> for ManeuverTypeResponse {
             ManeuverType::EscalatorEnter => Self::EscalatorEnter,
             ManeuverType::BuildingEnter => Self::BuildingEnter,
             ManeuverType::BuildingExit => Self::BuildingExit,
+            ManeuverType::LevelChange => Self::LevelChange,
+            ManeuverType::ParkVehicle => Self::ParkVehicle,
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn new_maneuvers_preserve_their_type_in_json() {
+        for (maneuver, expected) in [
+            (ManeuverType::LevelChange, "level_change"),
+            (ManeuverType::ParkVehicle, "park_vehicle"),
+        ] {
+            let response = ManeuverTypeResponse::from(maneuver);
+            assert_eq!(serde_json::to_value(response).unwrap(), expected);
+        }
+    }
+}
+
 #[derive(Serialize, Debug, utoipa::ToSchema)]
 
 pub struct TransitInfoResponse {
