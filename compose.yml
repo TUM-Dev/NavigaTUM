@@ -12,6 +12,7 @@ services:
       - "prometheus.port=3000"
       - "prometheus.path=/metrics"
       - "prometheus.job=navigatum-webclient"
+      - "docker-rollout.pre-stop-hook=touch /tmp/drain && sleep 20"
     networks:
       - traefik_traefik
     read_only: true
@@ -29,6 +30,14 @@ services:
       NUXT_PUBLIC_CDN_URL: https://nav.tum.de
       NUXT_PUBLIC_API_URL: https://nav.tum.de
       NUXT_PUBLIC_CALENDAR_URL: https://nav.tum.de
+    # /tmp/drain marks the container unhealthy, so traefik stops routing to it before docker-rollout stops it.
+    healthcheck:
+      test: test ! -f /tmp/drain && curl --fail --silent localhost:3000/health || exit 1
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+      start_interval: 1s
   server:
     image: ghcr.io/tum-dev/navigatum-server:main
     restart: unless-stopped
@@ -42,6 +51,7 @@ services:
       - "prometheus.port=3003"
       - "prometheus.path=/api/metrics"
       - "prometheus.job=navigatum-api"
+      - "docker-rollout.pre-stop-hook=touch /tmp/drain && sleep 20"
     networks:
       - traefik_traefik
     read_only: true
@@ -69,6 +79,14 @@ services:
       CONNECTUM_OAUTH_CLIENT_SECRET: ${CONNECTUM_OAUTH_CLIENT_SECRET}
       GITHUB_TOKEN: ${GITHUB_TOKEN}
       JWT_KEY: ${JWT_KEY}
+    # /tmp/drain marks the container unhealthy, so traefik stops routing to it before docker-rollout stops it.
+    healthcheck:
+      test: test ! -f /tmp/drain && curl --fail --silent localhost:3003/api/status || exit 1
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+      start_interval: 1s
     depends_on:
       meilisearch:
         condition: service_healthy
