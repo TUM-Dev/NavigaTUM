@@ -63,9 +63,9 @@ RUN wget -q -O /tmp/sprites_maki.zip https://github.com/mapbox/maki/zipball/main
 FROM ghcr.io/maplibre/martin:${MARTIN_VERSION}-full
 COPY --from=assets /map/fonts/ /map/fonts/
 COPY --from=assets /map/sprites/maki/ /map/sprites/maki/
+COPY ./martin/sprites/navigatum/ /map/sprites/navigatum/
 
 # -- data --
-# Outside /map because compose bind-mounts over it.
 COPY --from=indoor-renderer /out/ /indoor/
 
 # -- styles --

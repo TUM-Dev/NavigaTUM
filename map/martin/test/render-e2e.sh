@@ -95,9 +95,8 @@ tiles="$(od -An -t u8 -j 72 -N 8 --endian=little "$BASEMAP_OUT" | tr -d ' ')"
 [ "$tiles" -gt 0 ] || { echo "ERROR: no basemap tiles written" >&2; exit 1; }
 endlog
 
-# Prod mounts host map/martin over /map (compose.yml), so the gitignored fonts and maki sprites
-# come from the host, not the image. Reproduce that /map and mount it into the -full base (the
-# rendering-enabled base the prod image is built from), which makes rebuilding the image unnecessary.
+# Rebuild the prod image's /map from the checkout and mount it into the -full base it is built from,
+# which skips rebuilding the image and its indoor render.
 log "assemble martin runtime /map"
 RUNDIR=/tmp/martin-run
 rm -rf "$RUNDIR" && cp -r map/martin "$RUNDIR"
