@@ -124,6 +124,11 @@
     zeroes are in the room number
 - target: 5510.EG.026M
   query: 26m@5510
+- target: 0501.EG.144
+  query: ssz
+- target: 7894.02.206
+  query: B1.2.06
+  among: 3
 # poi queries
 - target: validierungsautomat-1
   query: Validierungsautomat

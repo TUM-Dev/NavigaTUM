@@ -22,11 +22,6 @@
 - target: 5602.EG.001
   query: f abuer
   comment: typo with short word and at first letter
-- target: 0501.EG.144
-  query: ssz
-  comment: >-
-    main room called 'service desk', only all 114abc.. subrooms have 'ssz' in
-    the name
 - target: 0501.EG.136
   query: Immathalle
 - target: 2903.02.209
