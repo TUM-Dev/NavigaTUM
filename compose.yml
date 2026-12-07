@@ -314,7 +314,6 @@ services:
       db:
         condition: service_healthy
     volumes:
-      - ./map/martin/:/map/:ro,z
       - tileserver-src:/data:ro
     healthcheck:
       test: ["CMD", "/usr/local/bin/martin", "health", "--url", "http://127.0.0.1:3001/health"]
