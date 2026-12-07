@@ -2761,8 +2761,8 @@ packages:
     resolution: {integrity: sha512-IBWsY8xznyQrcHn8h4bC8/4ErNke5elzgG8GcqF4RFPw6aHkWWRc7Tgw6upjaTX/CT/yQgqYENkxYsTYN+hW2g==}
     engines: {node: '>=18'}
 
-  croner@11.0.1:
-    resolution: {integrity: sha512-/fmHcoczPy5cMcmJ6ex7J7LAwb545V1dNmRrdDGP3hwStg/06IYP56YgBySCSdWGDz2PJYQyDukaR8b8R5o2HA==}
+  croner@11.1.0:
+    resolution: {integrity: sha512-M22AqGQpnUb35pzV2lu0VNH4M0DzUrcqzkI71K8u6OtbVmkIWH4Jkb+2jwqi1kAooaNezm5AbErJizspj6k4qw==}
     engines: {node: '>=18.0'}
 
   crossws@0.3.5:
@@ -3385,8 +3385,8 @@ packages:
   isarray@2.0.5:
     resolution: {integrity: sha512-xHjhDr3cNBK0BzdUJSPXZntQUx/mwMS5Rw4A7lPJ90XGAO6ISP/ePDNuo0vhqOZU+UD5JoodwCAAoZQd3FeAKw==}
 
-  isomorphic-git@1.45.2:
-    resolution: {integrity: sha512-++fQS8e91bPJP420JxN5N9H1uk9682Kavx0GL9P4v3bGrQ4dXh1bBhDe8Qmx3YU+px3CD0vAJKMERm6S4r0Izw==}
+  isomorphic-git@1.45.3:
+    resolution: {integrity: sha512-Zdp/46GW08Jehpi1UyWg4sWlG9P0hl6MsuU3a29tLa8Cu78sfLI5kky3dkdyluoPKIcctSAqh8vW4vw/RmNJ7Q==}
     engines: {node: '>=14.17'}
     hasBin: true
 
@@ -5829,7 +5829,7 @@ snapshots:
       git-url-parse: 16.1.1
       h3: 1.15.11
       hookable: 5.5.3
-      isomorphic-git: 1.45.2
+      isomorphic-git: 1.45.3
       jiti: 2.7.0
       json-schema-to-typescript-lite: 15.0.0
       mdast-util-to-hast: 13.2.2
@@ -7708,7 +7708,7 @@ snapshots:
       crc-32: 1.2.2
       readable-stream: 4.8.0
 
-  croner@11.0.1: {}
+  croner@11.1.0: {}
 
   crossws@0.3.5:
     dependencies:
@@ -8359,7 +8359,7 @@ snapshots:
 
   isarray@2.0.5: {}
 
-  isomorphic-git@1.45.2:
+  isomorphic-git@1.45.3:
     dependencies:
       async-lock: 1.5.0
       clean-git-ref: 2.0.1
@@ -8965,7 +8965,7 @@ snapshots:
       confbox: 0.3.2
       consola: 3.4.2
       cookie-es: 3.1.1
-      croner: 11.0.1
+      croner: 11.1.0
       crossws: 0.3.5
       db0: 0.3.4(better-sqlite3@13.2.0)
       defu: 6.1.7
