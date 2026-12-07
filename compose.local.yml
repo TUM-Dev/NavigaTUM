@@ -26,16 +26,16 @@ services:
       TZ: Europe/Berlin
       LOG_LEVEL: ${LOG_LEVEL-debug}
       MIELI_URL: http://meilisearch:7700
-      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:-CHANGE_ME_MEILI_MASTER_KEY}
       CDN_URL: http://server:3003/cdn
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
       POSTGRES_URL: db:5432
-      CONNECTUM_OAUTH_CLIENT_ID: ${CONNECTUM_OAUTH_CLIENT_ID}
-      CONNECTUM_OAUTH_CLIENT_SECRET: ${CONNECTUM_OAUTH_CLIENT_SECRET}
-      GITHUB_TOKEN: ${GITHUB_TOKEN}
-      JWT_KEY: ${JWT_KEY}
+      CONNECTUM_OAUTH_CLIENT_ID: ${CONNECTUM_OAUTH_CLIENT_ID:-}
+      CONNECTUM_OAUTH_CLIENT_SECRET: ${CONNECTUM_OAUTH_CLIENT_SECRET:-}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      JWT_KEY: ${JWT_KEY:-CHANGE_ME_JWT_KEY_FOR_LOCAL_DEVELOPMENT}
     depends_on:
       meilisearch:
         condition: service_healthy
@@ -48,7 +48,7 @@ services:
       - "127.0.0.1:7700:7700"
     environment:
       TZ: Europe/Berlin
-      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY}
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:-CHANGE_ME_MEILI_MASTER_KEY}
       MEILI_ENV: development
     healthcheck:
       test: curl --silent http://localhost:7700/health
@@ -62,16 +62,16 @@ services:
     environment:
       TZ: Europe/Berlin
       PGDATA: /var/lib/postgresql/data/pgdata
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
     command:
       - -c
       - synchronous_commit=off
     ports:
       - "127.0.0.1:5432:5432"
     healthcheck:
-      test: [ "CMD", "pg_isready", "-U", "${POSTGRES_USER}" ]
+      test: [ "CMD", "pg_isready", "-U", "${POSTGRES_USER:-postgres}" ]
       retries: 5
       interval: 10s
       start_period: 20s
