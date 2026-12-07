@@ -6,6 +6,8 @@ listen_addresses: 0.0.0.0:3001
 base_path: /martin
 route_prefix: /martin
 web_ui: enableforall
+# Revalidate via ETag by default, so a deploy reaches browsers at once; events tiles change all the time.
+cache_control: no-cache
 convert_to_mlt:
   profile: web
   network: 4g
@@ -23,10 +25,17 @@ mbtiles:
     - /indoor
 pmtiles:
   sources:
-    shortbread: /data/output.pmtiles
+    # Archives change only when swapped. martin 2.0 ignores `cache_control` on `pmtiles:` itself.
+    shortbread:
+      path: /data/output.pmtiles
+      cache_control: &archive public, max-age=86400, stale-if-error=86400
     # Land cover underlay, see landcover/build.sh.
-    landcover_global: /map/landcover/landcover_global.pmtiles
-    landcover_region: /map/landcover/landcover_region.pmtiles
+    landcover_global:
+      path: /map/landcover/landcover_global.pmtiles
+      cache_control: *archive
+    landcover_region:
+      path: /map/landcover/landcover_region.pmtiles
+      cache_control: *archive
 postgres:
   connection_string: ${DATABASE_URL:-postgres://postgres:CHANGE_ME@localhost:5432/postgres}
   auto_publish: false

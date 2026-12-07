@@ -291,8 +291,6 @@ services:
       - "traefik.http.routers.navigatum-martin.entrypoints=webs"
       - "traefik.http.routers.navigatum-martin.tls.certresolver=leacme"
       - "traefik.http.routers.navigatum-martin.rule=Host(`nav.tum.de`) && (PathPrefix(`/martin`) || PathPrefix(`/_/`))"
-      - "traefik.http.routers.navigatum-martin.middlewares=navigatum-martin-cache-headers@docker"
-      - "traefik.http.middlewares.navigatum-martin-cache-headers.headers.customresponseheaders.Cache-Control=public, max-age 86400, stale-if-error 86400" # 1 day
       - "traefik.http.services.navigatum-martin.loadbalancer.server.port=3001"
       - "prometheus.scrape=true"
       - "prometheus.port=3001"
