@@ -103,6 +103,8 @@ rm -rf "$RUNDIR" && cp -r map/martin "$RUNDIR"
 # Keep these in sync with map/martin/Dockerfile.
 wget -q -O /tmp/roboto.zip https://github.com/googlefonts/roboto/releases/download/v2.138/roboto-android.zip
 mkdir -p "$RUNDIR/fonts" && unzip -q -o /tmp/roboto.zip -d "$RUNDIR/fonts/"
+wget -q -O "$RUNDIR/fonts/NotoSans-Regular.ttf" https://raw.githubusercontent.com/notofonts/notofonts.github.io/28b15b4b43b7bed62b5cf6e6b0b5ff5846270535/fonts/NotoSans/hinted/ttf/NotoSans-Regular.ttf
+echo "478c558ea716033cd60c03438f628dfa75694dcf6b5f6d505a2f05fd2b4f3823  $RUNDIR/fonts/NotoSans-Regular.ttf" | sha256sum -c -
 wget -q -O /tmp/maki.zip https://github.com/mapbox/maki/zipball/main
 rm -rf /tmp/maki && mkdir -p /tmp/maki "$RUNDIR/sprites/maki" && unzip -q /tmp/maki.zip -d /tmp/maki
 mv /tmp/maki/mapbox-maki-*/icons/* "$RUNDIR/sprites/maki/"

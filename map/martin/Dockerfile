@@ -49,6 +49,9 @@ RUN wget -q -O /tmp/roboto-android.zip https://github.com/googlefonts/roboto/rel
     mkdir -p /map/fonts/ && \
     unzip -q /tmp/roboto-android.zip -d /map/fonts/ && \
     rm /tmp/roboto-android.zip
+# MapLibre's default text-font. Clients that set none (the campus app's markers) get 404s without it.
+RUN wget -q -O /map/fonts/NotoSans-Regular.ttf https://raw.githubusercontent.com/notofonts/notofonts.github.io/28b15b4b43b7bed62b5cf6e6b0b5ff5846270535/fonts/NotoSans/hinted/ttf/NotoSans-Regular.ttf && \
+    echo "478c558ea716033cd60c03438f628dfa75694dcf6b5f6d505a2f05fd2b4f3823  /map/fonts/NotoSans-Regular.ttf" | sha256sum -c -
 
 # -- sprites --
 RUN wget -q -O /tmp/sprites_maki.zip https://github.com/mapbox/maki/zipball/main && \
