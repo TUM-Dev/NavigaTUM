@@ -6,6 +6,9 @@ listen_addresses: 0.0.0.0:3001
 base_path: /martin
 route_prefix: /martin
 web_ui: enableforall
+convert_to_mlt:
+  profile: web
+  network: 4g
 sprites:
   - /map/sprites/maki
   - /map/sprites/navigatum
