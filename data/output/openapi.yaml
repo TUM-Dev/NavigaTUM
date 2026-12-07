@@ -840,8 +840,8 @@ paths:
     get:
       summary: API healthcheck
       description: |-
-        If this endpoint does not return 200, the API is experiencing a catastrophic outage.
-        **Should never happen.**
+        Returns 503 while the API loads its data after a start, or when it cannot reach its database.
+        Outside of a start, a 503 means a catastrophic outage.
       operationId: health_status_handler
       responses:
         "200":
@@ -854,7 +854,7 @@ paths:
                 healthy
                 source_code: https://github.com/TUM-Dev/navigatum/tree/{hash}
         "503":
-          description: API is **NOT healthy**
+          description: API is **starting** (`starting`) or **NOT healthy** (`unhealthy`)
           content:
             text/plain:
               schema:
@@ -2354,6 +2354,8 @@ components:
         - escalator_enter
         - building_enter
         - building_exit
+        - level_change
+        - park_vehicle
     MapsResponse:
       type: object
       required:

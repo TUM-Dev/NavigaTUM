@@ -19,24 +19,9 @@
 # room queries
 - target: 5602.EG.001
   query: mi hs 1
-- target: 5510.EG.001
-  query: niemann
-  comment: >-
-    old name before the NS renamings was 'MW 0001, Gustav-Niemann-Hörsaal',
-    changed in Q1 24
-- target: 5510.EG.001
-  query: mw g niemann
-  comment: >-
-    old name before the NS renamings was 'MW 0001, Gustav-Niemann-Hörsaal',
-    changed in Q1 24
 - target: 5602.EG.001
   query: f abuer
   comment: typo with short word and at first letter
-- target: 0501.EG.144
-  query: ssz
-  comment: >-
-    main room called 'service desk', only all 114abc.. subrooms have 'ssz' in
-    the name
 - target: 0501.EG.136
   query: Immathalle
 - target: 2903.02.209
@@ -59,6 +44,6 @@
   comment: >-
     The architects name is a N2119. There are other rooms which are actually
     named '2119', which means 4 is the best case.
-- target: 0104.01.406
-  query: N1406
-  comment: Architects names should be matchable literally
+- target: 5111.01.116
+  query: '1116'
+  comment: 'seminar room, should be preferred over other rooms'

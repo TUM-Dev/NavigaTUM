@@ -18,7 +18,7 @@ repos:
       - id: check-ast
       - id: check-toml
       - id: check-yaml
-        exclude: "(data/data_format_geo-entry.yaml)|(webclient/pnpm-lock.yaml)"
+        exclude: "(data/data_format_geo-entry.yaml)|((webclient|tests)/pnpm-lock.yaml)"
       - id: check-json
         exclude: "(webclient/tsconfig.json)"
       - id: check-executables-have-shebangs
@@ -32,7 +32,7 @@ repos:
         args:
           - --fix=lf
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.13.12
+    rev: 0.13.13
     hooks:
       - id: uv-lock
   - repo: https://github.com/sirosen/texthooks
@@ -85,6 +85,12 @@ repos:
         language: system
         pass_filenames: false
         files: "^webclient/.*\\.(vue|m?[jt]s|jsonc?|css)$"
+      - id: pnpm-version-in-sync
+        name: pnpm version in sync with webclient/package.json
+        entry: scripts/sync-pnpm-version.sh
+        language: system
+        pass_filenames: false
+        files: "^(webclient/(package\\.json|Dockerfile)|tests/(package\\.json|pnpm-lock\\.yaml)|\\.github/workflows/.*\\.yml|scripts/sync-pnpm-version\\.sh)$"
   # only data
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.6

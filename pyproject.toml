@@ -7,7 +7,7 @@ dependencies = [
   "backoff==2.2.1",
   "beautifulsoup4==4.15.0",
   "brotli>=1.2.0",
-  "dataframely==3.1.3",
+  "dataframely==3.1.4",
   "defusedxml==0.7.1",
   "holidays==0.110",
   "lxml==6.2.1",
@@ -33,7 +33,7 @@ dev = [
   "pytest==9.2.0",
   "ruff==0.17.6",
   "types-Pillow==10.2.0.20240822",
-  "types-PyYAML==6.0.12.20261122",
+  "types-PyYAML==6.0.12.20261206",
   "types-requests==2.33.0.20261030",
   "types-termcolor==1.1.6.2",
 ]

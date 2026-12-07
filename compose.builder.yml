@@ -16,7 +16,7 @@ services:
     volumes:
       - /tmp/navigatum/map:/data
       - ./map/martin/basemap:/basemap:ro
-    command: [bash, /basemap/install-and-build.sh, /data/output.mbtiles]
+    command: [bash, /basemap/install-and-build.sh, /data/output.pmtiles]
   valhalla-data:
     image: debian:trixie-slim
     command: [sh, /map/prepare-valhalla-data.sh, /data, /map/campuses.json]

@@ -22,7 +22,7 @@ BBOX="${BBOX:-11.655,48.255,11.685,48.272}" # left,bottom,right,top
 RENDER_CAMERA="${RENDER_CAMERA:-11.6679,48.2627,18}"
 RENDER_SIZE="${RENDER_SIZE:-600x400}"
 FIXTURE_PBF="${FIXTURE_PBF:-/tmp/navigatum-e2e-fixture.osm.pbf}"
-MBTILES_OUT="${MBTILES_OUT:-/tmp/navigatum-e2e-output.mbtiles}"
+BASEMAP_OUT="${BASEMAP_OUT:-/tmp/navigatum-e2e-output.pmtiles}"
 OSM2PGSQL_IMAGE="iboates/osm2pgsql:latest"   # same image as compose.yml
 MARTIN_PORT=3001
 # config.yaml serves every source under /martin (route_prefix), which prod no longer strips
@@ -89,20 +89,22 @@ endlog
 log "bulk-render basemap"
 PATH="/tmp/martin-bin:$PATH" OSM_PBF="$FIXTURE_PBF" BBOX="$BBOX" \
   SOURCES_DIR="${BASEMAP_SOURCES:-data/sources}" TEMP_DIR="$(mktemp -d)" \
-  bash map/martin/basemap/build.sh "$MBTILES_OUT"
-tiles="$(sqlite3 "$MBTILES_OUT" 'SELECT count(*) FROM tiles')"
+  bash map/martin/basemap/build.sh "$BASEMAP_OUT"
+# The PMTiles v3 header stores the number of addressed tiles as a little-endian u64 at byte 72.
+tiles="$(od -An -t u8 -j 72 -N 8 --endian=little "$BASEMAP_OUT" | tr -d ' ')"
 [ "$tiles" -gt 0 ] || { echo "ERROR: no basemap tiles written" >&2; exit 1; }
 endlog
 
-# Prod mounts host map/martin over /map (compose.yml), so the gitignored fonts and maki sprites
-# come from the host, not the image. Reproduce that /map and mount it into the -full base (the
-# rendering-enabled base the prod image is built from), which makes rebuilding the image unnecessary.
+# Rebuild the prod image's /map from the checkout and mount it into the -full base it is built from,
+# which skips rebuilding the image and its indoor render.
 log "assemble martin runtime /map"
 RUNDIR=/tmp/martin-run
 rm -rf "$RUNDIR" && cp -r map/martin "$RUNDIR"
 # Keep these in sync with map/martin/Dockerfile.
 wget -q -O /tmp/roboto.zip https://github.com/googlefonts/roboto/releases/download/v2.138/roboto-android.zip
 mkdir -p "$RUNDIR/fonts" && unzip -q -o /tmp/roboto.zip -d "$RUNDIR/fonts/"
+wget -q -O "$RUNDIR/fonts/NotoSans-Regular.ttf" https://raw.githubusercontent.com/notofonts/notofonts.github.io/28b15b4b43b7bed62b5cf6e6b0b5ff5846270535/fonts/NotoSans/hinted/ttf/NotoSans-Regular.ttf
+echo "478c558ea716033cd60c03438f628dfa75694dcf6b5f6d505a2f05fd2b4f3823  $RUNDIR/fonts/NotoSans-Regular.ttf" | sha256sum -c -
 wget -q -O /tmp/maki.zip https://github.com/mapbox/maki/zipball/main
 rm -rf /tmp/maki && mkdir -p /tmp/maki "$RUNDIR/sprites/maki" && unzip -q /tmp/maki.zip -d /tmp/maki
 mv /tmp/maki/mapbox-maki-*/icons/* "$RUNDIR/sprites/maki/"
@@ -120,7 +122,7 @@ docker run -d --name martin-e2e \
   -e DATABASE_URL="$DATABASE_URL" \
   -e RUST_LOG=info \
   -v "$RUNDIR":/map:ro \
-  -v "$MBTILES_OUT":/data/output.mbtiles:ro \
+  -v "$BASEMAP_OUT":/data/output.pmtiles:ro \
   -v "$INDOOR_OUT":/indoor:ro \
   "ghcr.io/maplibre/martin:${MARTIN_VERSION}-full" --config /map/config.yaml
 endlog

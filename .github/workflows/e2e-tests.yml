@@ -84,7 +84,7 @@ jobs:
 
           timeout 120 bash -c 'until curl -f http://localhost:3003/api/search?q=MI; do sleep 2; done'
           if ! timeout 120 bash -c '
-            until curl -fs http://localhost:3003/api/locations/mi >/dev/null; do
+            until curl -fs http://localhost:3003/api/status >/dev/null && curl -fs http://localhost:3003/api/locations/mi >/dev/null; do
               echo "Still waiting for API…"
               sleep 2
             done

@@ -7,7 +7,7 @@ import { useSharedGeolocation } from "~/composables/geolocation";
 import { mapUiStrings } from "~/composables/mapLayers";
 import { motisStepFeatureId, type RouteHighlight } from "~/composables/useRouteHighlight";
 import { useWebglGuard } from "~/composables/webglSupport";
-import { zoomForLocationType } from "~/utils/map";
+import { zoomForLocationType, zoomToFloors } from "~/utils/map";
 import {
   calculateItineraryBounds,
   calculateLegBounds,
@@ -183,13 +183,10 @@ async function initMap(containerId: string): Promise<MapLibreMap> {
     // Not at setup: the FloorControl constructor touches `document`, absent on the server.
     const floors = new FloorControl(uiStrings.floorControl);
     mapInstance.addControl(floors, "top-left");
-    // Floors only render from zoom 17, so picking one while zoomed out would show nothing.
     floors.on("level-changed", (event: { level: number | null }) => {
       currentLevel.value = event.level;
       applyWalkLevelStyling(event.level);
-      if (event.level !== null && mapInstance.getZoom() < 17) {
-        mapInstance.easeTo({ zoom: 17, duration: 2000 });
-      }
+      if (event.level !== null) zoomToFloors(mapInstance);
     });
     floorControl.value = floors;
 

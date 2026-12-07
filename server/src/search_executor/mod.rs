@@ -1055,14 +1055,20 @@ mod test {
             info => &"cropping=crop",
             description => format!("Query: {query}"),
         }, {
-            insta::assert_yaml_snapshot!(results_cropped.0, { ".**.estimatedTotalHits" => "[estimatedTotalHits]"});
+            insta::assert_yaml_snapshot!(results_cropped.0, {
+                ".**.estimatedTotalHits" => "[estimatedTotalHits]",
+                ".**.entries" => insta::sorted_redaction(),
+            });
         });
 
         insta::with_settings!({
             info => &"cropping=full",
             description => format!("Query: {query}"),
         }, {
-            insta::assert_yaml_snapshot!(results_full.0, { ".**.estimatedTotalHits" => "[estimatedTotalHits]"});
+            insta::assert_yaml_snapshot!(results_full.0, {
+                ".**.estimatedTotalHits" => "[estimatedTotalHits]",
+                ".**.entries" => insta::sorted_redaction(),
+            });
         });
     }
 

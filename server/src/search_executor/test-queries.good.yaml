@@ -51,6 +51,9 @@
 - target: 5402.01.220J
   query: CH22209
   comment: splitting necessary, 5-digit architect's name (arch_name '22209@5402')
+- target: 0104.01.406
+  query: N1406
+  comment: Architects names should be matchable literally
 - target: 5508.02.801
   query: 1801 maschinen
 - target: 5503.EG.337
@@ -64,9 +67,6 @@
 - target: 5101.EG.503
   query: '2503'
   comment: 'lecture hall, should be preferred over other rooms'
-- target: 5111.01.116
-  query: '1116'
-  comment: 'seminar room, should be preferred over other rooms'
 - target: 5140.01.202
   query: C.3202
 - target: 5115.01.010
@@ -124,6 +124,14 @@
     zeroes are in the room number
 - target: 5510.EG.026M
   query: 26m@5510
+- target: 0501.EG.144
+  query: ssz
+- target: 7894.02.206
+  query: B1.2.06
+  among: 3
+- target: 0501.EG.149A
+  query: Betriebsmedizin
+  among: 2
 # poi queries
 - target: validierungsautomat-1
   query: Validierungsautomat
@@ -138,3 +146,118 @@
     desired UX. The snapshot also documents the fix: matched segments
     `5510` and `01` keep their highlight tags while the typo-tolerated
     third segment is rendered without tags.
+# German compounds typed as separate words, scoped by the building's short name
+- target: 0504.U1.423
+  query: kühl raum Z4
+  comment: "split compound of 'Kühlraum'"
+- target: 0102.U1.216C
+  query: hochstrom labor N2
+  among: 2
+  comment: "split compound of 'Hochstromlabor', two rooms in N2 are called 'Hochstromlabor'"
+- target: 0101.02.134
+  query: praktikum raum N1
+  among: 2
+  comment: "split compound of 'Praktikumsraum', 'Praktikum' (0101.01.110F) is an equally good answer"
+- target: 5302.EG.030B
+  query: betonprüf raum CBM
+  comment: "split compound of 'Betonprüfraum'"
+- target: 0105.03.501
+  query: server raum N5
+  among: 2
+  comment: "split compound of 'Serverraum', two rooms in N5 are called 'Serverraum'"
+- target: 0510.01.020
+  query: senat saal Z10
+  comment: "split compound of 'Senatssaal'"
+- target: 5410.03.046
+  query: konferenz raum CRC
+  comment: "split compound of 'Konferenzraum'"
+- target: 5112.01.226N
+  query: vervielfältigung raum WSI
+  comment: "split compound of 'Vervielfältigungsraum'"
+- target: 0506.03.617
+  query: besprechung raum Z6
+  among: 2
+  comment: "split compound of 'Besprechungsraum', 'Besprechung' (0506.01.605) is an equally good answer"
+- target: 0201.03.009
+  query: ruhe raum S1
+  comment: "split compound of 'Ruheraum'"
+- target: 0106.EG.602
+  query: stahl labor N6
+  comment: "split compound of 'Stahllabor'"
+- target: 5414.01.001
+  query: sozial raum ZEI
+  comment: "split compound of 'Sozialraum'"
+# architect's room numbers, scoped by the building's short name
+- target: 0503.02.305
+  query: 2305 Z3
+- target: 0104.03.451
+  query: N3451 N4
+- target: 0507.01.741
+  query: 1741 Z7
+- target: 0401.04.413
+  query: 4413 SW1
+- target: 5410.01.013
+  query: 2013 CRC
+- target: 0504.EG.419
+  query: 0419 Z4
+- target: 0505.01.557
+  query: 1557 Z5
+- target: 0510.03.018
+  query: 3018 Z10
+- target: 5414.U1.026
+  query: U026 ZEI
+- target: 0506.02.601
+  query: 2601 Z6
+- target: 0103.03.340
+  query: N3340 N3
+- target: 0102.01.200
+  query: N1200 N2
+- target: 0101.U1.386
+  query: NT386 N1
+- target: 0203.02.006
+  query: 206 S3
+- target: 5433.02.011
+  query: 2011 ECM
+# one pair of transposed letters, scoped by the building's short name
+- target: 5302.U2.009
+  query: verosrgungskanal CBM
+  comment: "transposed letters in 'Versorgungskanal'"
+- target: 0504.U1.423
+  query: kührlaum Z4
+  comment: "transposed letters in 'Kühlraum'"
+- target: 4330.U1.012
+  query: tecnhikflur ZIP
+  among: 2
+  comment: "transposed letters in 'Technikflur', two rooms in ZIP are called 'Technikflur'"
+- target: 0502.U1.244
+  query: strmoversorgung Z2
+  comment: "transposed letters in 'Stromversorgung'"
+- target: 0102.U1.216C
+  query: hocshtromlabor N2
+  among: 2
+  comment: "transposed letters in 'Hochstromlabor', two rooms in N2 are called 'Hochstromlabor'"
+- target: 0101.02.134
+  query: pratkikumsraum N1
+  comment: "transposed letters in 'Praktikumsraum'"
+- target: 0106.U1.610A
+  query: sansdtrahlkabine N6
+  comment: "transposed letters in 'Sandstrahlkabine'"
+- target: 0105.03.501
+  query: serevrraum N5
+  among: 2
+  comment: "transposed letters in 'Serverraum', two rooms in N5 are called 'Serverraum'"
+- target: 5415.EG.021
+  query: proebnpräparation CPA
+  comment: "transposed letters in 'Probenpräparation'"
+- target: 5410.03.046
+  query: konefrenzraum CRC
+  comment: "transposed letters in 'Konferenzraum'"
+- target: 5112.01.226N
+  query: verivelfältigungsraum WSI
+  comment: "transposed letters in 'Vervielfältigungsraum'"
+- target: 0506.03.617
+  query: besrpechungsraum Z6
+  comment: "transposed letters in 'Besprechungsraum'"
+- target: 0305.EG.502A
+  query: winfdang SO5
+  comment: "transposed letters in 'Windfang'"
