@@ -145,6 +145,8 @@ Student Council: [ FS, Fachschaft ]
 Fachbereich: [ FS, Fachschaft ]
 StuVe: [ SV, Studentische Vertretung, AStA ]
 
+Betriebsmedizin: [ Betriebsarzt, Betriebsärztlicher Dienst ]
+
 # since the new mensa is not not new anymore, differentiating this is not usefull
 # some people might still refer to it this way
 "neue Mensa": ["Mensa Garching"]

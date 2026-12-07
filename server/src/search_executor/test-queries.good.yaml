@@ -129,6 +129,9 @@
 - target: 7894.02.206
   query: B1.2.06
   among: 3
+- target: 0501.EG.149A
+  query: Betriebsmedizin
+  among: 2
 # poi queries
 - target: validierungsautomat-1
   query: Validierungsautomat
