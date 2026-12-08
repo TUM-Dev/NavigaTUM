@@ -618,9 +618,9 @@ osm:
           minzoom: 15
           where: &pois_where >-
             amenity in ['atm', 'bank', 'bar', 'bench', 'bicycle_rental', 'bicycle_parking', 'biergarten', 'cafe',
-            'car_wash', 'cinema', 'clinic', 'community_centre', 'charging_station', 'drinking_water', 'fast_food',
-            'fire_station', 'food_court', 'fountain', 'fuel', 'grave_yard', 'hospital', 'ice_cream', 'library',
-            'lounger', 'motorcycle_parking', 'parking', 'pharmacy', 'place_of_worship', 'police', 'post_box',
+            'canteen', 'car_wash', 'cinema', 'clinic', 'community_centre', 'charging_station', 'drinking_water',
+            'fast_food', 'fire_station', 'food_court', 'fountain', 'fuel', 'grave_yard', 'hospital', 'ice_cream',
+            'library', 'lounger', 'motorcycle_parking', 'parking', 'pharmacy', 'place_of_worship', 'police', 'post_box',
             'post_office', 'pub', 'recycling', 'restaurant', 'school', 'shelter', 'theatre', 'toilets', 'university',
             'vending_machine', 'waste_basket'] ||
             emergency in ['defibrillator', 'fire_hydrant', 'phone', 'access_point'] ||
@@ -631,11 +631,11 @@ osm:
           attributes: &pois_attributes
             amenity: >-
               amenity in ['atm', 'bank', 'bar', 'bench', 'bicycle_rental', 'bicycle_parking', 'biergarten', 'cafe',
-              'car_wash', 'cinema', 'clinic', 'community_centre', 'charging_station', 'drinking_water', 'fast_food',
-              'fire_station', 'food_court', 'fountain', 'fuel', 'grave_yard', 'hospital', 'ice_cream', 'library',
-              'lounger', 'motorcycle_parking', 'parking', 'pharmacy', 'place_of_worship', 'police', 'post_box',
-              'post_office', 'pub', 'recycling', 'restaurant', 'school', 'shelter', 'theatre', 'toilets', 'university',
-              'vending_machine', 'waste_basket'] ? amenity : null
+              'canteen', 'car_wash', 'cinema', 'clinic', 'community_centre', 'charging_station', 'drinking_water',
+              'fast_food', 'fire_station', 'food_court', 'fountain', 'fuel', 'grave_yard', 'hospital', 'ice_cream',
+              'library', 'lounger', 'motorcycle_parking', 'parking', 'pharmacy', 'place_of_worship', 'police',
+              'post_box', 'post_office', 'pub', 'recycling', 'restaurant', 'school', 'shelter', 'theatre', 'toilets',
+              'university', 'vending_machine', 'waste_basket'] ? amenity : null
             leisure: >-
               leisure in ['pitch', 'sports_centre', 'stadium', 'swimming_pool', 'picnic_table', 'water_park']
               ? leisure : null
