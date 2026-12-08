@@ -9189,6 +9189,591 @@
       }
     },
     {
+      "id": "indoor-pois",
+      "type": "symbol",
+      "source": "indoor",
+      "minzoom": 17,
+      "filter": [
+        "all",
+        [
+          "!=",
+          [
+            "get",
+            "indoor"
+          ],
+          "card_validator"
+        ],
+        [
+          "!",
+          [
+            "any",
+            [
+              "in",
+              "eingang",
+              [
+                "downcase",
+                [
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "in",
+              "entrance",
+              [
+                "downcase",
+                [
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "layout": {
+        "text-anchor": "center",
+        "text-field": [
+          "step",
+          [
+            "zoom"
+          ],
+          [
+            "case",
+            [
+              "any",
+              [
+                "has",
+                "name"
+              ],
+              [
+                ">",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "area"
+                  ],
+                  0
+                ],
+                120
+              ]
+            ],
+            [
+              "case",
+              [
+                "all",
+                [
+                  "has",
+                  "name"
+                ],
+                [
+                  "has",
+                  "ref"
+                ]
+              ],
+              [
+                "format",
+                [
+                  "get",
+                  "name"
+                ],
+                {},
+                "\n",
+                {},
+                [
+                  "get",
+                  "ref"
+                ],
+                {
+                  "font-scale": 0.8
+                }
+              ],
+              [
+                "has",
+                "name"
+              ],
+              [
+                "get",
+                "name"
+              ],
+              [
+                "to-string",
+                [
+                  "get",
+                  "ref"
+                ]
+              ]
+            ],
+            ""
+          ],
+          18,
+          [
+            "case",
+            [
+              "any",
+              [
+                "has",
+                "name"
+              ],
+              [
+                ">",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "area"
+                  ],
+                  0
+                ],
+                18
+              ]
+            ],
+            [
+              "case",
+              [
+                "all",
+                [
+                  "has",
+                  "name"
+                ],
+                [
+                  "has",
+                  "ref"
+                ]
+              ],
+              [
+                "format",
+                [
+                  "get",
+                  "name"
+                ],
+                {},
+                "\n",
+                {},
+                [
+                  "get",
+                  "ref"
+                ],
+                {
+                  "font-scale": 0.8
+                }
+              ],
+              [
+                "has",
+                "name"
+              ],
+              [
+                "get",
+                "name"
+              ],
+              [
+                "to-string",
+                [
+                  "get",
+                  "ref"
+                ]
+              ]
+            ],
+            ""
+          ],
+          19,
+          [
+            "case",
+            [
+              "any",
+              [
+                "has",
+                "name"
+              ],
+              [
+                ">",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "area"
+                  ],
+                  0
+                ],
+                6
+              ]
+            ],
+            [
+              "case",
+              [
+                "all",
+                [
+                  "has",
+                  "name"
+                ],
+                [
+                  "has",
+                  "ref"
+                ]
+              ],
+              [
+                "format",
+                [
+                  "get",
+                  "name"
+                ],
+                {},
+                "\n",
+                {},
+                [
+                  "get",
+                  "ref"
+                ],
+                {
+                  "font-scale": 0.8
+                }
+              ],
+              [
+                "has",
+                "name"
+              ],
+              [
+                "get",
+                "name"
+              ],
+              [
+                "to-string",
+                [
+                  "get",
+                  "ref"
+                ]
+              ]
+            ],
+            ""
+          ],
+          20,
+          [
+            "case",
+            [
+              "any",
+              [
+                "has",
+                "name"
+              ],
+              [
+                ">",
+                [
+                  "to-number",
+                  [
+                    "get",
+                    "area"
+                  ],
+                  0
+                ],
+                -1
+              ]
+            ],
+            [
+              "case",
+              [
+                "all",
+                [
+                  "has",
+                  "name"
+                ],
+                [
+                  "has",
+                  "ref"
+                ]
+              ],
+              [
+                "format",
+                [
+                  "get",
+                  "name"
+                ],
+                {},
+                "\n",
+                {},
+                [
+                  "get",
+                  "ref"
+                ],
+                {
+                  "font-scale": 0.8
+                }
+              ],
+              [
+                "has",
+                "name"
+              ],
+              [
+                "get",
+                "name"
+              ],
+              [
+                "to-string",
+                [
+                  "get",
+                  "ref"
+                ]
+              ]
+            ],
+            ""
+          ]
+        ],
+        "text-font": [
+          "Roboto Medium"
+        ],
+        "text-ignore-placement": false,
+        "text-justify": "auto",
+        "text-rotation-alignment": "auto",
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          17,
+          8.5,
+          18,
+          [
+            "case",
+            [
+              ">",
+              [
+                "to-number",
+                [
+                  "get",
+                  "area"
+                ],
+                0
+              ],
+              40
+            ],
+            10.5,
+            9.5
+          ],
+          19,
+          [
+            "case",
+            [
+              ">",
+              [
+                "to-number",
+                [
+                  "get",
+                  "area"
+                ],
+                0
+              ],
+              40
+            ],
+            12.5,
+            11
+          ],
+          21,
+          16,
+          24,
+          30
+        ],
+        "icon-optional": false,
+        "icon-allow-overlap": false,
+        "symbol-placement": "point",
+        "text-pitch-alignment": "auto",
+        "text-overlap": "never",
+        "text-optional": true,
+        "symbol-sort-key": [
+          "-",
+          0,
+          [
+            "to-number",
+            [
+              "get",
+              "area"
+            ],
+            0
+          ]
+        ],
+        "symbol-avoid-edges": false,
+        "icon-image": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "indoor"
+            ],
+            "elevator"
+          ],
+          "elevator",
+          [
+            "all",
+            [
+              "get",
+              "is_male_toilet"
+            ],
+            [
+              "get",
+              "is_female_toilet"
+            ]
+          ],
+          "toilet",
+          [
+            "get",
+            "is_male_toilet"
+          ],
+          "toilet_male",
+          [
+            "get",
+            "is_female_toilet"
+          ],
+          "toilet_female",
+          [
+            "==",
+            [
+              "get",
+              "indoor"
+            ],
+            "shower"
+          ],
+          "noun-shower-51",
+          ""
+        ],
+        "icon-overlap": "never",
+        "icon-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          17,
+          0.6,
+          18,
+          0.85,
+          19,
+          1.1,
+          22,
+          2.5
+        ]
+      },
+      "paint": {
+        "text-color": [
+          "case",
+          [
+            "has",
+            "name"
+          ],
+          "#072140",
+          "#1B2A3D"
+        ],
+        "text-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          17,
+          0,
+          17.3,
+          1
+        ],
+        "icon-color": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "indoor"
+            ],
+            "elevator"
+          ],
+          "#072140",
+          [
+            "==",
+            [
+              "get",
+              "indoor"
+            ],
+            "shower"
+          ],
+          "#573FDE",
+          "#9B2F84"
+        ],
+        "text-halo-color": "rgba(255,255,255,0.9)",
+        "text-halo-width": 1.2,
+        "icon-halo-color": "#FFFFFF",
+        "icon-halo-width": 1.5
+      },
+      "source-layer": "indoor_pois"
+    },
+    {
+      "id": "indoor-wheelchair-toilets",
+      "type": "symbol",
+      "source": "indoor",
+      "source-layer": "indoor_pois",
+      "minzoom": 17.5,
+      "filter": [
+        "==",
+        [
+          "get",
+          "is_wheelchair_toilet"
+        ],
+        true
+      ],
+      "layout": {
+        "icon-image": "wheelchair",
+        "icon-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          17.5,
+          0.75,
+          19,
+          1.0,
+          22,
+          1.4
+        ],
+        "icon-offset": [
+          16,
+          -10
+        ],
+        "icon-allow-overlap": false,
+        "icon-padding": 0
+      },
+      "paint": {
+        "icon-color": "#0A2D57",
+        "icon-halo-color": "#FFFFFF",
+        "icon-halo-width": 1.5,
+        "icon-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          17.5,
+          0,
+          17.8,
+          1
+        ]
+      }
+    },
+    {
       "id": "poi_toilets",
       "type": "symbol",
       "source": "nav",
@@ -9294,6 +9879,412 @@
         "icon-halo-width": 1.8
       },
       "maxzoom": 17
+    },
+    {
+      "id": "indoor-hall-names",
+      "type": "symbol",
+      "source": "indoor",
+      "source-layer": "indoor_pois",
+      "minzoom": 17.2,
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "indoor"
+          ],
+          "auditorium"
+        ],
+        [
+          "has",
+          "name"
+        ]
+      ],
+      "layout": {
+        "text-field": [
+          "get",
+          "name"
+        ],
+        "text-variable-anchor": [
+          "top",
+          "bottom",
+          "left",
+          "right",
+          "center"
+        ],
+        "text-radial-offset": 1.3,
+        "text-font": [
+          "Roboto Bold"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          17,
+          11,
+          18,
+          12,
+          19,
+          13.5,
+          21,
+          16
+        ],
+        "text-max-width": 9,
+        "text-line-height": 1.15,
+        "text-padding": 2,
+        "symbol-sort-key": [
+          "-",
+          0,
+          [
+            "to-number",
+            [
+              "get",
+              "area"
+            ],
+            0
+          ]
+        ]
+      },
+      "paint": {
+        "text-color": "#072140",
+        "text-halo-color": "rgba(255,255,255,0.95)",
+        "text-halo-width": 1.6,
+        "text-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          17.2,
+          0,
+          17.4,
+          1
+        ]
+      }
+    },
+    {
+      "id": "indoor-entrances",
+      "type": "symbol",
+      "source": "indoor",
+      "source-layer": "indoor_pois",
+      "minzoom": 16.8,
+      "filter": [
+        "any",
+        [
+          "in",
+          "eingang",
+          [
+            "downcase",
+            [
+              "to-string",
+              [
+                "get",
+                "name"
+              ]
+            ]
+          ]
+        ],
+        [
+          "in",
+          "entrance",
+          [
+            "downcase",
+            [
+              "to-string",
+              [
+                "get",
+                "name"
+              ]
+            ]
+          ]
+        ]
+      ],
+      "layout": {
+        "icon-image": "entrance",
+        "icon-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          17,
+          1.1,
+          18,
+          1.35,
+          20,
+          1.8
+        ],
+        "icon-allow-overlap": true,
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Roboto Bold"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          17,
+          12,
+          19,
+          14
+        ],
+        "text-variable-anchor": [
+          "top",
+          "bottom",
+          "left",
+          "right"
+        ],
+        "text-radial-offset": 1.15,
+        "text-justify": "auto",
+        "text-optional": true,
+        "text-max-width": 8,
+        "text-padding": 1
+      },
+      "paint": {
+        "icon-color": "#0065BD",
+        "icon-halo-color": "#FFFFFF",
+        "icon-halo-width": 2.5,
+        "icon-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          16.8,
+          0,
+          17,
+          1
+        ],
+        "text-color": "#072140",
+        "text-halo-color": "#FFFFFF",
+        "text-halo-width": 2,
+        "text-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          16.8,
+          0,
+          17,
+          1
+        ]
+      }
+    },
+    {
+      "id": "tum-building-code",
+      "type": "symbol",
+      "source": "indoor",
+      "source-layer": "indoor_rooms",
+      "minzoom": 16,
+      "maxzoom": 18,
+      "filter": [
+        "all",
+        [
+          "has",
+          "ref_tum"
+        ],
+        [
+          ">",
+          [
+            "index-of",
+            ".",
+            [
+              "get",
+              "ref_tum"
+            ]
+          ],
+          0
+        ],
+        [
+          "match",
+          [
+            "get",
+            "indoor"
+          ],
+          [
+            "corridor",
+            "auditorium",
+            "room"
+          ],
+          true,
+          false
+        ]
+      ],
+      "layout": {
+        "text-field": [
+          "slice",
+          [
+            "get",
+            "ref_tum"
+          ],
+          0,
+          [
+            "index-of",
+            ".",
+            [
+              "get",
+              "ref_tum"
+            ]
+          ]
+        ],
+        "text-font": [
+          "Roboto Bold"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          16,
+          11,
+          17.5,
+          12.5,
+          18.5,
+          13
+        ],
+        "text-letter-spacing": 0.04,
+        "text-padding": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          16,
+          26,
+          17,
+          40,
+          18,
+          50
+        ],
+        "icon-image": "square",
+        "icon-text-fit": "both",
+        "icon-text-fit-padding": [
+          2,
+          9,
+          2,
+          9
+        ],
+        "symbol-sort-key": [
+          "+",
+          [
+            "match",
+            [
+              "get",
+              "indoor"
+            ],
+            "auditorium",
+            0,
+            "corridor",
+            100000,
+            200000
+          ],
+          [
+            "to-number",
+            [
+              "slice",
+              [
+                "get",
+                "ref_tum"
+              ],
+              [
+                "+",
+                [
+                  "index-of",
+                  ".",
+                  [
+                    "get",
+                    "ref_tum"
+                  ],
+                  [
+                    "+",
+                    [
+                      "index-of",
+                      ".",
+                      [
+                        "get",
+                        "ref_tum"
+                      ]
+                    ],
+                    1
+                  ]
+                ],
+                1
+              ]
+            ],
+            99999
+          ]
+        ],
+        "text-allow-overlap": false,
+        "icon-allow-overlap": false,
+        "symbol-placement": "line",
+        "symbol-spacing": 2000,
+        "text-rotation-alignment": "viewport",
+        "icon-rotation-alignment": "viewport",
+        "text-pitch-alignment": "viewport",
+        "icon-pitch-alignment": "viewport",
+        "text-max-angle": 180
+      },
+      "paint": {
+        "text-color": "#FFFFFF",
+        "icon-color": "#072140",
+        "icon-halo-color": "#072140",
+        "icon-halo-width": 5,
+        "text-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          17.7,
+          1,
+          18,
+          0
+        ],
+        "icon-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          17.7,
+          1,
+          18,
+          0
+        ]
+      }
     },
     {
       "id": "poi_food",
@@ -10169,257 +11160,6 @@
         "text-halo-width": 1,
         "text-halo-blur": 1
       }
-    },
-    {
-      "id": "indoor-pois",
-      "type": "symbol",
-      "source": "indoor",
-      "minzoom": 17,
-      "filter": [
-        "all"
-      ],
-      "layout": {
-        "text-allow-overlap": {
-          "stops": [
-            [
-              6,
-              false
-            ],
-            [
-              10,
-              false
-            ]
-          ]
-        },
-        "text-anchor": "center",
-        "text-field": [
-          "case",
-          [
-            "all",
-            [
-              "has",
-              "name"
-            ],
-            [
-              "has",
-              "ref"
-            ]
-          ],
-          [
-            "format",
-            [
-              "get",
-              "name"
-            ],
-            {},
-            "\n",
-            {},
-            [
-              "get",
-              "ref"
-            ],
-            {
-              "font-scale": 0.8
-            }
-          ],
-          [
-            "has",
-            "name"
-          ],
-          [
-            "get",
-            "name"
-          ],
-          [
-            "get",
-            "ref"
-          ]
-        ],
-        "text-font": [
-          "Roboto Regular"
-        ],
-        "text-ignore-placement": false,
-        "text-justify": "auto",
-        "text-rotation-alignment": "auto",
-        "text-size": [
-          "interpolate",
-          [
-            "exponential",
-            1.5
-          ],
-          [
-            "zoom"
-          ],
-          17,
-          5,
-          19,
-          10,
-          24,
-          40
-        ],
-        "icon-optional": false,
-        "icon-allow-overlap": false,
-        "symbol-placement": "point",
-        "text-pitch-alignment": "auto",
-        "text-overlap": "cooperative",
-        "text-optional": true,
-        "symbol-sort-key": [
-          "get",
-          "area"
-        ],
-        "symbol-avoid-edges": false,
-        "icon-image": [
-          "case",
-          [
-            "==",
-            [
-              "get",
-              "indoor"
-            ],
-            "elevator"
-          ],
-          "elevator",
-          [
-            "all",
-            [
-              "get",
-              "is_male_toilet"
-            ],
-            [
-              "get",
-              "is_female_toilet"
-            ]
-          ],
-          "toilet",
-          [
-            "get",
-            "is_male_toilet"
-          ],
-          "toilet_male",
-          [
-            "get",
-            "is_female_toilet"
-          ],
-          "toilet_female",
-          [
-            "==",
-            [
-              "get",
-              "indoor"
-            ],
-            "shower"
-          ],
-          "noun-shower-51",
-          ""
-        ],
-        "icon-overlap": "never",
-        "icon-size": {
-          "stops": [
-            [
-              17,
-              0.5
-            ],
-            [
-              22,
-              6
-            ]
-          ],
-          "base": 2
-        }
-      },
-      "paint": {
-        "text-color": [
-          "case",
-          [
-            "==",
-            [
-              "get",
-              "indoor"
-            ],
-            "auditorium"
-          ],
-          "#8c5c00",
-          "#072140"
-        ],
-        "text-opacity": [
-          "interpolate",
-          [
-            "linear"
-          ],
-          [
-            "zoom"
-          ],
-          17,
-          0,
-          17.5,
-          [
-            "case",
-            [
-              ">",
-              [
-                "get",
-                "area"
-              ],
-              100
-            ],
-            1,
-            0
-          ],
-          18.5,
-          [
-            "case",
-            [
-              ">",
-              [
-                "get",
-                "area"
-              ],
-              30
-            ],
-            1,
-            0
-          ],
-          19.5,
-          [
-            "case",
-            [
-              ">",
-              [
-                "get",
-                "area"
-              ],
-              5
-            ],
-            1,
-            0
-          ],
-          20.5,
-          1
-        ],
-        "icon-color": [
-          "case",
-          [
-            "==",
-            [
-              "get",
-              "indoor"
-            ],
-            "elevator"
-          ],
-          "#072140",
-          [
-            "==",
-            [
-              "get",
-              "indoor"
-            ],
-            "shower"
-          ],
-          "#573FDE",
-          "#9B468D"
-        ]
-      },
-      "source-layer": "indoor_pois"
     },
     {
       "id": "card-validators",
