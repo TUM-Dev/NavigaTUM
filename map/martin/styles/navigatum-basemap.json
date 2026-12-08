@@ -1522,45 +1522,6 @@
       }
     },
     {
-      "id": "sites_university",
-      "type": "fill",
-      "source": "nav",
-      "source-layer": "sites",
-      "minzoom": 10,
-      "maxzoom": 14,
-      "filter": [
-        "==",
-        [
-          "get",
-          "kind"
-        ],
-        "university"
-      ],
-      "paint": {
-        "fill-color": "rgba(230, 124, 255, 1)",
-        "fill-opacity": {
-          "stops": [
-            [
-              10,
-              0
-            ],
-            [
-              11,
-              0.1
-            ],
-            [
-              13,
-              0.1
-            ],
-            [
-              14,
-              0
-            ]
-          ]
-        }
-      }
-    },
-    {
       "id": "water_lines_river",
       "type": "line",
       "source": "nav",
