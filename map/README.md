@@ -104,16 +104,16 @@ becomes. CI fails when the output changes; the README there shows how to review 
 
 The indoor overlay is a separate pipeline from the basemap above. `osm2pgsql` reads the
 OpenStreetMap extract through [`osm2pgsql/style.lua`](./osm2pgsql/style.lua) into Postgres tables
-(`rooms`, `pois`, `doors`, `indoor_ways`). Production does not serve these tables live. The
+(`rooms`, `pois`, `doors`, `entrances`, `indoor_ways`). Production does not serve these tables live. The
 `indoor-builder` stage of [`martin/Dockerfile`](./martin/Dockerfile) starts a throwaway PostGIS
 server, imports the Oberbayern extract ([`martin/indoor/build.sh`](./martin/indoor/build.sh)), and
 runs `martin cp --mode bulk` once per floor (the levels of `FLOOR_LEVELS` in `FloorControl.ts`) via
 [`martin/indoor/generate.sh`](./martin/indoor/generate.sh). That writes `indoor_level_<L>.mbtiles`
-with the `indoor_rooms`, `indoor_walls`, `indoor_doors`, and `indoor_pois` layers, which the final
+with the `indoor_rooms`, `indoor_walls`, `indoor_doors`, `indoor_entrances`, and `indoor_pois` layers, which the final
 image bakes in at `/indoor`. The webclient switches the `indoor` source between `indoor_level_<L>`
 when the floor changes. Bulk mode only renders plain tables, so
-[`martin/indoor/prepare.sql`](./martin/indoor/prepare.sql) first linearises curved rooms and cuts
-doors out of the walls. The image build needs the repository's `map/` directory as its context:
+[`martin/indoor/prepare.sql`](./martin/indoor/prepare.sql) first linearises curved rooms, cuts
+doors out of the walls, and keeps only the entrances of indoor-mapped buildings. The image build needs the repository's `map/` directory as its context:
 `docker build -f map/martin/Dockerfile map`. Every CI build downloads a fresh geofabrik extract (the commit SHA busts the layer cache), so every
 image carries current data and no replication has to keep running. Local builds reuse the cached
 extract unless you pass a new `--build-arg GIT_COMMIT_SHA=...`. The
