@@ -310,6 +310,7 @@ checksum = "df3ca8d1551af9c10613a1d38022524dc2ea76206f87b36e9d273bbe8e3e8d05"
 dependencies = [
  "cfg-if",
  "const-random",
+ "getrandom 0.3.4",
  "getrandom 0.4.3",
  "once_cell",
  "version_check",
@@ -3554,9 +3555,9 @@ dependencies = [
 
 [[package]]
 name = "octocrab"
-version = "0.55.0"
+version = "0.55.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5c7e33bdfd475615763b6bc5d90b84612986c15586012bcbcc7465495e6721e0"
+checksum = "27c21aeeee1348d82b95b0a89e33790bc7012e1a056ba8d53a9d4f23637cfdc8"
 dependencies = [
  "arc-swap",
  "base64 0.22.1",
@@ -5586,7 +5587,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.3",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
