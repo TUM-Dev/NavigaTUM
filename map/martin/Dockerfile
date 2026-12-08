@@ -4,7 +4,7 @@
 # Keep in sync with render-e2e.sh and compose.builder.yml (enforced by the martin-version-in-sync pre-commit hook;
 # Renovate bumps all three together).
 # renovate: datasource=github-releases depName=maplibre/martin extractVersion=^martin-v(?<version>.+)$
-ARG MARTIN_VERSION=2.0.0
+ARG MARTIN_VERSION=2.1.0
 
 # -- indoor tiles --
 # Throwaway builder: runs a PostGIS server, ingests the OSM extract with osm2pgsql, and bulk-renders

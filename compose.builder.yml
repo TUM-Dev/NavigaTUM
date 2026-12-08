@@ -9,7 +9,7 @@ services:
     environment:
       # Keep in sync with map/martin/Dockerfile (enforced by the martin-version-in-sync pre-commit hook).
       # renovate: datasource=github-releases depName=maplibre/martin extractVersion=^martin-v(?<version>.+)$
-      MARTIN_VERSION: 2.0.0
+      MARTIN_VERSION: 2.1.0
       AREA: planet
       # Below mem_limit: martin's node locations come on top of its sort memory.
       MARTIN_ARGS: --memory 16GiB
