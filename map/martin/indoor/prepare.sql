@@ -1,6 +1,6 @@
 -- Bulk mode renders plain point/line/polygon tables only, so the geometry work the former
 -- `indoor_*` tile functions did per request (curve linearisation, door cut-outs) is done once here.
-DROP TABLE IF EXISTS indoor_bulk_rooms, indoor_bulk_walls;
+DROP TABLE IF EXISTS indoor_bulk_rooms, indoor_bulk_walls, indoor_bulk_entrances;
 
 CREATE TABLE indoor_bulk_rooms AS
 SELECT
@@ -51,4 +51,25 @@ FROM (
 WHERE NOT ST_IsEmpty(walls.geom);
 
 CREATE INDEX ON indoor_bulk_walls USING gist (geom);
-ANALYZE indoor_bulk_rooms, indoor_bulk_walls;
+
+-- Only the entrances of indoor-mapped buildings: the extract holds every entrance in it, and bulk mode would
+-- otherwise render the indoor zooms wherever one of them is. 3 units of EPSG:3857 are about 2 m in Munich.
+CREATE TABLE indoor_bulk_entrances AS
+SELECT
+    row_number() OVER () AS id,
+    e.is_entrance,
+    e.is_main,
+    e.is_wheelchair,
+    e.level_min,
+    e.level_max,
+    e.geom
+FROM entrances e
+WHERE EXISTS (
+    SELECT 1
+    FROM rooms r
+    WHERE r.geom && ST_Expand(e.geom, 3)
+      AND ST_DWithin(r.geom, e.geom, 3)
+);
+
+CREATE INDEX ON indoor_bulk_entrances USING gist (geom);
+ANALYZE indoor_bulk_rooms, indoor_bulk_walls, indoor_bulk_entrances;

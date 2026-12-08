@@ -19,6 +19,18 @@ tables.doors =
         { column = "geom",      type = "point",   not_null = true }
       }
     )
+tables.entrances =
+    osm2pgsql.define_node_table(
+      "entrances",
+      {
+        { column = "is_entrance",   type = "boolean", not_null = true },
+        { column = "is_main",       type = "boolean", not_null = true },
+        { column = "is_wheelchair", type = "boolean", not_null = true },
+        { column = "level_min",     type = "real",    not_null = true },
+        { column = "level_max",     type = "real",    not_null = true },
+        { column = "geom",          type = "point",   not_null = true }
+      }
+    )
 tables.indoor_ways =
     osm2pgsql.define_way_table(
       "indoor_ways",
@@ -297,6 +309,23 @@ end
 function osm2pgsql.process_node(object)
   --  Uncomment next line to look at the object data:
   --  print(inspect(object))
+
+  -- Before clean_tags_indoor: most building entrances carry neither indoor= nor level=, which it drops.
+  if object.tags.entrance ~= nil and object.tags.entrance ~= "no" then
+    for _, level in ipairs(SantiseLevel(object.tags.level or "0")) do
+      tables.entrances:insert(
+        {
+          is_entrance = object.tags.entrance ~= "exit" and object.tags.entrance ~= "emergency" and
+              object.tags.entrance ~= "service",
+          is_main = object.tags.entrance == "main",
+          is_wheelchair = object.tags.wheelchair == "yes",
+          level_min = level.min,
+          level_max = level.max,
+          geom = object:as_point()
+        }
+      )
+    end
+  end
 
   if clean_tags_indoor(object.tags) then
     return

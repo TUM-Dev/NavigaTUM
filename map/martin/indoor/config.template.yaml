@@ -35,6 +35,17 @@ postgres:
       filter: level_min <= @LEVEL@ AND level_max >= @LEVEL@
       properties:
         width_cm: int4
+    indoor_entrances:
+      schema: public
+      table: indoor_bulk_entrances
+      srid: 3857
+      geometry_column: geom
+      id_column: id
+      filter: level_min <= @LEVEL@ AND level_max >= @LEVEL@
+      properties:
+        is_entrance: bool
+        is_main: bool
+        is_wheelchair: bool
     indoor_pois:
       schema: public
       table: pois
