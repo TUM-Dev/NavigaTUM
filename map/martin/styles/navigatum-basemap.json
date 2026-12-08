@@ -5747,97 +5747,6 @@
       }
     },
     {
-      "id": "streets_path_steps",
-      "type": "line",
-      "source": "nav",
-      "source-layer": "streets",
-      "minzoom": 15,
-      "filter": [
-        "==",
-        [
-          "get",
-          "kind"
-        ],
-        "steps"
-      ],
-      "layout": {
-        "line-cap": "butt",
-        "line-join": "bevel",
-        "visibility": "visible"
-      },
-      "paint": {
-        "line-color": "rgba(255, 255, 255, 1)",
-        "line-width": [
-          "interpolate",
-          [
-            "exponential",
-            1.2
-          ],
-          [
-            "zoom"
-          ],
-          15.5,
-          0,
-          16,
-          2,
-          20,
-          7.5
-        ],
-        "line-opacity": 0.8,
-        "line-dasharray": [
-          0.7,
-          0.4
-        ]
-      }
-    },
-    {
-      "id": "streets_path",
-      "type": "line",
-      "source": "nav",
-      "source-layer": "streets",
-      "minzoom": 15,
-      "filter": [
-        "match",
-        [
-          "get",
-          "kind"
-        ],
-        [
-          "path",
-          "footway"
-        ],
-        true,
-        false
-      ],
-      "layout": {
-        "line-cap": "round",
-        "line-join": "round",
-        "visibility": "visible"
-      },
-      "paint": {
-        "line-color": "#fff",
-        "line-width": [
-          "interpolate",
-          [
-            "exponential",
-            1.2
-          ],
-          [
-            "zoom"
-          ],
-          15,
-          0,
-          15.5,
-          0.5,
-          16,
-          2,
-          20,
-          7.5
-        ],
-        "line-opacity": 0.6
-      }
-    },
-    {
       "id": "building",
       "type": "fill",
       "source": "nav",
@@ -6008,6 +5917,439 @@
           "#005293"
         ],
         "fill-extrusion-vertical-gradient": true
+      }
+    },
+    {
+      "id": "walk_area",
+      "type": "fill",
+      "source": "nav",
+      "source-layer": "street_polygons",
+      "minzoom": 14,
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "kind"
+          ],
+          "pedestrian"
+        ],
+        [
+          "!",
+          [
+            "coalesce",
+            [
+              "get",
+              "tunnel"
+            ],
+            false
+          ]
+        ]
+      ],
+      "paint": {
+        "fill-color": "#FFFFFF",
+        "fill-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          14,
+          0,
+          15,
+          0.85
+        ],
+        "fill-outline-color": "#D9DEE5"
+      }
+    },
+    {
+      "id": "walk_casing",
+      "type": "line",
+      "source": "nav",
+      "source-layer": "streets",
+      "minzoom": 14.5,
+      "filter": [
+        "all",
+        [
+          "!",
+          [
+            "coalesce",
+            [
+              "get",
+              "tunnel"
+            ],
+            false
+          ]
+        ],
+        [
+          "match",
+          [
+            "get",
+            "kind"
+          ],
+          [
+            "path",
+            "footway",
+            "pedestrian",
+            "steps",
+            "living_street"
+          ],
+          true,
+          false
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          15,
+          "#D6DDE6",
+          17,
+          "#BCC8D6"
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          14.5,
+          0,
+          15,
+          1.5,
+          16,
+          3.2,
+          17,
+          5.0,
+          18,
+          6.8,
+          20,
+          12.2
+        ],
+        "line-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          14.5,
+          0,
+          15.5,
+          1
+        ]
+      }
+    },
+    {
+      "id": "walk_path",
+      "type": "line",
+      "source": "nav",
+      "source-layer": "streets",
+      "minzoom": 14.5,
+      "filter": [
+        "all",
+        [
+          "all",
+          [
+            "!",
+            [
+              "coalesce",
+              [
+                "get",
+                "tunnel"
+              ],
+              false
+            ]
+          ],
+          [
+            "match",
+            [
+              "get",
+              "kind"
+            ],
+            [
+              "path",
+              "footway",
+              "pedestrian",
+              "steps",
+              "living_street"
+            ],
+            true,
+            false
+          ]
+        ],
+        [
+          "!=",
+          [
+            "get",
+            "kind"
+          ],
+          "steps"
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#FFFFFF",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          14.5,
+          0,
+          15,
+          0.9,
+          16,
+          2.2,
+          17,
+          3.8,
+          18,
+          5.4,
+          20,
+          10.5
+        ]
+      }
+    },
+    {
+      "id": "walk_steps",
+      "type": "line",
+      "source": "nav",
+      "source-layer": "streets",
+      "minzoom": 15.5,
+      "filter": [
+        "all",
+        [
+          "all",
+          [
+            "!",
+            [
+              "coalesce",
+              [
+                "get",
+                "tunnel"
+              ],
+              false
+            ]
+          ],
+          [
+            "match",
+            [
+              "get",
+              "kind"
+            ],
+            [
+              "path",
+              "footway",
+              "pedestrian",
+              "steps",
+              "living_street"
+            ],
+            true,
+            false
+          ]
+        ],
+        [
+          "==",
+          [
+            "get",
+            "kind"
+          ],
+          "steps"
+        ]
+      ],
+      "layout": {
+        "line-cap": "butt",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#FFFFFF",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          14.5,
+          0,
+          15,
+          0.8,
+          16,
+          1.8,
+          17,
+          3.2,
+          18,
+          5,
+          20,
+          10
+        ]
+      }
+    },
+    {
+      "id": "walk_covered",
+      "type": "line",
+      "source": "nav",
+      "source-layer": "streets",
+      "minzoom": 15,
+      "filter": [
+        "all",
+        [
+          "coalesce",
+          [
+            "get",
+            "tunnel"
+          ],
+          false
+        ],
+        [
+          "match",
+          [
+            "get",
+            "kind"
+          ],
+          [
+            "path",
+            "footway",
+            "pedestrian",
+            "steps",
+            "living_street"
+          ],
+          true,
+          false
+        ]
+      ],
+      "layout": {
+        "line-cap": "butt",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#FFFFFF",
+        "line-width": [
+          "interpolate",
+          [
+            "exponential",
+            1.3
+          ],
+          [
+            "zoom"
+          ],
+          14.5,
+          0,
+          15,
+          0.8,
+          16,
+          1.8,
+          17,
+          3.2,
+          18,
+          5,
+          20,
+          10
+        ],
+        "line-dasharray": [
+          1.2,
+          0.6
+        ],
+        "line-opacity": 0.95
+      }
+    },
+    {
+      "id": "walk_steps_ticks",
+      "type": "line",
+      "source": "nav",
+      "source-layer": "streets",
+      "minzoom": 16,
+      "filter": [
+        "all",
+        [
+          "all",
+          [
+            "!",
+            [
+              "coalesce",
+              [
+                "get",
+                "tunnel"
+              ],
+              false
+            ]
+          ],
+          [
+            "match",
+            [
+              "get",
+              "kind"
+            ],
+            [
+              "path",
+              "footway",
+              "pedestrian",
+              "steps",
+              "living_street"
+            ],
+            true,
+            false
+          ]
+        ],
+        [
+          "==",
+          [
+            "get",
+            "kind"
+          ],
+          "steps"
+        ]
+      ],
+      "layout": {
+        "line-cap": "butt",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "#8E99A6",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          16,
+          1.2,
+          18,
+          3.5,
+          20,
+          7
+        ],
+        "line-dasharray": [
+          0.25,
+          0.45
+        ]
       }
     },
     {
