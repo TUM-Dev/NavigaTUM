@@ -10593,121 +10593,132 @@
       "source-layer": "pois",
       "minzoom": 15,
       "filter": [
-        "all",
+        "any",
         [
-          "match",
+          "==",
           [
             "get",
             "amenity"
           ],
-          [
-            "restaurant",
-            "fast_food",
-            "food_court",
-            "cafe",
-            "pub",
-            "bar",
-            "biergarten"
-          ],
-          true,
-          false
+          "canteen"
         ],
         [
-          "any",
+          "all",
           [
-            "in",
-            "mensa",
+            "match",
             [
-              "downcase",
-              [
-                "to-string",
-                [
-                  "get",
-                  "name"
-                ]
-              ]
-            ]
+              "get",
+              "amenity"
+            ],
+            [
+              "restaurant",
+              "fast_food",
+              "food_court",
+              "cafe",
+              "pub",
+              "bar",
+              "biergarten"
+            ],
+            true,
+            false
           ],
           [
-            "in",
-            "cafeteria",
+            "any",
             [
-              "downcase",
+              "in",
+              "mensa",
               [
-                "to-string",
+                "downcase",
                 [
-                  "get",
-                  "name"
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
                 ]
               ]
-            ]
-          ],
-          [
-            "in",
-            "canteen",
+            ],
             [
-              "downcase",
+              "in",
+              "cafeteria",
               [
-                "to-string",
+                "downcase",
                 [
-                  "get",
-                  "name"
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
                 ]
               ]
-            ]
-          ],
-          [
-            "in",
-            "kantine",
+            ],
             [
-              "downcase",
+              "in",
+              "canteen",
               [
-                "to-string",
+                "downcase",
                 [
-                  "get",
-                  "name"
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
                 ]
               ]
-            ]
-          ],
-          [
-            "in",
-            "studierendenwerk",
+            ],
             [
-              "downcase",
+              "in",
+              "kantine",
               [
-                "to-string",
+                "downcase",
                 [
-                  "get",
-                  "name"
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
                 ]
               ]
-            ]
-          ],
-          [
-            "in",
-            "studentenwerk",
+            ],
             [
-              "downcase",
+              "in",
+              "studierendenwerk",
               [
-                "to-string",
+                "downcase",
                 [
-                  "get",
-                  "name"
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
                 ]
               ]
-            ]
-          ],
-          [
-            "in",
-            "stubistro",
+            ],
             [
-              "downcase",
+              "in",
+              "studentenwerk",
               [
-                "to-string",
+                "downcase",
                 [
-                  "get",
-                  "name"
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "in",
+              "stubistro",
+              [
+                "downcase",
+                [
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
                 ]
               ]
             ]
@@ -10766,21 +10777,33 @@
         "symbol-sort-key": [
           "case",
           [
-            "in",
-            "kantine",
+            "==",
             [
-              "downcase",
+              "get",
+              "amenity"
+            ],
+            "canteen"
+          ],
+          -1,
+          [
+            "case",
+            [
+              "in",
+              "kantine",
               [
-                "to-string",
+                "downcase",
                 [
-                  "get",
-                  "name"
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
                 ]
               ]
-            ]
-          ],
-          1,
-          0
+            ],
+            1,
+            0
+          ]
         ]
       },
       "paint": {
