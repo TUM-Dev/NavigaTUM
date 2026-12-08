@@ -8575,6 +8575,242 @@
       }
     },
     {
+      "id": "indoor-rooms",
+      "type": "fill",
+      "source": "indoor",
+      "source-layer": "indoor_rooms",
+      "minzoom": 16.8,
+      "filter": [
+        "all",
+        [
+          "!=",
+          "indoor",
+          "level"
+        ]
+      ],
+      "paint": {
+        "fill-color": [
+          "match",
+          [
+            "get",
+            "indoor"
+          ],
+          "room",
+          "#E3EEFA",
+          "corridor",
+          "#FFFFFF",
+          "auditorium",
+          "#7FA9DC",
+          "stairs",
+          "#FFFFFF",
+          "elevator",
+          "#FFFFFF",
+          "toilet",
+          "#EFD6EA",
+          "shower",
+          "#E2DAF5",
+          "area",
+          "#EDF3FA",
+          "wall",
+          "#0A2D57",
+          "yes",
+          "#9ABCE4",
+          "#E3EEFA"
+        ],
+        "fill-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          16.9,
+          0,
+          17,
+          [
+            "match",
+            [
+              "get",
+              "indoor"
+            ],
+            "yes",
+            0.55,
+            1
+          ]
+        ],
+        "fill-antialias": false
+      },
+      "layout": {
+        "visibility": "visible"
+      }
+    },
+    {
+      "id": "indoor-walls",
+      "type": "line",
+      "source": "indoor",
+      "source-layer": "indoor_walls",
+      "minzoom": 16.8,
+      "filter": [
+        "all"
+      ],
+      "paint": {
+        "line-color": "#0A2D57",
+        "line-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          16.9,
+          0,
+          17,
+          1
+        ],
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          16.8,
+          0.3,
+          18,
+          1.0,
+          20,
+          2.4,
+          23,
+          6
+        ]
+      },
+      "layout": {
+        "line-join": "round",
+        "line-cap": "butt"
+      }
+    },
+    {
+      "id": "indoor-stairs-treads",
+      "type": "line",
+      "source": "indoor",
+      "source-layer": "indoor_rooms",
+      "minzoom": 16.9,
+      "filter": [
+        "==",
+        [
+          "get",
+          "indoor"
+        ],
+        "stairs"
+      ],
+      "paint": {
+        "line-color": "#072140",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          17,
+          2.6,
+          18,
+          6,
+          19,
+          9,
+          21,
+          18
+        ],
+        "line-offset": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          17,
+          1.3,
+          18,
+          3,
+          19,
+          4.5,
+          21,
+          9
+        ],
+        "line-dasharray": [
+          0.14,
+          0.3
+        ],
+        "line-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          16.9,
+          0,
+          17.1,
+          0.65
+        ]
+      }
+    },
+    {
+      "id": "indoor-stairs-edge",
+      "type": "line",
+      "source": "indoor",
+      "source-layer": "indoor_rooms",
+      "minzoom": 16.9,
+      "filter": [
+        "match",
+        [
+          "get",
+          "indoor"
+        ],
+        [
+          "stairs",
+          "elevator"
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "line-color": "#072140",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          17,
+          1,
+          19,
+          2
+        ],
+        "line-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          16.9,
+          0,
+          17.1,
+          1
+        ]
+      }
+    },
+    {
       "id": "poi_amenity",
       "type": "symbol",
       "source": "nav",
@@ -9932,112 +10168,6 @@
         "icon-halo-blur": 1,
         "text-halo-width": 1,
         "text-halo-blur": 1
-      }
-    },
-    {
-      "id": "indoor-rooms",
-      "type": "fill",
-      "source": "indoor",
-      "source-layer": "indoor_rooms",
-      "minzoom": 16.8,
-      "filter": [
-        "all",
-        [
-          "!=",
-          "indoor",
-          "level"
-        ]
-      ],
-      "paint": {
-        "fill-color": [
-          "match",
-          [
-            "get",
-            "indoor"
-          ],
-          "room",
-          "#e0e0e0",
-          "corridor",
-          "#b9e1ff",
-          "auditorium",
-          "#ffd88c",
-          "stairs",
-          "#b9e1ff",
-          "elevator",
-          "#b9e1ff",
-          "toilet",
-          "#E6C7E1",
-          "shower",
-          "#B6ACF1",
-          "area",
-          "#8dd1fc",
-          "wall",
-          "#fff",
-          "#cccaca"
-        ],
-        "fill-opacity": [
-          "interpolate",
-          [
-            "linear"
-          ],
-          [
-            "zoom"
-          ],
-          16.9,
-          0,
-          17,
-          1
-        ],
-        "fill-antialias": false
-      },
-      "layout": {
-        "visibility": "visible"
-      }
-    },
-    {
-      "id": "indoor-walls",
-      "type": "line",
-      "source": "indoor",
-      "source-layer": "indoor_walls",
-      "minzoom": 16.8,
-      "filter": [
-        "all"
-      ],
-      "paint": {
-        "line-color": "#000000",
-        "line-opacity": [
-          "interpolate",
-          [
-            "linear"
-          ],
-          [
-            "zoom"
-          ],
-          16.9,
-          0,
-          17,
-          1
-        ],
-        "line-width": {
-          "stops": [
-            [
-              16,
-              0
-            ],
-            [
-              17,
-              0.1
-            ],
-            [
-              23,
-              6
-            ]
-          ]
-        }
-      },
-      "layout": {
-        "line-join": "round",
-        "line-cap": "butt"
       }
     },
     {
