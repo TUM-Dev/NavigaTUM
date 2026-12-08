@@ -6401,6 +6401,68 @@
       }
     },
     {
+      "id": "poi-housenumber",
+      "type": "symbol",
+      "source": "nav",
+      "source-layer": "addresses",
+      "minzoom": 16.5,
+      "filter": [
+        "all"
+      ],
+      "layout": {
+        "symbol-placement": "point",
+        "text-anchor": "center",
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "housenumber"
+          ]
+        ],
+        "text-font": [
+          "Roboto Medium"
+        ],
+        "text-offset": [
+          0,
+          0.15
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          16.5,
+          10.5,
+          18,
+          12,
+          20,
+          14
+        ],
+        "text-optional": true
+      },
+      "paint": {
+        "text-color": "#4B5767",
+        "text-halo-color": "rgba(255,255,255,0.9)",
+        "text-halo-width": 1.4,
+        "text-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          16.5,
+          0,
+          16.9,
+          1
+        ]
+      }
+    },
+    {
       "id": "water_lines_labels",
       "type": "symbol",
       "source": "nav",
@@ -6612,58 +6674,11 @@
       }
     },
     {
-      "id": "poi-housenumber",
-      "type": "symbol",
-      "source": "nav",
-      "source-layer": "addresses",
-      "minzoom": 18,
-      "filter": [
-        "all"
-      ],
-      "layout": {
-        "symbol-placement": "point",
-        "text-anchor": "center",
-        "text-field": [
-          "to-string",
-          [
-            "get",
-            "housenumber"
-          ]
-        ],
-        "text-font": [
-          "Roboto Regular"
-        ],
-        "text-offset": [
-          0,
-          0.15
-        ],
-        "text-size": 12,
-        "text-optional": true
-      },
-      "paint": {
-        "text-color": "#765",
-        "text-halo-blur": 0.5,
-        "text-halo-width": 1,
-        "text-opacity": {
-          "stops": [
-            [
-              18,
-              0
-            ],
-            [
-              19,
-              1
-            ]
-          ]
-        }
-      }
-    },
-    {
       "id": "poi_waste",
       "type": "symbol",
       "source": "nav",
       "source-layer": "pois",
-      "minzoom": 18,
+      "minzoom": 19,
       "filter": [
         "==",
         [
@@ -6679,7 +6694,7 @@
         "icon-image": "waste-basket"
       },
       "paint": {
-        "icon-color": "#725A51",
+        "icon-color": "#8E99A6",
         "icon-halo-color": "#fff",
         "icon-halo-width": 2,
         "icon-halo-blur": 1,
@@ -6695,7 +6710,8 @@
           0,
           19,
           1
-        ]
+        ],
+        "text-color": "#7D8794"
       }
     },
     {
@@ -6785,7 +6801,7 @@
       "type": "symbol",
       "source": "nav",
       "source-layer": "pois",
-      "minzoom": 16,
+      "minzoom": 17,
       "filter": [
         "match",
         [
@@ -6803,7 +6819,7 @@
         "text-anchor": "left",
         "text-field": "",
         "text-font": [
-          "Roboto Condensed Italic"
+          "Roboto Regular"
         ],
         "text-max-width": 9,
         "text-offset": [
@@ -6834,9 +6850,9 @@
         "visibility": "visible"
       },
       "paint": {
-        "text-color": "#1c71d4",
+        "text-color": "#7D8794",
         "text-halo-color": "#fff",
-        "icon-color": "#1c71d4",
+        "icon-color": "#8E99A6",
         "icon-halo-color": "#fff",
         "icon-halo-blur": 1,
         "text-halo-width": 1,
@@ -6947,7 +6963,7 @@
       "type": "symbol",
       "source": "nav",
       "source-layer": "pois",
-      "minzoom": 16,
+      "minzoom": 17,
       "filter": [
         "==",
         [
@@ -6966,7 +6982,7 @@
           ]
         ],
         "text-font": [
-          "Roboto Condensed Italic"
+          "Roboto Regular"
         ],
         "text-max-width": 9,
         "text-offset": [
@@ -6977,9 +6993,9 @@
         "icon-image": "school"
       },
       "paint": {
-        "text-color": "#725A51",
+        "text-color": "#7D8794",
         "text-halo-color": "#fff",
-        "icon-color": "#725A51",
+        "icon-color": "#8E99A6",
         "icon-halo-color": "#fff",
         "icon-halo-width": 2,
         "icon-halo-blur": 1,
@@ -7310,355 +7326,6 @@
       "maxzoom": 16
     },
     {
-      "id": "poi_amenity",
-      "type": "symbol",
-      "source": "nav",
-      "source-layer": "pois",
-      "minzoom": 17,
-      "filter": [
-        "match",
-        [
-          "get",
-          "amenity"
-        ],
-        [
-          "atm",
-          "bank",
-          "cinema",
-          "grave_yard",
-          "post_box",
-          "post_office",
-          "recycling",
-          "theatre",
-          "toilets"
-        ],
-        true,
-        false
-      ],
-      "layout": {
-        "icon-image": [
-          "match",
-          [
-            "get",
-            "amenity"
-          ],
-          [
-            "atm"
-          ],
-          [
-            "literal",
-            "bank"
-          ],
-          [
-            "toilets"
-          ],
-          [
-            "literal",
-            "toilet"
-          ],
-          [
-            "grave_yard"
-          ],
-          [
-            "literal",
-            "cemetery"
-          ],
-          [
-            "post_box",
-            "post_office"
-          ],
-          [
-            "literal",
-            "post"
-          ],
-          [
-            "get",
-            "amenity"
-          ]
-        ],
-        "text-anchor": "left",
-        "text-field": [
-          "to-string",
-          [
-            "get",
-            "name"
-          ]
-        ],
-        "text-font": [
-          "Roboto Condensed Italic"
-        ],
-        "text-max-width": 9,
-        "text-offset": [
-          0.9,
-          0
-        ],
-        "text-size": 14
-      },
-      "paint": {
-        "text-color": "#725A51",
-        "text-halo-color": "#fff",
-        "icon-color": "#725A51",
-        "icon-halo-color": "#fff",
-        "icon-halo-width": 2,
-        "icon-halo-blur": 1,
-        "text-halo-width": 1,
-        "text-halo-blur": 1
-      }
-    },
-    {
-      "id": "poi_tu_film",
-      "type": "symbol",
-      "source": "nav",
-      "source-layer": "pois",
-      "minzoom": 14,
-      "filter": [
-        "match",
-        [
-          "get",
-          "name"
-        ],
-        [
-          "der tu film"
-        ],
-        true,
-        false
-      ],
-      "layout": {
-        "text-anchor": "left",
-        "text-field": [
-          "to-string",
-          [
-            "get",
-            "name"
-          ]
-        ],
-        "text-font": [
-          "Roboto Condensed Italic"
-        ],
-        "text-max-width": 9,
-        "text-offset": [
-          0.9,
-          0
-        ],
-        "text-size": 14,
-        "icon-image": "cinema"
-      },
-      "paint": {
-        "text-color": "rgba(102, 96, 190, 1.0)",
-        "text-halo-color": "#fff",
-        "icon-color": "rgba(102, 96, 190, 1.0)",
-        "icon-halo-color": "#fff",
-        "icon-halo-width": 2,
-        "icon-halo-blur": 1,
-        "text-halo-width": 1,
-        "text-halo-blur": 1
-      }
-    },
-    {
-      "id": "poi_shops",
-      "type": "symbol",
-      "source": "nav",
-      "source-layer": "pois",
-      "minzoom": 16,
-      "filter": [
-        "match",
-        [
-          "get",
-          "shop"
-        ],
-        [
-          "alcohol",
-          "bakery",
-          "beverages",
-          "butcher",
-          "convenience",
-          "department_store",
-          "greengrocer",
-          "kiosk",
-          "supermarket"
-        ],
-        true,
-        false
-      ],
-      "layout": {
-        "text-anchor": "left",
-        "text-field": [
-          "to-string",
-          [
-            "get",
-            "name"
-          ]
-        ],
-        "text-font": [
-          "Roboto Condensed Italic"
-        ],
-        "text-max-width": 9,
-        "text-offset": [
-          0.9,
-          0
-        ],
-        "text-size": 14,
-        "icon-image": "grocery"
-      },
-      "paint": {
-        "text-color": "#D97201",
-        "text-halo-color": "#fff",
-        "icon-color": "#D97201",
-        "icon-halo-color": "#fff",
-        "icon-halo-width": 2,
-        "icon-halo-blur": 1,
-        "text-halo-width": 1,
-        "text-halo-blur": 1
-      }
-    },
-    {
-      "id": "poi_food",
-      "type": "symbol",
-      "source": "nav",
-      "source-layer": "pois",
-      "minzoom": 16,
-      "filter": [
-        "match",
-        [
-          "get",
-          "amenity"
-        ],
-        [
-          "restaurant",
-          "fast_food",
-          "ice_cream",
-          "food_court",
-          "pub",
-          "bar",
-          "cafe",
-          "biergarten"
-        ],
-        true,
-        false
-      ],
-      "layout": {
-        "icon-image": [
-          "match",
-          [
-            "get",
-            "amenity"
-          ],
-          [
-            "fast_food",
-            "food_court"
-          ],
-          [
-            "literal",
-            "fast-food"
-          ],
-          [
-            "ice_cream"
-          ],
-          [
-            "literal",
-            "ice-cream"
-          ],
-          [
-            "biergarten",
-            "pub"
-          ],
-          [
-            "literal",
-            "beer"
-          ],
-          [
-            "get",
-            "amenity"
-          ]
-        ],
-        "text-anchor": "left",
-        "text-field": [
-          "to-string",
-          [
-            "get",
-            "name"
-          ]
-        ],
-        "text-font": [
-          "Roboto Condensed Italic"
-        ],
-        "text-max-width": 9,
-        "text-offset": [
-          0.9,
-          0
-        ],
-        "text-size": 14,
-        "icon-allow-overlap": false
-      },
-      "paint": {
-        "text-color": "#D97201",
-        "text-halo-color": "#fff",
-        "icon-color": "#D97201",
-        "icon-halo-color": "#fff",
-        "icon-halo-width": 2,
-        "icon-halo-blur": 1,
-        "text-halo-width": 1,
-        "text-halo-blur": 1,
-        "text-opacity": {
-          "stops": [
-            [
-              16.5,
-              0
-            ],
-            [
-              17,
-              1
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "poi_library",
-      "type": "symbol",
-      "source": "nav",
-      "source-layer": "pois",
-      "minzoom": 16,
-      "filter": [
-        "==",
-        [
-          "get",
-          "amenity"
-        ],
-        "library"
-      ],
-      "layout": {
-        "text-anchor": "left",
-        "text-field": [
-          "to-string",
-          [
-            "get",
-            "name"
-          ]
-        ],
-        "text-font": [
-          "Roboto Condensed Italic"
-        ],
-        "text-max-width": 9,
-        "text-offset": [
-          0.9,
-          0
-        ],
-        "text-size": 14,
-        "icon-image": "library"
-      },
-      "paint": {
-        "text-halo-color": "#fff",
-        "icon-color": "rgba(20, 39, 87, 1)",
-        "icon-halo-color": "#fff",
-        "icon-halo-width": 2,
-        "icon-halo-blur": 1,
-        "text-halo-width": 1,
-        "text-halo-blur": 1,
-        "text-color": "rgba(20, 39, 87, 1)"
-      }
-    },
-    {
       "id": "poi_emergency",
       "type": "symbol",
       "source": "nav",
@@ -7707,7 +7374,7 @@
           ]
         ],
         "text-font": [
-          "Roboto Condensed Italic"
+          "Roboto Regular"
         ],
         "text-max-width": 9,
         "text-offset": [
@@ -7722,9 +7389,9 @@
         "text-ignore-placement": false
       },
       "paint": {
-        "text-color": "#BA3827",
+        "text-color": "#7D8794",
         "text-halo-color": "#fff",
-        "icon-color": "#BA3827",
+        "icon-color": "#8E99A6",
         "icon-halo-color": "#fff",
         "text-halo-width": 1,
         "text-halo-blur": 1,
@@ -8908,6 +8575,1211 @@
       }
     },
     {
+      "id": "poi_amenity",
+      "type": "symbol",
+      "source": "nav",
+      "source-layer": "pois",
+      "minzoom": 17.5,
+      "filter": [
+        "match",
+        [
+          "get",
+          "amenity"
+        ],
+        [
+          "atm",
+          "bank",
+          "cinema",
+          "grave_yard",
+          "post_box",
+          "post_office",
+          "recycling",
+          "theatre"
+        ],
+        true,
+        false
+      ],
+      "layout": {
+        "icon-image": [
+          "match",
+          [
+            "get",
+            "amenity"
+          ],
+          [
+            "atm"
+          ],
+          [
+            "literal",
+            "bank"
+          ],
+          [
+            "toilets"
+          ],
+          [
+            "literal",
+            "toilet"
+          ],
+          [
+            "grave_yard"
+          ],
+          [
+            "literal",
+            "cemetery"
+          ],
+          [
+            "post_box",
+            "post_office"
+          ],
+          [
+            "literal",
+            "post"
+          ],
+          [
+            "get",
+            "amenity"
+          ]
+        ],
+        "text-anchor": "left",
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Roboto Regular"
+        ],
+        "text-max-width": 8,
+        "text-offset": [
+          0.9,
+          0
+        ],
+        "text-size": 11.5,
+        "text-optional": true
+      },
+      "paint": {
+        "text-color": "#5D6876",
+        "text-halo-color": "#FFFFFF",
+        "icon-color": "#5D6876",
+        "icon-halo-color": "#FFFFFF",
+        "icon-halo-width": 1.5,
+        "icon-halo-blur": 0.5,
+        "text-halo-width": 1.6,
+        "text-halo-blur": 0.3
+      }
+    },
+    {
+      "id": "poi_shops",
+      "type": "symbol",
+      "source": "nav",
+      "source-layer": "pois",
+      "minzoom": 17.5,
+      "filter": [
+        "match",
+        [
+          "get",
+          "shop"
+        ],
+        [
+          "alcohol",
+          "bakery",
+          "beverages",
+          "butcher",
+          "convenience",
+          "department_store",
+          "greengrocer",
+          "kiosk",
+          "supermarket"
+        ],
+        true,
+        false
+      ],
+      "layout": {
+        "text-anchor": "left",
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Roboto Regular"
+        ],
+        "text-max-width": 8,
+        "text-offset": [
+          0.9,
+          0
+        ],
+        "text-size": 11.5,
+        "icon-image": "grocery",
+        "text-optional": true
+      },
+      "paint": {
+        "text-color": "#7D8794",
+        "text-halo-color": "#FFFFFF",
+        "icon-color": "#7D8794",
+        "icon-halo-color": "#FFFFFF",
+        "icon-halo-width": 1.5,
+        "icon-halo-blur": 0.5,
+        "text-halo-width": 1.6,
+        "text-halo-blur": 0.3
+      }
+    },
+    {
+      "id": "poi_food_other",
+      "type": "symbol",
+      "source": "nav",
+      "source-layer": "pois",
+      "minzoom": 17.5,
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "amenity"
+          ],
+          [
+            "restaurant",
+            "ice_cream",
+            "pub",
+            "bar",
+            "biergarten"
+          ],
+          true,
+          false
+        ],
+        [
+          "!",
+          [
+            "any",
+            [
+              "in",
+              "mensa",
+              [
+                "downcase",
+                [
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "in",
+              "cafeteria",
+              [
+                "downcase",
+                [
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "in",
+              "canteen",
+              [
+                "downcase",
+                [
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "in",
+              "kantine",
+              [
+                "downcase",
+                [
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "in",
+              "studierendenwerk",
+              [
+                "downcase",
+                [
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "in",
+              "studentenwerk",
+              [
+                "downcase",
+                [
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "in",
+              "stubistro",
+              [
+                "downcase",
+                [
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "layout": {
+        "icon-image": [
+          "match",
+          [
+            "get",
+            "amenity"
+          ],
+          [
+            "fast_food",
+            "food_court"
+          ],
+          [
+            "literal",
+            "fast-food"
+          ],
+          [
+            "ice_cream"
+          ],
+          [
+            "literal",
+            "ice-cream"
+          ],
+          [
+            "biergarten",
+            "pub"
+          ],
+          [
+            "literal",
+            "beer"
+          ],
+          [
+            "get",
+            "amenity"
+          ]
+        ],
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Roboto Regular"
+        ],
+        "text-max-width": 8,
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          16,
+          11.5,
+          18,
+          13
+        ],
+        "icon-allow-overlap": false,
+        "text-optional": true,
+        "symbol-sort-key": 5,
+        "text-variable-anchor": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "text-radial-offset": 0.9,
+        "text-justify": "auto"
+      },
+      "paint": {
+        "text-color": "#7E4A86",
+        "text-halo-color": "#FFFFFF",
+        "icon-color": "#7E4A86",
+        "icon-halo-color": "#FFFFFF",
+        "icon-halo-width": 1.5,
+        "icon-halo-blur": 0.5,
+        "text-halo-width": 2,
+        "text-halo-blur": 0.3,
+        "text-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          17.5,
+          0,
+          18,
+          1
+        ]
+      }
+    },
+    {
+      "id": "poi_toilets",
+      "type": "symbol",
+      "source": "nav",
+      "source-layer": "pois",
+      "minzoom": 16.5,
+      "filter": [
+        "==",
+        [
+          "get",
+          "amenity"
+        ],
+        "toilets"
+      ],
+      "layout": {
+        "icon-image": "toilet",
+        "icon-size": 0.85,
+        "icon-allow-overlap": false
+      },
+      "paint": {
+        "icon-color": "#9B2F84",
+        "icon-halo-color": "#FFFFFF",
+        "icon-halo-width": 1.5
+      }
+    },
+    {
+      "id": "poi_university",
+      "type": "symbol",
+      "source": "nav",
+      "source-layer": "pois",
+      "minzoom": 14.5,
+      "filter": [
+        "all",
+        [
+          "==",
+          [
+            "get",
+            "amenity"
+          ],
+          "university"
+        ],
+        [
+          "has",
+          "name"
+        ]
+      ],
+      "layout": {
+        "text-field": [
+          "get",
+          "name"
+        ],
+        "text-font": [
+          "Roboto Bold"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          14.5,
+          11.5,
+          16,
+          13,
+          18,
+          14.5
+        ],
+        "text-max-width": 9,
+        "text-line-height": 1.1,
+        "icon-image": "college",
+        "icon-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          14.5,
+          0.9,
+          17,
+          1.1
+        ],
+        "text-variable-anchor": [
+          "top",
+          "bottom",
+          "left",
+          "right"
+        ],
+        "text-radial-offset": 0.95,
+        "text-justify": "auto",
+        "text-optional": true,
+        "text-padding": 4
+      },
+      "paint": {
+        "text-color": "#0A2D57",
+        "text-halo-color": "#FFFFFF",
+        "text-halo-width": 1.8,
+        "text-halo-blur": 0.3,
+        "icon-color": "#0065BD",
+        "icon-halo-color": "#FFFFFF",
+        "icon-halo-width": 1.8
+      },
+      "maxzoom": 17
+    },
+    {
+      "id": "poi_food",
+      "type": "symbol",
+      "source": "nav",
+      "source-layer": "pois",
+      "minzoom": 16,
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "amenity"
+          ],
+          [
+            "cafe",
+            "fast_food",
+            "food_court"
+          ],
+          true,
+          false
+        ],
+        [
+          "!",
+          [
+            "any",
+            [
+              "in",
+              "mensa",
+              [
+                "downcase",
+                [
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "in",
+              "cafeteria",
+              [
+                "downcase",
+                [
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "in",
+              "canteen",
+              [
+                "downcase",
+                [
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "in",
+              "kantine",
+              [
+                "downcase",
+                [
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "in",
+              "studierendenwerk",
+              [
+                "downcase",
+                [
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "in",
+              "studentenwerk",
+              [
+                "downcase",
+                [
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
+                ]
+              ]
+            ],
+            [
+              "in",
+              "stubistro",
+              [
+                "downcase",
+                [
+                  "to-string",
+                  [
+                    "get",
+                    "name"
+                  ]
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "layout": {
+        "icon-image": [
+          "match",
+          [
+            "get",
+            "amenity"
+          ],
+          [
+            "fast_food",
+            "food_court"
+          ],
+          [
+            "literal",
+            "fast-food"
+          ],
+          [
+            "ice_cream"
+          ],
+          [
+            "literal",
+            "ice-cream"
+          ],
+          [
+            "biergarten",
+            "pub"
+          ],
+          [
+            "literal",
+            "beer"
+          ],
+          [
+            "get",
+            "amenity"
+          ]
+        ],
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Roboto Medium"
+        ],
+        "text-max-width": 8,
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          16,
+          11.5,
+          18,
+          13
+        ],
+        "icon-allow-overlap": false,
+        "text-optional": true,
+        "symbol-sort-key": [
+          "match",
+          [
+            "get",
+            "amenity"
+          ],
+          "food_court",
+          0,
+          "fast_food",
+          1,
+          2
+        ],
+        "text-variable-anchor": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "text-radial-offset": 0.9,
+        "text-justify": "auto"
+      },
+      "paint": {
+        "text-color": "#6B1F5C",
+        "text-halo-color": "#FFFFFF",
+        "icon-color": "#6B1F5C",
+        "icon-halo-color": "#FFFFFF",
+        "icon-halo-width": 1.5,
+        "icon-halo-blur": 0.5,
+        "text-halo-width": 2,
+        "text-halo-blur": 0.3,
+        "text-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          15.8,
+          0,
+          16,
+          1
+        ]
+      }
+    },
+    {
+      "id": "poi_library",
+      "type": "symbol",
+      "source": "nav",
+      "source-layer": "pois",
+      "minzoom": 15,
+      "filter": [
+        "==",
+        [
+          "get",
+          "amenity"
+        ],
+        "library"
+      ],
+      "layout": {
+        "text-field": [
+          "step",
+          [
+            "zoom"
+          ],
+          [
+            "case",
+            [
+              "any",
+              [
+                "in",
+                "universit",
+                [
+                  "downcase",
+                  [
+                    "to-string",
+                    [
+                      "get",
+                      "name"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "in",
+                "teilbibliothek",
+                [
+                  "downcase",
+                  [
+                    "to-string",
+                    [
+                      "get",
+                      "name"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "in",
+                "fachbibliothek",
+                [
+                  "downcase",
+                  [
+                    "to-string",
+                    [
+                      "get",
+                      "name"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "in",
+                "hochschul",
+                [
+                  "downcase",
+                  [
+                    "to-string",
+                    [
+                      "get",
+                      "name"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "in",
+                "campus",
+                [
+                  "downcase",
+                  [
+                    "to-string",
+                    [
+                      "get",
+                      "name"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "in",
+                "college",
+                [
+                  "downcase",
+                  [
+                    "to-string",
+                    [
+                      "get",
+                      "name"
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            [
+              "to-string",
+              [
+                "get",
+                "name"
+              ]
+            ],
+            ""
+          ],
+          16,
+          [
+            "to-string",
+            [
+              "get",
+              "name"
+            ]
+          ]
+        ],
+        "text-font": [
+          "Roboto Bold"
+        ],
+        "text-max-width": 10,
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          15,
+          11.5,
+          16,
+          12,
+          18,
+          13.5
+        ],
+        "icon-image": [
+          "step",
+          [
+            "zoom"
+          ],
+          [
+            "case",
+            [
+              "any",
+              [
+                "in",
+                "universit",
+                [
+                  "downcase",
+                  [
+                    "to-string",
+                    [
+                      "get",
+                      "name"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "in",
+                "teilbibliothek",
+                [
+                  "downcase",
+                  [
+                    "to-string",
+                    [
+                      "get",
+                      "name"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "in",
+                "fachbibliothek",
+                [
+                  "downcase",
+                  [
+                    "to-string",
+                    [
+                      "get",
+                      "name"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "in",
+                "hochschul",
+                [
+                  "downcase",
+                  [
+                    "to-string",
+                    [
+                      "get",
+                      "name"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "in",
+                "campus",
+                [
+                  "downcase",
+                  [
+                    "to-string",
+                    [
+                      "get",
+                      "name"
+                    ]
+                  ]
+                ]
+              ],
+              [
+                "in",
+                "college",
+                [
+                  "downcase",
+                  [
+                    "to-string",
+                    [
+                      "get",
+                      "name"
+                    ]
+                  ]
+                ]
+              ]
+            ],
+            "library",
+            ""
+          ],
+          16,
+          "library"
+        ],
+        "text-optional": true,
+        "icon-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          15,
+          1,
+          17,
+          1.1
+        ],
+        "text-variable-anchor": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "text-radial-offset": 0.95,
+        "text-justify": "auto"
+      },
+      "paint": {
+        "text-halo-color": "#FFFFFF",
+        "icon-color": "#0A2D57",
+        "icon-halo-color": "#FFFFFF",
+        "icon-halo-width": 1.5,
+        "icon-halo-blur": 0.5,
+        "text-halo-width": 1.6,
+        "text-halo-blur": 0.3,
+        "text-color": "#0A2D57"
+      }
+    },
+    {
+      "id": "poi_canteen",
+      "type": "symbol",
+      "source": "nav",
+      "source-layer": "pois",
+      "minzoom": 15,
+      "filter": [
+        "all",
+        [
+          "match",
+          [
+            "get",
+            "amenity"
+          ],
+          [
+            "restaurant",
+            "fast_food",
+            "food_court",
+            "cafe",
+            "pub",
+            "bar",
+            "biergarten"
+          ],
+          true,
+          false
+        ],
+        [
+          "any",
+          [
+            "in",
+            "mensa",
+            [
+              "downcase",
+              [
+                "to-string",
+                [
+                  "get",
+                  "name"
+                ]
+              ]
+            ]
+          ],
+          [
+            "in",
+            "cafeteria",
+            [
+              "downcase",
+              [
+                "to-string",
+                [
+                  "get",
+                  "name"
+                ]
+              ]
+            ]
+          ],
+          [
+            "in",
+            "canteen",
+            [
+              "downcase",
+              [
+                "to-string",
+                [
+                  "get",
+                  "name"
+                ]
+              ]
+            ]
+          ],
+          [
+            "in",
+            "kantine",
+            [
+              "downcase",
+              [
+                "to-string",
+                [
+                  "get",
+                  "name"
+                ]
+              ]
+            ]
+          ],
+          [
+            "in",
+            "studierendenwerk",
+            [
+              "downcase",
+              [
+                "to-string",
+                [
+                  "get",
+                  "name"
+                ]
+              ]
+            ]
+          ],
+          [
+            "in",
+            "studentenwerk",
+            [
+              "downcase",
+              [
+                "to-string",
+                [
+                  "get",
+                  "name"
+                ]
+              ]
+            ]
+          ],
+          [
+            "in",
+            "stubistro",
+            [
+              "downcase",
+              [
+                "to-string",
+                [
+                  "get",
+                  "name"
+                ]
+              ]
+            ]
+          ]
+        ]
+      ],
+      "layout": {
+        "icon-image": "restaurant",
+        "icon-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          15,
+          1.15,
+          17,
+          1.4
+        ],
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Roboto Bold"
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          15,
+          12,
+          18,
+          13.5
+        ],
+        "text-max-width": 9,
+        "text-variable-anchor": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "text-radial-offset": 0.95,
+        "text-justify": "auto",
+        "text-optional": true,
+        "icon-allow-overlap": false,
+        "symbol-sort-key": [
+          "case",
+          [
+            "in",
+            "kantine",
+            [
+              "downcase",
+              [
+                "to-string",
+                [
+                  "get",
+                  "name"
+                ]
+              ]
+            ]
+          ],
+          1,
+          0
+        ]
+      },
+      "paint": {
+        "text-color": "#6B1F5C",
+        "icon-color": "#6B1F5C",
+        "text-halo-color": "#FFFFFF",
+        "text-halo-width": 2,
+        "text-halo-blur": 0.3,
+        "icon-halo-color": "#FFFFFF",
+        "icon-halo-width": 2
+      }
+    },
+    {
       "id": "poi_label_streets",
       "type": "symbol",
       "source": "nav",
@@ -9012,6 +9884,55 @@
         "text-halo-color": "#FFFFFF"
       },
       "minzoom": 16
+    },
+    {
+      "id": "poi_tu_film",
+      "type": "symbol",
+      "source": "nav",
+      "source-layer": "pois",
+      "minzoom": 14,
+      "filter": [
+        "match",
+        [
+          "get",
+          "name"
+        ],
+        [
+          "der tu film"
+        ],
+        true,
+        false
+      ],
+      "layout": {
+        "text-anchor": "left",
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Roboto Condensed Italic"
+        ],
+        "text-max-width": 9,
+        "text-offset": [
+          0.9,
+          0
+        ],
+        "text-size": 14,
+        "icon-image": "cinema"
+      },
+      "paint": {
+        "text-color": "rgba(102, 96, 190, 1.0)",
+        "text-halo-color": "#fff",
+        "icon-color": "rgba(102, 96, 190, 1.0)",
+        "icon-halo-color": "#fff",
+        "icon-halo-width": 2,
+        "icon-halo-blur": 1,
+        "text-halo-width": 1,
+        "text-halo-blur": 1
+      }
     },
     {
       "id": "indoor-rooms",
