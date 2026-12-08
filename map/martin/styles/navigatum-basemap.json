@@ -7502,59 +7502,6 @@
       }
     },
     {
-      "id": "poi_transit_tram",
-      "type": "symbol",
-      "source": "nav",
-      "source-layer": "public_transport",
-      "minzoom": 15,
-      "filter": [
-        "==",
-        [
-          "get",
-          "kind"
-        ],
-        "tram_stop"
-      ],
-      "layout": {
-        "text-anchor": "left",
-        "text-field": [
-          "to-string",
-          [
-            "get",
-            "name"
-          ]
-        ],
-        "text-font": [
-          "Roboto Condensed Italic"
-        ],
-        "text-max-width": 9,
-        "text-offset": [
-          0.9,
-          0
-        ],
-        "text-size": 14,
-        "icon-allow-overlap": false,
-        "text-allow-overlap": false,
-        "text-ignore-placement": false,
-        "icon-image": "tram-munich",
-        "icon-size": 1.2,
-        "icon-offset": [
-          -2,
-          0
-        ]
-      },
-      "paint": {
-        "text-color": "#d92727",
-        "text-halo-color": "#fff",
-        "icon-color": "#d92727",
-        "icon-halo-color": "#fff",
-        "text-halo-blur": 1,
-        "text-halo-width": 1,
-        "icon-halo-blur": 1,
-        "icon-halo-width": 4
-      }
-    },
-    {
       "id": "poi_label_street_shields",
       "type": "symbol",
       "source": "nav",
@@ -8032,343 +7979,6 @@
             [
               12,
               0
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "poi_transit_bus",
-      "type": "symbol",
-      "source": "nav",
-      "source-layer": "public_transport",
-      "minzoom": 15,
-      "filter": [
-        "==",
-        [
-          "get",
-          "kind"
-        ],
-        "bus_stop"
-      ],
-      "layout": {
-        "icon-image": "bus-munich",
-        "text-anchor": "left",
-        "text-field": [
-          "to-string",
-          [
-            "get",
-            "name"
-          ]
-        ],
-        "text-font": [
-          "Roboto Condensed Italic"
-        ],
-        "text-max-width": 9,
-        "text-offset": [
-          0.9,
-          0
-        ],
-        "text-size": 14,
-        "icon-allow-overlap": false,
-        "icon-optional": true,
-        "icon-size": 1.3,
-        "icon-offset": [
-          -2,
-          -1
-        ],
-        "icon-ignore-placement": false
-      },
-      "paint": {
-        "text-color": "#085d6f",
-        "text-halo-color": "#fff",
-        "text-halo-width": 1,
-        "icon-color": "#085d6f",
-        "icon-halo-color": "#fff",
-        "icon-halo-blur": 1,
-        "icon-halo-width": 2,
-        "text-halo-blur": 1,
-        "text-opacity": {
-          "stops": [
-            [
-              16,
-              0
-            ],
-            [
-              16.5,
-              1
-            ]
-          ]
-        },
-        "icon-opacity": {
-          "stops": [
-            [
-              15,
-              0
-            ],
-            [
-              15.5,
-              1
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "poi_transit_important-subway",
-      "type": "symbol",
-      "source": "nav",
-      "source-layer": "public_transport",
-      "minzoom": 10,
-      "filter": [
-        "all",
-        [
-          "get",
-          "subway"
-        ],
-        [
-          "==",
-          [
-            "get",
-            "kind"
-          ],
-          "station"
-        ]
-      ],
-      "layout": {
-        "text-anchor": "left",
-        "text-field": [
-          "to-string",
-          [
-            "get",
-            "name"
-          ]
-        ],
-        "text-font": [
-          "Roboto Condensed Italic"
-        ],
-        "text-max-width": 9,
-        "text-offset": [
-          0.9,
-          0
-        ],
-        "text-size": {
-          "stops": [
-            [
-              10,
-              12
-            ],
-            [
-              11,
-              14
-            ]
-          ]
-        },
-        "icon-allow-overlap": false,
-        "text-allow-overlap": false,
-        "text-ignore-placement": false,
-        "icon-offset": [
-          -2,
-          0
-        ],
-        "icon-size": 1.4,
-        "icon-image": "u-bahn-munich",
-        "icon-ignore-placement": false,
-        "icon-optional": false,
-        "symbol-avoid-edges": false
-      },
-      "paint": {
-        "text-color": "#086ab1",
-        "text-halo-color": "#fff",
-        "icon-color": [
-          "match",
-          [
-            "get",
-            "subclass"
-          ],
-          [
-            "subway"
-          ],
-          [
-            "literal",
-            "#086ab1"
-          ],
-          [
-            "station"
-          ],
-          [
-            "literal",
-            "#00894d"
-          ],
-          [
-            "literal",
-            "rgba(0, 109, 255, 1)"
-          ]
-        ],
-        "icon-halo-color": "#fff",
-        "text-halo-blur": 1,
-        "text-halo-width": 1,
-        "icon-halo-blur": 1,
-        "icon-halo-width": 5,
-        "text-opacity": {
-          "stops": [
-            [
-              10,
-              0
-            ],
-            [
-              11,
-              1
-            ]
-          ]
-        },
-        "icon-opacity": {
-          "stops": [
-            [
-              10,
-              0
-            ],
-            [
-              11,
-              1
-            ]
-          ]
-        }
-      }
-    },
-    {
-      "id": "poi_transit_important",
-      "type": "symbol",
-      "source": "nav",
-      "source-layer": "public_transport",
-      "minzoom": 10,
-      "filter": [
-        "all",
-        [
-          "!",
-          [
-            "get",
-            "subway"
-          ]
-        ],
-        [
-          "match",
-          [
-            "get",
-            "kind"
-          ],
-          [
-            "station",
-            "aerodrome"
-          ],
-          true,
-          false
-        ]
-      ],
-      "layout": {
-        "icon-image": [
-          "match",
-          [
-            "get",
-            "kind"
-          ],
-          [
-            "station"
-          ],
-          [
-            "literal",
-            "s-bahn-munich"
-          ],
-          [
-            "aerodrome"
-          ],
-          [
-            "literal",
-            "airport"
-          ],
-          [
-            "get",
-            "kind"
-          ]
-        ],
-        "text-anchor": "left",
-        "text-field": [
-          "to-string",
-          [
-            "get",
-            "name"
-          ]
-        ],
-        "text-font": [
-          "Roboto Condensed Italic"
-        ],
-        "text-max-width": 9,
-        "text-offset": [
-          0.9,
-          0
-        ],
-        "text-size": 14,
-        "icon-allow-overlap": false,
-        "text-allow-overlap": false,
-        "text-ignore-placement": false,
-        "icon-offset": [
-          -2,
-          0
-        ],
-        "icon-size": 1.4
-      },
-      "paint": {
-        "text-color": [
-          "match",
-          [
-            "get",
-            "kind"
-          ],
-          [
-            "station"
-          ],
-          [
-            "literal",
-            "#00894d"
-          ],
-          [
-            "literal",
-            "rgba(0, 109, 255, 1)"
-          ]
-        ],
-        "text-halo-color": "#fff",
-        "icon-color": [
-          "match",
-          [
-            "get",
-            "kind"
-          ],
-          [
-            "station"
-          ],
-          [
-            "literal",
-            "#00894d"
-          ],
-          [
-            "literal",
-            "rgba(0, 109, 255, 1)"
-          ]
-        ],
-        "icon-halo-color": "#fff",
-        "text-halo-blur": 1,
-        "text-halo-width": 1,
-        "icon-halo-blur": 1,
-        "icon-halo-width": 5,
-        "text-opacity": {
-          "stops": [
-            [
-              10,
-              0
-            ],
-            [
-              11,
-              1
             ]
           ]
         }
@@ -9799,6 +9409,91 @@
       }
     },
     {
+      "id": "poi_transit_bus",
+      "type": "symbol",
+      "source": "nav",
+      "source-layer": "public_transport",
+      "minzoom": 15.5,
+      "filter": [
+        "==",
+        [
+          "get",
+          "kind"
+        ],
+        "bus_stop"
+      ],
+      "layout": {
+        "icon-image": "bus-munich",
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Roboto Bold"
+        ],
+        "text-max-width": 9,
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          15,
+          11.5,
+          17,
+          13
+        ],
+        "icon-allow-overlap": false,
+        "icon-optional": false,
+        "icon-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          15,
+          0.85,
+          17,
+          1.05,
+          18,
+          1.25
+        ],
+        "icon-offset": [
+          0,
+          0
+        ],
+        "icon-ignore-placement": false,
+        "text-optional": true,
+        "text-variable-anchor": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "text-radial-offset": 1.0,
+        "text-justify": "auto"
+      },
+      "paint": {
+        "text-color": "#0E6170",
+        "icon-color": "#0E6170",
+        "text-halo-color": "#FFFFFF",
+        "text-halo-width": 1.8,
+        "text-halo-blur": 0.3,
+        "icon-halo-color": "#FFFFFF",
+        "icon-halo-width": 2.5,
+        "icon-halo-blur": 0.5,
+        "text-opacity": 1
+      },
+      "maxzoom": 16
+    },
+    {
       "id": "poi_university",
       "type": "symbol",
       "source": "nav",
@@ -11159,6 +10854,720 @@
         "icon-halo-blur": 1,
         "text-halo-width": 1,
         "text-halo-blur": 1
+      }
+    },
+    {
+      "id": "poi_transit_bus-walking",
+      "type": "symbol",
+      "source": "nav",
+      "source-layer": "public_transport",
+      "minzoom": 16,
+      "filter": [
+        "==",
+        [
+          "get",
+          "kind"
+        ],
+        "bus_stop"
+      ],
+      "layout": {
+        "icon-image": "bus-munich",
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Roboto Bold"
+        ],
+        "text-max-width": 9,
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          15,
+          11.5,
+          17,
+          13
+        ],
+        "icon-allow-overlap": false,
+        "icon-optional": false,
+        "icon-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          15,
+          0.85,
+          17,
+          1.05,
+          18,
+          1.25
+        ],
+        "icon-offset": [
+          0,
+          0
+        ],
+        "icon-ignore-placement": false,
+        "text-optional": true,
+        "text-variable-anchor": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "text-radial-offset": 1.0,
+        "text-justify": "auto"
+      },
+      "paint": {
+        "text-color": "#0E6170",
+        "icon-color": "#0E6170",
+        "text-halo-color": "#FFFFFF",
+        "text-halo-width": 1.8,
+        "text-halo-blur": 0.3,
+        "icon-halo-color": "#FFFFFF",
+        "icon-halo-width": 2.5,
+        "icon-halo-blur": 0.5,
+        "text-opacity": 1
+      }
+    },
+    {
+      "id": "poi_transit_tram",
+      "type": "symbol",
+      "source": "nav",
+      "source-layer": "public_transport",
+      "minzoom": 14.5,
+      "filter": [
+        "==",
+        [
+          "get",
+          "kind"
+        ],
+        "tram_stop"
+      ],
+      "layout": {
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Roboto Bold"
+        ],
+        "text-max-width": 9,
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          15,
+          11.5,
+          17,
+          13
+        ],
+        "icon-allow-overlap": false,
+        "text-allow-overlap": false,
+        "text-ignore-placement": false,
+        "icon-image": "rail-light",
+        "icon-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          14.5,
+          1.1,
+          17,
+          1.35
+        ],
+        "icon-offset": [
+          0,
+          0
+        ],
+        "text-optional": true,
+        "icon-ignore-placement": false,
+        "icon-optional": false,
+        "text-variable-anchor": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "text-radial-offset": 1.0,
+        "text-justify": "auto"
+      },
+      "paint": {
+        "text-color": "#D0262D",
+        "icon-color": "#D0262D",
+        "text-halo-color": "#FFFFFF",
+        "text-halo-width": 1.8,
+        "text-halo-blur": 0.3,
+        "icon-halo-color": "#FFFFFF",
+        "icon-halo-width": 2.5,
+        "icon-halo-blur": 0.5,
+        "text-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          14.5,
+          0,
+          14.9,
+          1
+        ]
+      }
+    },
+    {
+      "id": "poi_transit_important-walking",
+      "type": "symbol",
+      "source": "nav",
+      "source-layer": "public_transport",
+      "minzoom": 14,
+      "filter": [
+        "all",
+        [
+          "!",
+          [
+            "get",
+            "subway"
+          ]
+        ],
+        [
+          "match",
+          [
+            "get",
+            "kind"
+          ],
+          [
+            "station",
+            "aerodrome"
+          ],
+          true,
+          false
+        ]
+      ],
+      "layout": {
+        "icon-image": [
+          "match",
+          [
+            "get",
+            "kind"
+          ],
+          "aerodrome",
+          "airport",
+          "s-bahn-munich"
+        ],
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Roboto Bold"
+        ],
+        "text-max-width": 9,
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          10,
+          12,
+          10.8,
+          14,
+          13.5,
+          17,
+          15
+        ],
+        "icon-allow-overlap": false,
+        "text-allow-overlap": false,
+        "text-ignore-placement": false,
+        "icon-offset": [
+          0,
+          0
+        ],
+        "icon-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          1.0,
+          14,
+          1.3,
+          17,
+          1.5
+        ],
+        "text-optional": true,
+        "icon-ignore-placement": false,
+        "icon-optional": false,
+        "text-variable-anchor": [
+          "left",
+          "right",
+          "top",
+          "bottom"
+        ],
+        "text-radial-offset": 0.8,
+        "text-justify": "auto",
+        "text-padding": 1
+      },
+      "paint": {
+        "text-color": [
+          "match",
+          [
+            "get",
+            "kind"
+          ],
+          "aerodrome",
+          "#26313D",
+          "#3A8A33"
+        ],
+        "icon-color": [
+          "match",
+          [
+            "get",
+            "kind"
+          ],
+          "aerodrome",
+          "#26313D",
+          "#3A8A33"
+        ],
+        "text-halo-color": "#FFFFFF",
+        "text-halo-width": 1.8,
+        "text-halo-blur": 0.3,
+        "icon-halo-color": "#FFFFFF",
+        "icon-halo-width": 2.5,
+        "icon-halo-blur": 0.5,
+        "text-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          0,
+          10.8,
+          1
+        ]
+      }
+    },
+    {
+      "id": "poi_transit_important-subway-overview",
+      "type": "symbol",
+      "source": "nav",
+      "source-layer": "public_transport",
+      "minzoom": 10,
+      "filter": [
+        "all",
+        [
+          "get",
+          "subway"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "kind"
+          ],
+          "station"
+        ]
+      ],
+      "layout": {
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Roboto Bold"
+        ],
+        "text-max-width": 9,
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          10,
+          12,
+          10.8,
+          14,
+          13.5,
+          17,
+          15
+        ],
+        "icon-allow-overlap": false,
+        "text-allow-overlap": false,
+        "text-ignore-placement": false,
+        "icon-offset": [
+          0,
+          0
+        ],
+        "icon-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          1.0,
+          14,
+          1.35,
+          17,
+          1.6
+        ],
+        "icon-image": "u-bahn-munich",
+        "icon-ignore-placement": false,
+        "icon-optional": false,
+        "symbol-avoid-edges": false,
+        "text-optional": false,
+        "text-variable-anchor": [
+          "left",
+          "right",
+          "top",
+          "bottom",
+          "top-left",
+          "top-right",
+          "bottom-left",
+          "bottom-right"
+        ],
+        "text-radial-offset": 0.8,
+        "text-justify": "auto",
+        "text-padding": 1,
+        "icon-padding": 0
+      },
+      "paint": {
+        "text-color": "#0B5CA8",
+        "icon-color": "#0B5CA8",
+        "text-halo-color": "#FFFFFF",
+        "text-halo-width": 1.8,
+        "text-halo-blur": 0.3,
+        "icon-halo-color": "#FFFFFF",
+        "icon-halo-width": 2.5,
+        "icon-halo-blur": 0.5,
+        "text-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          0,
+          10.8,
+          1
+        ]
+      },
+      "maxzoom": 14
+    },
+    {
+      "id": "poi_transit_important",
+      "type": "symbol",
+      "source": "nav",
+      "source-layer": "public_transport",
+      "minzoom": 10,
+      "filter": [
+        "all",
+        [
+          "!",
+          [
+            "get",
+            "subway"
+          ]
+        ],
+        [
+          "match",
+          [
+            "get",
+            "kind"
+          ],
+          [
+            "station",
+            "aerodrome"
+          ],
+          true,
+          false
+        ]
+      ],
+      "layout": {
+        "icon-image": [
+          "match",
+          [
+            "get",
+            "kind"
+          ],
+          "aerodrome",
+          "airport",
+          "s-bahn-munich"
+        ],
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Roboto Bold"
+        ],
+        "text-max-width": 14,
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          10,
+          12,
+          10.8,
+          14,
+          13.5,
+          17,
+          15
+        ],
+        "icon-allow-overlap": false,
+        "text-allow-overlap": false,
+        "text-ignore-placement": false,
+        "icon-offset": [
+          0,
+          0
+        ],
+        "icon-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          1.0,
+          14,
+          1.3,
+          17,
+          1.5
+        ],
+        "text-optional": false,
+        "icon-ignore-placement": false,
+        "icon-optional": false,
+        "text-variable-anchor": [
+          "left",
+          "right",
+          "top",
+          "bottom",
+          "top-left",
+          "top-right",
+          "bottom-left",
+          "bottom-right"
+        ],
+        "text-radial-offset": 0.8,
+        "text-justify": "auto",
+        "text-padding": 1,
+        "icon-padding": 0,
+        "symbol-sort-key": [
+          "case",
+          [
+            "==",
+            [
+              "get",
+              "kind"
+            ],
+            "aerodrome"
+          ],
+          0,
+          [
+            "in",
+            "hauptbahnhof",
+            [
+              "downcase",
+              [
+                "to-string",
+                [
+                  "get",
+                  "name"
+                ]
+              ]
+            ]
+          ],
+          1,
+          2
+        ]
+      },
+      "paint": {
+        "text-color": [
+          "match",
+          [
+            "get",
+            "kind"
+          ],
+          "aerodrome",
+          "#26313D",
+          "#3A8A33"
+        ],
+        "icon-color": [
+          "match",
+          [
+            "get",
+            "kind"
+          ],
+          "aerodrome",
+          "#26313D",
+          "#3A8A33"
+        ],
+        "text-halo-color": "#FFFFFF",
+        "text-halo-width": 1.8,
+        "text-halo-blur": 0.3,
+        "icon-halo-color": "#FFFFFF",
+        "icon-halo-width": 2.5,
+        "icon-halo-blur": 0.5,
+        "text-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          0,
+          10.8,
+          1
+        ]
+      },
+      "maxzoom": 14
+    },
+    {
+      "id": "poi_transit_important-subway",
+      "type": "symbol",
+      "source": "nav",
+      "source-layer": "public_transport",
+      "minzoom": 14,
+      "filter": [
+        "all",
+        [
+          "get",
+          "subway"
+        ],
+        [
+          "==",
+          [
+            "get",
+            "kind"
+          ],
+          "station"
+        ]
+      ],
+      "layout": {
+        "text-anchor": "left",
+        "text-field": [
+          "to-string",
+          [
+            "get",
+            "name"
+          ]
+        ],
+        "text-font": [
+          "Roboto Bold"
+        ],
+        "text-max-width": 9,
+        "text-offset": [
+          1.1,
+          0
+        ],
+        "text-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          11,
+          14,
+          14,
+          17,
+          15.5
+        ],
+        "icon-allow-overlap": true,
+        "text-allow-overlap": false,
+        "text-ignore-placement": false,
+        "icon-offset": [
+          0,
+          0
+        ],
+        "icon-size": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          10,
+          1.0,
+          14,
+          1.35,
+          17,
+          1.6
+        ],
+        "icon-image": "u-bahn-munich",
+        "icon-ignore-placement": false,
+        "icon-optional": false,
+        "symbol-avoid-edges": false,
+        "text-optional": true
+      },
+      "paint": {
+        "text-color": "#0B5CA8",
+        "icon-color": "#0B5CA8",
+        "text-halo-color": "#FFFFFF",
+        "text-halo-width": 1.8,
+        "text-halo-blur": 0.3,
+        "icon-halo-color": "#FFFFFF",
+        "icon-halo-width": 2.5,
+        "icon-halo-blur": 0.5,
+        "text-opacity": 1
       }
     },
     {
