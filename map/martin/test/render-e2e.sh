@@ -74,7 +74,7 @@ endlog
 log "bulk-render indoor tilesets"
 INDOOR_OUT="${INDOOR_OUT:-/tmp/navigatum-e2e-indoor}"
 # renovate: datasource=github-releases depName=maplibre/martin extractVersion=^martin-v(?<version>.+)$
-MARTIN_VERSION="${MARTIN_VERSION:-2.0.0}" # keep in sync with map/martin/Dockerfile
+MARTIN_VERSION="${MARTIN_VERSION:-2.1.0}" # keep in sync with map/martin/Dockerfile
 rm -rf "$INDOOR_OUT" /tmp/martin-bin && mkdir -p "$INDOOR_OUT" /tmp/martin-bin
 wget -q -O /tmp/martin.tar.gz \
   "https://github.com/maplibre/martin/releases/download/martin-v${MARTIN_VERSION}/martin-x86_64-unknown-linux-musl.tar.gz"
