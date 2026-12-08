@@ -5774,7 +5774,7 @@
                 "passage"
               ]
             ],
-            0.45,
+            0.75,
             1
           ]
         ],
@@ -5918,6 +5918,54 @@
         ],
         "fill-extrusion-vertical-gradient": true
       }
+    },
+    {
+      "id": "campus-buildings-edge",
+      "type": "line",
+      "source": "nav",
+      "source-layer": "buildings",
+      "minzoom": 15,
+      "paint": {
+        "line-color": "#0A2D57",
+        "line-width": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          15,
+          0.3,
+          17,
+          0.8,
+          19,
+          1.2
+        ],
+        "line-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          15,
+          0,
+          15.5,
+          0.22
+        ]
+      },
+      "filter": [
+        "!",
+        [
+          "to-boolean",
+          [
+            "get",
+            "passage"
+          ]
+        ]
+      ]
     },
     {
       "id": "walk_area",
