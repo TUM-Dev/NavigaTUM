@@ -792,6 +792,14 @@
     offsets:
       header: 530
       thumb: 73
+  2:
+    author: 'TUMProLehre '
+    license:
+      text: CC BY 4.0
+      url: https://creativecommons.org/licenses/by/4.0/
+    offsets:
+      header: 583
+      thumb: 75
 '5530':
   0:
     author: Benz, Uli / TUM
