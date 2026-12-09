@@ -775,6 +775,15 @@
     author: Benz, Uli / TUM
     license:
       text: Free for use in reporting on TUM, with the copyright noted
+5510.02.001:
+  0:
+    author: TUMProLehre
+    license:
+      text: CC BY 4.0
+      url: https://creativecommons.org/licenses/by/4.0/
+    offsets:
+      header: 241
+      thumb: -20
 '5530':
   0:
     author: Benz, Uli / TUM
