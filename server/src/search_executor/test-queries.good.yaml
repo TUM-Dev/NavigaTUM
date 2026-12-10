@@ -6,6 +6,8 @@
   query: hochbrück
 - target: wzw
   query: wzw
+- target: olympiapark
+  query: Olympiazentrum
 # building queries
 - target: '5417'
   query: interims I
