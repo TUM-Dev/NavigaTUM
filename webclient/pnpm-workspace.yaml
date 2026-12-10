@@ -22,7 +22,7 @@ overrides:
   # GHSA-37g9-w4hg-h9qr: engine.io-client pins ws to ~8.21.0, but the fix is in ws@8.23.0.
   # Remove once engine.io-client allows ws@8.23.
   engine.io-client>ws: ^8.23.1
-  typescript: npm:typescript-native-bridge@6.0.3-bridge.22.tsgo.7.0.2
+  typescript: npm:typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2
   vite: ^8.0.0-beta.8
   vue-router: 5.6.1
 minimumReleaseAgeExclude:
