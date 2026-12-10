@@ -775,6 +775,31 @@
     author: Benz, Uli / TUM
     license:
       text: Free for use in reporting on TUM, with the copyright noted
+5510.02.001:
+  0:
+    author: TUMProLehre
+    license:
+      text: CC BY 4.0
+      url: https://creativecommons.org/licenses/by/4.0/
+    offsets:
+      header: 241
+      thumb: -20
+  1:
+    author: 'TUMProLehre '
+    license:
+      text: CC BY 4.0
+      url: https://creativecommons.org/licenses/by/4.0/
+    offsets:
+      header: 530
+      thumb: 73
+  2:
+    author: 'TUMProLehre '
+    license:
+      text: CC BY 4.0
+      url: https://creativecommons.org/licenses/by/4.0/
+    offsets:
+      header: 583
+      thumb: 75
 '5530':
   0:
     author: Benz, Uli / TUM
@@ -863,6 +888,12 @@
     license:
       text: CC BY 4.0
       url: https://creativecommons.org/licenses/by/4.0/
+5613.01.007:
+  0:
+    author: NicoStil101
+    license:
+      text: CC BY 4.0
+      url: https://creativecommons.org/licenses/by/4.0/
 '5620':
   0:
     author: Frank Elsinga
@@ -937,6 +968,24 @@
     author: HENN / TUM
     license:
       text: Verwendung frei für Berichterstattung über die Technische Universität München (TUM) unter Nennung des Copyrights. Free for use in reporting on the TUM with the copyright noted.
+5901.EG.018:
+  0:
+    author: NicoStil101
+    license:
+      text: CC BY 4.0
+      url: https://creativecommons.org/licenses/by/4.0/
+    offsets:
+      header: 103
+      thumb: -217
+5901.EG.019:
+  0:
+    author: AM800
+    license:
+      text: CC BY 4.0
+      url: https://creativecommons.org/licenses/by/4.0/
+    offsets:
+      header: 201
+      thumb: -140
 '5932':
   0:
     author: Alexander Pach
