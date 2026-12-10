@@ -319,6 +319,45 @@ services:
       interval: 1s
       start_period: 1s
       start_interval: 500ms
+  faro:
+    image: grafana/alloy:v1.13.2
+    restart: unless-stopped
+    command:
+      - run
+      - --server.http.listen-addr=127.0.0.1:12345
+      - --storage.path=/tmp/alloy
+      - /etc/alloy/config.alloy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.navigatum-faro.entrypoints=webs"
+      - "traefik.http.routers.navigatum-faro.tls.certresolver=leacme"
+      - "traefik.http.routers.navigatum-faro.rule=Host(`nav.tum.de`) && PathPrefix(`/api/faro/`)"
+      - "traefik.http.routers.navigatum-faro.priority=1000"
+      - "traefik.http.routers.navigatum-faro.middlewares=navigatum-faro-stripprefix@docker"
+      - "traefik.http.middlewares.navigatum-faro-stripprefix.stripprefix.prefixes=/api/faro"
+      - "traefik.http.services.navigatum-faro.loadbalancer.server.port=12347"
+    networks:
+      - traefik_traefik
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    expose:
+      - "12347"
+    volumes:
+      - ./faro/config.alloy:/etc/alloy/config.alloy:ro,z
+    environment:
+      TZ: Europe/Berlin
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/12345 && printf 'GET /-/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+      start_interval: 1s
   redirect-domain:
     image: traefik/whoami:latest
     restart: unless-stopped
