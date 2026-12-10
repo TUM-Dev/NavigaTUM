@@ -968,6 +968,15 @@
     author: HENN / TUM
     license:
       text: Verwendung frei für Berichterstattung über die Technische Universität München (TUM) unter Nennung des Copyrights. Free for use in reporting on the TUM with the copyright noted.
+5901.EG.018:
+  0:
+    author: NicoStil101
+    license:
+      text: CC BY 4.0
+      url: https://creativecommons.org/licenses/by/4.0/
+    offsets:
+      header: 103
+      thumb: -217
 '5932':
   0:
     author: Alexander Pach
