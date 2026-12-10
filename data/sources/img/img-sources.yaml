@@ -977,6 +977,15 @@
     offsets:
       header: 103
       thumb: -217
+5901.EG.019:
+  0:
+    author: AM800
+    license:
+      text: CC BY 4.0
+      url: https://creativecommons.org/licenses/by/4.0/
+    offsets:
+      header: 201
+      thumb: -140
 '5932':
   0:
     author: Alexander Pach
