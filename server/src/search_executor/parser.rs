@@ -51,10 +51,11 @@ fn strip_room_code_leading_zeros(token: &str) -> String {
 }
 
 /// Matches room codes like `5128.EG.003`, `00.01.001`, or `3002@5510`, even with the
-/// punctuation they were pasted with.
+/// punctuation they were pasted with, but not times like `14.30`.
 fn is_room_code(token: &str) -> bool {
     let code = token.trim_matches(|c: char| !c.is_ascii_alphanumeric());
     code.contains(['.', '@'])
+        && code.parse::<f64>().is_err()
         && code.chars().filter(char::is_ascii_digit).count() >= 3
         && code
             .chars()
@@ -151,6 +152,7 @@ mod tests {
             "Raum H.003",
             "Raum 5128.EG.003 oder 5128.EG.010",
             "Augustenstraße 44; Raum 209; 2.OG",
+            "Audimax 14.30",
             "physik hs1",
             "interims I",
         ];
