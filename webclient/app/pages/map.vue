@@ -493,6 +493,7 @@ onBeforeUnmount(() => {
         <div
           id="map-browse"
           ref="mapContainer"
+          data-faro-user-action-name="main-map"
           class="h-full w-full transition-opacity duration-300"
           :class="{ 'opacity-0': !revealed }"
         />

@@ -93,7 +93,7 @@ useSeoMeta({
 </script>
 
 <template>
-  <div v-if="data" class="flex flex-col gap-5 pt-5">
+  <div v-if="data" class="flex flex-col gap-5 pt-5" data-faro-user-action-name="search-results">
     <h1 class="sr-only">{{ title }}</h1>
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
       <SearchFilterChips :filters="filters" />

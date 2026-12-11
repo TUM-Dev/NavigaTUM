@@ -27,6 +27,8 @@ const tumonlineEventUrl =
 const runtimeConfig = useRuntimeConfig();
 const { locale } = useI18n({ useScope: "local" });
 const colorMode = useColorMode();
+// Below `md` the week grid cuts titles to a few letters, and FullCalendar's ResizeObserver loops on every open.
+const initialView = useMediaQuery("(width < 48rem)").value ? "listWeek" : "timeGridWeek";
 
 // FullCalendar 7 colours events through `color` and `contrastColor` only. It ignores the v6
 // `backgroundColor`/`borderColor`/`textColor` props, which left every event in its default blue.
@@ -126,7 +128,7 @@ function extractInfos(data: CalendarResponse): void {
 
 const calendarOptions = computed<CalendarOptions>(() => ({
   plugins: [classicThemePlugin, timeGridPlugin, dayGridPlugin, listPlugin],
-  initialView: "timeGridWeek",
+  initialView,
   weekends: true,
   events: fetchEvents,
   eventClass: "calendar-event",
@@ -172,6 +174,7 @@ const calendarOptions = computed<CalendarOptions>(() => ({
           </template>
           <template v-else-if="arg.view.type == 'listWeek'">
             <span class="font-medium">{{ arg.event.title }}</span>
+            <span class="font-normal opacity-80">{{ arg.timeText }}</span>
           </template>
           <template v-else>
             <span class="font-normal opacity-80">{{ arg.timeText }}</span>

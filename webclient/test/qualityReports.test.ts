@@ -81,7 +81,7 @@ describe("scrubTransportItem", () => {
     `);
   });
 
-  it("sends no clicked element details and no loading time attribution", () => {
+  it("sends the static name of the clicked area, but no element details or loading time attribution", () => {
     const rageClick = scrubTransportItem(
       item("event", {
         name: "faro.frustration.rage_click",
@@ -116,6 +116,7 @@ describe("scrubTransportItem", () => {
           "clientX": "120",
           "clientY": "300",
           "target": "button",
+          "userActionName": "open-feedback",
         },
         {
           "page": "view-id",
