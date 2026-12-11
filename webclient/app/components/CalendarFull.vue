@@ -174,6 +174,7 @@ const calendarOptions = computed<CalendarOptions>(() => ({
           </template>
           <template v-else-if="arg.view.type == 'listWeek'">
             <span class="font-medium">{{ arg.event.title }}</span>
+            <span class="font-normal opacity-80">{{ arg.timeText }}</span>
           </template>
           <template v-else>
             <span class="font-normal opacity-80">{{ arg.timeText }}</span>
