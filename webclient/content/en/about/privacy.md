@@ -75,7 +75,7 @@ To protect your data during transmission, we use state-of-the-art encryption (TL
 
 ### Search queries
 
-Search queries are not stored beyond the regular logging.
+Search queries are not stored beyond the regular logging and the quality reports described below.
 To reduce response times, the server can cache a limited number of search queries and their results in its main memory.
 This cache holds at most 200 queries and is cleared whenever the server restarts.
 Your browser may cache search results for up to 2 days.
@@ -135,6 +135,39 @@ The feedback can only be traced back to you if you write personal data into the 
   You can have it deleted at any time: write an email to navigatum (at-symbol) tum.de with the link to your issue, or contact the data protection officer listed above.
 - **Provision:** voluntary.
   For non-public communication, use the contact options in the [imprint](/en/about/imprint).
+
+### Quality reports
+
+To find and fix problems, your browser sends short reports to our server at [nav.tum.de/api/faro](https://nav.tum.de/api/faro).
+We use the open-source tool [Grafana Faro](https://grafana.com/oss/faro/) for this.
+The reports go only to our own server, not to Grafana.
+There are four kinds of reports:
+
+- **Searches:** the search text as you typed it, the number of results, and whether you opened a result and which one (position and ID).
+  Your browser sends this report once you pick a result or close the search.
+- **Errors:** the error message and the place in the website's program code where the error occurred, if the website malfunctions in your browser.
+  Web addresses in error messages are cut off before the question mark or the hash sign, so they contain no search text and no coordinates.
+- **Loading times:** how quickly a page loads, how stable its layout is, and how quickly it responds to input.
+  Only the measured times are sent, not which elements or images were involved.
+- **Unsuccessful clicks:** several quick clicks on the same spot, or a click that triggers nothing or an error.
+  Only the kind of element (for example a button or the map), the number of clicks, and the position of the click in the browser window are recorded, not the text of the element.
+
+Each report also contains the kind of page (for example a room's detail page), the language of the page, the version of the website, the name and version of your web browser and operating system, whether you use a mobile device, and a random number that your browser creates when it loads NavigaTUM.
+This random number links the reports sent from one browser tab until you reload or close it, for example a search that you rephrase before you open a result.
+It exists only in your browser's working memory and is never stored.
+
+- **Not recorded:** your IP address, the full address of the page you are on, your location, and anything that would recognise you on a later visit.
+  The reports set no cookies and store nothing in your browser.
+- **Personal reference:** The reports contain no name, no account, and no IP address, and we do not try to find out who sent them.
+  Several searches from one tab can still point to a person, for example if you search for a name or an address.
+  Please do not enter personal data into the search.
+  Because the random number is never stored, we cannot find your reports afterwards.
+- **Legal basis:** Art. 6(1)(f) GDPR (legitimate interest in detecting errors and improving the search and the website).
+- **Recipients:** none.
+  The reports are processed only on our servers at the LRZ.
+- **Storage period:** Reports are deleted automatically after at most 2 weeks.
+- **Provision:** voluntary.
+  The website works unchanged if your browser blocks requests to [nav.tum.de/api/faro](https://nav.tum.de/api/faro).
 
 ### Navigation from your current location
 
