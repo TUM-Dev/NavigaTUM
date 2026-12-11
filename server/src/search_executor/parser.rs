@@ -140,26 +140,48 @@ mod tests {
         assert_eq!(strip_room_code_leading_zeros("0092@5433"), "0092@5433");
     }
 
+    fn meili(query: &str) -> String {
+        ParsedQuery::from(query).meili_query()
+    }
+
     #[test]
-    fn meili_query() {
-        let queries = [
-            "5128.EG.003",
-            "ZQE, Raum 5128.EG.003",
-            "Raum (5128.EG.003)",
-            "Seminarraum 5128.EG.003 im ZQE",
-            "MI 00.01.001",
-            "Raum 3002@5510",
-            "Raum H.003",
-            "Raum 5128.EG.003 oder 5128.EG.010",
-            "Augustenstraße 44; Raum 209; 2.OG",
-            "Audimax 14.30",
-            "physik hs1",
-            "interims I",
-        ];
-        let rendered = queries
-            .map(|q| format!("{q:<35} => {}", ParsedQuery::from(q).meili_query()))
-            .join("\n");
-        insta::assert_snapshot!(rendered);
+    fn room_code_alone_is_unchanged() {
+        insta::assert_snapshot!(meili("5128.EG.003"), @"5128.EG.003");
+    }
+
+    #[test]
+    fn pasted_room_code_leads() {
+        insta::assert_snapshot!(meili("ZQE, Raum 5128.EG.003"), @"5128.EG.003 ZQE, Raum");
+        insta::assert_snapshot!(meili("Raum (5128.EG.003)"), @"(5128.EG.003) Raum");
+        insta::assert_snapshot!(meili("Seminarraum 5128.EG.003 im ZQE"), @"5128.EG.003 Seminarraum im ZQE");
+    }
+
+    #[test]
+    fn arch_names_lead() {
+        insta::assert_snapshot!(meili("MI 00.01.001"), @"00.01.001 MI");
+        insta::assert_snapshot!(meili("Raum 3002@5510"), @"3002@5510 Raum");
+        insta::assert_snapshot!(meili("Raum H.003"), @"H.3 Raum");
+    }
+
+    #[test]
+    fn several_room_codes_keep_their_order() {
+        insta::assert_snapshot!(meili("Raum 5128.EG.003 oder 5128.EG.010"), @"5128.EG.003 5128.EG.010 Raum oder");
+    }
+
+    #[test]
+    fn floors_and_times_stay_in_place() {
+        insta::assert_snapshot!(meili("Augustenstraße 44; Raum 209; 2.OG"), @"Augustenstraße 44; Raum 209; 2.OG");
+        insta::assert_snapshot!(meili("Audimax 14.30"), @"Audimax 14.30");
+    }
+
+    #[test]
+    fn splittable_text_is_expanded() {
+        insta::assert_snapshot!(meili("physik hs1"), @"physik hs 1 hs1");
+    }
+
+    #[test]
+    fn text_without_room_codes_is_unchanged() {
+        insta::assert_snapshot!(meili("interims I"), @"interims I");
     }
 
     #[test]
