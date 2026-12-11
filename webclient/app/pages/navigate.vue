@@ -181,20 +181,11 @@ const title = computed(() => {
 });
 const description = computed(() => {
   if (data.value?.router === "valhalla") {
-    const length_meters = data.value.summary.length_meters;
-    const length_kilometers = (length_meters / 1000).toFixed(1);
-    const time_seconds = data.value.summary.time_seconds;
-    const time_minutes = Math.ceil(data.value.summary.time_seconds / 60);
-    return t(
-      data.value.summary.has_highway
-        ? "description_highway_time_length"
-        : "description_time_length",
-      {
-        time: time_seconds >= 60 ? t("minutes", time_minutes) : t("seconds", time_seconds),
-        length:
-          length_meters >= 1000 ? t("kilometers", [length_kilometers]) : t("meters", length_meters),
-      }
-    );
+    const { summary } = data.value;
+    return t(summary.has_highway ? "description_highway_time_length" : "description_time_length", {
+      time: routeDuration(t, summary.time_seconds),
+      length: routeDistance(t, summary.length_meters),
+    });
   }
   if (data.value?.router === "motis") {
     return t("description_public_transport", {
