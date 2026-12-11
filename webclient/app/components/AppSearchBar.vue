@@ -8,6 +8,7 @@ import { useSearchDropdownNav } from "~/composables/searchDropdownNav";
 import { useStagedSearchFilters } from "~/composables/searchFilters";
 import { entityPath } from "~/utils/entityPath";
 import { LectureNavKey, type SearchResultEntry, tagSectionEntries } from "~/utils/lectureRow";
+import type { SearchPick } from "~/utils/qualityReports";
 import { SEARCH_HIGHLIGHT_POST, SEARCH_HIGHLIGHT_PRE } from "~/utils/searchHighlight";
 
 type SearchResponse = components["schemas"]["SearchResponse"];
@@ -20,6 +21,7 @@ const { t, locale } = useI18n({ useScope: "local" });
 const localePath = useLocalePath();
 const route = useRoute();
 const router = useRouter();
+const searchOutcome = useNuxtApp().$searchOutcome;
 const filters = useStagedSearchFilters();
 const query = ref(Array.isArray(route.query.q) ? (route.query.q[0] ?? "") : (route.query.q ?? ""));
 const searchWrapper = ref<HTMLElement | null>(null);
@@ -52,6 +54,9 @@ watch(query, () => {
 watch(searchBarFocused, (focused) => {
   if (!focused) nav.clearLectureExpansion();
 });
+watch(dropdownOpen, (open, wasOpen) => {
+  if (wasOpen && !open) searchOutcome?.closed();
+});
 
 function resultHighlighted(entry: SearchResultEntry): boolean {
   const current = highlightedEntry.value;
@@ -76,8 +81,21 @@ const resultSummary = computed(() => {
   return approximate ? t("approx_results", total) : t("results", total);
 });
 
+function resultPick(entry: SearchResultEntry): SearchPick | undefined {
+  for (const section of data.value?.sections ?? []) {
+    const position = tagSectionEntries(section).findIndex((e) => e.id === entry.id);
+    if (position !== -1) return { kind: "result", id: entry.id, facet: section.facet, position };
+  }
+  return undefined;
+}
+
+function recordPick(pick: SearchPick | undefined): void {
+  if (pick) searchOutcome?.picked(pick);
+}
+
 async function searchGo(cleanQuery: boolean): Promise<void> {
   if (query.value.length === 0) return;
+  searchOutcome?.submitted();
 
   const target = router.resolve({
     path: localePath("/search"),
@@ -91,6 +109,9 @@ async function searchGo(cleanQuery: boolean): Promise<void> {
 }
 
 async function searchGoTo(entry: SearchResultEntry): Promise<void> {
+  // Addresses have no entity page to jump to.
+  if (entry.kind === "address") return;
+  recordPick(resultPick(entry));
   // Lectures have no entity page; jump to the next occurrence's room instead.
   if (entry.kind === "lecture") {
     const room = entry.upcoming[0]?.room_code;
@@ -103,27 +124,28 @@ async function searchGoTo(entry: SearchResultEntry): Promise<void> {
     searchInput.value?.blur();
     return;
   }
-  // Addresses have no entity page to jump to.
-  if (entry.kind === "address") return;
   await navigateTo(localePath(entityPath(entry.id, entry.type)));
   query.value = "";
   searchInput.value?.blur();
 }
 
 async function goToEvent(event: UpcomingEvent): Promise<void> {
+  recordPick({ kind: "event", id: event.room_code });
   await navigateTo(localePath(entityPath(event.room_code, "room")));
   query.value = "";
   searchInput.value?.blur();
 }
 
 async function goToCategory(category: FilterId): Promise<void> {
+  recordPick({ kind: "category", id: category });
   await navigateTo({ path: localePath("/map"), query: { [FILTER_QUERY_PARAM]: category } });
   query.value = "";
   searchInput.value?.blur();
 }
 
 // #3324's retained focus otherwise keeps the dropdown open after navigation.
-function onResultFollowed(): void {
+function onResultFollowed(pick: SearchPick | undefined): void {
+  recordPick(pick);
   query.value = "";
   searchInput.value?.blur();
 }
@@ -196,6 +218,13 @@ const { data, error } = useFetch<SearchResponse>(url, {
   credentials: "omit",
   retry: clientOnlyRetries(120),
   retryDelay: 1000,
+  onResponse({ request, response }) {
+    const answeredQuery = new URL(String(request), window.location.origin).searchParams.get("q");
+    const answeredSections: SearchResponse["sections"] | undefined = response._data?.sections;
+    if (!dropdownOpen.value || !answeredQuery || !answeredSections) return;
+    const results = answeredSections.reduce((sum, s) => sum + s.estimatedTotalHits, 0);
+    searchOutcome?.answered(answeredQuery, results, filters.hasActiveFilters.value);
+  },
 });
 </script>
 
@@ -257,7 +286,7 @@ const { data, error } = useFetch<SearchResponse>(url, {
             :key="category"
             :category="category"
             :highlighted="shortcutHighlighted(category)"
-            @click="onResultFollowed"
+            @click="onResultFollowed({ kind: 'category', id: category })"
             @mouseover="highlighted = undefined"
           />
         </ul>
@@ -315,7 +344,7 @@ const { data, error } = useFetch<SearchResponse>(url, {
                     v-if="expandedFacets.has(s.facet) || i < s.n_visible"
                     :highlighted="resultHighlighted(e)"
                     :item="e"
-                    @click="onResultFollowed"
+                    @click="onResultFollowed(resultPick(e))"
                     @mouseover="highlighted = undefined"
                   />
                 </template>

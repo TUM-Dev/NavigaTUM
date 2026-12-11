@@ -16,6 +16,7 @@
 	"dependencies": {
 		"@fullcalendar/vue3": "7.1.5",
 		"@googlemaps/polyline-codec": "1.0.28",
+		"@grafana/faro-web-sdk": "2.16.0",
 		"@headlessui/vue": "1.7.23",
 		"@mdi/js": "^7.4.47",
 		"@nuxt/content": "3.17.0",
@@ -35,6 +36,7 @@
 		"vue": "3.5.47",
 		"vue-router": "5.6.1",
 		"vue3-carousel": "0.19.0",
+		"web-vitals": "6.2.3",
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
