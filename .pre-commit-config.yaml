@@ -32,7 +32,7 @@ repos:
         args:
           - --fix=lf
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.13.13
+    rev: 0.13.14
     hooks:
       - id: uv-lock
   - repo: https://github.com/sirosen/texthooks
@@ -93,7 +93,7 @@ repos:
         files: "^(webclient/(package\\.json|Dockerfile)|tests/(package\\.json|pnpm-lock\\.yaml)|\\.github/workflows/.*\\.yml|scripts/sync-pnpm-version\\.sh)$"
   # only data
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6
+    rev: v0.17.7
     hooks:
       - id: ruff
         args: [ --fix ]
