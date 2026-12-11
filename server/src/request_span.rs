@@ -100,7 +100,7 @@ mod tests {
             ],
         }, {
             logs_assert(|lines| {
-                insta::assert_snapshot!(lines.join("\n"));
+                insta::assert_snapshot!(lines.join("\n"), @r#"[timestamp]  INFO the_request_span_has_no_client_ip:HTTP request{http.method=GET http.route=/api/echo/{id} http.flavor=1.1 http.scheme=http http.host=localhost:8080 http.user_agent=test-agent http.target=/api/echo/42?q=foo otel.name=GET /api/echo/{id} otel.kind="server" request_id=[request_id]}: navigatum_server::request_span::tests: handled"#);
                 Ok(())
             });
         });
