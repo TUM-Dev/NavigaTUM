@@ -22,6 +22,7 @@ use utoipa::openapi::OpenApi;
 mod docs;
 mod limited;
 mod localisation;
+mod request_span;
 mod search_executor;
 mod setup;
 use utoipa_actix_web::{AppExt as _, scope};
@@ -316,7 +317,7 @@ async fn main() -> anyhow::Result<()> {
             App::new()
                 .wrap(prometheus.clone())
                 .wrap(cors)
-                .wrap(TracingLogger::default())
+                .wrap(TracingLogger::<request_span::RootSpanWithoutClientIp>::new())
                 .wrap(middleware::Compress::default())
                 .app_data(web::JsonConfig::default().limit(MAX_JSON_PAYLOAD))
                 .app_data(web::Data::new(data.clone()))
