@@ -150,7 +150,7 @@ Es gibt vier Arten von Berichten:
 - **Ladezeiten:** wie schnell eine Seite lädt, wie stabil ihr Layout ist und wie schnell sie auf Eingaben reagiert.
   Übermittelt werden nur die gemessenen Zeiten, nicht welche Elemente oder Bilder beteiligt waren.
 - **Erfolglose Klicks:** mehrere schnelle Klicks auf dieselbe Stelle oder ein Klick, der nichts oder einen Fehler auslöst.
-  Erfasst werden nur die Art des Elements (zum Beispiel eine Schaltfläche oder die Karte), der Name des Seitenbereichs, in dem es liegt (zum Beispiel die Suchleiste oder die Stockwerksauswahl), die Anzahl der Klicks und die Position des Klicks im Browserfenster, nicht der Text des Elements.
+  Erfasst werden nur die Art des Elements (zum Beispiel eine Schaltfläche oder die Karte), der Name des Seitenbereichs oder der Schaltfläche (zum Beispiel die Suchleiste oder die Kalender-Schaltfläche), die Anzahl der Klicks und die Position des Klicks im Browserfenster, nicht der Text des Elements.
 
 Jeder Bericht enthält außerdem die Art der Seite (zum Beispiel die Detailseite eines Raums), die Sprache der Seite, die Version der Website, Name und Version Ihres Webbrowsers und Betriebssystems, ob Sie ein Mobilgerät verwenden, sowie eine Zufallszahl, die Ihr Browser beim Laden von NavigaTUM erzeugt.
 Diese Zufallszahl verknüpft die Berichte aus einem Browser-Tab, bis Sie die Seite neu laden oder schließen, zum Beispiel eine Suche, die Sie umformulieren, bevor Sie einen Treffer öffnen.
