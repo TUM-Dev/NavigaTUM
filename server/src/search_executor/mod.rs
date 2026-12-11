@@ -1,6 +1,5 @@
 use jiff::Timestamp;
 use meilisearch_sdk::client::Client;
-use parser::TextToken;
 use serde::Serialize;
 use std::fmt::{self, Debug, Formatter};
 use strum::EnumCount as _;
@@ -410,16 +409,7 @@ pub async fn do_geoentry_search(
 ) -> LimitedVec<ResultsSection> {
     let parsed_input = ParsedQuery::from(q);
 
-    let meili_query = parsed_input
-        .tokens
-        .clone()
-        .into_iter()
-        .map(|s| match s {
-            TextToken::Text(t) => parser::strip_room_code_leading_zeros(&t),
-            TextToken::SplittableText((t1, t2)) => format!("{t1} {t2} {t1}{t2}"),
-        })
-        .collect::<Vec<String>>()
-        .join(" ");
+    let meili_query = parsed_input.meili_query();
     let mut request =
         GeoEntryQuery::from((client, meili_query.clone(), &limits, &formatting_config));
     for sort in &sorting {
@@ -628,13 +618,13 @@ mod test {
         }
     }
 
-    /// Loading the production dataset into Meilisearch takes about 10 seconds, so the formatting
-    /// checks share one index instead of loading it once each.
+    /// Loading the production dataset into Meilisearch takes about 10 seconds, so these checks
+    /// share one index instead of loading it once each.
     ///
     /// Each check keeps its own function, and with it the name of its snapshots.
     #[tokio::test]
     #[tracing_test::traced_test]
-    async fn test_formatting_on_the_production_dataset() {
+    async fn test_on_the_production_dataset() {
         let ms = MeiliSearchTestContainer::new().await;
         ms.load_data_retrying().await;
         test_cropping_full_shows_full_building_names(&ms).await;
@@ -642,6 +632,43 @@ mod test {
         test_custom_highlighting_with_formatting(&ms).await;
         test_building_formats(&ms).await;
         test_cropping_behavior_for_1010(&ms).await;
+        test_queries_that_found_nothing_in_production(&ms).await;
+    }
+
+    async fn test_queries_that_found_nothing_in_production(ms: &MeiliSearchTestContainer) {
+        let queries = [
+            "ZQE, Raum 5128.EG.003",
+            "stamm bib",
+            "parkplatz",
+            "itermis",
+            "onterims 2",
+            "Imatrika",
+        ];
+        let mut rendered = Vec::with_capacity(queries.len());
+        for query in queries {
+            let results = do_geoentry_search(
+                &ms.client,
+                query,
+                Limits::default(),
+                FormattingConfig::default(),
+                String::new(),
+                vec![],
+            )
+            .await;
+            let top_ids = results
+                .0
+                .iter()
+                .flat_map(ResultsSection::entry_ids)
+                .take(3)
+                .collect::<Vec<_>>();
+            let top_ids = if top_ids.is_empty() {
+                "(no results)".to_string()
+            } else {
+                top_ids.join(", ")
+            };
+            rendered.push(format!("{query:<25} => {top_ids}"));
+        }
+        insta::assert_snapshot!(rendered.join("\n"));
     }
 
     async fn test_cropping_full_shows_full_building_names(ms: &MeiliSearchTestContainer) {
