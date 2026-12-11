@@ -75,7 +75,7 @@ Um Ihre Daten bei der Übertragung zu schützen, verwenden wir dem aktuellen Sta
 
 ### Suchanfragen
 
-Suchanfragen werden über die reguläre Protokollierung hinaus nicht gespeichert.
+Suchanfragen werden über die reguläre Protokollierung und die unten beschriebenen Qualitätsberichte hinaus nicht gespeichert.
 Um die Antwortzeiten zu verkürzen, kann der Server eine begrenzte Anzahl von Suchanfragen und deren Ergebnissen im Arbeitsspeicher zwischenspeichern.
 Dieser Zwischenspeicher fasst höchstens 200 Anfragen und wird bei jedem Neustart des Servers geleert.
 Ihr Browser kann Suchergebnisse bis zu 2 Tage zwischenspeichern.
@@ -135,6 +135,39 @@ Eine Rückführung auf Ihre Person ist nur möglich, soweit Sie selbst personenb
   Sie können es jederzeit löschen lassen: Schreiben Sie dazu eine E-Mail an navigatum (at-symbol) tum.de mit dem Link zu Ihrem Issue, oder wenden Sie sich an den oben genannten Datenschutzbeauftragten.
 - **Bereitstellung:** freiwillig.
   Für nicht öffentliche Kommunikation nutzen Sie bitte die Kontaktmöglichkeiten im [Impressum](/about/impressum).
+
+### Qualitätsberichte
+
+Um Probleme zu finden und zu beheben, sendet Ihr Browser kurze Berichte an unseren Server unter [nav.tum.de/api/faro](https://nav.tum.de/api/faro).
+Wir verwenden dafür das Open-Source-Werkzeug [Grafana Faro](https://grafana.com/oss/faro/).
+Die Berichte gehen ausschließlich an unseren eigenen Server, nicht an Grafana.
+Es gibt vier Arten von Berichten:
+
+- **Suchen:** der Suchtext, wie Sie ihn eingegeben haben, die Anzahl der Treffer sowie ob und welchen Treffer Sie geöffnet haben (Position und Kennung).
+  Ihr Browser sendet diesen Bericht, sobald Sie einen Treffer auswählen oder die Suche schließen.
+- **Fehler:** die Fehlermeldung und die Stelle im Programmcode der Website, an der der Fehler aufgetreten ist, falls die Website in Ihrem Browser nicht richtig funktioniert.
+  Webadressen in Fehlermeldungen werden vor dem Fragezeichen oder der Raute abgeschnitten, sodass sie keinen Suchtext und keine Koordinaten enthalten.
+- **Ladezeiten:** wie schnell eine Seite lädt, wie stabil ihr Layout ist und wie schnell sie auf Eingaben reagiert.
+  Übermittelt werden nur die gemessenen Zeiten, nicht welche Elemente oder Bilder beteiligt waren.
+- **Erfolglose Klicks:** mehrere schnelle Klicks auf dieselbe Stelle oder ein Klick, der nichts oder einen Fehler auslöst.
+  Erfasst werden nur die Art des Elements (zum Beispiel eine Schaltfläche oder die Karte), die Anzahl der Klicks und die Position des Klicks im Browserfenster, nicht der Text des Elements.
+
+Jeder Bericht enthält außerdem die Art der Seite (zum Beispiel die Detailseite eines Raums), die Sprache der Seite, die Version der Website, Name und Version Ihres Webbrowsers und Betriebssystems, ob Sie ein Mobilgerät verwenden, sowie eine Zufallszahl, die Ihr Browser beim Laden von NavigaTUM erzeugt.
+Diese Zufallszahl verknüpft die Berichte aus einem Browser-Tab, bis Sie die Seite neu laden oder schließen, zum Beispiel eine Suche, die Sie umformulieren, bevor Sie einen Treffer öffnen.
+Sie existiert nur im Arbeitsspeicher Ihres Browsers und wird nie gespeichert.
+
+- **Nicht gespeichert:** Ihre IP-Adresse, die vollständige Adresse der aufgerufenen Seite, Ihr Standort und alles, was Sie bei einem späteren Besuch wiedererkennen würde.
+  Die Berichte setzen keine Cookies und speichern nichts in Ihrem Browser.
+- **Personenbezug:** Die Berichte enthalten keinen Namen, kein Konto und keine IP-Adresse, und wir versuchen nicht herauszufinden, von wem sie stammen.
+  Mehrere Suchen aus einem Tab können dennoch auf eine Person hinweisen, zum Beispiel wenn Sie nach einem Namen oder einer Adresse suchen.
+  Bitte geben Sie keine personenbezogenen Daten in die Suche ein.
+  Da die Zufallszahl nie gespeichert wird, können wir Ihre Berichte nachträglich nicht heraussuchen.
+- **Rechtsgrundlage:** Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an der Erkennung von Fehlern und der Verbesserung der Suche und der Website).
+- **Empfänger:** keine.
+  Die Berichte werden ausschließlich auf unseren Servern beim LRZ verarbeitet.
+- **Speicherdauer:** Berichte werden nach höchstens 2 Wochen automatisch gelöscht.
+- **Bereitstellung:** freiwillig.
+  Die Website funktioniert unverändert, wenn Ihr Browser Anfragen an [nav.tum.de/api/faro](https://nav.tum.de/api/faro) blockiert.
 
 ### Navigation mit aktuellem Standort
 
