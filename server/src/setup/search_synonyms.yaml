@@ -1,5 +1,6 @@
 Weihenstephan: [ wzw ]
 Innenstadt: [ Stammgelände ]
+Stamm: [ Stammgelände, stammgelaende ]
 Olympiazentrum: [ Olympiapark ]
 
 ph: [ Physik ]
@@ -7,6 +8,8 @@ ch: [ Chemie ]
 Maschinenwesen: [ mw ]
 
 Immathalle: [ Immatrikulationshalle ]
+
+Parkplatz: [ Parkhaus, Tiefgarage ]
 
 # English ↔ German for "library" (issue #960). First English↔German pair -
 # extend this pattern when adding others (mensa↔cafeteria, hörsaal↔lecture hall, …).

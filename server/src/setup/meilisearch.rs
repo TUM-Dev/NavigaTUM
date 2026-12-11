@@ -3,7 +3,7 @@ use std::env;
 use std::time::Duration;
 
 use meilisearch_sdk::client::Client;
-use meilisearch_sdk::settings::Settings;
+use meilisearch_sdk::settings::{MinWordSizeForTypos, Settings, TypoToleranceSettings};
 use meilisearch_sdk::tasks::Task;
 use tokio::time::sleep;
 use tracing::{debug, error, info};
@@ -100,6 +100,13 @@ pub async fn setup(client: &Client) -> anyhow::Result<()> {
             "title_de",
             "title_en",
         ])
+        .with_typo_tolerance(TypoToleranceSettings {
+            min_word_size_for_typos: Some(MinWordSizeForTypos {
+                one_typo: Some(5),
+                two_typos: Some(8),
+            }),
+            ..TypoToleranceSettings::default()
+        })
         .with_synonyms(Synonyms::try_load()?.0);
 
     let res = entries
