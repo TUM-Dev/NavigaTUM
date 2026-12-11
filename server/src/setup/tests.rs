@@ -71,7 +71,7 @@ impl PostgresTestContainer {
 
 /// The image production runs (see `compose.yml`), so the snapshots describe the engine users get.
 // renovate: datasource=docker depName=getmeili/meilisearch
-const MEILISEARCH_TAG: &str = "v1.60.0";
+const MEILISEARCH_TAG: &str = "v1.60.1";
 
 pub struct MeiliSearchTestContainer {
     _container: ContainerAsync<GenericImage>,
