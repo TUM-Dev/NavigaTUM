@@ -99,7 +99,7 @@ url.workspace=true
 itertools.workspace=true
 
 [dev-dependencies]
-insta = { workspace=true, features = ["json", "redactions", "yaml"] }
+insta = { workspace=true, features = ["filters", "json", "redactions", "yaml"] }
 pretty_assertions.workspace=true
 rstest.workspace=true
 testcontainers = { workspace=true, features = ["http_wait_plain", "watchdog"] }

@@ -93,13 +93,16 @@ mod tests {
             .to_request();
         call_service(&app, request).await;
 
-        assert!(logs_contain("handled"));
-        assert!(logs_contain("http.route=/api/echo/{id}"));
-        assert!(logs_contain("http.target=/api/echo/42?q=foo"));
-        assert!(logs_contain("http.user_agent=test-agent"));
-        assert!(logs_contain("request_id="));
-        assert!(!logs_contain("http.client_ip"));
-        assert!(!logs_contain("203.0.113.7"));
-        assert!(!logs_contain("198.51.100.1"));
+        insta::with_settings!({
+            filters => vec![
+                (r"^\S+Z", "[timestamp]"),
+                (r"request_id=[0-9a-f-]{36}", "request_id=[request_id]"),
+            ],
+        }, {
+            logs_assert(|lines| {
+                insta::assert_snapshot!(lines.join("\n"));
+                Ok(())
+            });
+        });
     }
 }
