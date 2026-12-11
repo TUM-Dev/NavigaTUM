@@ -3,12 +3,12 @@ faro.receiver "webclient" {
     listen_address           = "0.0.0.0"
     listen_port              = 12347
     cors_allowed_origins     = ["https://nav.tum.de"]
-    max_allowed_payload_size = "16KiB"
+    max_allowed_payload_size = "64KiB"
 
     rate_limiting {
       enabled    = true
-      rate       = 10
-      burst_size = 50
+      rate       = 50
+      burst_size = 100
     }
   }
 
