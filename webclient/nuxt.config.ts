@@ -7,6 +7,8 @@ export default defineNuxtConfig({
       apiURL: "https://nav.tum.de",
       cdnURL: "https://nav.tum.de",
       feedbackURL: "https://nav.tum.de",
+      faroURL: "https://nav.tum.de/api/faro/collect",
+      appVersion: "dev",
     },
   },
   modules: [
