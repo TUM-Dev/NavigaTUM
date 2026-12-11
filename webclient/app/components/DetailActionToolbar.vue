@@ -34,6 +34,7 @@ const desktopOnlyLabelClass = `hidden ${labelClass} sm:block`;
     <li
       v-for="action in visibleActions"
       :key="action.key"
+      :data-faro-user-action-name="`details-action-${action.key}`"
       class="min-w-0 grow basis-0"
     >
       <NuxtLinkLocale

@@ -20,7 +20,13 @@ export function scrubText(text: string): string {
 
 export const SEARCH_OUTCOME_EVENT = "search_outcome";
 const FRUSTRATION_PREFIX = "faro.frustration.";
-const FRUSTRATION_ATTRIBUTES = ["target", "clickCount", "clientX", "clientY"] as const;
+const FRUSTRATION_ATTRIBUTES = [
+  "target",
+  "userActionName",
+  "clickCount",
+  "clientX",
+  "clientY",
+] as const;
 export const WEB_VITALS_MEASUREMENT = "web-vitals";
 
 function pickFields<T extends object>(

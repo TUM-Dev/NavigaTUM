@@ -232,7 +232,7 @@ const { data, error } = useFetch<SearchResponse>(url, {
   <!-- Below md the panel spans the whole header (`contents` leaves positioning to it); from md the
        wrapper is the positioning box, so the panel tracks the input group's width at any layout. -->
   <div ref="searchWrapper" class="contents md:relative md:block">
-    <form action="/search" autocomplete="off" method="GET" role="search" class="flex flex-row" @submit="searchGo(false)">
+    <form action="/search" autocomplete="off" method="GET" role="search" class="flex flex-row" data-faro-user-action-name="search-bar" @submit="searchGo(false)">
       <div
         class="bg-zinc-200 dark:bg-zinc-700 border-zinc-500 flex flex-grow flex-row rounded-s-sm border focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-blue-600 dark:focus-within:outline-blue-300"
       >
@@ -271,6 +271,7 @@ const { data, error } = useFetch<SearchResponse>(url, {
     <ClientOnly>
       <div
         v-if="dropdownOpen"
+        data-faro-user-action-name="search-dropdown"
         class="shadow-xl bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 absolute inset-x-0 top-3 mt-16 flex max-h-[calc(100vh-80px)] flex-col gap-4 overflow-auto border p-3.5 shadow-zinc-700/30 dark:shadow-zinc-200/30 md:top-full md:mt-2 md:rounded-sm"
       >
         <div class="flex flex-wrap items-center gap-2">

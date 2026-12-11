@@ -176,6 +176,7 @@ const { isSwiping } = useSwipe(sheetContainer, {
       -->
       <div
         ref="sheetContainer"
+        data-faro-user-action-name="details-sidebar"
         class="bg-zinc-50 dark:bg-zinc-900 z-20 flex flex-col border-zinc-200 dark:border-zinc-700 transition-all duration-300 ease-in-out motion-reduce:transition-none md:relative md:w-[60%] lg:w-[40%] xl:w-[35%] md:max-w-[40rem] md:h-full md:border-r md:shadow-none max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] max-md:rounded-t-2xl"
         :class="{
           'max-md:top-[65px]': mobileSheetState === 'up',
@@ -189,6 +190,7 @@ const { isSwiping } = useSwipe(sheetContainer, {
           class="md:hidden flex w-full justify-center pt-2 pb-2 shrink-0 bg-zinc-50 dark:bg-zinc-900"
           :aria-expanded="mobileSheetState === 'up' ? true : mobileSheetState === 'middle' ? true : false"
           aria-controls="sheet-content"
+          data-faro-user-action-name="details-sheet-handle"
           :aria-label="t('Toggle details sheet')"
           @click="toggleMobileExpand"
           @keydown.arrow-up.prevent="expandSheet"
@@ -216,6 +218,7 @@ const { isSwiping } = useSwipe(sheetContainer, {
       <div
         v-if="data"
         class="absolute z-0 md:relative md:flex-1 w-full full-screen-map-wrapper"
+        data-faro-user-action-name="details-map"
         :class="{
           'max-md:bottom-[80px]': mobileSheetState === 'down',
           'max-md:bottom-[50vh]': mobileSheetState === 'middle',

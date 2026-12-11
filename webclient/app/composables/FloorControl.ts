@@ -54,6 +54,7 @@ export class FloorControl
     this.container.classList.add("maplibregl-ctrl-group");
     this.container.classList.add("maplibregl-ctrl");
     this.container.classList.add("floor-ctrl");
+    this.container.setAttribute("data-faro-user-action-name", "floor-control");
 
     // vertical open/collapse button
     const verticalOpenClose = document.createElement("button");

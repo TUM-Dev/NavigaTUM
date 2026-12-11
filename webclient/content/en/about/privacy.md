@@ -150,7 +150,7 @@ There are four kinds of reports:
 - **Loading times:** how quickly a page loads, how stable its layout is, and how quickly it responds to input.
   Only the measured times are sent, not which elements or images were involved.
 - **Unsuccessful clicks:** several quick clicks on the same spot, or a click that triggers nothing or an error.
-  Only the kind of element (for example a button or the map), the number of clicks, and the position of the click in the browser window are recorded, not the text of the element.
+  Only the kind of element (for example a button or the map), the name of the page area it is in (for example the search bar or the floor selector), the number of clicks, and the position of the click in the browser window are recorded, not the text of the element.
 
 Each report also contains the kind of page (for example a room's detail page), the language of the page, the version of the website, the name and version of your web browser and operating system, whether you use a mobile device, and a random number that your browser creates when it loads NavigaTUM.
 This random number links the reports sent from one browser tab until you reload or close it, for example a search that you rephrase before you open a result.
