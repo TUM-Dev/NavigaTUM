@@ -14,22 +14,19 @@ RUN apt-get update && \
     apt-get install --no-install-recommends --yes ca-certificates wget osm2pgsql sqlite3 && \
     rm -rf /var/lib/apt/lists/*
 
+FROM build-base AS osm-extract
+COPY martin/osm-extract.sha256 /data/osm-extract.sha256
+RUN read -r sha256 path < /data/osm-extract.sha256 && \
+    { wget -nv --tries=3 --timeout=30 -O /data/extract.osm.pbf "https://github.com/TUM-Dev/NavigaTUM/releases/download/osm-extracts/${path##*/}" \
+      || wget -nv --tries=3 --timeout=30 -O /data/extract.osm.pbf "https://download.geofabrik.de/${path}"; } && \
+    echo "${sha256}  /data/extract.osm.pbf" | sha256sum -c -
+
 FROM build-base AS indoor-builder
 ARG MARTIN_VERSION
 RUN wget -q -O /tmp/martin.tar.gz "https://github.com/maplibre/martin/releases/download/martin-v${MARTIN_VERSION}/martin-x86_64-unknown-linux-musl.tar.gz" && \
     tar -xzf /tmp/martin.tar.gz -C /usr/local/bin martin && \
     rm /tmp/martin.tar.gz
-# CI passes the commit SHA, so every CI build downloads a fresh extract and re-ingests it. A URL `ADD`
-# would revalidate against geofabrik instead, but BuildKit fails on its 304 responses ("invalid not-modified ETag").
-# Local builds reuse the cached extract; pass `--build-arg GIT_COMMIT_SHA=$(date +%s)` to refresh it.
-ARG GIT_COMMIT_SHA=local
-RUN echo "extract for ${GIT_COMMIT_SHA}" && \
-    mkdir -p /data && \
-    base="https://download.geofabrik.de/europe/germany/bayern/oberbayern/oberbayern" && \
-    now="$(date +%s)" && \
-    { wget -nv --tries=3 --timeout=30 -O /data/extract.osm.pbf "${base}-latest.osm.pbf" \
-      || wget -nv --tries=3 --timeout=30 -O /data/extract.osm.pbf "${base}-$(date -u -d "@$((now - 86400))" +%y%m%d).osm.pbf" \
-      || wget -nv --tries=3 --timeout=30 -O /data/extract.osm.pbf "${base}-$(date -u -d "@$((now - 172800))" +%y%m%d).osm.pbf"; }
+COPY --from=osm-extract /data/extract.osm.pbf /data/extract.osm.pbf
 COPY osm2pgsql/ /map/osm2pgsql/
 COPY martin/indoor/build.sh /map/martin/indoor/build.sh
 RUN /map/martin/indoor/build.sh ingest /data/extract.osm.pbf
