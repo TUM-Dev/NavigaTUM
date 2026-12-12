@@ -18,17 +18,9 @@ const target = (maneuverIndex: number) => ({ router: "valhalla", maneuverIndex }
   <div>
     <div v-for="(l, i) in data.legs" :key="i" class="gap-1">
       <p class="text-zinc-600 dark:text-zinc-400 mt-3 flex items-center gap-5 pb-4 font-semibold">
-        <span>{{
-          l.summary.length_meters >= 1000
-            ? t("kilometers", [(l.summary.length_meters / 1000).toFixed(1)])
-            : t("meters", l.summary.length_meters)
-        }}</span>
+        <span>{{ routeDistance(t, l.summary.length_meters) }}</span>
         <span class="border-zinc-500 dark:border-zinc-400 flex-grow border-t" />
-        <span>{{
-          l.summary.time_seconds >= 60
-            ? t("minutes", Math.ceil(l.summary.time_seconds / 60))
-            : t("seconds", l.summary.time_seconds)
-        }}</span>
+        <span>{{ routeDuration(t, l.summary.time_seconds) }}</span>
       </p>
       <!-- The row holds block content, which a `<button>` may not contain, so the div gains button semantics instead. -->
       <div
@@ -54,7 +46,7 @@ const target = (maneuverIndex: number) => ({ router: "valhalla", maneuverIndex }
           <small
             v-if="m.length_meters"
             class="text-zinc-600 dark:text-zinc-300 shrink-0 tabular-nums"
-            >{{ t("meters", m.length_meters) }}</small
+            >{{ routeMeters(t, m.length_meters) }}</small
           >
         </div>
       </div>
