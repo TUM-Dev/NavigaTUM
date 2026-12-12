@@ -63,8 +63,20 @@ jobs:
         working-directory: data
         run: |
           mkdir -p output
-          curl --fail --silent --show-error --location --retry 5 --output output/api_data.json https://nav.tum.de/cdn/api_data.json
+          curl --fail --silent --show-error --location --retry 20 --retry-delay 15 --retry-max-time 300 --retry-all-errors --output output/api_data.json https://nav.tum.de/cdn/api_data.json
           uv run --frozen python -m processors.exports.locations
+      - name: Pull the test container images
+        run: |
+          attempt=1
+          until docker compose -f compose.local.yml pull db meilisearch; do
+            if [ "$attempt" -ge 3 ]; then
+              echo "::error::docker compose pull failed after $attempt attempts"
+              exit 1
+            fi
+            echo "::warning::docker compose pull attempt $attempt failed, retrying in 15s"
+            sleep 15
+            attempt=$((attempt + 1))
+          done
       - run: cargo nextest run --locked --profile ci
         env:
           CARGO_INCREMENTAL: 0
