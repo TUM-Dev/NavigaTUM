@@ -633,7 +633,8 @@ mod test {
         test_building_formats(&ms).await;
         test_cropping_behavior_for_1010(&ms).await;
         test_queries_that_found_nothing_in_production(&ms).await;
-        test_everyday_words_for_toilets_and_parking(&ms).await;
+        test_toilet_words_find_the_toilets(&ms).await;
+        test_parking_finds_the_parking_garage(&ms).await;
     }
 
     async fn test_queries_that_found_nothing_in_production(ms: &MeiliSearchTestContainer) {
@@ -645,35 +646,8 @@ mod test {
             "onterims 2",
             "Imatrika",
         ];
-        insta::assert_snapshot!(top_ids_per_query(ms, &queries).await);
-    }
-
-    async fn test_everyday_words_for_toilets_and_parking(ms: &MeiliSearchTestContainer) {
-        let queries = [
-            "klo 5601",
-            "klo garching",
-            "toilette 5601",
-            "toilets 5601",
-            "restroom 5601",
-            "bathroom 5601",
-            "loo 5601",
-            "parking garching",
-        ];
-        insta::assert_snapshot!(top_ids_per_query(ms, &queries).await, @"
-        klo 5601                  => 5601.U1.011, 5601.U1.012, 5601.U1.031A
-        klo garching              => 5304.02.309, 5304.02.310, 5304.EG.205
-        toilette 5601             => 5601.U1.011, 5601.U1.012, 5601.U1.031A
-        toilets 5601              => 5601.U1.011, 5601.U1.012, 5601.U1.031A
-        restroom 5601             => 5601.U1.011, 5601.U1.012, 5601.U1.031A
-        bathroom 5601             => 5601.U1.011, 5601.U1.012, 5601.U1.031A
-        loo 5601                  => 5601.U1.011, 5601.U1.012, 5601.U1.031A
-        parking garching          => 5142, 5142.01.001C, 5142.01.002C
-        ");
-    }
-
-    async fn top_ids_per_query(ms: &MeiliSearchTestContainer, queries: &[&str]) -> String {
         let mut rendered = Vec::with_capacity(queries.len());
-        for &query in queries {
+        for query in queries {
             let results = do_geoentry_search(
                 &ms.client,
                 query,
@@ -696,7 +670,40 @@ mod test {
             };
             rendered.push(format!("{query:<25} => {top_ids}"));
         }
-        rendered.join("\n")
+        insta::assert_snapshot!(rendered.join("\n"));
+    }
+
+    async fn test_toilet_words_find_the_toilets(ms: &MeiliSearchTestContainer) {
+        insta::assert_snapshot!(top_three_ids(ms, "klo 5601").await, @"5601.U1.011, 5601.U1.012, 5601.U1.031A");
+        insta::assert_snapshot!(top_three_ids(ms, "toilette 5601").await, @"5601.U1.011, 5601.U1.012, 5601.U1.031A");
+        insta::assert_snapshot!(top_three_ids(ms, "toilets 5601").await, @"5601.U1.011, 5601.U1.012, 5601.U1.031A");
+        insta::assert_snapshot!(top_three_ids(ms, "restroom 5601").await, @"5601.U1.011, 5601.U1.012, 5601.U1.031A");
+        insta::assert_snapshot!(top_three_ids(ms, "bathroom 5601").await, @"5601.U1.011, 5601.U1.012, 5601.U1.031A");
+        insta::assert_snapshot!(top_three_ids(ms, "loo 5601").await, @"5601.U1.011, 5601.U1.012, 5601.U1.031A");
+        insta::assert_snapshot!(top_three_ids(ms, "klo garching").await, @"5304.02.309, 5304.02.310, 5304.EG.205");
+    }
+
+    async fn test_parking_finds_the_parking_garage(ms: &MeiliSearchTestContainer) {
+        insta::assert_snapshot!(top_three_ids(ms, "parking garching").await, @"5142, 5142.01.001C, 5142.01.002C");
+    }
+
+    async fn top_three_ids(ms: &MeiliSearchTestContainer, query: &str) -> String {
+        let results = do_geoentry_search(
+            &ms.client,
+            query,
+            Limits::default(),
+            FormattingConfig::default(),
+            String::new(),
+            vec![],
+        )
+        .await;
+        results
+            .0
+            .iter()
+            .flat_map(ResultsSection::entry_ids)
+            .take(3)
+            .collect::<Vec<_>>()
+            .join(", ")
     }
 
     async fn test_cropping_full_shows_full_building_names(ms: &MeiliSearchTestContainer) {
