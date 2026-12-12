@@ -4,10 +4,11 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import IO
 
+import polars as pl
 import pytest
 from external.loaders.tumonline import load_buildings
 
-from processors import areatree, merge
+from processors import areatree, merge, ub_tum
 from processors.areatree.process import (
     _areatree_lines,
     _extract_building_prefix,
@@ -210,3 +211,20 @@ def test_garmisch_partenkirchen_building_ids() -> None:
     assert "9110" in building_prefixes
     assert building["props_address_street"] == "Breitenauer Straße 1a"
     assert building["props_address_plz_place"] == "82467 Garmisch-Partenkirchen"
+
+
+def test_branch_library_buildings_are_named_teilbibliothek() -> None:
+    """A UB-TUM branch library building carries "Teilbibliothek" in its name, so searching for it finds the building."""
+    df = merge.patch_areas(areatree.process.read_areatree())
+    names = dict(df.select("id", "name").iter_rows())
+
+    not_named_after_their_library = {"0501", "1713", "2927", "5101"}
+    unnamed = sorted(
+        (building_id, names[building_id])
+        for building_id in pl.read_csv(ub_tum.LIBRARY_MAPPING_CSV, schema_overrides={"id": pl.Utf8()})["id"]
+        if building_id not in not_named_after_their_library and "Teilbibliothek" not in names[building_id]
+    )
+
+    assert not unnamed, "Branch library buildings without 'Teilbibliothek' in their name:\n" + "\n".join(
+        f"  {b_id}: {name}" for b_id, name in unnamed
+    )
