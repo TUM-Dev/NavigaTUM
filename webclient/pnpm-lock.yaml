@@ -274,8 +274,8 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@opentelemetry/api@1.10.0)(vite@8.4.1(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       vue-i18n:
-        specifier: 11.4.26
-        version: 11.4.26(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
+        specifier: 11.4.27
+        version: 11.4.27(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
       vue-tsc:
         specifier: 3.4.1
         version: 3.4.1(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)
@@ -897,12 +897,20 @@ packages:
     resolution: {integrity: sha512-ic9veHqoOc28y3cyrQuOfLKUOcChqzqlPydA+ZcQ4PlVh56uwIkQ4wEzmtG65YgHU4lHGCbuHnh7+SdClvyTAA==}
     engines: {node: '>= 22'}
 
+  '@intlify/core-base@11.4.27':
+    resolution: {integrity: sha512-6xnEyXVXhQhLd1A8X7GqoumJVMKmyXK9GzK+cYNXFEdfQry8kSYW4TezOiPEK/isg25NDSptXA0s10sGj+KRMw==}
+    engines: {node: '>= 22'}
+
   '@intlify/core@11.4.26':
     resolution: {integrity: sha512-wCxCM5Ym6iSAKmwXcM+r1+DTyfdU+HMfDXo4d3QgQc+UGzBG/AKK1Ruj9yE9QRYCX+s9X+owA6nxxbrxDXktkA==}
     engines: {node: '>= 22'}
 
   '@intlify/devtools-types@11.4.26':
     resolution: {integrity: sha512-utB0ERqfSlMK9Aj0f35Eu9NlcKysO63vKhlzFltSMb6Quyr4Eu/jPwD0BeRfrGESZg8XMGHAzAaMdD9OfiWbxQ==}
+    engines: {node: '>= 22'}
+
+  '@intlify/devtools-types@11.4.27':
+    resolution: {integrity: sha512-6am+17wo4jpCghwSw8xty6odT3sCMBwHEK2PtCTepdvOn4Ge+f6LEXD0tTaeHehppRzsCEqSwWG0mGKcdyaWDw==}
     engines: {node: '>= 22'}
 
   '@intlify/h3@1.0.0':
@@ -913,8 +921,16 @@ packages:
     resolution: {integrity: sha512-w8owc1F08cUN8+FhUSHhDo8kHD5kAv/LzJovF+7L6MgRWQdE5xY1PEVGpn5eDAEn0QNRYMblADuemcRR7HMs8g==}
     engines: {node: '>= 22'}
 
+  '@intlify/message-compiler@11.4.27':
+    resolution: {integrity: sha512-dXPsbRbhcVRtM7TZ7DWOTEfH7K1JqPYu71pRflDyYeSuwk8NBUGBmx0TJyLJ7cfP6stHcv8d9QkfzMQS96Msbg==}
+    engines: {node: '>= 22'}
+
   '@intlify/shared@11.4.26':
     resolution: {integrity: sha512-+b/UdBLxrV/vsOJhs42egloedqh5gmxlQ7HAB9+PRG1XHHq78vK7Fb/Yn0zccLnUAWbKlncXyHWPx1HoIxJoiQ==}
+    engines: {node: '>= 22'}
+
+  '@intlify/shared@11.4.27':
+    resolution: {integrity: sha512-LkE3y48/xicwZXLCOjxrARo4gvsaZWMf96WFfKpI9Uw2SujWN45kojyZjnXcuZ65t/taWc9k7dsRIVmG8/Us0Q==}
     engines: {node: '>= 22'}
 
   '@intlify/unplugin-vue-i18n@11.2.9':
@@ -4969,8 +4985,8 @@ packages:
   vue-devtools-stub@0.1.0:
     resolution: {integrity: sha512-RutnB7X8c5hjq39NceArgXg28WZtZpGc3+J16ljMiYnFhKvd8hITxSWQSQ5bvldxMDU6gG5mkxl1MTQLXckVSQ==}
 
-  vue-i18n@11.4.26:
-    resolution: {integrity: sha512-Hsn+5ZxPK1Os8+zv2rSQf3YShJPrKs7NTozxfZBheeLYIyXExEil7er7uHS0WA7adIhTchOyhFif8+iv6PiDRw==}
+  vue-i18n@11.4.27:
+    resolution: {integrity: sha512-S/9wjfBvkYq6GbsIjM8Kmr7P5CT1Xw6jmS7cjAFeu/9KqVRECigvkIcV6BtaKUjaj8ocHIF5JVAO56xy+pFEFg==}
     engines: {node: '>= 22'}
     peerDependencies:
       vue: ^3.0.0
@@ -5661,23 +5677,29 @@ snapshots:
   '@img/sharp-win32-x64@0.35.6':
     optional: true
 
-  '@intlify/bundle-utils@11.2.9(vue-i18n@11.4.26(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))':
+  '@intlify/bundle-utils@11.2.9(vue-i18n@11.4.27(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))':
     dependencies:
-      '@intlify/message-compiler': 11.4.26
-      '@intlify/shared': 11.4.26
+      '@intlify/message-compiler': 11.4.27
+      '@intlify/shared': 11.4.27
       acorn: 8.19.0
       esbuild: 0.28.2
       jsonc-eslint-parser: 2.4.2
       source-map-js: 1.3.0
       yaml-eslint-parser: 1.3.2
     optionalDependencies:
-      vue-i18n: 11.4.26(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
+      vue-i18n: 11.4.27(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
 
   '@intlify/core-base@11.4.26':
     dependencies:
       '@intlify/devtools-types': 11.4.26
       '@intlify/message-compiler': 11.4.26
       '@intlify/shared': 11.4.26
+
+  '@intlify/core-base@11.4.27':
+    dependencies:
+      '@intlify/devtools-types': 11.4.27
+      '@intlify/message-compiler': 11.4.27
+      '@intlify/shared': 11.4.27
 
   '@intlify/core@11.4.26':
     dependencies:
@@ -5689,6 +5711,11 @@ snapshots:
       '@intlify/core-base': 11.4.26
       '@intlify/shared': 11.4.26
 
+  '@intlify/devtools-types@11.4.27':
+    dependencies:
+      '@intlify/core-base': 11.4.27
+      '@intlify/shared': 11.4.27
+
   '@intlify/h3@1.0.0':
     dependencies:
       '@intlify/core': 11.4.26
@@ -5699,13 +5726,20 @@ snapshots:
       '@intlify/shared': 11.4.26
       source-map-js: 1.3.0
 
+  '@intlify/message-compiler@11.4.27':
+    dependencies:
+      '@intlify/shared': 11.4.27
+      source-map-js: 1.3.0
+
   '@intlify/shared@11.4.26': {}
 
-  '@intlify/unplugin-vue-i18n@11.2.9(rollup@4.70.0)(supports-color@10.2.2)(vite@8.4.1(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue-i18n@11.4.26(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))':
+  '@intlify/shared@11.4.27': {}
+
+  '@intlify/unplugin-vue-i18n@11.2.9(rollup@4.70.0)(supports-color@10.2.2)(vite@8.4.1(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue-i18n@11.4.27(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))':
     dependencies:
-      '@intlify/bundle-utils': 11.2.9(vue-i18n@11.4.26(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))
-      '@intlify/shared': 11.4.26
-      '@intlify/vue-i18n-extensions': 9.1.0(@intlify/shared@11.4.26)(vue-i18n@11.4.26(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
+      '@intlify/bundle-utils': 11.2.9(vue-i18n@11.4.27(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))
+      '@intlify/shared': 11.4.27
+      '@intlify/vue-i18n-extensions': 9.1.0(@intlify/shared@11.4.27)(vue-i18n@11.4.27(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
       '@rollup/pluginutils': 5.6.0(rollup@4.70.0)
       debug: 4.4.3(supports-color@10.2.2)
       pathe: 2.0.3
@@ -5715,7 +5749,7 @@ snapshots:
       vue: 3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)
     optionalDependencies:
       vite: 8.4.1(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
-      vue-i18n: 11.4.26(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
+      vue-i18n: 11.4.27(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
     transitivePeerDependencies:
       - rollup
       - supports-color
@@ -5724,14 +5758,14 @@ snapshots:
 
   '@intlify/utils@0.14.1': {}
 
-  '@intlify/vue-i18n-extensions@9.1.0(@intlify/shared@11.4.26)(vue-i18n@11.4.26(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))':
+  '@intlify/vue-i18n-extensions@9.1.0(@intlify/shared@11.4.27)(vue-i18n@11.4.27(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))':
     dependencies:
       '@babel/parser': 7.29.17
       '@vue/compiler-dom': 3.5.47
     optionalDependencies:
-      '@intlify/shared': 11.4.26
+      '@intlify/shared': 11.4.27
       vue: 3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)
-      vue-i18n: 11.4.26(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
+      vue-i18n: 11.4.27(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
 
   '@isaacs/fs-minipass@4.0.1':
     dependencies:
@@ -6388,9 +6422,9 @@ snapshots:
     dependencies:
       '@intlify/core': 11.4.26
       '@intlify/h3': 1.0.0
-      '@intlify/message-compiler': 11.4.26
-      '@intlify/shared': 11.4.26
-      '@intlify/unplugin-vue-i18n': 11.2.9(rollup@4.70.0)(supports-color@10.2.2)(vite@8.4.1(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue-i18n@11.4.26(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
+      '@intlify/message-compiler': 11.4.27
+      '@intlify/shared': 11.4.27
+      '@intlify/unplugin-vue-i18n': 11.2.9(rollup@4.70.0)(supports-color@10.2.2)(vite@8.4.1(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue-i18n@11.4.27(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
       '@intlify/utils': 0.14.1
       '@miyaneee/rollup-plugin-json5': 1.2.0(rollup@4.70.0)
       '@nuxt/kit': 4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.1)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(oxc-parser@0.159.0)(rolldown@1.3.4)(unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(vite@8.4.1(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))
@@ -6412,7 +6446,7 @@ snapshots:
       unhead: 3.5.5(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(vite@8.4.1(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       unplugin: 3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(vite@8.4.1(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       unrouting: 0.3.3
-      vue-i18n: 11.4.26(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
+      vue-i18n: 11.4.27(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
       vue-router: 5.6.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.0)(vite@8.4.1(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
     transitivePeerDependencies:
       - '@farmfe/core'
@@ -10531,11 +10565,11 @@ snapshots:
 
   vue-devtools-stub@0.1.0: {}
 
-  vue-i18n@11.4.26(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)):
+  vue-i18n@11.4.27(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)):
     dependencies:
-      '@intlify/core-base': 11.4.26
-      '@intlify/devtools-types': 11.4.26
-      '@intlify/shared': 11.4.26
+      '@intlify/core-base': 11.4.27
+      '@intlify/devtools-types': 11.4.27
+      '@intlify/shared': 11.4.27
       '@vue/devtools-api': 6.6.4
       vue: 3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)
 
