@@ -1,6 +1,6 @@
 ---
 source: server/src/search_executor/mod.rs
-expression: "top_ids_per_query(ms, &queries).await"
+expression: "rendered.join(\"\\n\")"
 ---
 ZQE, Raum 5128.EG.003     => 5128.EG.003, 5128.EG.010, 5128.EG.026
 stamm bib                 => 0104.02.405, 0504.02.418, 0501.02.120E

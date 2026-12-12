@@ -105,7 +105,7 @@ pub async fn setup(client: &Client) -> anyhow::Result<()> {
                 one_typo: Some(5),
                 two_typos: Some(7),
             }),
-            disable_on_numbers: Some(true),
+            disable_on_attributes: Some(vec!["aliases".to_string()]),
             ..TypoToleranceSettings::default()
         })
         .with_synonyms(Synonyms::try_load()?.0);
