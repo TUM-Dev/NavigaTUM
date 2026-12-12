@@ -95,3 +95,68 @@ validierungsautomat-sot:
   parent: "2907.01.130"
   name: "Validierungsautomat (School of Social Sciences and Technology)"
   usage: { name: "Validierungsautomat" }
+
+fundbuero-stammgelaende:
+  parent: "0510.EG.014"
+  name: "Fundbüro (Stammgelände)"
+  usage: { name: "Fundbüro" }
+  props:
+    links: &tum-fundbuero
+      - text: { de: "Fundbüros der TUM", en: "TUM lost and found" }
+        url:
+          de: https://www.tum.de/ueber-die-tum/kontakt-und-anfahrt/fundbuero
+          en: https://www.tum.de/en/about-tum/contact-directions/lost-property
+
+fundbuero-mw:
+  parent: "5510.EG.099L"
+  name: "Fundbüro (MW)"
+  usage: { name: "Fundbüro" }
+  props: { links: *tum-fundbuero }
+
+fundbuero-mi:
+  parent: "5601.EG.010"
+  name: "Fundbüro (MI)"
+  usage: { name: "Fundbüro" }
+  props: { links: *tum-fundbuero }
+
+fundbuero-chemie:
+  parent: "5406.01.650F"
+  name: "Fundbüro (Chemie)"
+  usage: { name: "Fundbüro" }
+  props: { links: *tum-fundbuero }
+
+fundbuero-physik:
+  parent: "5101.U1.029"
+  name: "Fundbüro (Physik)"
+  usage: { name: "Fundbüro" }
+  props: { links: *tum-fundbuero }
+
+fundbuero-mensa-garching:
+  parent: "5304.EG.102"
+  name: "Fundbüro (Mensa Garching)"
+  usage: { name: "Fundbüro" }
+  props: { links: *tum-fundbuero }
+
+stubistro-boltzmannstrasse-19:
+  parent: "5304.EG.201"
+  name: "StuBistro Boltzmannstraße 19"
+  usage: { name: "Cafeteria" }
+  props:
+    links: &stwm-garching
+      - text: { de: "Öffnungszeiten", en: "Opening hours" }
+        url: https://www.studierendenwerk-muenchen-oberbayern.de/gastronomie/standorte-und-oeffnungszeiten/garching/
+
+stubistro-boltzmannstrasse-15:
+  parent: "5508.EG.801"
+  name: "StuBistro Boltzmannstraße 15"
+  usage: { name: "Cafeteria" }
+  props: { links: *stwm-garching }
+
+stubistro-olympiacampus:
+  parent: "2331"
+  name: "StuBistro Olympiacampus"
+  usage: { name: "Cafeteria" }
+  props:
+    links:
+      - text: { de: "Öffnungszeiten", en: "Opening hours" }
+        url: https://www.studierendenwerk-muenchen-oberbayern.de/gastronomie/standorte-und-oeffnungszeiten/muenchen/

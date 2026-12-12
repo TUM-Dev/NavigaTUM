@@ -157,3 +157,18 @@ Betriebsmedizin: [ Betriebsarzt, Betriebsärztlicher Dienst ]
 
 # feature request from akaflieg
 Konstruktionsbüro: [KoBÜ]
+
+Klo: [ WC ]
+Toilette: [ WC ]
+Toiletten: [ WC ]
+toilet: [ WC ]
+toilets: [ WC ]
+restroom: [ WC ]
+restrooms: [ WC ]
+bathroom: [ WC ]
+
+parking: [ Parkhaus, Tiefgarage ]
+
+Fundsachen: [ Fundbüro ]
+lost and found: [ Fundbüro ]
+lost property: [ Fundbüro ]

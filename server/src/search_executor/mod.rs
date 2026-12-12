@@ -633,6 +633,7 @@ mod test {
         test_building_formats(&ms).await;
         test_cropping_behavior_for_1010(&ms).await;
         test_queries_that_found_nothing_in_production(&ms).await;
+        test_everyday_words_for_toilets_and_parking(&ms).await;
     }
 
     async fn test_queries_that_found_nothing_in_production(ms: &MeiliSearchTestContainer) {
@@ -644,8 +645,33 @@ mod test {
             "onterims 2",
             "Imatrika",
         ];
+        insta::assert_snapshot!(top_ids_per_query(ms, &queries).await);
+    }
+
+    async fn test_everyday_words_for_toilets_and_parking(ms: &MeiliSearchTestContainer) {
+        let queries = [
+            "klo",
+            "klo garching",
+            "toilette",
+            "toilets",
+            "restroom",
+            "bathroom",
+            "parking",
+        ];
+        insta::assert_snapshot!(top_ids_per_query(ms, &queries).await, @"
+        klo                       => 2364.EG.002, 2364.EG.003, 2366.EG.002
+        klo garching              => 5304.02.309, 5304.02.310, 5304.EG.205
+        toilette                  => 5108.U1.006, 5402.01.200N, 5403.01.300K
+        toilets                   => 2364.EG.002, 2364.EG.003, 2366.EG.002
+        restroom                  => 2364.EG.002, 2364.EG.003, 2366.EG.002
+        bathroom                  => 2364.EG.002, 2364.EG.003, 2366.EG.002
+        parking                   => 5142, 2410.U2.219, 2410.U2.229
+        ");
+    }
+
+    async fn top_ids_per_query(ms: &MeiliSearchTestContainer, queries: &[&str]) -> String {
         let mut rendered = Vec::with_capacity(queries.len());
-        for query in queries {
+        for &query in queries {
             let results = do_geoentry_search(
                 &ms.client,
                 query,
@@ -668,7 +694,7 @@ mod test {
             };
             rendered.push(format!("{query:<25} => {top_ids}"));
         }
-        insta::assert_snapshot!(rendered.join("\n"));
+        rendered.join("\n")
     }
 
     async fn test_cropping_full_shows_full_building_names(ms: &MeiliSearchTestContainer) {
