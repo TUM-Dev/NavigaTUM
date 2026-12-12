@@ -633,6 +633,7 @@ mod test {
         test_building_formats(&ms).await;
         test_cropping_behavior_for_1010(&ms).await;
         test_queries_that_found_nothing_in_production(&ms).await;
+        test_typos_keep_exact_codes_on_top(&ms).await;
     }
 
     async fn test_queries_that_found_nothing_in_production(ms: &MeiliSearchTestContainer) {
@@ -643,7 +644,29 @@ mod test {
             "itermis",
             "onterims 2",
             "Imatrika",
+            "imat",
+            "matrikullam",
         ];
+        insta::assert_snapshot!(top_ids_per_query(ms, &queries).await);
+    }
+
+    async fn test_typos_keep_exact_codes_on_top(ms: &MeiliSearchTestContainer) {
+        let queries = [
+            "mi", "n3", "hs1", "0514", "5602", "22209", "CH22209", "MW1801",
+        ];
+        insta::assert_snapshot!(top_ids_per_query(ms, &queries).await, @"
+        mi                        => mi, 4277, 4224
+        n3                        => 0103, 0103.EG.314, 0103.05.325
+        hs1                       => 2331.01.101, 2331.EG.101, 5602.EG.001
+        0514                      => 0505.EG.514, 5257.03.014
+        5602                      => 5602, 5602.EG.001, 5602.EG.002
+        22209                     => 5402.01.220J, 5403.01.320J, 5502.02.209M
+        CH22209                   => 5402.01.220J, 5403.01.320J, 5406.01.620J
+        MW1801                    => 5508.02.801, 5510.02.001, 5502.01.250
+        ");
+    }
+
+    async fn top_ids_per_query(ms: &MeiliSearchTestContainer, queries: &[&str]) -> String {
         let mut rendered = Vec::with_capacity(queries.len());
         for query in queries {
             let results = do_geoentry_search(
@@ -668,7 +691,7 @@ mod test {
             };
             rendered.push(format!("{query:<25} => {top_ids}"));
         }
-        insta::assert_snapshot!(rendered.join("\n"));
+        rendered.join("\n")
     }
 
     async fn test_cropping_full_shows_full_building_names(ms: &MeiliSearchTestContainer) {
