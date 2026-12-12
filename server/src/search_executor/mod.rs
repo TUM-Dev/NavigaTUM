@@ -634,6 +634,8 @@ mod test {
         test_cropping_behavior_for_1010(&ms).await;
         test_queries_that_found_nothing_in_production(&ms).await;
         test_typos_keep_exact_matches_on_top(&ms).await;
+        test_toilet_words_find_the_toilets(&ms).await;
+        test_parking_finds_the_parking_garage(&ms).await;
     }
 
     async fn test_queries_that_found_nothing_in_production(ms: &MeiliSearchTestContainer) {
@@ -686,6 +688,20 @@ mod test {
         insta::assert_snapshot!(top_three_ids(ms, "55020").await, @"5502, 5502.01.250, 5502.EG.250");
         insta::assert_snapshot!(top_three_ids(ms, "physik hs 2").await, @"5101.EG.502, 5101.EG.503, 5101.EG.501");
         insta::assert_snapshot!(top_three_ids(ms, "5101 2").await, @"5101.EG.502, 5101.EG.501, 5101.EG.503");
+    }
+
+    async fn test_toilet_words_find_the_toilets(ms: &MeiliSearchTestContainer) {
+        insta::assert_snapshot!(top_three_ids(ms, "klo 5601").await, @"5601.U1.011, 5601.U1.012, 5601.U1.031A");
+        insta::assert_snapshot!(top_three_ids(ms, "toilette 5601").await, @"5601.U1.011, 5601.U1.012, 5601.U1.031A");
+        insta::assert_snapshot!(top_three_ids(ms, "toilets 5601").await, @"5601.U1.011, 5601.U1.012, 5601.U1.031A");
+        insta::assert_snapshot!(top_three_ids(ms, "restroom 5601").await, @"5601.U1.011, 5601.U1.012, 5601.U1.031A");
+        insta::assert_snapshot!(top_three_ids(ms, "bathroom 5601").await, @"5601.U1.011, 5601.U1.012, 5601.U1.031A");
+        insta::assert_snapshot!(top_three_ids(ms, "loo 5601").await, @"5601.U1.011, 5601.U1.012, 5601.U1.031A");
+        insta::assert_snapshot!(top_three_ids(ms, "klo garching").await, @"5304.02.309, 5304.02.310, 5304.EG.205");
+    }
+
+    async fn test_parking_finds_the_parking_garage(ms: &MeiliSearchTestContainer) {
+        insta::assert_snapshot!(top_three_ids(ms, "parking garching").await, @"5142, 5142.01.001C, 5142.01.002C");
     }
 
     async fn top_three_ids(ms: &MeiliSearchTestContainer, query: &str) -> String {
@@ -2007,5 +2023,103 @@ mod test {
                 "every occurrence resolves its room display name"
             );
         }
+    }
+
+    async fn index_building_at(
+        ms: &MeiliSearchTestContainer,
+        id: &str,
+        address: &str,
+        address_variants: &[&str],
+    ) {
+        let building = serde_json::json!({
+            "ms_id": id,
+            "facet": "building",
+            "type": "building",
+            "room_code": id,
+            "name": format!("Gebäude {id}"),
+            "type_common_name": "Gebäude",
+            "rank": 100,
+            "parent_building_names": [],
+            "parent_keywords": [],
+            "address": address,
+            "address_variants": address_variants,
+        });
+        let task = ms
+            .client
+            .index("entries")
+            .add_documents(&[building], Some("ms_id"))
+            .await
+            .unwrap()
+            .wait_for_completion(&ms.client, None, Some(std::time::Duration::from_secs(30)))
+            .await
+            .unwrap();
+        assert!(
+            matches!(task, meilisearch_sdk::tasks::Task::Succeeded { .. }),
+            "fixture upsert should succeed, got {task:?}"
+        );
+    }
+
+    async fn ids_found_for(ms: &MeiliSearchTestContainer, query: &str) -> String {
+        do_geoentry_search(
+            &ms.client,
+            query,
+            Limits::default(),
+            FormattingConfig::default(),
+            String::new(),
+            vec![],
+        )
+        .await
+        .0
+        .iter()
+        .flat_map(ResultsSection::entry_ids)
+        .collect::<Vec<_>>()
+        .join(", ")
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn test_abbreviated_street_is_found_when_spelled_out() {
+        let ms = MeiliSearchTestContainer::new().await;
+        index_building_at(
+            &ms,
+            "5603",
+            "Boltzmannstr. 3, 85748",
+            &["Boltzmannstraße 3, 85748"],
+        )
+        .await;
+
+        insta::assert_snapshot!(ids_found_for(&ms, "Boltzmannstr. 3").await, @"5603");
+        insta::assert_snapshot!(ids_found_for(&ms, "Boltzmannstraße 3").await, @"5603");
+        insta::assert_snapshot!(ids_found_for(&ms, "Boltzmannstrasse 3").await, @"5603");
+        insta::assert_snapshot!(ids_found_for(&ms, "Boltzmann Straße 3").await, @"5603");
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn test_spelled_out_street_is_found_when_abbreviated() {
+        let ms = MeiliSearchTestContainer::new().await;
+        index_building_at(&ms, "1740", "Neherstraße 1, 81675", &["Neherstr. 1, 81675"]).await;
+
+        insta::assert_snapshot!(ids_found_for(&ms, "Neherstraße 1").await, @"1740");
+        insta::assert_snapshot!(ids_found_for(&ms, "Neherstr. 1").await, @"1740");
+        insta::assert_snapshot!(ids_found_for(&ms, "Neherstr 1").await, @"1740");
+        insta::assert_snapshot!(ids_found_for(&ms, "Neher Str. 1").await, @"1740");
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn test_pasted_full_address_is_found() {
+        let ms = MeiliSearchTestContainer::new().await;
+        index_building_at(
+            &ms,
+            "5603",
+            "Boltzmannstr. 3, 85748",
+            &["Boltzmannstraße 3, 85748"],
+        )
+        .await;
+
+        insta::assert_snapshot!(ids_found_for(&ms, "Boltzmannstraße 3, 85748 Garching bei München").await, @"5603");
+        insta::assert_snapshot!(ids_found_for(&ms, "85748 Garching, Boltzmannstr. 3").await, @"5603");
+        insta::assert_snapshot!(ids_found_for(&ms, "Boltzmannstraße 99").await, @"5603");
     }
 }

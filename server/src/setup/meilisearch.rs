@@ -96,6 +96,7 @@ pub async fn setup(client: &Client) -> anyhow::Result<()> {
             "parent_keywords",
             "usage",
             "address",
+            "address_variants",
             "operator_name",
             "title_de",
             "title_en",
