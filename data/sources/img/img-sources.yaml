@@ -329,6 +329,14 @@
     offsets:
       header: 297
       thumb: -609
+  1:
+    author: NicoStil101
+    license:
+      text: CC BY 4.0
+      url: https://creativecommons.org/licenses/by/4.0/
+    offsets:
+      header: 17
+      thumb: 0
 0509.EG.980:
   0:
     author: Uli Benz / TUM
