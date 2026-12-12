@@ -159,6 +159,7 @@ Betriebsmedizin: [ Betriebsarzt, Betriebsärztlicher Dienst ]
 Konstruktionsbüro: [KoBÜ]
 
 Klo: [ WC ]
+Klos: [ WC ]
 Toilette: [ WC ]
 Toiletten: [ WC ]
 toilet: [ WC ]
@@ -166,6 +167,8 @@ toilets: [ WC ]
 restroom: [ WC ]
 restrooms: [ WC ]
 bathroom: [ WC ]
+bathrooms: [ WC ]
+loo: [ WC ]
 
 parking: [ Parkhaus, Tiefgarage ]
 

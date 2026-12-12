@@ -101,7 +101,7 @@ fundbuero-stammgelaende:
   name: "Fundbüro (Stammgelände)"
   usage: { name: "Fundbüro" }
   props:
-    links: &tum-fundbuero
+    links:
       - text: { de: "Fundbüros der TUM", en: "TUM lost and found" }
         url:
           de: https://www.tum.de/ueber-die-tum/kontakt-und-anfahrt/fundbuero
@@ -111,38 +111,63 @@ fundbuero-mw:
   parent: "5510.EG.099L"
   name: "Fundbüro (MW)"
   usage: { name: "Fundbüro" }
-  props: { links: *tum-fundbuero }
+  props:
+    links:
+      - text: { de: "Fundbüros der TUM", en: "TUM lost and found" }
+        url:
+          de: https://www.tum.de/ueber-die-tum/kontakt-und-anfahrt/fundbuero
+          en: https://www.tum.de/en/about-tum/contact-directions/lost-property
 
 fundbuero-mi:
   parent: "5601.EG.010"
   name: "Fundbüro (MI)"
   usage: { name: "Fundbüro" }
-  props: { links: *tum-fundbuero }
+  props:
+    links:
+      - text: { de: "Fundbüros der TUM", en: "TUM lost and found" }
+        url:
+          de: https://www.tum.de/ueber-die-tum/kontakt-und-anfahrt/fundbuero
+          en: https://www.tum.de/en/about-tum/contact-directions/lost-property
 
 fundbuero-chemie:
   parent: "5406.01.650F"
   name: "Fundbüro (Chemie)"
   usage: { name: "Fundbüro" }
-  props: { links: *tum-fundbuero }
+  props:
+    links:
+      - text: { de: "Fundbüros der TUM", en: "TUM lost and found" }
+        url:
+          de: https://www.tum.de/ueber-die-tum/kontakt-und-anfahrt/fundbuero
+          en: https://www.tum.de/en/about-tum/contact-directions/lost-property
 
 fundbuero-physik:
   parent: "5101.U1.029"
   name: "Fundbüro (Physik)"
   usage: { name: "Fundbüro" }
-  props: { links: *tum-fundbuero }
+  props:
+    links:
+      - text: { de: "Fundbüros der TUM", en: "TUM lost and found" }
+        url:
+          de: https://www.tum.de/ueber-die-tum/kontakt-und-anfahrt/fundbuero
+          en: https://www.tum.de/en/about-tum/contact-directions/lost-property
 
 fundbuero-mensa-garching:
   parent: "5304.EG.102"
   name: "Fundbüro (Mensa Garching)"
   usage: { name: "Fundbüro" }
-  props: { links: *tum-fundbuero }
+  props:
+    links:
+      - text: { de: "Fundbüros der TUM", en: "TUM lost and found" }
+        url:
+          de: https://www.tum.de/ueber-die-tum/kontakt-und-anfahrt/fundbuero
+          en: https://www.tum.de/en/about-tum/contact-directions/lost-property
 
 stubistro-boltzmannstrasse-19:
   parent: "5304.EG.201"
   name: "StuBistro Boltzmannstraße 19"
   usage: { name: "Cafeteria" }
   props:
-    links: &stwm-garching
+    links:
       - text: { de: "Öffnungszeiten", en: "Opening hours" }
         url: https://www.studierendenwerk-muenchen-oberbayern.de/gastronomie/standorte-und-oeffnungszeiten/garching/
 
@@ -150,7 +175,10 @@ stubistro-boltzmannstrasse-15:
   parent: "5508.EG.801"
   name: "StuBistro Boltzmannstraße 15"
   usage: { name: "Cafeteria" }
-  props: { links: *stwm-garching }
+  props:
+    links:
+      - text: { de: "Öffnungszeiten", en: "Opening hours" }
+        url: https://www.studierendenwerk-muenchen-oberbayern.de/gastronomie/standorte-und-oeffnungszeiten/garching/
 
 stubistro-olympiacampus:
   parent: "2331"

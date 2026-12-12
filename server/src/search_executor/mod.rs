@@ -650,22 +650,24 @@ mod test {
 
     async fn test_everyday_words_for_toilets_and_parking(ms: &MeiliSearchTestContainer) {
         let queries = [
-            "klo",
+            "klo 5601",
             "klo garching",
-            "toilette",
-            "toilets",
-            "restroom",
-            "bathroom",
-            "parking",
+            "toilette 5601",
+            "toilets 5601",
+            "restroom 5601",
+            "bathroom 5601",
+            "loo 5601",
+            "parking garching",
         ];
         insta::assert_snapshot!(top_ids_per_query(ms, &queries).await, @"
-        klo                       => 2364.EG.002, 2364.EG.003, 2366.EG.002
+        klo 5601                  => 5601.U1.011, 5601.U1.012, 5601.U1.031A
         klo garching              => 5304.02.309, 5304.02.310, 5304.EG.205
-        toilette                  => 5108.U1.006, 5402.01.200N, 5403.01.300K
-        toilets                   => 2364.EG.002, 2364.EG.003, 2366.EG.002
-        restroom                  => 2364.EG.002, 2364.EG.003, 2366.EG.002
-        bathroom                  => 2364.EG.002, 2364.EG.003, 2366.EG.002
-        parking                   => 5142, 2410.U2.219, 2410.U2.229
+        toilette 5601             => 5601.U1.011, 5601.U1.012, 5601.U1.031A
+        toilets 5601              => 5601.U1.011, 5601.U1.012, 5601.U1.031A
+        restroom 5601             => 5601.U1.011, 5601.U1.012, 5601.U1.031A
+        bathroom 5601             => 5601.U1.011, 5601.U1.012, 5601.U1.031A
+        loo 5601                  => 5601.U1.011, 5601.U1.012, 5601.U1.031A
+        parking garching          => 5142, 5142.01.001C, 5142.01.002C
         ");
     }
 
