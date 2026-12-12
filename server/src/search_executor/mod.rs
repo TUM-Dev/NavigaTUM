@@ -1993,11 +1993,12 @@ mod test {
         }
     }
 
-    /// Renders each section as its facet, its hit estimate, the ids it shows by
-    /// default, and how many it hides behind "expand".
+    /// Renders each section that has hits as its facet, its hit estimate, the
+    /// ids it shows by default, and how many it hides behind "expand".
     fn render_visibility(results: &[ResultsSection]) -> String {
         results
             .iter()
+            .filter(|section| section.estimated_total_hits() > 0)
             .map(|section| {
                 let ids = section.entry_ids();
                 let (visible, hidden) = ids.split_at(section.n_visible());
@@ -2013,42 +2014,25 @@ mod test {
             .join("\n")
     }
 
-    async fn seed_rooms_outranking_their_building(ms: &MeiliSearchTestContainer) {
-        let geo = |facet: &str, code: String, name: String| {
-            serde_json::json!({
-                "ms_id": format!("{facet}_{code}").replace('.', "_"),
-                "facet": facet,
-                "type": facet,
-                "room_code": code,
-                "name": name,
-                "type_common_name": facet,
-                "rank": 100,
-                "parent_building_names": [],
-                "parent_keywords": [],
-            })
-        };
-        let mut documents = vec![
-            geo("site", "ZS".into(), "Zephyrhalle".into()),
-            geo("building", "ZB".into(), "Zephyrhalle".into()),
-            geo("building", "KB".into(), "Kobaltlabor".into()),
-        ];
-        // More rooms than the over-fetched federation window holds, all ranked
-        // above the site and the building because they match both query words.
-        documents.extend((0..130).map(|i| {
-            geo(
-                "room",
-                format!("ZR.{i:03}"),
-                format!("Zephyrhalle Nord {i}"),
-            )
-        }));
-        // Fewer rooms than the window, but more than the default total budget.
-        documents.extend(
-            (0..15).map(|i| geo("room", format!("KR.{i:03}"), format!("Kobaltlabor Süd {i}"))),
-        );
+    fn geo_document(facet: &str, code: &str, name: &str) -> serde_json::Value {
+        serde_json::json!({
+            "ms_id": format!("{facet}_{code}").replace('.', "_"),
+            "facet": facet,
+            "type": facet,
+            "room_code": code,
+            "name": name,
+            "type_common_name": facet,
+            "rank": 100,
+            "parent_building_names": [],
+            "parent_keywords": [],
+        })
+    }
+
+    async fn seed(ms: &MeiliSearchTestContainer, documents: &[serde_json::Value]) {
         let task = ms
             .client
             .index("entries")
-            .add_documents(&documents, Some("ms_id"))
+            .add_documents(documents, Some("ms_id"))
             .await
             .unwrap()
             .wait_for_completion(&ms.client, None, Some(std::time::Duration::from_secs(60)))
@@ -2062,100 +2046,194 @@ mod test {
 
     #[tokio::test]
     #[tracing_test::traced_test]
-    async fn test_rooms_do_not_push_sites_and_buildings_out() {
+    async fn test_a_building_below_the_fetched_window_stays_visible() {
         let ms = MeiliSearchTestContainer::new().await;
-        seed_rooms_outranking_their_building(&ms).await;
-
-        let total = |total_count: usize| Limits {
-            total_count,
-            sites_count: Limits::default().sites_count.min(total_count),
-            buildings_count: Limits::default().buildings_count.min(total_count),
-            rooms_count: Limits::default().rooms_count.min(total_count),
-            pois_count: Limits::default().pois_count.min(total_count),
-            lectures_count: Limits::default().lectures_count.min(total_count),
-            ..Limits::default()
-        };
-        let scenarios = [
-            ("beyond the window", "Zephyrhalle Nord", Limits::default()),
-            ("within the window", "Kobaltlabor Süd", Limits::default()),
-            ("only rooms match", "Nord", Limits::default()),
-            (
-                "buildings disabled",
-                "Kobaltlabor Süd",
-                Limits {
-                    buildings_count: 0,
-                    ..Limits::default()
-                },
-            ),
-            ("total of 2", "Zephyrhalle Nord", total(2)),
-            ("total of 1", "Zephyrhalle Nord", total(1)),
-            ("total of 0", "Zephyrhalle Nord", total(0)),
+        let mut documents = vec![
+            geo_document("site", "ZS", "Zephyrhalle"),
+            geo_document("building", "ZB", "Zephyrhalle"),
         ];
-        let mut rendered = Vec::with_capacity(scenarios.len());
-        for (name, query, limits) in scenarios {
-            let results = do_geoentry_search(
-                &ms.client,
-                query,
-                limits,
-                FormattingConfig::default(),
-                String::new(),
-                vec![],
+        documents.extend((0..130).map(|i| {
+            geo_document(
+                "room",
+                &format!("ZR.{i:03}"),
+                &format!("Zephyrhalle Nord {i}"),
             )
-            .await;
-            rendered.push(format!(
-                "# {name}: {query}\n{}",
-                render_visibility(&results.0)
-            ));
-        }
-        insta::assert_snapshot!(rendered.join("\n\n"), @"
-        # beyond the window: Zephyrhalle Nord
+        }));
+        seed(&ms, &documents).await;
+
+        let results = do_geoentry_search(
+            &ms.client,
+            "Zephyrhalle Nord",
+            Limits::default(),
+            FormattingConfig::default(),
+            String::new(),
+            vec![],
+        )
+        .await;
+        insta::assert_snapshot!(render_visibility(&results.0), @"
         Rooms     hits=130 visible=[ZR.000, ZR.001, ZR.002, ZR.003, ZR.004, ZR.005, ZR.006, ZR.007] hidden=2
         Sites     hits=1   visible=[ZS] hidden=0
         Buildings hits=1   visible=[ZB] hidden=0
-        Pois      hits=0   visible=[] hidden=0
-        Lectures  hits=0   visible=[] hidden=0
+        ");
+    }
 
-        # within the window: Kobaltlabor Süd
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn test_a_building_below_the_room_budget_stays_visible() {
+        let ms = MeiliSearchTestContainer::new().await;
+        let mut documents = vec![geo_document("building", "KB", "Kobaltlabor")];
+        documents.extend((0..15).map(|i| {
+            geo_document(
+                "room",
+                &format!("KR.{i:03}"),
+                &format!("Kobaltlabor Süd {i}"),
+            )
+        }));
+        seed(&ms, &documents).await;
+
+        let results = do_geoentry_search(
+            &ms.client,
+            "Kobaltlabor Süd",
+            Limits::default(),
+            FormattingConfig::default(),
+            String::new(),
+            vec![],
+        )
+        .await;
+        insta::assert_snapshot!(render_visibility(&results.0), @"
         Rooms     hits=15  visible=[KR.000, KR.001, KR.002, KR.003, KR.004, KR.005, KR.006, KR.007, KR.008] hidden=1
         Buildings hits=1   visible=[KB] hidden=0
-        Sites     hits=0   visible=[] hidden=0
-        Pois      hits=0   visible=[] hidden=0
-        Lectures  hits=0   visible=[] hidden=0
+        ");
 
-        # only rooms match: Nord
-        Rooms     hits=130 visible=[ZR.000, ZR.001, ZR.002, ZR.003, ZR.004, ZR.005, ZR.006, ZR.007, ZR.008, ZR.009] hidden=0
-        Sites     hits=0   visible=[] hidden=0
-        Buildings hits=0   visible=[] hidden=0
-        Pois      hits=0   visible=[] hidden=0
-        Lectures  hits=0   visible=[] hidden=0
-
-        # buildings disabled: Kobaltlabor Süd
+        let results = do_geoentry_search(
+            &ms.client,
+            "Kobaltlabor Süd",
+            Limits {
+                buildings_count: 0,
+                ..Limits::default()
+            },
+            FormattingConfig::default(),
+            String::new(),
+            vec![],
+        )
+        .await;
+        insta::assert_snapshot!(render_visibility(&results.0), @"
         Rooms     hits=15  visible=[KR.000, KR.001, KR.002, KR.003, KR.004, KR.005, KR.006, KR.007, KR.008, KR.009] hidden=0
-        Sites     hits=0   visible=[] hidden=0
         Buildings hits=1   visible=[] hidden=0
-        Pois      hits=0   visible=[] hidden=0
-        Lectures  hits=0   visible=[] hidden=0
+        ");
+    }
 
-        # total of 2: Zephyrhalle Nord
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn test_rooms_fill_the_budget_when_only_rooms_match() {
+        let ms = MeiliSearchTestContainer::new().await;
+        let documents: Vec<_> = (0..15)
+            .map(|i| {
+                geo_document(
+                    "room",
+                    &format!("KR.{i:03}"),
+                    &format!("Kobaltlabor Süd {i}"),
+                )
+            })
+            .collect();
+        seed(&ms, &documents).await;
+
+        let results = do_geoentry_search(
+            &ms.client,
+            "Kobaltlabor Süd",
+            Limits::default(),
+            FormattingConfig::default(),
+            String::new(),
+            vec![],
+        )
+        .await;
+        insta::assert_snapshot!(render_visibility(&results.0), @"Rooms     hits=15  visible=[KR.000, KR.001, KR.002, KR.003, KR.004, KR.005, KR.006, KR.007, KR.008, KR.009] hidden=0");
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn test_a_tight_budget_shows_the_best_hit_first() {
+        let ms = MeiliSearchTestContainer::new().await;
+        let mut documents = vec![
+            geo_document("site", "ZS", "Zephyrhalle"),
+            geo_document("building", "ZB", "Zephyrhalle"),
+        ];
+        documents.extend((0..130).map(|i| {
+            geo_document(
+                "room",
+                &format!("ZR.{i:03}"),
+                &format!("Zephyrhalle Nord {i}"),
+            )
+        }));
+        seed(&ms, &documents).await;
+
+        let results = do_geoentry_search(
+            &ms.client,
+            "Zephyrhalle Nord",
+            Limits {
+                total_count: 2,
+                sites_count: 2,
+                buildings_count: 2,
+                rooms_count: 2,
+                pois_count: 2,
+                lectures_count: 2,
+                events_count: 0,
+            },
+            FormattingConfig::default(),
+            String::new(),
+            vec![],
+        )
+        .await;
+        insta::assert_snapshot!(render_visibility(&results.0), @"
         Rooms     hits=130 visible=[ZR.000] hidden=1
         Sites     hits=1   visible=[ZS] hidden=0
         Buildings hits=1   visible=[] hidden=0
-        Pois      hits=0   visible=[] hidden=0
-        Lectures  hits=0   visible=[] hidden=0
+        ");
 
-        # total of 1: Zephyrhalle Nord
+        let results = do_geoentry_search(
+            &ms.client,
+            "Zephyrhalle Nord",
+            Limits {
+                total_count: 1,
+                sites_count: 1,
+                buildings_count: 1,
+                rooms_count: 1,
+                pois_count: 1,
+                lectures_count: 1,
+                events_count: 0,
+            },
+            FormattingConfig::default(),
+            String::new(),
+            vec![],
+        )
+        .await;
+        insta::assert_snapshot!(render_visibility(&results.0), @"
         Rooms     hits=130 visible=[ZR.000] hidden=0
         Sites     hits=1   visible=[] hidden=0
         Buildings hits=1   visible=[] hidden=0
-        Pois      hits=0   visible=[] hidden=0
-        Lectures  hits=0   visible=[] hidden=0
+        ");
 
-        # total of 0: Zephyrhalle Nord
+        let results = do_geoentry_search(
+            &ms.client,
+            "Zephyrhalle Nord",
+            Limits {
+                total_count: 0,
+                sites_count: 0,
+                buildings_count: 0,
+                rooms_count: 0,
+                pois_count: 0,
+                lectures_count: 0,
+                events_count: 0,
+            },
+            FormattingConfig::default(),
+            String::new(),
+            vec![],
+        )
+        .await;
+        insta::assert_snapshot!(render_visibility(&results.0), @"
         Sites     hits=1   visible=[] hidden=0
         Buildings hits=1   visible=[] hidden=0
         Rooms     hits=130 visible=[] hidden=0
-        Pois      hits=0   visible=[] hidden=0
-        Lectures  hits=0   visible=[] hidden=0
         ");
     }
 }
