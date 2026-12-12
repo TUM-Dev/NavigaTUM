@@ -18,10 +18,11 @@ export function scrubText(text: string): string {
     .replace(COORDINATE_PAIR, "[coordinates]");
 }
 
-const EMAIL_ADDRESS = /[^\s@]+@[^\s@]+\.[^\s@]+/gu;
+const EMAIL_ADDRESS =
+  /[^\s@,;:()<>[\]"']+(?:@|\s*[([]at[)\]]\s*)[^\s@,;:()<>[\]"']+\.[^\s@,;:()<>[\]"']+/giu;
 const TUM_ID = /(?<![\p{L}\p{N}])[a-z]{2}\d{2}[a-z]{3}(?![\p{L}\p{N}])/giu;
 const PHONE_OR_LONG_NUMBER =
-  /(?<![\p{L}\p{N}])(?:\+\d(?:[\s/()-]*\d){6,}|\(?0\d(?:[\s/()-]*\d){8,}|\d{7,}(?![\p{L}\p{N}]))/gu;
+  /(?<![\p{L}\p{N}])(?:\+\d(?:[\s/()-]*\d){6,}|\(?0(?:[\s/()-]*\d){9,}|\d{7,}(?![\p{L}\p{N}]))/gu;
 const WHITESPACE = /\s+/;
 const MAX_QUERY_WORDS = 8;
 const MAX_QUERY_LENGTH = 80;

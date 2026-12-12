@@ -144,7 +144,7 @@ Die Berichte gehen ausschließlich an unseren eigenen Server, nicht an Grafana.
 Es gibt vier Arten von Berichten:
 
 - **Suchen:** der Suchtext, die Anzahl der Treffer sowie ob und welchen Treffer Sie geöffnet haben (Position und Kennung).
-  Vor dem Senden ersetzt Ihr Browser im Suchtext E-Mail-Adressen, TUM-Kennungen, Telefonnummern, andere Zahlen mit sieben oder mehr Ziffern und Koordinaten durch Platzhalter wie "\[email\]" und schneidet Webadressen vor dem Fragezeichen oder der Raute ab.
+  Vor dem Senden ersetzt Ihr Browser im Suchtext E-Mail-Adressen, TUM-Kennungen, Telefonnummern mit Vorwahl, andere Zahlen mit sieben oder mehr Ziffern und Koordinaten durch Platzhalter wie "\[email\]" und schneidet Webadressen vor dem Fragezeichen oder der Raute ab.
   Einen Suchtext mit mehr als 8 Wörtern oder 80 Zeichen ersetzt er vollständig durch "\[long text\]".
   Ihr Browser sendet diesen Bericht, sobald Sie einen Treffer auswählen oder die Suche schließen.
 - **Fehler:** die Fehlermeldung und die Stelle im Programmcode der Website, an der der Fehler aufgetreten ist, falls die Website in Ihrem Browser nicht richtig funktioniert.

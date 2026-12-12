@@ -130,6 +130,10 @@ describe("scrubTransportItem", () => {
     return (sent?.payload as { attributes?: unknown } | undefined)?.attributes;
   }
 
+  function sentQuery(query: string): unknown {
+    return (sentSearch({ query }) as { query?: unknown } | undefined)?.query;
+  }
+
   it("sends place queries as typed", () => {
     expect(
       [
@@ -150,7 +154,7 @@ describe("scrubTransportItem", () => {
         "mathe info bibliothek",
         "IN0001",
         "003@5416",
-      ].map((query) => (sentSearch({ query }) as { query: string }).query)
+      ].map(sentQuery)
     ).toMatchInlineSnapshot(`
       [
         "5416.01.003",
@@ -181,6 +185,9 @@ describe("scrubTransportItem", () => {
         "Jürgen.Müller@mytum.de büro",
         "sprechstunde erika.musterfrau+lehre@example.org MI",
         "5416.01.003 max.mustermann@tum.de",
+        "5606.EG.011,max.mustermann@tum.de",
+        "max.mustermann(at)tum.de",
+        "max.mustermann [at] tum.de",
         "ab12cde",
         "AB12CDE 5606.EG.011",
         "büro ab12cde",
@@ -189,20 +196,27 @@ describe("scrubTransportItem", () => {
         "0049 176 12345678",
         "089/289-12345",
         "(089) 289 12345",
+        "(0)89 289-12345",
+        "0 89 289 12345",
         "0176 1234 5678 MI",
         "03712345",
         "48.2626715, 11.6680121",
         "https://nav.tum.de/view/mi?q=erika#map",
-      ].map((query) => (sentSearch({ query }) as { query: string }).query)
+      ].map(sentQuery)
     ).toMatchInlineSnapshot(`
       [
         "[email]",
         "[email] büro",
         "sprechstunde [email] MI",
         "5416.01.003 [email]",
+        "5606.EG.011,[email]",
+        "[email]",
+        "[email]",
         "[TUM ID]",
         "[TUM ID] 5606.EG.011",
         "büro [TUM ID]",
+        "[number]",
+        "[number]",
         "[number]",
         "[number]",
         "[number]",
@@ -216,18 +230,24 @@ describe("scrubTransportItem", () => {
     `);
   });
 
-  it("replaces long pasted text with a marker", () => {
+  it("replaces text longer than 8 words or 80 characters with a marker", () => {
     expect(
       [
         "Liebe Erika, das Treffen ist morgen um zehn im Raum 5606.EG.011. Viele Grüße, Max",
         "Hello Erika Musterfrau, please find the slides attached and send them back to me by Friday",
         "a".repeat(81),
-      ].map((query) => (sentSearch({ query }) as { query: string }).query)
+        "one two three four five six seven eight nine",
+        "a".repeat(80),
+        "one two three four five six seven eight",
+      ].map(sentQuery)
     ).toMatchInlineSnapshot(`
       [
         "[long text]",
         "[long text]",
         "[long text]",
+        "[long text]",
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "one two three four five six seven eight",
       ]
     `);
   });
@@ -267,9 +287,11 @@ describe("scrubTransportItem", () => {
         item("measurement", { type: "resource", values: { duration: 1 } }),
         item("exception", null),
         item("event", { name: "search_outcome", attributes: { query: 42 } }),
+        item("event", { name: "search_outcome", attributes: { query: null } }),
       ].map(scrubTransportItem)
     ).toMatchInlineSnapshot(`
       [
+        null,
         null,
         null,
         null,

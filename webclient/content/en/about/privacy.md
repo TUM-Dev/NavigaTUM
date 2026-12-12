@@ -144,7 +144,7 @@ The reports go only to our own server, not to Grafana.
 There are four kinds of reports:
 
 - **Searches:** the search text, the number of results, and whether you opened a result and which one (position and ID).
-  Before sending, your browser replaces email addresses, TUM IDs, phone numbers, other numbers with seven or more digits, and coordinates in the search text with placeholders such as "\[email\]", and cuts web addresses off before the question mark or the hash sign.
+  Before sending, your browser replaces email addresses, TUM IDs, phone numbers with an area code, other numbers with seven or more digits, and coordinates in the search text with placeholders such as "\[email\]", and cuts web addresses off before the question mark or the hash sign.
   A search text of more than 8 words or 80 characters is replaced entirely with "\[long text\]".
   Your browser sends this report once you pick a result or close the search.
 - **Errors:** the error message and the place in the website's program code where the error occurred, if the website malfunctions in your browser.
