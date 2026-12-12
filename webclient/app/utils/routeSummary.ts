@@ -1,7 +1,7 @@
-type Translate = {
+interface Translate {
   (key: string, plural: number): string;
   (key: string, list: unknown[]): string;
-};
+}
 
 export function routeDuration(t: Translate, seconds: number): string {
   const whole = Math.round(seconds);
