@@ -103,8 +103,9 @@ pub async fn setup(client: &Client) -> anyhow::Result<()> {
         .with_typo_tolerance(TypoToleranceSettings {
             min_word_size_for_typos: Some(MinWordSizeForTypos {
                 one_typo: Some(5),
-                two_typos: Some(8),
+                two_typos: Some(7),
             }),
+            disable_on_numbers: Some(true),
             ..TypoToleranceSettings::default()
         })
         .with_synonyms(Synonyms::try_load()?.0);
