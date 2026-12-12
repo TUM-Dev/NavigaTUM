@@ -18,7 +18,37 @@ export function scrubText(text: string): string {
     .replace(COORDINATE_PAIR, "[coordinates]");
 }
 
+const EMAIL_ADDRESS =
+  /[^\s@,;:()<>[\]"']+(?:@|\s*[([]at[)\]]\s*)[^\s@,;:()<>[\]"']+\.[^\s@,;:()<>[\]"']+/giu;
+const TUM_ID = /(?<![\p{L}\p{N}])[a-z]{2}\d{2}[a-z]{3}(?![\p{L}\p{N}])/giu;
+const PHONE_OR_LONG_NUMBER =
+  /(?<![\p{L}\p{N}])(?:\+\d(?:[\s/()-]*\d){6,}|\(?0(?:[\s/()-]*\d){9,}|\d{7,}(?![\p{L}\p{N}]))/gu;
+const WHITESPACE = /\s+/;
+const MAX_QUERY_WORDS = 8;
+const MAX_QUERY_LENGTH = 80;
+
+function scrubSearchQuery(query: string): string {
+  if (
+    [...query].length > MAX_QUERY_LENGTH ||
+    query.trim().split(WHITESPACE).length > MAX_QUERY_WORDS
+  )
+    return "[long text]";
+  return scrubText(query)
+    .replace(EMAIL_ADDRESS, "[email]")
+    .replace(TUM_ID, "[TUM ID]")
+    .replace(PHONE_OR_LONG_NUMBER, "[number]");
+}
+
 export const SEARCH_OUTCOME_EVENT = "search_outcome";
+const SEARCH_OUTCOME_ATTRIBUTES = [
+  "outcome",
+  "query",
+  "results",
+  "pick_kind",
+  "pick_id",
+  "pick_facet",
+  "pick_position",
+] as const;
 const FRUSTRATION_PREFIX = "faro.frustration.";
 const FRUSTRATION_ATTRIBUTES = [
   "target",
@@ -79,7 +109,9 @@ function scrubException(payload: ExceptionEvent): ExceptionEvent {
 
 function scrubEvent(payload: EventEvent): EventEvent | null {
   if (payload.name === SEARCH_OUTCOME_EVENT) {
-    return { name: payload.name, timestamp: payload.timestamp, attributes: payload.attributes };
+    const attributes = pickStrings(payload.attributes, SEARCH_OUTCOME_ATTRIBUTES);
+    if (attributes.query !== undefined) attributes.query = scrubSearchQuery(attributes.query);
+    return { name: payload.name, timestamp: payload.timestamp, attributes };
   }
   if (!payload.name.startsWith(FRUSTRATION_PREFIX)) return null;
   const attributes = pickStrings(payload.attributes, FRUSTRATION_ATTRIBUTES);
