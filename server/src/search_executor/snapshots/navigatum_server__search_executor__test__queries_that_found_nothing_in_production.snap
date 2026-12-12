@@ -4,7 +4,7 @@ expression: "rendered.join(\"\\n\")"
 ---
 ZQE, Raum 5128.EG.003     => 5128.EG.003, 5128.EG.010, 5128.EG.026
 stamm bib                 => 0104.02.405, 0504.02.418, 0501.02.120E
-parkplatz                 => 5142, 2410.U2.219, 2410.U2.229
+parkplatz                 => 5142, 0509.U1.950, 2410.U2.219
 itermis                   => (no results)
 onterims 2                => 5416, 5416.01.003, 5416.01.004
 Imatrika                  => 0501.EG.130C, 0501.EG.144H, 0501.EG.157
