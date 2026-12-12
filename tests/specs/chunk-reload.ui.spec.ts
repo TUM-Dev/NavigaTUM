@@ -86,6 +86,22 @@ test.describe("Chunk load failures", () => {
     expect(chunk.loads).toBe(2);
   });
 
+  test("a failure 30 seconds after the last reload does not reload", async ({ page }) => {
+    await page.clock.install();
+    const chunk = await failChunk(page, FEEDBACK_CHUNK, () => true);
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    await openFeedback(page);
+    await expect.poll(() => chunk.loads).toBe(2);
+    await page.waitForLoadState("networkidle");
+    await page.clock.fastForward("00:30");
+    await openFeedback(page);
+
+    await expect.poll(() => chunk.failedOnLoads).toContain(2);
+    await page.waitForTimeout(2000);
+    expect(chunk.loads).toBe(2);
+  });
+
   test("a failure more than a minute after the last reload reloads again", async ({ page }) => {
     await page.clock.install();
     const chunk = await failChunk(page, FEEDBACK_CHUNK, (load) => load <= 2);
@@ -99,6 +115,21 @@ test.describe("Chunk load failures", () => {
     await expect.poll(() => chunk.loads).toBe(3);
 
     expect(chunk.failedOnLoads).toContain(2);
+  });
+
+  test("a page chunk that fails during navigation reloads once at the target page", async ({
+    page,
+  }) => {
+    const chunk = await failChunk(page, DETAILS_PAGE_CHUNK, (load) => load === 1);
+    await page.goto("/", { waitUntil: "networkidle" });
+
+    await page.locator('a[href="/campus/garching"]').first().click();
+
+    await expect(page).toHaveURL(/\/campus\/garching$/);
+    await expect(page.locator("h1")).toContainText("Garching");
+    await page.waitForLoadState("networkidle");
+    expect(chunk.failedOnLoads).toContain(1);
+    expect(chunk.loads).toBe(2);
   });
 
   test("failed link prefetches do not reload the page", async ({ page }) => {
