@@ -633,6 +633,7 @@ mod test {
         test_building_formats(&ms).await;
         test_cropping_behavior_for_1010(&ms).await;
         test_queries_that_found_nothing_in_production(&ms).await;
+        test_typos_keep_exact_matches_on_top(&ms).await;
         test_toilet_words_find_the_toilets(&ms).await;
         test_parking_finds_the_parking_garage(&ms).await;
     }
@@ -645,6 +646,8 @@ mod test {
             "itermis",
             "onterims 2",
             "Imatrika",
+            "imat",
+            "matrikullam",
         ];
         let mut rendered = Vec::with_capacity(queries.len());
         for query in queries {
@@ -671,6 +674,20 @@ mod test {
             rendered.push(format!("{query:<25} => {top_ids}"));
         }
         insta::assert_snapshot!(rendered.join("\n"));
+    }
+
+    async fn test_typos_keep_exact_matches_on_top(ms: &MeiliSearchTestContainer) {
+        insta::assert_snapshot!(top_three_ids(ms, "mi").await, @"mi, 4277, 4224");
+        insta::assert_snapshot!(top_three_ids(ms, "n3").await, @"0103, 0103.EG.314, 0103.05.325");
+        insta::assert_snapshot!(top_three_ids(ms, "hs1").await, @"2331.01.101, 2331.EG.101, 5602.EG.001");
+        insta::assert_snapshot!(top_three_ids(ms, "0514").await, @"0505.EG.514, 5257.03.014");
+        insta::assert_snapshot!(top_three_ids(ms, "5602").await, @"5602, 5602.EG.001, 5602.EG.002");
+        insta::assert_snapshot!(top_three_ids(ms, "MW1801").await, @"5508.02.801, 5510.02.001, 5502.01.250");
+        insta::assert_snapshot!(top_three_ids(ms, "CH22209").await, @"5402.01.220J, 5403.01.320J, 5406.01.620J");
+        insta::assert_snapshot!(top_three_ids(ms, "22209").await, @"5402.01.220J, 5403.01.320J, 5502.02.209M");
+        insta::assert_snapshot!(top_three_ids(ms, "55020").await, @"5502, 5502.01.250, 5502.EG.250");
+        insta::assert_snapshot!(top_three_ids(ms, "physik hs 2").await, @"5101.EG.502, 5101.EG.503, 5101.EG.501");
+        insta::assert_snapshot!(top_three_ids(ms, "5101 2").await, @"5101.EG.502, 5101.EG.501, 5101.EG.503");
     }
 
     async fn test_toilet_words_find_the_toilets(ms: &MeiliSearchTestContainer) {
