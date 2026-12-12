@@ -46,16 +46,16 @@ info: parsed_id=prefixed
       name: "5504.02.450 (Empore Zeichensaal \u0019MW\u0017 zu 1450)"
       subtext: "garching, MW"
       subtext_bold: 2450@5504
-    - id: 5510.EG.029
-      type: room
-      name: 5510.EG.029 (Zentrum für Schlüsselkompetenzen Kreativwerkstatt)
-      subtext: "garching, MW"
-      subtext_bold: 0029@5510
     - id: 5501.01.109
       type: room
       name: 5501.01.109 (Stud.arbeit)
       subtext: "garching, MW"
       subtext_bold: 1109@5501
+    - id: 5501.01.134
+      type: room
+      name: 5501.01.134 (Seminarraum/Vorbereitung)
+      subtext: "garching, MW"
+      subtext_bold: 1134@5501
   n_visible: 1
   estimatedTotalHits: "[estimatedTotalHits]"
 - facet: buildings
