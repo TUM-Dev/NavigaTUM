@@ -356,6 +356,26 @@ impl ResultsSection {
             Self::Events(b) => b.entries.is_empty(),
         }
     }
+    /// How many entries this section shows by default.
+    fn n_visible(&self) -> usize {
+        match self {
+            Self::Sites(b) | Self::Buildings(b) | Self::Rooms(b) | Self::Pois(b) => b.n_visible,
+            Self::Addresses(b) => b.n_visible,
+            Self::Lectures(b) => b.n_visible,
+            Self::Events(b) => b.n_visible,
+        }
+    }
+    /// The estimated number of hits for this section.
+    fn estimated_total_hits(&self) -> usize {
+        match self {
+            Self::Sites(b) | Self::Buildings(b) | Self::Rooms(b) | Self::Pois(b) => {
+                b.estimated_total_hits
+            }
+            Self::Addresses(b) => b.estimated_total_hits,
+            Self::Lectures(b) => b.estimated_total_hits,
+            Self::Events(b) => b.estimated_total_hits,
+        }
+    }
     /// The ids of every entry in this section, regardless of facet.
     fn entry_ids(&self) -> Vec<&str> {
         match self {
@@ -1971,5 +1991,171 @@ mod test {
                 "every occurrence resolves its room display name"
             );
         }
+    }
+
+    /// Renders each section as its facet, its hit estimate, the ids it shows by
+    /// default, and how many it hides behind "expand".
+    fn render_visibility(results: &[ResultsSection]) -> String {
+        results
+            .iter()
+            .map(|section| {
+                let ids = section.entry_ids();
+                let (visible, hidden) = ids.split_at(section.n_visible());
+                format!(
+                    "{facet:<9} hits={hits:<3} visible=[{visible}] hidden={hidden}",
+                    facet = format!("{:?}", section.facet()),
+                    hits = section.estimated_total_hits(),
+                    visible = visible.join(", "),
+                    hidden = hidden.len(),
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
+
+    async fn seed_rooms_outranking_their_building(ms: &MeiliSearchTestContainer) {
+        let geo = |facet: &str, code: String, name: String| {
+            serde_json::json!({
+                "ms_id": format!("{facet}_{code}").replace('.', "_"),
+                "facet": facet,
+                "type": facet,
+                "room_code": code,
+                "name": name,
+                "type_common_name": facet,
+                "rank": 100,
+                "parent_building_names": [],
+                "parent_keywords": [],
+            })
+        };
+        let mut documents = vec![
+            geo("site", "ZS".into(), "Zephyrhalle".into()),
+            geo("building", "ZB".into(), "Zephyrhalle".into()),
+            geo("building", "KB".into(), "Kobaltlabor".into()),
+        ];
+        // More rooms than the over-fetched federation window holds, all ranked
+        // above the site and the building because they match both query words.
+        documents.extend((0..130).map(|i| {
+            geo(
+                "room",
+                format!("ZR.{i:03}"),
+                format!("Zephyrhalle Nord {i}"),
+            )
+        }));
+        // Fewer rooms than the window, but more than the default total budget.
+        documents.extend(
+            (0..15).map(|i| geo("room", format!("KR.{i:03}"), format!("Kobaltlabor Süd {i}"))),
+        );
+        let task = ms
+            .client
+            .index("entries")
+            .add_documents(&documents, Some("ms_id"))
+            .await
+            .unwrap()
+            .wait_for_completion(&ms.client, None, Some(std::time::Duration::from_secs(60)))
+            .await
+            .unwrap();
+        assert!(
+            matches!(task, meilisearch_sdk::tasks::Task::Succeeded { .. }),
+            "fixture upsert should succeed, got {task:?}"
+        );
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn test_rooms_do_not_push_sites_and_buildings_out() {
+        let ms = MeiliSearchTestContainer::new().await;
+        seed_rooms_outranking_their_building(&ms).await;
+
+        let total = |total_count: usize| Limits {
+            total_count,
+            sites_count: Limits::default().sites_count.min(total_count),
+            buildings_count: Limits::default().buildings_count.min(total_count),
+            rooms_count: Limits::default().rooms_count.min(total_count),
+            pois_count: Limits::default().pois_count.min(total_count),
+            lectures_count: Limits::default().lectures_count.min(total_count),
+            ..Limits::default()
+        };
+        let scenarios = [
+            ("beyond the window", "Zephyrhalle Nord", Limits::default()),
+            ("within the window", "Kobaltlabor Süd", Limits::default()),
+            ("only rooms match", "Nord", Limits::default()),
+            (
+                "buildings disabled",
+                "Kobaltlabor Süd",
+                Limits {
+                    buildings_count: 0,
+                    ..Limits::default()
+                },
+            ),
+            ("total of 2", "Zephyrhalle Nord", total(2)),
+            ("total of 1", "Zephyrhalle Nord", total(1)),
+            ("total of 0", "Zephyrhalle Nord", total(0)),
+        ];
+        let mut rendered = Vec::with_capacity(scenarios.len());
+        for (name, query, limits) in scenarios {
+            let results = do_geoentry_search(
+                &ms.client,
+                query,
+                limits,
+                FormattingConfig::default(),
+                String::new(),
+                vec![],
+            )
+            .await;
+            rendered.push(format!(
+                "# {name}: {query}\n{}",
+                render_visibility(&results.0)
+            ));
+        }
+        insta::assert_snapshot!(rendered.join("\n\n"), @"
+        # beyond the window: Zephyrhalle Nord
+        Rooms     hits=130 visible=[ZR.000, ZR.001, ZR.002, ZR.003, ZR.004, ZR.005, ZR.006, ZR.007] hidden=2
+        Sites     hits=1   visible=[ZS] hidden=0
+        Buildings hits=1   visible=[ZB] hidden=0
+        Pois      hits=0   visible=[] hidden=0
+        Lectures  hits=0   visible=[] hidden=0
+
+        # within the window: Kobaltlabor Süd
+        Rooms     hits=15  visible=[KR.000, KR.001, KR.002, KR.003, KR.004, KR.005, KR.006, KR.007, KR.008] hidden=1
+        Buildings hits=1   visible=[KB] hidden=0
+        Sites     hits=0   visible=[] hidden=0
+        Pois      hits=0   visible=[] hidden=0
+        Lectures  hits=0   visible=[] hidden=0
+
+        # only rooms match: Nord
+        Rooms     hits=130 visible=[ZR.000, ZR.001, ZR.002, ZR.003, ZR.004, ZR.005, ZR.006, ZR.007, ZR.008, ZR.009] hidden=0
+        Sites     hits=0   visible=[] hidden=0
+        Buildings hits=0   visible=[] hidden=0
+        Pois      hits=0   visible=[] hidden=0
+        Lectures  hits=0   visible=[] hidden=0
+
+        # buildings disabled: Kobaltlabor Süd
+        Rooms     hits=15  visible=[KR.000, KR.001, KR.002, KR.003, KR.004, KR.005, KR.006, KR.007, KR.008, KR.009] hidden=0
+        Sites     hits=0   visible=[] hidden=0
+        Buildings hits=1   visible=[] hidden=0
+        Pois      hits=0   visible=[] hidden=0
+        Lectures  hits=0   visible=[] hidden=0
+
+        # total of 2: Zephyrhalle Nord
+        Rooms     hits=130 visible=[ZR.000] hidden=1
+        Sites     hits=1   visible=[ZS] hidden=0
+        Buildings hits=1   visible=[] hidden=0
+        Pois      hits=0   visible=[] hidden=0
+        Lectures  hits=0   visible=[] hidden=0
+
+        # total of 1: Zephyrhalle Nord
+        Rooms     hits=130 visible=[ZR.000] hidden=0
+        Sites     hits=1   visible=[] hidden=0
+        Buildings hits=1   visible=[] hidden=0
+        Pois      hits=0   visible=[] hidden=0
+        Lectures  hits=0   visible=[] hidden=0
+
+        # total of 0: Zephyrhalle Nord
+        Sites     hits=1   visible=[] hidden=0
+        Buildings hits=1   visible=[] hidden=0
+        Rooms     hits=130 visible=[] hidden=0
+        Pois      hits=0   visible=[] hidden=0
+        Lectures  hits=0   visible=[] hidden=0
+        ");
     }
 }

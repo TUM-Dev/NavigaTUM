@@ -246,6 +246,19 @@ impl Default for MSHit {
 }
 
 impl MSHit {
+    /// The `facet` value this hit was tagged with.
+    #[must_use]
+    pub fn facet(&self) -> &'static str {
+        match self {
+            Self::Site(_) => SITE_FACET,
+            Self::Building(_) => BUILDING_FACET,
+            Self::Room(_) => ROOM_FACET,
+            Self::Poi(_) => POI_FACET,
+            Self::Lecture(_) => LECTURE_FACET,
+            Self::Event(_) => EVENT_FACET,
+        }
+    }
+
     /// The display name, regardless of variant. Every variant carries a `name`
     /// (lectures mirror `title_de` into it), so highlighting works uniformly.
     #[must_use]
@@ -374,7 +387,7 @@ impl GeoEntryQuery {
                 }
             }
         }
-        multi
+        let mut response = multi
             .with_federation(FederationOptions {
                 limit: Some(
                     self.limits
@@ -386,7 +399,41 @@ impl GeoEntryQuery {
                 ..FederationOptions::default()
             })
             .execute::<MSHit>()
-            .await
+            .await?;
+
+        // Rooms can outrank every site or building by more hits than the
+        // window holds; the merger keeps a slot for each, so fetch their top hit.
+        let starved: Vec<&str> = [
+            (SITE_FACET, self.limits.sites_count),
+            (BUILDING_FACET, self.limits.buildings_count),
+        ]
+        .into_iter()
+        .filter(|(facet, limit)| *limit > 0 && facet_total(&response, facet) > 0)
+        .map(|(facet, _)| facet)
+        .filter(|facet| !response.hits.iter().any(|hit| hit.result.facet() == *facet))
+        .collect();
+        if starved.is_empty() {
+            return Ok(response);
+        }
+        let starved_filters: Vec<String> = starved
+            .iter()
+            .map(|f| compose_filter(&facet_eq(f), &self.user_filter))
+            .collect();
+        let mut top_up = self.client.multi_search();
+        for filter in &starved_filters {
+            let mut query = self.facet_query(&entries, filter, &sorting);
+            query.with_limit(1);
+            top_up.with_search_query(query);
+        }
+        match top_up.execute::<MSHit>().await {
+            Ok(top_up) => response
+                .hits
+                .extend(top_up.results.into_iter().flat_map(|r| r.hits)),
+            Err(e) => {
+                tracing::warn!(error = ?e, ?starved, "could not fetch the top hit of starved facets");
+            }
+        }
+        Ok(response)
     }
 
     fn facet_query<'a>(
@@ -405,6 +452,16 @@ impl GeoEntryQuery {
             .with_show_matches_position(true)
             .build()
     }
+}
+
+fn facet_total(response: &FederatedMultiSearchResponse<MSHit>, facet: &str) -> usize {
+    response
+        .facet_distribution
+        .as_ref()
+        .and_then(|d| d.get(FACET_FIELD))
+        .and_then(|counts| counts.get(facet))
+        .copied()
+        .unwrap_or(0)
 }
 
 fn facet_eq(value: &str) -> String {

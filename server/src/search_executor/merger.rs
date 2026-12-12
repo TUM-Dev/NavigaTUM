@@ -26,12 +26,18 @@ pub(super) struct MergedSections {
 /// freeze/finalize helpers work uniformly across the location and lecture
 /// section types.
 trait SectionVisibility {
+    type Entry;
+    fn push(&mut self, entry: Self::Entry);
     fn entries_len(&self) -> usize;
     fn n_visible(&self) -> usize;
     fn set_n_visible(&mut self, n: usize);
 }
 
 impl SectionVisibility for super::LocationSection {
+    type Entry = super::LocationEntry;
+    fn push(&mut self, entry: Self::Entry) {
+        self.entries.push(entry);
+    }
     fn entries_len(&self) -> usize {
         self.entries.len()
     }
@@ -44,6 +50,10 @@ impl SectionVisibility for super::LocationSection {
 }
 
 impl SectionVisibility for super::LectureSection {
+    type Entry = super::LectureEntry;
+    fn push(&mut self, entry: Self::Entry) {
+        self.entries.push(entry);
+    }
     fn entries_len(&self) -> usize {
         self.entries.len()
     }
@@ -56,6 +66,10 @@ impl SectionVisibility for super::LectureSection {
 }
 
 impl SectionVisibility for super::EventSection {
+    type Entry = super::EventEntry;
+    fn push(&mut self, entry: Self::Entry) {
+        self.entries.push(entry);
+    }
     fn entries_len(&self) -> usize {
         self.entries.len()
     }
@@ -91,6 +105,11 @@ pub(super) fn merge_search_results(
         estimated_total_hits: totals.events,
     };
     let mut facet_order: Vec<ResultFacet> = Vec::with_capacity(6);
+    // Sites and buildings among the hits keep one visible slot each, however
+    // many rooms outrank them.
+    let in_hits = |facet: &str| hits.iter().any(|hit| hit.result.facet() == facet);
+    let sites_reserved = limits.sites_count > 0 && in_hits(SITE_FACET);
+    let buildings_reserved = limits.buildings_count > 0 && in_hits(BUILDING_FACET);
 
     // The visible count of any facet that already has hits is frozen the
     // moment a *new* facet's first hit appears in the ranking. This preserves
@@ -106,47 +125,50 @@ pub(super) fn merge_search_results(
         if cap >= limits.total_count {
             break;
         }
+        let sites_starved = sites_reserved && sites.entries.is_empty();
+        let buildings_starved = buildings_reserved && buildings.entries.is_empty();
+        let open_reservations = usize::from(sites_starved) + usize::from(buildings_starved);
+        let fits = cap == 0 || cap + open_reservations < limits.total_count;
 
-        // Each facet is its own hit variant, so the bucket is the variant, and
-        // the entry is pushed straight into its concretely-typed section. The
-        // guard skips a hit whose section is already full; the catch-all then
-        // drops it (`continue`) without ending the over-fetched ranking early.
-        // Pushing before the freeze bookkeeping is sound: freezing only touches
-        // *prior* facets, never the one this hit lands in.
-        let facet = match &hit.result {
-            MSHit::Site(geo) if sites.entries.len() < limits.sites_count => {
-                sites
-                    .entries
-                    .push(make_building_like_entry(geo, hit, highlight));
-                ResultFacet::Sites
-            }
-            MSHit::Building(geo) if buildings.entries.len() < limits.buildings_count => {
-                buildings
-                    .entries
-                    .push(make_building_like_entry(geo, hit, highlight));
-                ResultFacet::Buildings
-            }
-            MSHit::Room(geo) if rooms.entries.len() < limits.rooms_count => {
-                rooms
-                    .entries
-                    .push(make_room_like_entry(geo, hit, highlight));
-                ResultFacet::Rooms
-            }
-            MSHit::Poi(geo) if pois.entries.len() < limits.pois_count => {
-                pois.entries.push(make_room_like_entry(geo, hit, highlight));
-                ResultFacet::Pois
-            }
-            MSHit::Lecture(lecture) if lectures.entries.len() < limits.lectures_count => {
-                lectures
-                    .entries
-                    .push(make_lecture_entry(lecture, hit, highlight));
-                ResultFacet::Lectures
-            }
-            MSHit::Event(event) if events.entries.len() < limits.events_count => {
-                events.entries.push(make_event_entry(event, hit, highlight));
-                ResultFacet::Events
-            }
-            _ => continue,
+        // Each facet is its own hit variant, so the entry is pushed straight
+        // into its concretely-typed section. A hit that is not admitted is
+        // dropped without ending the over-fetched ranking early. Pushing before
+        // the freeze bookkeeping is sound: freezing only touches *prior*
+        // facets, never the one this hit lands in.
+        let admitted = match &hit.result {
+            MSHit::Site(geo) => try_push(
+                &mut sites,
+                limits.sites_count,
+                fits || sites_starved,
+                || make_building_like_entry(geo, hit, highlight),
+            )
+            .then_some(ResultFacet::Sites),
+            MSHit::Building(geo) => try_push(
+                &mut buildings,
+                limits.buildings_count,
+                fits || buildings_starved,
+                || make_building_like_entry(geo, hit, highlight),
+            )
+            .then_some(ResultFacet::Buildings),
+            MSHit::Room(geo) => try_push(&mut rooms, limits.rooms_count, fits, || {
+                make_room_like_entry(geo, hit, highlight)
+            })
+            .then_some(ResultFacet::Rooms),
+            MSHit::Poi(geo) => try_push(&mut pois, limits.pois_count, fits, || {
+                make_room_like_entry(geo, hit, highlight)
+            })
+            .then_some(ResultFacet::Pois),
+            MSHit::Lecture(lecture) => try_push(&mut lectures, limits.lectures_count, fits, || {
+                make_lecture_entry(lecture, hit, highlight)
+            })
+            .then_some(ResultFacet::Lectures),
+            MSHit::Event(event) => try_push(&mut events, limits.events_count, fits, || {
+                make_event_entry(event, hit, highlight)
+            })
+            .then_some(ResultFacet::Events),
+        };
+        let Some(facet) = admitted else {
+            continue;
         };
 
         if !facet_order.contains(&facet) {
@@ -192,6 +214,29 @@ fn freeze_if_first<S: SectionVisibility>(section: &mut S) {
     if section.n_visible() == 0 && section.entries_len() > 0 {
         section.set_n_visible(section.entries_len());
     }
+}
+
+/// Pushes the entry unless `section` already holds `limit` entries.
+///
+/// An entry that does not `fit` the budget left over by the open reservations
+/// freezes the section, so it only joins as a hidden entry.
+fn try_push<S: SectionVisibility>(
+    section: &mut S,
+    limit: usize,
+    fits: bool,
+    entry: impl FnOnce() -> S::Entry,
+) -> bool {
+    if section.entries_len() >= limit {
+        return false;
+    }
+    if !fits {
+        freeze_if_first(section);
+        if section.n_visible() == 0 {
+            return false;
+        }
+    }
+    section.push(entry());
+    true
 }
 
 fn finalize_visible<S: SectionVisibility>(section: &mut S) {
