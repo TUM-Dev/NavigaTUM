@@ -167,6 +167,43 @@ def normalise_id(_id: str) -> str | None:
     return ".".join(parts)
 
 
+_ADDRESS_EXPANSIONS = (
+    (re.compile(r"([Ss])tr\."), r"\1traße"),
+    (re.compile(r"([Pp])l\."), r"\1latz"),
+)
+_ADDRESS_ABBREVIATIONS = (
+    (re.compile(r"([Ss])traße\b"), r"\1tr."),
+    (re.compile(r"([Pp])latz\b"), r"\1l."),
+)
+
+
+def _rewrite(address: str, rules: tuple[tuple[re.Pattern[str], str], ...]) -> str:
+    for pattern, replacement in rules:
+        address = pattern.sub(replacement, address)
+    return address
+
+
+def address_variants(address: str) -> list[str]:
+    """
+    Spell an address the other ways people type it.
+
+    Meilisearch matches whole words, so `Boltzmannstraße` never finds `Boltzmannstr.`, and synonyms cannot
+    reach into compound words.
+    """
+    variants = (_rewrite(address, _ADDRESS_EXPANSIONS), _rewrite(address, _ADDRESS_ABBREVIATIONS))
+    return [variant for variant in dict.fromkeys(variants) if variant != address]
+
+
+def search_address(address: Mapping[str, str]) -> str | None:
+    """
+    Join the street and the postcode, so a pasted address that starts with its postcode still matches.
+
+    The place stays out, because `Garching b. München` would make every Garching entry match `München`.
+    """
+    postcode = address.get("plz_place", "").partition(" ")[0]
+    return ", ".join(filter(None, (address.get("street"), postcode))) or None
+
+
 def reconstruct_data(df: pl.DataFrame) -> dict[str, Entry]:
     """Reconstruct nested data dict from flat DataFrame (shared by search and API export)."""
     data = {}
@@ -215,8 +252,7 @@ def export_for_search(data: dict[str, Entry]) -> None:
         parent_building_names = [
             _de(n) for n in extract_parent_building_names(data, entry["parents"], building_parents_index)
         ]
-        address = entry.get("tumonline_data", {}).get("address", {})
-        street = address.get("street", None) if isinstance(address, dict) else address.street
+        address = search_address(entry.get("props", {}).get("address", {}))
         export.append(
             {
                 # MeiliSearch requires an id without "."
@@ -237,7 +273,8 @@ def export_for_search(data: dict[str, Entry]) -> None:
                 # For all other parents, only the ids and their keywords (TODO) are searchable
                 "parent_keywords": [maybe_slugify(value) for value in parent_building_names + entry["parents"][1:]],
                 "campus": maybe_slugify(campus_name),
-                "address": _de(street),
+                "address": address,
+                "address_variants": address_variants(address) if address else [],
                 "usage": maybe_slugify(entry.get("usage", {}).get("name", None)),
                 "rank": int(entry["ranking_factors"]["rank_combined"]),
                 **geo,

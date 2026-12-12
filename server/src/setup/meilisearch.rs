@@ -96,6 +96,7 @@ pub async fn setup(client: &Client) -> anyhow::Result<()> {
             "parent_keywords",
             "usage",
             "address",
+            "address_variants",
             "operator_name",
             "title_de",
             "title_en",
@@ -103,8 +104,9 @@ pub async fn setup(client: &Client) -> anyhow::Result<()> {
         .with_typo_tolerance(TypoToleranceSettings {
             min_word_size_for_typos: Some(MinWordSizeForTypos {
                 one_typo: Some(5),
-                two_typos: Some(8),
+                two_typos: Some(7),
             }),
+            disable_on_attributes: Some(vec!["aliases".to_string()]),
             ..TypoToleranceSettings::default()
         })
         .with_synonyms(Synonyms::try_load()?.0);

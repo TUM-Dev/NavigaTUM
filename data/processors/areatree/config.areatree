@@ -111,7 +111,7 @@
     2331:CiO/SG Hallen West, Cafeteria:
     2332:CiO/SG Institute Ost:
     2333:CiO/SG Hallen Ost:
-    2334:CiO/SG Institute West, Bibliothek:
+    2334:CiO/SG Institute West, Teilbibliothek Sport- & Gesundheitswissenschaften:
     2350:Olympia-Schwimmhalle:
     2351:Olympia-Eislaufstadion:
     2355:SAP Garden:
@@ -444,7 +444,7 @@
       5507:Gebäudeteil 7, Institut für Energietechnik:
       5508:Gebäudeteil 8, Hörsaal West:
       5509:Magistrale:5509
-      5510:Hörsaal, Bibliothek u. Verwaltungsgebäude:5510
+      5510:Hörsaal, Teilbibliothek Maschinenwesen u. Verwaltungsgebäude:5510
       5513:Energiezentrale:
       -5512:Außenflächen MW:
       5514:Kinderkrippe Sonnenkäfer:
@@ -458,7 +458,7 @@
     560,561:Fakultät Mathematik & Informatik (FMI oder MI)|Mathe/Info (MI):mi[joined_building]
       5601:Magistrale / Foyer|BT01:
       5602:Hörsaal 1|BT02:
-      5603:Bibliothek|BT03:
+      5603:Teilbibliothek Mathematik & Informatik|BT03:
       5604:Gebäudeteil 04|Finger 04:5604,mi04
       5605:Gebäudeteil 05|Finger 05:5605,mi05
       5606:Gebäudeteil 06|Finger 06:5606,mi06
