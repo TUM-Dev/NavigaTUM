@@ -1972,4 +1972,90 @@ mod test {
             );
         }
     }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn test_addresses_match_in_every_spelling() {
+        let ms = MeiliSearchTestContainer::new().await;
+        let building = |id: &str, address: &str, variant: &str| {
+            serde_json::json!({
+                "ms_id": id,
+                "facet": "building",
+                "type": "building",
+                "room_code": id,
+                "name": format!("Gebäude {id}"),
+                "type_common_name": "Gebäude",
+                "rank": 100,
+                "parent_building_names": [],
+                "parent_keywords": [],
+                "address": address,
+                "address_variants": [variant],
+            })
+        };
+        let task = ms
+            .client
+            .index("entries")
+            .add_documents(
+                &[
+                    building("5603", "Boltzmannstr. 3, 85748", "Boltzmannstraße 3, 85748"),
+                    building("1740", "Neherstraße 1, 81675", "Neherstr. 1, 81675"),
+                ],
+                Some("ms_id"),
+            )
+            .await
+            .unwrap()
+            .wait_for_completion(&ms.client, None, Some(std::time::Duration::from_secs(30)))
+            .await
+            .unwrap();
+        assert!(
+            matches!(task, meilisearch_sdk::tasks::Task::Succeeded { .. }),
+            "fixture upsert should succeed, got {task:?}"
+        );
+
+        let queries = [
+            "Boltzmannstr. 3",
+            "Boltzmannstraße 3",
+            "Boltzmannstrasse 3",
+            "Boltzmann Straße 3",
+            "Boltzmannstraße 3, 85748 Garching bei München",
+            "85748 Garching, Boltzmannstr. 3",
+            "Boltzmannstraße 99",
+            "Neherstraße 1",
+            "Neherstr. 1",
+            "Neherstr 1",
+            "Neher Str. 1",
+        ];
+        let mut rendered = Vec::with_capacity(queries.len());
+        for query in queries {
+            let results = do_geoentry_search(
+                &ms.client,
+                query,
+                Limits::default(),
+                FormattingConfig::default(),
+                String::new(),
+                vec![],
+            )
+            .await;
+            let ids = results
+                .0
+                .iter()
+                .flat_map(ResultsSection::entry_ids)
+                .collect::<Vec<_>>()
+                .join(", ");
+            rendered.push(format!("{query:<46} => {ids}"));
+        }
+        insta::assert_snapshot!(rendered.join("\n"), @"
+        Boltzmannstr. 3                                => 5603
+        Boltzmannstraße 3                              => 5603
+        Boltzmannstrasse 3                             => 5603
+        Boltzmann Straße 3                             => 5603
+        Boltzmannstraße 3, 85748 Garching bei München  => 5603
+        85748 Garching, Boltzmannstr. 3                => 5603
+        Boltzmannstraße 99                             => 5603
+        Neherstraße 1                                  => 1740
+        Neherstr. 1                                    => 1740
+        Neherstr 1                                     => 1740
+        Neher Str. 1                                   => 1740
+        ");
+    }
 }
