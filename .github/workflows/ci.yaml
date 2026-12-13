@@ -69,6 +69,7 @@ jobs:
               # render-e2e exercises the indoor tile functions defined in these migrations, so a
               # migration change must trigger the map jobs.
               - 'server/migrations/**'
+              - 'compose.yml'
               - '.github/workflows/ci.yaml'
               - '.github/workflows/martin-cicd.yml'
               - '.github/workflows/_docker-build.yml'

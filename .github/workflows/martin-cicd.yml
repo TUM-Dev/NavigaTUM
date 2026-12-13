@@ -65,6 +65,7 @@ jobs:
     # Ingest a small real geofabrik clip via osm2pgsql + martin bulk mode, then assert martin serves an
     # indoor tile and the static basemap render. See map/martin/test/render-e2e.sh.
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     services:
@@ -124,6 +125,22 @@ jobs:
           osmium extract --bbox "$BBOX" --strategy complete_ways \
             fixture/oberbayern.osm.pbf -o "$FIXTURE_PBF"
           rm fixture/oberbayern.osm.pbf
+      - name: Setup | Pull container images
+        run: |
+          martin_version="$(sed -n 's/^ARG MARTIN_VERSION=\(.*\)$/\1/p' map/martin/Dockerfile)"
+          osm2pgsql_image="$(sed -n 's/^ *image: *\(iboates\/osm2pgsql:.*\)$/\1/p' compose.yml)"
+          for image in "$osm2pgsql_image" "ghcr.io/maplibre/martin:${martin_version}-full"; do
+            attempt=1
+            until docker pull "$image"; do
+              if [ "$attempt" -ge 3 ]; then
+                echo "::error::docker pull $image failed after $attempt attempts"
+                exit 1
+              fi
+              echo "::warning::docker pull $image attempt $attempt failed, retrying in 15s"
+              sleep 15
+              attempt=$((attempt + 1))
+            done
+          done
       - name: Render end-to-end
         run: bash map/martin/test/render-e2e.sh
 

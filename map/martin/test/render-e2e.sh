@@ -23,7 +23,8 @@ RENDER_CAMERA="${RENDER_CAMERA:-11.6679,48.2627,18}"
 RENDER_SIZE="${RENDER_SIZE:-600x400}"
 FIXTURE_PBF="${FIXTURE_PBF:-/tmp/navigatum-e2e-fixture.osm.pbf}"
 BASEMAP_OUT="${BASEMAP_OUT:-/tmp/navigatum-e2e-output.pmtiles}"
-OSM2PGSQL_IMAGE="iboates/osm2pgsql:latest"   # same image as compose.yml
+OSM2PGSQL_IMAGE="$(sed -n 's/^ *image: *\(iboates\/osm2pgsql:.*\)$/\1/p' compose.yml)"
+[ -n "$OSM2PGSQL_IMAGE" ] || { echo "ERROR: no iboates/osm2pgsql image in compose.yml" >&2; exit 1; }
 MARTIN_PORT=3001
 # config.yaml serves every source under /martin (route_prefix), which prod no longer strips
 # (compose.yml dropped the traefik stripprefix), so tile/style requests must keep the prefix.
@@ -105,7 +106,7 @@ wget -q -O /tmp/roboto.zip https://github.com/googlefonts/roboto/releases/downlo
 mkdir -p "$RUNDIR/fonts" && unzip -q -o /tmp/roboto.zip -d "$RUNDIR/fonts/"
 wget -q -O "$RUNDIR/fonts/NotoSans-Regular.ttf" https://raw.githubusercontent.com/notofonts/notofonts.github.io/28b15b4b43b7bed62b5cf6e6b0b5ff5846270535/fonts/NotoSans/hinted/ttf/NotoSans-Regular.ttf
 echo "478c558ea716033cd60c03438f628dfa75694dcf6b5f6d505a2f05fd2b4f3823  $RUNDIR/fonts/NotoSans-Regular.ttf" | sha256sum -c -
-wget -q -O /tmp/maki.zip https://github.com/mapbox/maki/zipball/main
+wget -q -O /tmp/maki.zip https://github.com/mapbox/maki/zipball/28e2a3602e4bde033a1dd388e86e9c117b425e34
 rm -rf /tmp/maki && mkdir -p /tmp/maki "$RUNDIR/sprites/maki" && unzip -q /tmp/maki.zip -d /tmp/maki
 mv /tmp/maki/mapbox-maki-*/icons/* "$RUNDIR/sprites/maki/"
 # The style's martin sources are absolute prod URLs; the renderer fetches tiles over HTTP, so
@@ -144,20 +145,15 @@ for i in $(seq 1 30); do
 done
 endlog
 
-# Curl up to 5 times: pass on 2xx, fail on 5xx (the failure the SRID bug produced), retry
-# otherwise (transient timeout, http 000).
+# Pass on 2xx and fail otherwise, such as on the 5xx the SRID bug produced.
 assert_serves() {
-  local url=$1 out=${2:-/dev/null} code i
-  for i in 1 2 3 4 5; do
-    code=$(curl -s -o "$out" -w "%{http_code}" --max-time 30 "$url" || echo 000)
-    echo "  attempt $i: http=$code"
-    case "$code" in
-      2*) return 0 ;;
-      5*) echo "ERROR: $url returned $code" >&2; return 1 ;;
-    esac
-    sleep $((i * 2))
-  done
-  echo "ERROR: $url never succeeded" >&2; return 1
+  local url=$1 out=${2:-/dev/null} code
+  code=$(curl -s -o "$out" -w "%{http_code}" --max-time 30 "$url" || true)
+  echo "  http=$code"
+  case "$code" in
+    2*) return 0 ;;
+  esac
+  echo "ERROR: $url returned $code" >&2; return 1
 }
 
 # Slippy x and y of the tile holding a point: tile_xy <lon> <lat> <zoom>.

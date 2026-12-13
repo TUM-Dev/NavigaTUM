@@ -51,7 +51,7 @@ RUN wget -q -O /map/fonts/NotoSans-Regular.ttf https://raw.githubusercontent.com
     echo "478c558ea716033cd60c03438f628dfa75694dcf6b5f6d505a2f05fd2b4f3823  /map/fonts/NotoSans-Regular.ttf" | sha256sum -c -
 
 # -- sprites --
-RUN wget -q -O /tmp/sprites_maki.zip https://github.com/mapbox/maki/zipball/main && \
+RUN wget -q -O /tmp/sprites_maki.zip https://github.com/mapbox/maki/zipball/28e2a3602e4bde033a1dd388e86e9c117b425e34 && \
     mkdir -p /map/sprites/maki/ && \
     unzip -q /tmp/sprites_maki.zip -d /tmp/sprites && \
     rm /tmp/sprites_maki.zip && \

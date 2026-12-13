@@ -251,7 +251,7 @@ services:
       start_interval: 500ms
       timeout: 1s
   osm2pgsql-init:
-    image: iboates/osm2pgsql:latest
+    image: iboates/osm2pgsql:2.3.1@sha256:79c87d06f3a2c3ceede3133dae2a4e1a6b0c39884a50cd516eb9c24c36235c2a
     networks:
       - traefik_traefik
     environment:
