@@ -39,7 +39,6 @@ AUTOFIX_GATE = make_job("Finished autofix", "CI Result")
         "Install Browser",
         "Setup | Rust",
         "Setup | Rust-Cache",
-        "Setup | Clippy",
         "Setup | uv",
         "Setup | pnpm",
         "Setup | pnpm for the tests",
@@ -117,7 +116,7 @@ def test_infrastructure_steps_are_recognized(step: str) -> None:
         "Fix | Update OpenAPI spec",
         "Check | prek result",
         "Run autofix-ci/action@c5b2d67aa2274e7b5a18224e8171550871fc7e4a",
-        "Run rustup update stable && rustup default stable",
+        "Run rustup toolchain install --no-self-update",
     ],
 )
 def test_code_and_test_steps_are_not_infrastructure(step: str) -> None:

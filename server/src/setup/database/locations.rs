@@ -172,7 +172,6 @@ const TABLES: &[Table] = &[
             ("name_en", Text),
             ("tumonline", Text),
             ("type", Text),
-            ("mezzanine_shift", Integer),
             ("trivial", Boolean),
         ],
     },

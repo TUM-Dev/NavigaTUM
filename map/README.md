@@ -114,9 +114,11 @@ image bakes in at `/indoor`. The webclient switches the `indoor` source between 
 when the floor changes. Bulk mode only renders plain tables, so
 [`martin/indoor/prepare.sql`](./martin/indoor/prepare.sql) first linearises curved rooms, cuts
 doors out of the walls, and keeps only the entrances of indoor-mapped buildings. The image build needs the repository's `map/` directory as its context:
-`docker build -f map/martin/Dockerfile map`. Every CI build downloads a fresh geofabrik extract (the commit SHA busts the layer cache), so every
-image carries current data and no replication has to keep running. Local builds reuse the cached
-extract unless you pass a new `--build-arg GIT_COMMIT_SHA=...`. The
+`docker build -f map/martin/Dockerfile map`. The build ingests the geofabrik extract that
+[`martin/osm-extract.sha256`](./martin/osm-extract.sha256) pins, downloaded from the repository's `osm-extracts` release
+(geofabrik only if that fails) and checked against the pin, so no replication has to keep running and builds only
+re-ingest when the pin changes. The weekly data update runs [`martin/pin-osm-extract.sh`](./martin/pin-osm-extract.sh),
+which pins geofabrik's newest extract and uploads it to that release. The
 osm2pgsql import in [`compose.data.yml`](/compose.data.yml) and `osm2pgsql-init` in `compose.yml`
 remain only for the server's `ref:tum` coordinate override.
 

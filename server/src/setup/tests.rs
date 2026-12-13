@@ -126,6 +126,16 @@ impl MeiliSearchTestContainer {
 
         panic!("could not load meilisearch data after 10 retries")
     }
+
+    pub async fn load_pinned_search_data(&self) {
+        let documents = super::file_loader::parquet_as_documents(bytes::Bytes::from_static(
+            include_bytes!("../search_executor/fixtures/search_data.parquet"),
+        ))
+        .unwrap();
+        super::meilisearch::add_documents(&self.client, &documents)
+            .await
+            .unwrap();
+    }
 }
 
 #[tokio::test]

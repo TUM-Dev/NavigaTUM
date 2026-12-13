@@ -37,6 +37,7 @@ jobs:
               - 'motis-openapi-progenitor/**'
               - 'Cargo.toml'
               - 'Cargo.lock'
+              - 'rust-toolchain.toml'
               # The server tests load the location tables this exporter writes.
               - 'data/processors/exports/locations.py'
               - 'data/external/schemas/locations.py'
@@ -70,6 +71,7 @@ jobs:
               # render-e2e exercises the indoor tile functions defined in these migrations, so a
               # migration change must trigger the map jobs.
               - 'server/migrations/**'
+              - 'compose.yml'
               - '.github/workflows/ci.yaml'
               - '.github/workflows/martin-cicd.yml'
               - '.github/workflows/_docker-build.yml'

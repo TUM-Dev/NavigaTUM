@@ -11,6 +11,13 @@ services:
       # calendar takes for ever and needs permissions
       NUXT_PUBLIC_CALENDAR_URL: https://nav.tum.de
     network_mode: "host"
+    healthcheck:
+      test: curl --fail --silent localhost:3000/health || exit 1
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 60s
+      start_interval: 1s
   server:
     restart: unless-stopped
     build:
@@ -21,6 +28,13 @@ services:
     command: /bin/navigatum-server
     ports:
       - "127.0.0.1:3003:3003"
+    healthcheck:
+      test: curl --fail --silent localhost:3003/api/status || exit 1
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 180s
+      start_interval: 1s
     user: 1000:3000
     environment:
       TZ: Europe/Berlin

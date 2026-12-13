@@ -175,7 +175,11 @@ pub async fn load_parquet_as_documents_or_download(
     cdn_url: &str,
 ) -> anyhow::Result<Vec<Value>> {
     let bytes = load_file_or_download(filename, cdn_url).await?;
-    let reader = SerializedFileReader::new(Bytes::from(bytes))?;
+    parquet_as_documents(Bytes::from(bytes))
+}
+
+pub(super) fn parquet_as_documents(bytes: Bytes) -> anyhow::Result<Vec<Value>> {
+    let reader = SerializedFileReader::new(bytes)?;
     let row_count = usize::try_from(reader.metadata().file_metadata().num_rows()).unwrap_or(0);
     let mut documents = Vec::with_capacity(row_count);
     for row in reader.get_row_iter(None)? {

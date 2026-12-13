@@ -13,6 +13,8 @@ jobs:
       - name: Setup | Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
+      - name: Setup | Rust
+        run: rustup toolchain install --no-self-update
       - name: Install cargo-shear
         uses: taiki-e/install-action@062d82859d20a0f57c83c675991076a8024f2d02 # v2.91.1
         with:
@@ -29,10 +31,10 @@ jobs:
       # location without it. autofix.yml shares this cache, so its value must stay the same there.
       CARGO_PROFILE_DEV_DEBUG: 0
     steps:
-      - name: Setup | Rust
-        run: rustup update stable && rustup default stable
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
+      - name: Setup | Rust
+        run: rustup toolchain install --no-self-update
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           # autofix.yml builds the same test profile and restores this cache.
@@ -64,8 +66,20 @@ jobs:
         working-directory: data
         run: |
           mkdir -p output
-          curl --fail --silent --show-error --location --retry 5 --output output/api_data.json https://nav.tum.de/cdn/api_data.json
+          curl --fail --silent --show-error --location --retry 20 --retry-delay 15 --retry-max-time 300 --retry-all-errors --output output/api_data.json https://nav.tum.de/cdn/api_data.json
           uv run --frozen python -m processors.exports.locations
+      - name: Pull the test container images
+        run: |
+          attempt=1
+          until docker compose -f compose.local.yml pull db meilisearch; do
+            if [ "$attempt" -ge 3 ]; then
+              echo "::error::docker compose pull failed after $attempt attempts"
+              exit 1
+            fi
+            echo "::warning::docker compose pull attempt $attempt failed, retrying in 15s"
+            sleep 15
+            attempt=$((attempt + 1))
+          done
       - run: cargo nextest run --locked --profile ci
         env:
           CARGO_INCREMENTAL: 0
@@ -85,15 +99,13 @@ jobs:
       # Clippy only type-checks, but build scripts and proc macros are still compiled with debug info.
       CARGO_PROFILE_DEV_DEBUG: 0
     steps:
-      - name: Setup | Rust
-        run: rustup update stable && rustup default stable
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
+      - name: Setup | Rust
+        run: rustup toolchain install --no-self-update
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - name: Setup | Clippy
-        run: rustup component add clippy
       - run: cargo clippy --all-targets --all-features -- -D warnings
         env:
           CARGO_INCREMENTAL: 0

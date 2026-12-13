@@ -23,7 +23,6 @@ INFRASTRUCTURE_STEPS = frozenset(
         "Check out the author check",
         "Setup | Rust",
         "Setup | Rust-Cache",
-        "Setup | Clippy",
         "Setup | uv",
         "Setup | pnpm",
         "Setup | pnpm for the tests",
