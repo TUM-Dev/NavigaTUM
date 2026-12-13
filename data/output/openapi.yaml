@@ -1599,12 +1599,27 @@ components:
             **WARNING**:
             This ID is not guaranteed to be stable.
             Not across buildings, nor within a building.
+            Not the `OpenStreetMap` level, see `level`.
           examples:
             - -1
             - 0
             - 1
             - 2
             - 3
+        level:
+          type:
+            - number
+            - "null"
+          format: float
+          description: |-
+            `OpenStreetMap` level the indoor map draws this floor on, e.g. `0.5` for a mezzanine
+
+            Absent if none of its rooms are mapped in `OpenStreetMap`.
+          examples:
+            - -1
+            - 0
+            - 0.5
+            - 1
         name:
           type: string
           description: Longer name of the floor
