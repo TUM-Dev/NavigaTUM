@@ -3,7 +3,7 @@ from typing import TypedDict
 import orjson
 import polars as pl
 
-from processors.sections import _get_floor_details, compute_floor_prop, generate_buildings_overview
+from processors.sections import Room, _get_floor_details, compute_floor_prop, generate_buildings_overview
 
 
 class LookupRow(TypedDict):
@@ -155,7 +155,7 @@ def test_room_floor_is_resolved_by_its_own_building_not_by_outer_parents() -> No
 
 def test_floor_names_follow_the_floor_code_not_the_mezzanines_below() -> None:
     """A mezzanine below `01` does not rename it."""
-    rooms = [{"id": f"A.{f}.001", "floor": f} for f in ("U1", "EG", "Z1", "01", "02", "DG")]
+    rooms: list[Room] = [{"id": f"A.{f}.001", "floor": f} for f in ("U1", "EG", "Z1", "01", "02", "DG")]
 
     floors = {f["tumonline"]: f for f in _get_floor_details({}, rooms)}
 
