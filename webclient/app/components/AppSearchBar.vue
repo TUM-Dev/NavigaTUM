@@ -109,7 +109,7 @@ async function searchGo(cleanQuery: boolean): Promise<void> {
   searchInput.value?.blur();
 }
 
-const SECTION_FILTER = {
+const SECTION_TYPE_FILTER = {
   sites: "site",
   buildings: "building",
   rooms: "room",
@@ -120,7 +120,7 @@ const SECTION_FILTER = {
 } as const satisfies Record<SectionFacet, Facet | undefined>;
 
 function sectionSearchQuery(facet: SectionFacet) {
-  const type = SECTION_FILTER[facet];
+  const type = SECTION_TYPE_FILTER[facet];
   return { q: query.value, ...filters.buildQueryObject(), ...(type && { type: [type] }) };
 }
 
@@ -358,7 +358,7 @@ const { data, error } = useFetch<SearchResponse>(url, {
                   {{
                     s.estimatedTotalHits > 20 ? t("approx_results", s.estimatedTotalHits) : t("results", s.estimatedTotalHits)
                   }}
-                  <template v-if="s.n_visible === 0 && SECTION_FILTER[s.facet]">
+                  <template v-if="s.n_visible === 0 && SECTION_TYPE_FILTER[s.facet]">
                     ·
                     <NuxtLinkLocale
                       :to="{ path: '/search', query: sectionSearchQuery(s.facet) }"
