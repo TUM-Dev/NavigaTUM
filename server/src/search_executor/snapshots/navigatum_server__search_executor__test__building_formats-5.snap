@@ -59,11 +59,20 @@ info: parsed_id=prefixed
       name: "\u00195101\u0017.02.238 (Gruppenraum)"
       subtext: "garching, Physik I"
       subtext_bold: 4238@5101
-  n_visible: 9
+    - id: 5101.02.239
+      type: room
+      name: "\u00195101\u0017.02.239 (Gruppenraum)"
+      subtext: "garching, Physik I"
+      subtext_bold: 4239@5101
+  n_visible: 8
   estimatedTotalHits: "[estimatedTotalHits]"
 - facet: sites
-  entries: []
-  n_visible: 0
+  entries:
+    - id: physik
+      type: area
+      name: "\u0019Physik\u0017"
+      subtext: Gebiet / Gruppe von Gebäuden
+  n_visible: 1
   estimatedTotalHits: "[estimatedTotalHits]"
 - facet: pois
   entries: []
