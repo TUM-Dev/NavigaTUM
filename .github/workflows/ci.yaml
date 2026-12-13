@@ -63,6 +63,7 @@ jobs:
               - 'uv.lock'
               # uv sync --frozen selects the interpreter from .python-version.
               - '.python-version'
+              - 'scripts/*.py'
               - '.github/workflows/ci.yaml'
               - '.github/workflows/data-cicd.yml'
             map: &map
