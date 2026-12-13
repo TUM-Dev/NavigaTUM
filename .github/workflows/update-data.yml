@@ -56,7 +56,9 @@ jobs:
         working-directory: data/external
       - name: Pin and mirror the newest OpenStreetMap extract
         continue-on-error: true
-        run: map/martin/pin-osm-extract.sh
+        run: |
+          sudo apt-get update && sudo apt-get install --no-install-recommends --yes osmium-tool
+          map/martin/pin-osm-extract.sh
         env:
           GH_TOKEN: ${{ github.token }}
       - continue-on-error: true # a PR deleting all data will be created if this fails => fail obvious

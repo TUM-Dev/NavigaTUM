@@ -16,9 +16,8 @@ RUN apt-get update && \
 
 FROM build-base AS osm-extract
 COPY martin/osm-extract.sha256 /data/osm-extract.sha256
-RUN read -r sha256 path < /data/osm-extract.sha256 && \
-    { wget -nv --tries=3 --timeout=30 -O /data/extract.osm.pbf "https://github.com/TUM-Dev/NavigaTUM/releases/download/osm-extracts/${path##*/}" \
-      || wget -nv --tries=3 --timeout=30 -O /data/extract.osm.pbf "https://download.geofabrik.de/${path}"; } && \
+RUN read -r sha256 name < /data/osm-extract.sha256 && \
+    wget -nv --tries=3 --timeout=30 -O /data/extract.osm.pbf "https://github.com/TUM-Dev/NavigaTUM/releases/download/osm-extracts/${name}" && \
     echo "${sha256}  /data/extract.osm.pbf" | sha256sum -c -
 
 FROM build-base AS indoor-builder
