@@ -22,8 +22,6 @@ Untergeschoss: basement floor
 Zwischengeschoss: mezzanine
 1. Zwischengeschoss, über EG: 1st mezzanine, above ground floor
 Obergeschoss: upper floor
-OG + 1 Zwischengeschoss: upper floor + 1 mezzanine
-OG + {m} Zwischengeschosse: upper floor + {m} mezzanines
 '1. ': '1st '
 '2. ': '2nd '
 '3. ': '3rd '

@@ -27,7 +27,6 @@ class FloorDetails(TypedDict):
     tumonline: str
     type: str
     name: TranslatableStr | str
-    mezzanine_shift: int
     trivial: bool
 
 
@@ -212,12 +211,11 @@ def _get_floor_details(generators: dict[str, Json], room_data: list[Room]) -> li
     patches = generators.get("floors", {}).get("floor_patches", {})
 
     eg_index = floors.index("EG") if "EG" in floors else 0
-    mezzanine_shift = 0
     for i, floor_tumonline in enumerate(floors):
         floor = patches.get(floor_tumonline, {}).get("use_as", floor_tumonline)
         f_id = patches.get(floor_tumonline, {}).get("id", i - eg_index)
 
-        floor_type, floor_abbr, floor_name = _get_floor_name_and_type(f_id, floor, mezzanine_shift)
+        floor_type, floor_abbr, floor_name = _get_floor_name_and_type(f_id, floor)
 
         # In trivial cases (e.g. "1 (1st upper floor)"), the information of floor_abbr and
         # floor_name is redundant, so we can get simplify the floor information.
@@ -225,7 +223,7 @@ def _get_floor_details(generators: dict[str, Json], room_data: list[Room]) -> li
         if "name" in patches.get(floor_tumonline, {}):
             floor_name = patches[floor_tumonline]["name"]
             trivial = False
-        elif floor_type in {"roof", "tp"} or mezzanine_shift > 0:
+        elif floor_type in {"roof", "tp"}:
             trivial = False
 
         floors_details.append(
@@ -235,23 +233,19 @@ def _get_floor_details(generators: dict[str, Json], room_data: list[Room]) -> li
                 "tumonline": floor_tumonline,
                 "type": floor_type,
                 "name": floor_name,
-                "mezzanine_shift": mezzanine_shift,
                 "trivial": trivial,
             },
         )
-        if i - eg_index >= 0 and floor.startswith("Z"):
-            mezzanine_shift += 1
 
     return floors_details
 
 
-def _get_floor_name_and_type(f_id: int, floor: str, mezzanine_shift: int) -> tuple[str, str, _]:
+def _get_floor_name_and_type(f_id: int, floor: str) -> tuple[str, str, _]:
     """
     Generate a machine-readable floor type and human-readable floor name (long & short)
 
     :param f_id: Floor id (0 for ground floor if there is one, else 0 for the lowest)
     :param floor: Floor name in TUMonline
-    :param mezzanine_shift: How many mezzanines are between this floor and floor 0 (only >= 0)
     :returns: A tuple of three elements:
               - The type name of the floor (ground | roof | tp | basement | mezzanine | upper)
               - A short string about the floor (e.g. "-1", "0", "Z1", "5")
@@ -263,7 +257,7 @@ def _get_floor_name_and_type(f_id: int, floor: str, mezzanine_shift: int) -> tup
                 raise RuntimeError(f"Floor id {f_id} for ground floor {floor} is not 0!")
             return "ground", "0", _("Erdgeschoss")
         case "DG":
-            return "roof", str(f_id), _("Dachgeschoss")
+            return "roof", "DG", _("Dachgeschoss")
         case "TP":
             return "tp", "TP", _("Tiefparterre")
         case _ if floor.startswith("U"):
@@ -274,14 +268,7 @@ def _get_floor_name_and_type(f_id: int, floor: str, mezzanine_shift: int) -> tup
             return "mezzanine", floor, floor_name
     # default case, but mypy doesn't recognize `case _:`
     og_floor = int(floor[1:])
-    match mezzanine_shift:
-        case 0:
-            floor_name = _(f"{og_floor}. ") + _("Obergeschoss")
-        case 1:
-            floor_name = _(f"{og_floor}. ") + _("OG + 1 Zwischengeschoss")
-        case mezzanine_shift:
-            floor_name = _(f"{og_floor}. ") + _("OG + {m} Zwischengeschosse").format(m=mezzanine_shift)
-    return "upper", str(og_floor), floor_name
+    return "upper", str(og_floor), _(f"{og_floor}. ") + _("Obergeschoss")
 
 
 class RawComputedProp(typing.TypedDict):

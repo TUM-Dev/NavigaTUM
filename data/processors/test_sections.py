@@ -3,7 +3,7 @@ from typing import TypedDict
 import orjson
 import polars as pl
 
-from processors.sections import compute_floor_prop, generate_buildings_overview
+from processors.sections import _get_floor_details, compute_floor_prop, generate_buildings_overview
 
 
 class LookupRow(TypedDict):
@@ -118,7 +118,7 @@ def _floor_ids(df: pl.DataFrame, _id: str) -> list[tuple[str, int]]:
 
 def test_room_floor_is_resolved_by_its_own_building_not_by_outer_parents() -> None:
     """
-    A room's floor id selects the OSM level, so it must not depend on other buildings of the same campus.
+    A room's floor id sorts it within its own building, so it must not depend on other buildings of the same campus.
 
     Building `A` has a mezzanine, which shifts its `01` to id 2 and does so in the campus-wide floor list as well.
     Building `B` has none, so its `01` room has to stay on id 1. The campus comes last in the frame to catch
@@ -151,3 +151,21 @@ def test_room_floor_is_resolved_by_its_own_building_not_by_outer_parents() -> No
     assert _floor_ids(result, "A.01.001") == [("01", 2)]
     assert _floor_ids(result, "B.01.001") == [("01", 1)]
     assert _floor_ids(result, "B.EG.001") == [("EG", 0)]
+
+
+def test_floor_names_follow_the_floor_code_not_the_mezzanines_below() -> None:
+    """A mezzanine below `01` does not rename it."""
+    rooms = [{"id": f"A.{f}.001", "floor": f} for f in ("U1", "EG", "Z1", "01", "02", "DG")]
+
+    floors = {f["tumonline"]: f for f in _get_floor_details({}, rooms)}
+
+    assert [(f["tumonline"], f["floor"], f["trivial"]) for f in floors.values()] == [
+        ("U1", "-1", True),
+        ("EG", "0", True),
+        ("Z1", "Z1", True),
+        ("01", "1", True),
+        ("02", "2", True),
+        ("DG", "DG", False),
+    ]
+    assert floors["01"]["name"] == {"de": "1. Obergeschoss", "en": "1st upper floor"}
+    assert floors["02"]["name"] == {"de": "2. Obergeschoss", "en": "2nd upper floor"}
