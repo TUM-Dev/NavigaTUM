@@ -3,6 +3,7 @@ import type { Map as MapLibreMap, RequestTransformFunction, StyleSpecification }
 import type { components } from "~/api_types";
 
 type LocationType = components["schemas"]["LocationTypeResponse"];
+type Floor = components["schemas"]["FloorResponse"];
 
 // martin vector tiles (…/martin/<source>/<z>/<x>/<y>); skips TileJSON.
 const MARTIN_VECTOR_TILE = /\/martin\/[^/]+\/\d+\/\d+\/\d+/;
@@ -51,6 +52,10 @@ const FLOORS_ZOOM = 17;
 /** Zooms in to where the floors are drawn, so a floor picked while zoomed out does not show nothing. */
 export function zoomToFloors(map: MapLibreMap): void {
   if (map.getZoom() < FLOORS_ZOOM) map.easeTo({ zoom: FLOORS_ZOOM, duration: 750 });
+}
+
+export function floorLevels(floors: readonly Floor[] | undefined): number[] {
+  return floors?.flatMap((floor) => (floor.level == null ? [] : [floor.level])) ?? [];
 }
 
 /** Zoom level for framing a single location of the given type. */

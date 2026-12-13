@@ -500,8 +500,14 @@ struct FloorResponse {
     /// **WARNING**:
     /// This ID is not guaranteed to be stable.
     /// Not across buildings, nor within a building.
+    /// Not the `OpenStreetMap` level, see `level`.
     #[schema(examples(-1, 0, 1, 2, 3))]
     id: i32,
+    /// `OpenStreetMap` level the indoor map draws this floor on, e.g. `0.5` for a mezzanine
+    ///
+    /// Absent if none of its rooms are mapped in `OpenStreetMap`.
+    #[schema(examples(-1.0, 0.0, 0.5, 1.0))]
+    level: Option<f32>,
     /// Short name of the floor
     #[schema(examples("-1", "0", "Z1"))]
     #[serde(rename(deserialize = "floor"))]
