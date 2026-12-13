@@ -126,7 +126,7 @@ function sectionSearchQuery(facet: SectionFacet) {
 
 function onSectionSearchFollowed(): void {
   searchOutcome?.submitted();
-  searchInput.value?.blur();
+  closeSearchBar();
 }
 
 async function searchGoTo(entry: SearchResultEntry): Promise<void> {
@@ -362,6 +362,7 @@ const { data, error } = useFetch<SearchResponse>(url, {
                     ·
                     <NuxtLinkLocale
                       :to="{ path: '/search', query: sectionSearchQuery(s.facet) }"
+                      :aria-label="t('show_section_label', { section: t(`sections.${s.facet}`) })"
                       class="focusable text-blue-600 dark:text-blue-300 rounded-sm underline underline-offset-2 visited:text-blue-600 dark:visited:text-blue-300"
                       @click="onSectionSearchFollowed()"
                       >{{ t("show_section") }}</NuxtLinkLocale
@@ -406,6 +407,7 @@ de:
     action: Los
   show_hidden: +{count} ausgeblendet
   show_section: anzeigen
+  show_section_label: "{section} in der Suche anzeigen"
   sections:
     sites: Standorte
     buildings: Gebäude
@@ -432,6 +434,7 @@ en:
     action: Go
   show_hidden: +{count} hidden
   show_section: show
+  show_section_label: Show {section} in the search
   sections:
     sites: Sites
     buildings: Buildings
