@@ -34,7 +34,7 @@
 		"temporal-polyfill": "1.0.9",
 		"ts-essentials": "^10.1.1",
 		"vue": "3.5.47",
-		"vue-router": "5.6.1",
+		"vue-router": "5.7.0",
 		"vue3-carousel": "0.19.0",
 		"web-vitals": "6.2.3",
 		"zod": "^4.6.7"
