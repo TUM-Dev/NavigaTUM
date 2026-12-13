@@ -107,6 +107,7 @@ tracing-actix-web = "0.7.21"
 tracing-log = { version = "0.2.0", features = ["std", "log-tracer", "interest-cache"] }
 tracing-subscriber = { version = "0.3.22", features = ["env-filter", "json", "fmt"] }
 tracing-test = "0.2.6"
+unicode-normalization = "0.1.26"
 unicode-truncate = "3.0.0"
 url = "2.5.8"
 utoipa = { version = "6.0.0", features = ["actix_extras", "jiff_0_2", "url"] }

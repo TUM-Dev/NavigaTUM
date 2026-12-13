@@ -6,7 +6,8 @@ use meilisearch_sdk::client::Client;
 use meilisearch_sdk::errors::Error;
 use meilisearch_sdk::indexes::Index;
 use meilisearch_sdk::search::{
-    FederatedMultiSearchResponse, FederationOptions, MergeFacets, SearchQuery, Selectors,
+    FederatedMultiSearchResponse, FederationOptions, MergeFacets, SearchQuery, SearchResult,
+    Selectors,
 };
 use serde::{Deserialize, Serialize};
 
@@ -293,6 +294,11 @@ impl Debug for MSHit {
     }
 }
 
+pub struct GeoEntryResponse {
+    pub federated: FederatedMultiSearchResponse<MSHit>,
+    pub beyond_window: Vec<SearchResult<MSHit>>,
+}
+
 #[derive(Clone)]
 pub struct GeoEntryQuery {
     client: Client,
@@ -334,7 +340,7 @@ impl GeoEntryQuery {
         }
     }
 
-    pub async fn execute(self) -> Result<FederatedMultiSearchResponse<MSHit>, Error> {
+    pub async fn execute(self) -> Result<GeoEntryResponse, Error> {
         let entries = self.client.index(ENTRIES_INDEX);
         let sorting: Vec<&str> = self.sorting.iter().map(String::as_str).collect();
         // Editions of a recurring event share a name and tie on every text
@@ -387,7 +393,7 @@ impl GeoEntryQuery {
                 }
             }
         }
-        let mut response = multi
+        let federated = multi
             .with_federation(FederationOptions {
                 limit: Some(
                     self.limits
@@ -401,19 +407,29 @@ impl GeoEntryQuery {
             .execute::<MSHit>()
             .await?;
 
-        // Rooms can outrank every site or building by more hits than the
-        // window holds; the merger keeps a slot for each, so fetch their top hit.
+        // Rooms can outrank every hit of another facet by more hits than the
+        // window holds; the merger may keep a slot for each, so fetch their top hit.
         let starved: Vec<&str> = [
             (SITE_FACET, self.limits.sites_count),
             (BUILDING_FACET, self.limits.buildings_count),
+            (POI_FACET, self.limits.pois_count),
+            (LECTURE_FACET, self.limits.lectures_count),
         ]
         .into_iter()
-        .filter(|(facet, limit)| *limit > 0 && facet_total(&response, facet) > 0)
+        .filter(|(facet, limit)| *limit > 0 && facet_total(&federated, facet) > 0)
         .map(|(facet, _)| facet)
-        .filter(|facet| !response.hits.iter().any(|hit| hit.result.facet() == *facet))
+        .filter(|facet| {
+            !federated
+                .hits
+                .iter()
+                .any(|hit| hit.result.facet() == *facet)
+        })
         .collect();
         if starved.is_empty() {
-            return Ok(response);
+            return Ok(GeoEntryResponse {
+                federated,
+                beyond_window: Vec::new(),
+            });
         }
         let starved_filters: Vec<String> = starved
             .iter()
@@ -425,15 +441,17 @@ impl GeoEntryQuery {
             query.with_limit(1);
             top_up.with_search_query(query);
         }
-        match top_up.execute::<MSHit>().await {
-            Ok(top_up) => response
-                .hits
-                .extend(top_up.results.into_iter().flat_map(|r| r.hits)),
+        let beyond_window = match top_up.execute::<MSHit>().await {
+            Ok(top_up) => top_up.results.into_iter().flat_map(|r| r.hits).collect(),
             Err(e) => {
                 tracing::warn!(error = ?e, ?starved, "could not fetch the top hit of starved facets");
+                Vec::new()
             }
-        }
-        Ok(response)
+        };
+        Ok(GeoEntryResponse {
+            federated,
+            beyond_window,
+        })
     }
 
     fn facet_query<'a>(

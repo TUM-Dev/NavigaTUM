@@ -47,6 +47,7 @@ actix-files.workspace=true
 
 moka = { workspace=true, features = ["future"] }
 futures.workspace=true
+unicode-normalization.workspace=true
 unicode-truncate.workspace=true
 
 # database

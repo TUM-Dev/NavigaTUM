@@ -461,8 +461,10 @@ pub async fn do_geoentry_search(
         facet_order,
     } = merger::merge_search_results(
         &limits,
-        &response.hits,
-        response.facet_distribution.as_ref(),
+        q,
+        &response.federated.hits,
+        &response.beyond_window,
+        response.federated.facet_distribution.as_ref(),
         &highlight_ctx,
     );
     let visitor = formatter::RoomVisitor::from((parsed_input, formatting_config));
@@ -2286,6 +2288,197 @@ mod test {
         Sites     hits=1   visible=[] hidden=0
         Buildings hits=1   visible=[] hidden=0
         Rooms     hits=130 visible=[] hidden=0
+        ");
+    }
+
+    fn lecture_document(id: &str, name: &str) -> serde_json::Value {
+        serde_json::json!({
+            "ms_id": format!("lecture_{id}"),
+            "facet": "lecture",
+            "type_common_name": "Vorlesung",
+            "title_de": name,
+            "title_en": name,
+            "name": name,
+            "rank": 100,
+            "parent_building_names": [],
+            "parent_keywords": [],
+            "next_occurrence_at": "2024-10-15T08:00:00Z",
+            "upcoming": [],
+        })
+    }
+
+    fn rooms_named(name: &str, count: usize) -> impl Iterator<Item = serde_json::Value> {
+        (0..count).map(move |i| geo_document("room", &format!("R.{i:03}"), &format!("{name} {i}")))
+    }
+
+    async fn visibility_for(ms: &MeiliSearchTestContainer, query: &str) -> String {
+        let results = do_geoentry_search(
+            &ms.client,
+            query,
+            Limits::default(),
+            FormattingConfig::default(),
+            String::new(),
+            vec![],
+        )
+        .await;
+        render_visibility(&results.0)
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn test_a_lecture_named_by_every_word_stays_visible() {
+        let ms = MeiliSearchTestContainer::new().await;
+        let mut documents = vec![lecture_document("KS", "Kobaltlabor Süd")];
+        documents.extend(rooms_named("Kobaltlabor Süd", 15));
+        seed(&ms, &documents).await;
+
+        insta::assert_snapshot!(visibility_for(&ms, "Kobaltlabor Süd").await, @"
+        Rooms     hits=15  visible=[R.000, R.001, R.002, R.003, R.004, R.005, R.006, R.007, R.008] hidden=1
+        Lectures  hits=1   visible=[lecture_KS] hidden=0
+        ");
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn test_a_lecture_below_the_fetched_window_stays_visible() {
+        let ms = MeiliSearchTestContainer::new().await;
+        let mut documents = vec![lecture_document("ZN", "Zephyrhalle Nord")];
+        documents.extend(rooms_named("Zephyrhalle Nord", 130));
+        seed(&ms, &documents).await;
+
+        insta::assert_snapshot!(visibility_for(&ms, "Zephyrhalle Nord").await, @"
+        Rooms     hits=130 visible=[R.000, R.001, R.002, R.003, R.004, R.005, R.006, R.007, R.008] hidden=1
+        Lectures  hits=1   visible=[lecture_ZN] hidden=0
+        ");
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn test_a_lecture_named_by_the_word_being_typed_stays_visible() {
+        let ms = MeiliSearchTestContainer::new().await;
+        let mut documents = vec![lecture_document("KS", "Kobaltlabor Südflügel")];
+        documents.extend(rooms_named("Kobaltlabor Süd", 15));
+        seed(&ms, &documents).await;
+
+        insta::assert_snapshot!(visibility_for(&ms, "Kobaltlabor Süd").await, @"
+        Rooms     hits=15  visible=[R.000, R.001, R.002, R.003, R.004, R.005, R.006, R.007, R.008] hidden=1
+        Lectures  hits=1   visible=[lecture_KS] hidden=0
+        ");
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn test_a_lecture_named_by_its_course_code_stays_visible() {
+        let ms = MeiliSearchTestContainer::new().await;
+        let mut documents = vec![lecture_document("KB", "Kobaltlabor (KB0007)")];
+        documents.extend(rooms_named("Kobaltlabor KB0007", 15));
+        seed(&ms, &documents).await;
+
+        insta::assert_snapshot!(visibility_for(&ms, "Kobaltlabor KB0007").await, @"
+        Rooms     hits=15  visible=[R.000, R.001, R.002, R.003, R.004, R.005, R.006, R.007, R.008] hidden=1
+        Lectures  hits=1   visible=[lecture_KB] hidden=0
+        ");
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn test_a_lecture_missing_a_word_leaves_the_budget_to_rooms() {
+        let ms = MeiliSearchTestContainer::new().await;
+        let mut documents = vec![lecture_document("KP", "Kobaltlabor Praktikum")];
+        documents.extend(rooms_named("Kobaltlabor Süd", 15));
+        seed(&ms, &documents).await;
+
+        insta::assert_snapshot!(visibility_for(&ms, "Kobaltlabor Süd").await, @"
+        Rooms     hits=15  visible=[R.000, R.001, R.002, R.003, R.004, R.005, R.006, R.007, R.008, R.009] hidden=0
+        Lectures  hits=1   visible=[] hidden=0
+        ");
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn test_a_lecture_matched_by_a_typo_leaves_the_budget_to_rooms() {
+        let ms = MeiliSearchTestContainer::new().await;
+        let mut documents = vec![lecture_document("KS", "Kobaltlabar Süd")];
+        documents.extend(rooms_named("Kobaltlabor Süd", 15));
+        seed(&ms, &documents).await;
+
+        insta::assert_snapshot!(visibility_for(&ms, "Kobaltlabor Süd").await, @"
+        Rooms     hits=15  visible=[R.000, R.001, R.002, R.003, R.004, R.005, R.006, R.007, R.008, R.009] hidden=0
+        Lectures  hits=1   visible=[] hidden=0
+        ");
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn test_a_lecture_sharing_a_letter_with_a_room_code_leaves_the_budget_to_rooms() {
+        let ms = MeiliSearchTestContainer::new().await;
+        let mut documents = vec![lecture_document("ND", "N-Dimensional Games Lab")];
+        documents.extend(rooms_named("N1406", 15));
+        seed(&ms, &documents).await;
+
+        insta::assert_snapshot!(visibility_for(&ms, "N1406").await, @"
+        Rooms     hits=15  visible=[R.000, R.001, R.002, R.003, R.004, R.005, R.006, R.007, R.008, R.009] hidden=0
+        Lectures  hits=1   visible=[] hidden=0
+        ");
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn test_a_poi_named_by_every_word_stays_visible() {
+        let ms = MeiliSearchTestContainer::new().await;
+        let mut poi = geo_document("poi", "KP", "Kobaltlabor Süd");
+        poi["rank"] = 1.into();
+        let mut documents = vec![poi];
+        documents.extend(rooms_named("Kobaltlabor Süd", 15));
+        seed(&ms, &documents).await;
+
+        insta::assert_snapshot!(visibility_for(&ms, "Kobaltlabor Süd").await, @"
+        Rooms     hits=15  visible=[R.000, R.001, R.002, R.003, R.004, R.005, R.006, R.007, R.008] hidden=1
+        Pois      hits=1   visible=[KP] hidden=0
+        ");
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn test_a_poi_missing_a_word_leaves_the_budget_to_rooms() {
+        let ms = MeiliSearchTestContainer::new().await;
+        let mut poi = geo_document("poi", "KP", "Fundbüro Kobaltlabor");
+        poi["rank"] = 1.into();
+        let mut documents = vec![poi];
+        documents.extend(rooms_named("Kobaltlabor Süd", 15));
+        seed(&ms, &documents).await;
+
+        insta::assert_snapshot!(visibility_for(&ms, "Kobaltlabor Süd").await, @"
+        Rooms     hits=15  visible=[R.000, R.001, R.002, R.003, R.004, R.005, R.006, R.007, R.008, R.009] hidden=0
+        Pois      hits=1   visible=[] hidden=0
+        ");
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn test_a_poi_below_the_fetched_window_missing_a_word_stays_out_of_spare_budget() {
+        let ms = MeiliSearchTestContainer::new().await;
+        let mut poi = geo_document("poi", "FZ", "Fundbüro Zephyrhalle");
+        poi["rank"] = 1.into();
+        let mut documents = vec![poi];
+        documents.extend(rooms_named("Zephyrhalle Nord", 130));
+        seed(&ms, &documents).await;
+
+        let results = do_geoentry_search(
+            &ms.client,
+            "Zephyrhalle Nord",
+            Limits {
+                rooms_count: 2,
+                ..Limits::default()
+            },
+            FormattingConfig::default(),
+            String::new(),
+            vec![],
+        )
+        .await;
+        insta::assert_snapshot!(render_visibility(&results.0), @"
+        Rooms     hits=130 visible=[R.000, R.001] hidden=0
+        Pois      hits=1   visible=[] hidden=0
         ");
     }
 
