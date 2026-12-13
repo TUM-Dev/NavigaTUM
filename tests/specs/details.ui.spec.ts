@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../fixtures";
 
 test.describe("Details Page - Basic Functionality", () => {
   test("should load location details page with name", async ({ page }) => {
@@ -23,23 +23,6 @@ test.describe("Details Page - Basic Functionality", () => {
 
 test.describe("Details Page - Interactive Map", () => {
   test("should display interactive map with controls", async ({ page }) => {
-    // The interactive map fetches its style from the production Martin
-    // tileserver. When that endpoint is unavailable (intermittent 404s),
-    // MapLibre never fires `load`, so the navigation controls
-    // are never added and the test fails for an upstream reason. Stub the
-    // style with a minimal valid maplibre style so the controls render
-    // regardless of the upstream tileserver state.
-    await page.route(
-      "https://nav.tum.de/martin/style/navigatum-basemap.json",
-      async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({ version: 8, sources: {}, layers: [] }),
-        });
-      },
-    );
-
     await page.goto("/view/mi", { waitUntil: "networkidle" });
     // view -> building redirect
     await expect(page).toHaveURL("building/mi");
@@ -66,21 +49,7 @@ test.describe("Details Page - POI Floor Inheritance", () => {
   // Regression for TUM-Dev/NavigaTUM#1696: POIs used to leave FloorControl empty
   // (every button dimmed), so the indoor overlay never showed. POIs now inherit
   // floors from their immediate parent in the data pipeline.
-  const stubBasemap = async (page: import("@playwright/test").Page) => {
-    await page.route(
-      "https://nav.tum.de/martin/style/navigatum-basemap.json",
-      async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({ version: 8, sources: {}, layers: [] }),
-        });
-      },
-    );
-  };
-
   test("room-parented POI auto-selects the room's floor", async ({ page }) => {
-    await stubBasemap(page);
     await page.goto("/view/validierungsautomat-5", { waitUntil: "networkidle" });
     await expect(page).toHaveURL("poi/validierungsautomat-5");
 
@@ -93,7 +62,6 @@ test.describe("Details Page - POI Floor Inheritance", () => {
   });
 
   test("building-parented POI exposes building floors as clickable", async ({ page }) => {
-    await stubBasemap(page);
     await page.goto("/view/validierungsautomat-9", { waitUntil: "networkidle" });
     await expect(page).toHaveURL("poi/validierungsautomat-9");
 
@@ -413,23 +381,7 @@ test.describe("Details Page - SEO and Meta", () => {
 });
 
 test.describe("Details Page - Browse map bridges", () => {
-  // /map pulls its style from the production Martin tileserver; stub it so the tests
-  // exercise our navigation rather than live tiles.
-  const stubBasemap = async (page: import("@playwright/test").Page) => {
-    await page.route(
-      "https://nav.tum.de/martin/style/navigatum-basemap.json",
-      async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({ version: 8, sources: {}, layers: [] }),
-        });
-      },
-    );
-  };
-
   test("a toilet room offers the Category bridge into the filtered Browse map", async ({ page }) => {
-    await stubBasemap(page);
     await page.goto("/view/5606.EG.015", { waitUntil: "networkidle" });
     await expect(page).toHaveURL("room/5606.EG.015");
 
@@ -449,13 +401,14 @@ test.describe("Details Page - Browse map bridges", () => {
   });
 
   test("a building's rooms listing offers the Explore-here bridge framed on the building", async ({ page }) => {
-    await stubBasemap(page);
     await page.goto("/view/5606", { waitUntil: "networkidle" });
     await expect(page).toHaveURL("building/mi06");
 
     const bridge = page.getByRole("link", { name: "Auf der Karte anzeigen" });
     await expect(bridge).toBeVisible();
     await bridge.click();
-    await expect(page).toHaveURL(/\/map#17\/48\.\d+\/11\.\d+$/);
+    await expect(page).toHaveURL(
+      (url) => url.pathname === "/map" && /^#17\/48\.\d+\/11\.\d+$/.test(url.hash)
+    );
   });
 });
