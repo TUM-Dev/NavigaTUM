@@ -3426,6 +3426,7 @@ dependencies = [
  "tracing-log",
  "tracing-subscriber",
  "tracing-test",
+ "unicode-normalization",
  "unicode-truncate",
  "url",
  "utoipa",

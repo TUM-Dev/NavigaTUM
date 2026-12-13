@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use meilisearch_sdk::search::SearchResult;
 
 use super::ResultFacet;
-use super::highlight::{HighlightContext, highlighted_name_for_hit};
+use super::highlight::{HighlightContext, highlighted_name_for_hit, name_matches_every_word};
 use crate::external::meilisearch::{
     BUILDING_FACET, EVENT_FACET, EventMSHit, FACET_FIELD, GeoMSHit, LECTURE_FACET, LectureMSHit,
     MSHit, POI_FACET, ROOM_FACET, SITE_FACET,
@@ -81,10 +81,12 @@ impl SectionVisibility for super::EventSection {
     }
 }
 
-#[tracing::instrument(skip(hits, facet_distribution, highlight))]
+#[tracing::instrument(skip(hits, beyond_window, facet_distribution, highlight))]
 pub(super) fn merge_search_results(
     limits: &Limits,
+    query: &str,
     hits: &[SearchResult<MSHit>],
+    beyond_window: &[SearchResult<MSHit>],
     facet_distribution: Option<&HashMap<String, HashMap<String, usize>>>,
     highlight: &HighlightContext<'_>,
 ) -> MergedSections {
@@ -105,17 +107,14 @@ pub(super) fn merge_search_results(
         estimated_total_hits: totals.events,
     };
     let mut facet_order: Vec<ResultFacet> = Vec::with_capacity(6);
-    // Sites and buildings among the hits keep one visible slot each, however
-    // many rooms outrank them.
-    let in_hits = |facet: &str| hits.iter().any(|hit| hit.result.facet() == facet);
-    let sites_reserved = limits.sites_count > 0 && in_hits(SITE_FACET);
-    let buildings_reserved = limits.buildings_count > 0 && in_hits(BUILDING_FACET);
+    let reserved = Reservations::new(limits, query, hits, beyond_window);
 
     // The visible count of any facet that already has hits is frozen the
     // moment a *new* facet's first hit appears in the ranking. This preserves
     // the original two-section behavior (later, lower-ranked hits don't
     // retroactively expand the default visible count of an earlier section).
-    for hit in hits {
+    let ranked = hits.iter().map(|hit| (hit, true));
+    for (hit, in_window) in ranked.chain(beyond_window.iter().map(|hit| (hit, false))) {
         let cap = active_count(&sites)
             + active_count(&buildings)
             + active_count(&rooms)
@@ -125,10 +124,8 @@ pub(super) fn merge_search_results(
         if cap >= limits.total_count {
             break;
         }
-        let sites_starved = sites_reserved && sites.entries.is_empty();
-        let buildings_starved = buildings_reserved && buildings.entries.is_empty();
-        let open_reservations = usize::from(sites_starved) + usize::from(buildings_starved);
-        let fits = cap == 0 || cap + open_reservations < limits.total_count;
+        let starved = reserved.left_open(&sites, &buildings, &pois, &lectures);
+        let fits = in_window && (cap == 0 || cap + starved.count() < limits.total_count);
 
         // Each facet is its own hit variant, so the entry is pushed straight
         // into its concretely-typed section. A hit that is not admitted is
@@ -139,14 +136,14 @@ pub(super) fn merge_search_results(
             MSHit::Site(geo) => try_push(
                 &mut sites,
                 limits.sites_count,
-                fits || sites_starved,
+                fits || starved.sites,
                 || make_building_like_entry(geo, hit, highlight),
             )
             .then_some(ResultFacet::Sites),
             MSHit::Building(geo) => try_push(
                 &mut buildings,
                 limits.buildings_count,
-                fits || buildings_starved,
+                fits || starved.buildings,
                 || make_building_like_entry(geo, hit, highlight),
             )
             .then_some(ResultFacet::Buildings),
@@ -154,13 +151,16 @@ pub(super) fn merge_search_results(
                 make_room_like_entry(geo, hit, highlight)
             })
             .then_some(ResultFacet::Rooms),
-            MSHit::Poi(geo) => try_push(&mut pois, limits.pois_count, fits, || {
+            MSHit::Poi(geo) => try_push(&mut pois, limits.pois_count, fits || starved.pois, || {
                 make_room_like_entry(geo, hit, highlight)
             })
             .then_some(ResultFacet::Pois),
-            MSHit::Lecture(lecture) => try_push(&mut lectures, limits.lectures_count, fits, || {
-                make_lecture_entry(lecture, hit, highlight)
-            })
+            MSHit::Lecture(lecture) => try_push(
+                &mut lectures,
+                limits.lectures_count,
+                fits || starved.lectures,
+                || make_lecture_entry(lecture, hit, highlight),
+            )
             .then_some(ResultFacet::Lectures),
             MSHit::Event(event) => try_push(&mut events, limits.events_count, fits, || {
                 make_event_entry(event, hit, highlight)
@@ -204,6 +204,64 @@ pub(super) fn merge_search_results(
         lectures,
         events,
         facet_order,
+    }
+}
+
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "each flag is one facet's slot, not a state of the merger"
+)]
+struct Reservations {
+    sites: bool,
+    buildings: bool,
+    pois: bool,
+    lectures: bool,
+}
+
+impl Reservations {
+    /// POIs and lectures only reserve when their top hit's name holds every query
+    /// word, as room searches match them by chance.
+    fn new(
+        limits: &Limits,
+        query: &str,
+        hits: &[SearchResult<MSHit>],
+        beyond_window: &[SearchResult<MSHit>],
+    ) -> Self {
+        let top_hit = |facet: &str| {
+            hits.iter()
+                .chain(beyond_window)
+                .find(|hit| hit.result.facet() == facet)
+        };
+        let named_by_query =
+            |facet: &str| top_hit(facet).is_some_and(|hit| name_matches_every_word(hit, query));
+        Self {
+            sites: limits.sites_count > 0 && top_hit(SITE_FACET).is_some(),
+            buildings: limits.buildings_count > 0 && top_hit(BUILDING_FACET).is_some(),
+            pois: limits.pois_count > 0 && named_by_query(POI_FACET),
+            lectures: limits.lectures_count > 0 && named_by_query(LECTURE_FACET),
+        }
+    }
+
+    fn left_open(
+        &self,
+        sites: &super::LocationSection,
+        buildings: &super::LocationSection,
+        pois: &super::LocationSection,
+        lectures: &super::LectureSection,
+    ) -> Self {
+        Self {
+            sites: self.sites && sites.entries.is_empty(),
+            buildings: self.buildings && buildings.entries.is_empty(),
+            pois: self.pois && pois.entries.is_empty(),
+            lectures: self.lectures && lectures.entries.is_empty(),
+        }
+    }
+
+    fn count(&self) -> usize {
+        [self.sites, self.buildings, self.pois, self.lectures]
+            .into_iter()
+            .filter(|reserved| *reserved)
+            .count()
     }
 }
 
