@@ -56,6 +56,36 @@ services:
       interval: 10s
       start_period: 10s
       start_interval: 500ms
+  # Imports the e2e OpenStreetMap fixture: `docker compose -f compose.local.yml run --rm osm2pgsql`,
+  # then restart the server, as it reads the imported rooms only while loading.
+  osm2pgsql:
+    image: iboates/osm2pgsql:latest
+    profiles: [ osm ]
+    environment:
+      TZ: Europe/Berlin
+      PGPASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME}
+    command:
+      - osm2pgsql
+      - --create
+      - --slim
+      - --database
+      - ${POSTGRES_DB:-postgres}
+      - --user
+      - ${POSTGRES_USER:-postgres}
+      - --host
+      - db
+      - --port
+      - "5432"
+      - --output=flex
+      - --style
+      - /map/osm2pgsql/style.lua
+      - /fixtures/garching-mi.osm.pbf
+    volumes:
+      - ./map/osm2pgsql/:/map/osm2pgsql/:ro,z
+      - ./tests/fixtures/:/fixtures/:ro,z
+    depends_on:
+      db:
+        condition: service_healthy
   db:
     image: postgis/postgis:18-3.6
     restart: unless-stopped

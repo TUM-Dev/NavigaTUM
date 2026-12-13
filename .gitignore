@@ -2,6 +2,7 @@
 __pycache__
 .idea
 *.pbf
+!tests/fixtures/*.osm.pbf
 target
 
 # Claude Code: worktrees and personal settings stay local, shared skills are committed.

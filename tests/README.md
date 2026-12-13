@@ -30,6 +30,17 @@ pnpm test:report           # View last test report
 pnpm update-screenshots    # Update all screenshot baselines
 ```
 
+## OpenStreetMap fixture
+
+Floors take their map level from OpenStreetMap. CI imports [`fixtures/garching-mi.osm.pbf`](./fixtures/garching-mi.osm.pbf), the mapped rooms of building 5601, into the running stack:
+
+```bash
+docker compose -f ../compose.local.yml run --rm osm2pgsql
+docker compose -f ../compose.local.yml restart server
+```
+
+To regenerate it from an extract such as Geofabrik's Oberbayern, run `uv run fixtures/extract-osm.py oberbayern-latest.osm.pbf`.
+
 ## Test Against Running Containers
 
 ```bash

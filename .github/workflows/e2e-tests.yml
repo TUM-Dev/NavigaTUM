@@ -35,7 +35,7 @@ jobs:
         # connection drops. `until` keeps `set -e` happy because failures in the condition aren't fatal.
         run: |
           attempt=1
-          until docker compose -f compose.local.yml pull db meilisearch; do
+          until docker compose -f compose.local.yml pull db meilisearch osm2pgsql; do
             if [ "$attempt" -ge 3 ]; then
               echo "::error::docker compose pull failed after $attempt attempts"
               exit 1
@@ -110,6 +110,13 @@ jobs:
           echo "Waiting for webclient to become healthy (max 120s)…"
           timeout 120 bash -c 'until curl -fs http://localhost:3000/metrics >/dev/null; do sleep 2; done'
 
+      - name: Setup | Import the OpenStreetMap fixture
+        # After the server's migrations, which drop an older `rooms` table; the restart loads the floor levels.
+        run: |
+          docker compose -f compose.local.yml run --rm osm2pgsql
+          docker compose -f compose.local.yml restart server
+          timeout 120 bash -c 'until curl -fs http://localhost:3003/api/status >/dev/null; do sleep 2; done'
+
       - name: Run API tests
         working-directory: tests
         run: pnpm test:api
@@ -161,7 +168,7 @@ jobs:
       - name: Setup | Pull Docker images
         run: |
           attempt=1
-          until docker compose -f compose.local.yml pull db meilisearch; do
+          until docker compose -f compose.local.yml pull db meilisearch osm2pgsql; do
             if [ "$attempt" -ge 3 ]; then
               echo "::error::docker compose pull failed after $attempt attempts"
               exit 1
@@ -216,6 +223,13 @@ jobs:
           timeout 120 bash -c 'until curl -f http://localhost:3003/api/locations/mi; do sleep 2; done'
           timeout 120 bash -c 'until curl -f http://localhost:3003/api/search?q=MI; do sleep 2; done'
           timeout 120 bash -c 'until curl -f http://localhost:3000/; do sleep 2; done'
+
+      - name: Setup | Import the OpenStreetMap fixture
+        # After the server's migrations, which drop an older `rooms` table; the restart loads the floor levels.
+        run: |
+          docker compose -f compose.local.yml run --rm osm2pgsql
+          docker compose -f compose.local.yml restart server
+          timeout 120 bash -c 'until curl -fs http://localhost:3003/api/status >/dev/null; do sleep 2; done'
 
       - name: Run UI tests (${{ matrix.subsystem }})
         working-directory: tests
