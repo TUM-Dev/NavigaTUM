@@ -114,11 +114,13 @@ image bakes in at `/indoor`. The webclient switches the `indoor` source between 
 when the floor changes. Bulk mode only renders plain tables, so
 [`martin/indoor/prepare.sql`](./martin/indoor/prepare.sql) first linearises curved rooms, cuts
 doors out of the walls, and keeps only the entrances of indoor-mapped buildings. The image build needs the repository's `map/` directory as its context:
-`docker build -f map/martin/Dockerfile map`. The build ingests the geofabrik extract that
+`docker build -f map/martin/Dockerfile map`. The build ingests the extract that
 [`martin/osm-extract.sha256`](./martin/osm-extract.sha256) pins, downloaded from the repository's `osm-extracts` release
-(geofabrik only if that fails) and checked against the pin, so no replication has to keep running and builds only
-re-ingest when the pin changes. The weekly data update runs [`martin/pin-osm-extract.sh`](./martin/pin-osm-extract.sh),
-which pins geofabrik's newest extract and uploads it to that release. The
+and checked against the pin, so no replication has to keep running and builds only re-ingest when the pin changes.
+The weekly data update runs [`martin/pin-osm-extract.sh`](./martin/pin-osm-extract.sh), which keeps the entrances and
+the `indoor`/`level`-tagged features of geofabrik's newest Oberbayern extract (everything
+[`osm2pgsql/style.lua`](./osm2pgsql/style.lua) imports, about 3.5 MB instead of 250 MB), uploads them to that release
+and pins them. The
 osm2pgsql import in [`compose.data.yml`](/compose.data.yml) and `osm2pgsql-init` in `compose.yml`
 remain only for the server's `ref:tum` coordinate override.
 
