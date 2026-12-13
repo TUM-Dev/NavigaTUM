@@ -77,7 +77,6 @@ class LocationFloorsSchema(_OrderedSchema):
     name_en = dy.String(nullable=False)
     tumonline = dy.String(nullable=False)
     type = dy.String(nullable=False)
-    mezzanine_shift = dy.Int32(nullable=True)
     trivial = dy.Bool(nullable=True)
 
 

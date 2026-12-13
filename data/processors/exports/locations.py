@@ -223,7 +223,7 @@ class LocationTables:
             _check_keys(
                 f"{key}.props.floors[{position}]",
                 floor,
-                ("id", "floor", "name", "tumonline", "type", "mezzanine_shift", "trivial"),
+                ("id", "floor", "name", "tumonline", "type", "trivial"),
             )
             row = {
                 "key": key,
@@ -232,7 +232,6 @@ class LocationTables:
                 "floor": floor["floor"],
                 "tumonline": floor["tumonline"],
                 "type": floor["type"],
-                "mezzanine_shift": floor.get("mezzanine_shift"),
                 "trivial": floor.get("trivial"),
             }
             _both(row, "name", floor["name"])
