@@ -12,7 +12,7 @@ import { FloorControl } from "~/composables/FloorControl";
 import { mapUiStrings } from "~/composables/mapLayers";
 import { useIsMobile } from "~/composables/useIsMobile";
 import { useWebglGuard } from "~/composables/webglSupport";
-import { zoomForLocationType, zoomToFloors } from "~/utils/map";
+import { floorLevels, zoomForLocationType, zoomToFloors } from "~/utils/map";
 
 const props = defineProps<{
   coords: LocationDetailsResponse["coords"];
@@ -153,13 +153,10 @@ async function initMap(containerId: string): Promise<MapLibreMap> {
     );
     mapInstance.addControl(new CombinedControlGroup(controls), "top-right");
 
-    // Set available floors if provided
-    if (props.floors && props.floors.length > 0) {
-      const availableFloorIds = props.floors.map((floor) => floor.id);
-      floorControl.value.setAvailableFloors(availableFloorIds);
-      if (props.floors.length === 1) {
-        floorControl.value.setLevel(availableFloorIds[0] ?? null);
-      }
+    const levels = floorLevels(props.floors);
+    if (levels.length > 0) {
+      floorControl.value.setAvailableFloors(levels);
+      if (props.floors?.length === 1) floorControl.value.setLevel(levels[0] ?? null);
     }
 
     // Clicking a room polygon or toilet/shower node opens the shared indoor popup.

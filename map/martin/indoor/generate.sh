@@ -7,11 +7,15 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUT_DIR="${OUT_DIR:-$HERE/out}"
-# Keep in sync with INDOOR_TILESET_LEVELS in webclient/app/composables/FloorControl.ts.
-LEVELS="${LEVELS:--2 -1 0 1 2 3 4 5 6 7}"
 MIN_ZOOM="${MIN_ZOOM:-16}"
 MAX_ZOOM="${MAX_ZOOM:-18}"
 : "${DATABASE_URL:?DATABASE_URL must point at the osm2pgsql database}"
+# INDOOR_TILESET_LEVELS of webclient/app/composables/FloorControl.ts, plus every level a `ref:tum` room is on.
+LEVELS="${LEVELS:-$(psql "$DATABASE_URL" -AtX -v ON_ERROR_STOP=1 -c "
+  SELECT string_agg(level::text, ' ' ORDER BY level)
+  FROM (SELECT generate_series(-2, 7)::real AS level
+        UNION
+        SELECT level_min FROM rooms WHERE ref_tum IS NOT NULL) levels")}"
 # Byte-identical to the other sources' attribution: MapLibre only merges identical strings, so any
 # difference shows "© OpenStreetMap contributors" twice on every map.
 ATTRIBUTION='<a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap contributors</a>'

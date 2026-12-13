@@ -861,6 +861,7 @@ export type components = {
        *     **WARNING**:
        *     This ID is not guaranteed to be stable.
        *     Not across buildings, nor within a building.
+       *     Not the `OpenStreetMap` level, see `level`.
        * @example -1
        * @example 0
        * @example 1
@@ -868,6 +869,17 @@ export type components = {
        * @example 3
        */
       readonly id: number;
+      /**
+       * Format: float
+       * @description `OpenStreetMap` level the indoor map draws this floor on, e.g. `0.5` for a mezzanine
+       *
+       *     Absent if none of its rooms are mapped in `OpenStreetMap`.
+       * @example -1
+       * @example 0
+       * @example 0.5
+       * @example 1
+       */
+      readonly level?: number | null;
       /**
        * @description Longer name of the floor
        * @example 1st basement floor

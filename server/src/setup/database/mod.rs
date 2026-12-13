@@ -45,6 +45,7 @@ pub async fn load_data(pool: &sqlx::PgPool) -> anyhow::Result<()> {
         locations.upsert(&mut tx).await?;
         locations::load_all(&mut tx).await?;
         osm::override_room_coords(&mut tx).await?;
+        osm::override_floor_levels(&mut tx).await?;
         tx.commit().await?;
         anyhow::Ok(())
     }

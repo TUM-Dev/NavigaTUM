@@ -14,7 +14,7 @@ import type { DetailAction } from "~/components/DetailActionToolbar.vue";
 import { emptyPropertyFields, useEditProposal } from "~/composables/editProposal";
 import { categoryForEntity, FILTER_QUERY_PARAM } from "~/composables/mapLayers";
 import { entityPath, isEntityType } from "~/utils/entityPath";
-import { browseMapUrl } from "~/utils/map";
+import { browseMapUrl, floorLevels } from "~/utils/map";
 
 type LocationDetailsResponse = components["schemas"]["LocationDetailsResponse"];
 
@@ -67,13 +67,13 @@ const suggestImage = () => {
   if (!editProposal.value.data.additional_context) {
     editProposal.value.data.additional_context = `I would like to suggest a new image for ${props.data.name} (${props.data.id}).`;
   }
-  const floorIds = props.data.props.floors?.map((f) => f.id) ?? [];
+  const levels = floorLevels(props.data.props.floors);
   editProposal.value.locationPicker = {
     lat: props.data.coords.lat,
     lon: props.data.coords.lon,
     open: false,
-    floors: floorIds,
-    floor: floorIds[0] ?? null,
+    floors: levels,
+    floor: levels[0] ?? null,
   };
   editProposal.value.open = true;
   editProposal.value.imageUpload.open = true;
@@ -86,13 +86,13 @@ const suggestEdit = () => {
     id: props.data.id,
     name: props.data.name,
   };
-  const floorIds = props.data.props.floors?.map((f) => f.id) ?? [];
+  const levels = floorLevels(props.data.props.floors);
   editProposal.value.locationPicker = {
     lat: props.data.coords.lat,
     lon: props.data.coords.lon,
     open: false,
-    floors: floorIds,
-    floor: floorIds[0] ?? null,
+    floors: levels,
+    floor: levels[0] ?? null,
   };
 
   // Start the name field empty rather than pre-filling `props.data.name`: that
@@ -115,13 +115,13 @@ const suggestLocationFix = () => {
     id: props.data.id,
     name: props.data.name,
   };
-  const floorIds = props.data.props.floors?.map((f) => f.id) ?? [];
+  const levels = floorLevels(props.data.props.floors);
   editProposal.value.locationPicker = {
     lat: props.data.coords.lat,
     lon: props.data.coords.lon,
     open: true,
-    floors: floorIds,
-    floor: floorIds[0] ?? null,
+    floors: levels,
+    floor: levels[0] ?? null,
   };
   editProposal.value.open = true;
 };

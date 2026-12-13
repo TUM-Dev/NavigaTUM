@@ -26,8 +26,7 @@ export const FLOOR_LEVELS: readonly FloorLevel[] = [
   { id: -1, label: "-1" },
 ] as const;
 
-// Floors `map/martin/indoor/generate.sh` bakes a tileset for. Floors the API reports outside this
-// range have no `indoor_level_<level>` source, so selecting them must not swap the source to a 404.
+// `map/martin/indoor/generate.sh` bakes these levels, plus every level a room is mapped on.
 const INDOOR_TILESET_LEVELS: ReadonlySet<number> = new Set([-2, -1, 0, 1, 2, 3, 4, 5, 6, 7]);
 
 export class FloorControl
@@ -40,6 +39,7 @@ export class FloorControl
   private map: MapLibreMap | undefined;
   /* Optional restriction of available floors */
   private availableFloors: Set<number> = new Set();
+  private levels: readonly FloorLevel[] = FLOOR_LEVELS;
   /* Whether the user has explicitly collapsed the widget via the toggle button */
   private _userCollapsed = false;
   private readonly labels: FloorControlLabels;
@@ -113,8 +113,12 @@ export class FloorControl
     this.map = undefined;
   }
 
-  setAvailableFloors(floorIds: number[]): void {
-    this.availableFloors = new Set(floorIds);
+  setAvailableFloors(levels: number[]): void {
+    this.availableFloors = new Set(levels);
+    const extra = levels
+      .filter((level) => !FLOOR_LEVELS.some((l) => l.id === level))
+      .map((level) => ({ id: level, label: String(level) }));
+    this.levels = [...FLOOR_LEVELS, ...extra].sort((a, b) => b.id - a.id);
     this._userCollapsed = false;
 
     this._renderFloorButtons();
@@ -124,7 +128,7 @@ export class FloorControl
     this.floor_list.innerHTML = "";
 
     // Render buttons for each floor level
-    for (const level of FLOOR_LEVELS) {
+    for (const level of this.levels) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.classList.add("text-base", "font-medium");
@@ -179,16 +183,16 @@ export class FloorControl
     for (let i = 0; i < buttons.length; i++) {
       const button = buttons[i];
       if (button) {
-        // The last button hides all floors; the others map onto FLOOR_LEVELS by index.
+        // The last button hides all floors; the others map onto `levels` by index.
         const isHideAll = i === buttons.length - 1;
-        const active = isHideAll ? level === null : FLOOR_LEVELS[i]?.id === level;
+        const active = isHideAll ? level === null : this.levels[i]?.id === level;
         FloorControl._markActive(button, active);
       }
     }
 
     // Update open/close button text
     const floorLabel =
-      level === null ? null : (FLOOR_LEVELS.find((l) => l.id === level)?.label ?? null);
+      level === null ? null : (this.levels.find((l) => l.id === level)?.label ?? null);
     const displayText = floorLabel ?? "∅";
     const vertical = document.getElementById("vertical-oc-text");
     if (vertical) vertical.textContent = displayText;
@@ -207,7 +211,7 @@ export class FloorControl
   private _updateLayerVisibility(level: number | null): void {
     if (!this.map) return;
 
-    if (level !== null && INDOOR_TILESET_LEVELS.has(level)) {
+    if (level !== null && (INDOOR_TILESET_LEVELS.has(level) || this.availableFloors.has(level))) {
       // Every level is a separate pre-rendered tileset, `indoor_level_<level>`.
       const indoorSource = this.map.getSource("indoor");
       if (indoorSource?.type === "vector") {
