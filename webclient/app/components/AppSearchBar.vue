@@ -5,7 +5,7 @@ import SearchResultRow from "~/components/SearchResultRow.vue";
 import { clientOnlyRetries } from "~/composables/common";
 import { categoriesForQuery, FILTER_QUERY_PARAM, type FilterId } from "~/composables/mapLayers";
 import { useSearchDropdownNav } from "~/composables/searchDropdownNav";
-import { useStagedSearchFilters } from "~/composables/searchFilters";
+import { type Facet, useStagedSearchFilters } from "~/composables/searchFilters";
 import { entityPath } from "~/utils/entityPath";
 import { LectureNavKey, type SearchResultEntry, tagSectionEntries } from "~/utils/lectureRow";
 import type { SearchPick } from "~/utils/qualityReports";
@@ -13,6 +13,7 @@ import { SEARCH_HIGHLIGHT_POST, SEARCH_HIGHLIGHT_PRE } from "~/utils/searchHighl
 
 type SearchResponse = components["schemas"]["SearchResponse"];
 type UpcomingEvent = components["schemas"]["UpcomingEvent"];
+type SectionFacet = SearchResponse["sections"][number]["facet"];
 
 const searchBarFocused = defineModel<boolean>("searchBarFocused", {
   required: true,
@@ -105,6 +106,26 @@ async function searchGo(cleanQuery: boolean): Promise<void> {
   if (cleanQuery) {
     query.value = "";
   }
+  searchInput.value?.blur();
+}
+
+const SECTION_FILTER = {
+  sites: "site",
+  buildings: "building",
+  rooms: "room",
+  pois: "poi",
+  lectures: "lecture",
+  addresses: undefined,
+  events: undefined,
+} as const satisfies Record<SectionFacet, Facet | undefined>;
+
+function sectionSearchQuery(facet: SectionFacet) {
+  const type = SECTION_FILTER[facet];
+  return { q: query.value, ...filters.buildQueryObject(), ...(type && { type: [type] }) };
+}
+
+function onSectionSearchFollowed(): void {
+  searchOutcome?.submitted();
   searchInput.value?.blur();
 }
 
@@ -337,6 +358,15 @@ const { data, error } = useFetch<SearchResponse>(url, {
                   {{
                     s.estimatedTotalHits > 20 ? t("approx_results", s.estimatedTotalHits) : t("results", s.estimatedTotalHits)
                   }}
+                  <template v-if="s.n_visible === 0 && SECTION_FILTER[s.facet]">
+                    ·
+                    <NuxtLinkLocale
+                      :to="{ path: '/search', query: sectionSearchQuery(s.facet) }"
+                      class="focusable text-blue-600 dark:text-blue-300 rounded-sm underline underline-offset-2 visited:text-blue-600 dark:visited:text-blue-300"
+                      @click="onSectionSearchFollowed()"
+                      >{{ t("show_section") }}</NuxtLinkLocale
+                    >
+                  </template>
                 </span>
               </div>
               <ul class="flex flex-col gap-2">
@@ -375,6 +405,7 @@ de:
     aria-searchlabel: Suchfeld
     action: Los
   show_hidden: +{count} ausgeblendet
+  show_section: anzeigen
   sections:
     sites: Standorte
     buildings: Gebäude
@@ -400,6 +431,7 @@ en:
     aria-searchlabel: Search-field
     action: Go
   show_hidden: +{count} hidden
+  show_section: show
   sections:
     sites: Sites
     buildings: Buildings
