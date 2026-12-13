@@ -54,6 +54,11 @@ jobs:
         continue-on-error: true # an outage leaves the previous hours in place => coverage degrades, build still works
         run: PYTHONPATH=$PYTHONPATH:.. uv run python scrapers/ub_tum.py
         working-directory: data/external
+      - name: Pin and mirror the newest OpenStreetMap extract
+        continue-on-error: true
+        run: map/martin/pin-osm-extract.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
       - continue-on-error: true # a PR deleting all data will be created if this fails => fail obvious
         run: ls -lah data/external/results
       - continue-on-error: true # a PR deleting all data will be created if this fails => fail obvious
@@ -64,7 +69,9 @@ jobs:
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
-          add-paths: data/external/results
+          add-paths: |
+            data/external/results
+            map/martin/osm-extract.sha256
           commit-message: Synced the data with upstream
           title: "chore(data): Synced the data with upstream datasources"
           body: |
