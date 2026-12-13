@@ -58,6 +58,7 @@ jobs:
               - 'motis-openapi-progenitor/**'
               - 'Cargo.toml'
               - 'Cargo.lock'
+              - 'rust-toolchain.toml'
               - '.github/workflows/autofix.yml'
             actions:
               - '.github/workflows/**'
@@ -77,7 +78,7 @@ jobs:
               args: [--frozen-lockfile]
       - name: Setup | Rust
         if: steps.filter.outputs.rust == 'true'
-        run: rustup update stable && rustup default stable
+        run: rustup toolchain install --no-self-update
       - name: Setup | Rust-Cache
         if: steps.filter.outputs.rust == 'true'
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3

@@ -66,6 +66,7 @@ jobs:
               - 'motis-openapi-progenitor/**'
               - 'Cargo.toml'
               - 'Cargo.lock'
+              - 'rust-toolchain.toml'
               - '.github/workflows/security.yaml'
   codeql:
     name: CodeQL (${{ matrix.language }})

@@ -69,6 +69,13 @@
       "automerge": true
     },
     {
+      "description": "The toolchain CI lints and tests with (rust-toolchain.toml) and the one the server image is built with (server/Dockerfile) move together, so a new release's lints fail this pull request instead of main.",
+      "matchManagers": ["rust-toolchain", "dockerfile"],
+      "matchDepNames": ["rust"],
+      "groupName": "rust-toolchain",
+      "automerge": true
+    },
+    {
       "matchManagers": ["pep621", "pip_requirements"],
       "matchUpdateTypes": ["minor", "patch", "pin"],
       "groupName": "python",
