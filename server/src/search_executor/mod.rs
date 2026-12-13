@@ -648,7 +648,7 @@ mod test {
     #[tracing_test::traced_test]
     async fn test_on_the_production_dataset() {
         let ms = MeiliSearchTestContainer::new().await;
-        ms.load_data_retrying().await;
+        ms.load_pinned_search_data().await;
         test_cropping_full_shows_full_building_names(&ms).await;
         test_both_flags_work_together(&ms).await;
         test_custom_highlighting_with_formatting(&ms).await;

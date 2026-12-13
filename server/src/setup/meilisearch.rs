@@ -123,12 +123,20 @@ pub async fn setup(client: &Client) -> anyhow::Result<()> {
 }
 #[tracing::instrument(skip(client))]
 pub async fn load_data(client: &Client) -> anyhow::Result<()> {
-    let entries = client.index("entries");
     let cdn_url = env::var("CDN_URL").unwrap_or_else(|_| "https://nav.tum.de/cdn".to_string());
     let documents =
         file_loader::load_parquet_as_documents_or_download("search_data.parquet", &cdn_url).await?;
+    add_documents(client, &documents).await
+}
+
+#[tracing::instrument(skip_all)]
+pub(super) async fn add_documents(
+    client: &Client,
+    documents: &[serde_json::Value],
+) -> anyhow::Result<()> {
+    let entries = client.index("entries");
     let res = entries
-        .add_documents(&documents, Some("ms_id"))
+        .add_documents(documents, Some("ms_id"))
         .await?
         .wait_for_completion(client, POLLING_RATE, TIMEOUT)
         .await?;
