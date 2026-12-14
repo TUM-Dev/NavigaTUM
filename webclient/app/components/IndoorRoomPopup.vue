@@ -82,7 +82,7 @@ const roomPath = computed(() => (props.refTum ? `/room/${props.refTum}` : null))
 <template>
   <div class="flex min-w-[12rem] flex-col gap-2 text-sm">
     <div class="flex flex-col gap-1">
-      <p class="font-semibold leading-tight">{{ title }}</p>
+      <p class="map-popup-title font-semibold leading-tight">{{ title }}</p>
       <div v-if="refTum && loading" class="bg-zinc-200 h-3 w-2/3 animate-pulse motion-reduce:animate-none rounded" />
       <p v-else-if="typeCommonName" class="opacity-70">{{ typeCommonName }}</p>
     </div>

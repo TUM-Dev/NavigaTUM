@@ -494,4 +494,10 @@ test.describe("Details Page - Indoor room popup", () => {
       `/room/${OTHER_ROOM_ID}`
     );
   });
+
+  test("the close button dismisses the popup", async ({ page }) => {
+    const popup = await openPopup(page, 0);
+    await popup.getByRole("button", { name: "Popup schließen" }).click();
+    await expect(popup).toHaveCount(0);
+  });
 });
