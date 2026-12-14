@@ -153,12 +153,6 @@ watch(
   { immediate: false }
 );
 
-onUnmounted(() => {
-  if (map.value) {
-    map.value.remove();
-  }
-});
-
 // Expose current coordinates
 defineExpose({
   coordinates: readonly(coordinates),
@@ -179,7 +173,7 @@ defineExpose({
         <LazyMapGLNotSupported v-else />
         <MapLoadFailed v-if="webglSupport && status === 'failed'" @retry="retry" />
       </div>
-      <div class="text-sm text-center">
+      <div class="text-sm text-center" :class="{ invisible: status === 'failed' }">
         {{ t("clickMap") }}
       </div>
     </div>

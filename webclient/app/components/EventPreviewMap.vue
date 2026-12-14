@@ -136,7 +136,6 @@ watch(
 
 onBeforeUnmount(() => {
   marker.value?.remove();
-  map.value?.remove();
 });
 </script>
 

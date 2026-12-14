@@ -113,10 +113,6 @@ watch(
     if (!awaiting && marker.value && map.value) marker.value.addTo(map.value);
   }
 );
-
-onUnmounted(() => {
-  if (map.value) map.value.remove();
-});
 </script>
 
 <template>

@@ -13,6 +13,7 @@ export interface MapLoad {
 
 /**
  * Builds a map with `create` once `container` is rendered, and tracks it until MapLibre's `load` event.
+ * Owns the map: removes it when the container renders again and when the component unmounts.
  * A failure is logged and reported under `name`, so the reports say which map failed.
  */
 export function useMapLoad(
@@ -21,9 +22,14 @@ export function useMapLoad(
   create: (container: HTMLElement, style: StyleSpecification) => MapLibreMap
 ): MapLoad {
   const status = ref<MapLoadStatus>("loading");
+  // A newer load, for a re-rendered container or a retry, supersedes the one still in flight.
+  let generation = 0;
+  let loadedElement: HTMLElement | undefined;
+  let map: MapLibreMap | undefined;
   let disposed = false;
   onScopeDispose(() => {
     disposed = true;
+    map?.remove();
   });
 
   function fail(error: unknown): void {
@@ -35,31 +41,34 @@ export function useMapLoad(
   }
 
   async function load(element: HTMLElement): Promise<void> {
+    const current = ++generation;
     status.value = "loading";
     let style: StyleSpecification;
     try {
       style = await loadBasemapStyle();
     } catch (error) {
-      if (!disposed) fail(error);
+      if (!disposed && current === generation) fail(error);
       return;
     }
-    if (disposed) return;
+    if (disposed || current !== generation) return;
     try {
-      const map = create(element, style);
+      map = create(element, style);
       map.once("load", () => {
-        status.value = "ready";
+        if (current === generation) status.value = "ready";
       });
     } catch (error) {
       fail(error);
     }
   }
 
-  let started = false;
+  // A container that renders again, as in a modal opened a second time, gets a map of its own.
   watch(
     container,
     (element) => {
-      if (!element || started) return;
-      started = true;
+      if (!element || element === loadedElement) return;
+      map?.remove();
+      map = undefined;
+      loadedElement = element;
       void load(element);
     },
     { immediate: true, flush: "post" }
@@ -67,7 +76,7 @@ export function useMapLoad(
 
   function retry(): void {
     const element = container.value;
-    if (!element) return;
+    if (!element || status.value !== "failed") return;
     element.focus();
     void load(element);
   }

@@ -1,6 +1,9 @@
 import type { Page } from "@playwright/test";
 import { BASEMAP_STYLE_URL, expect, test } from "../fixtures";
 
+// Valid JSON with a version, sources, and layers, but a layer type MapLibre does not know.
+const MAPLIBRE_INVALID_STYLE = { version: 8, sources: {}, layers: [{ id: "x", type: "nope" }] };
+
 // A click before hydration picks nothing, so click until the form with the picker appears.
 async function openRoomForm(page: Page): Promise<void> {
   await page.goto("/propose");
@@ -20,6 +23,13 @@ test.describe("Route map (/navigate)", () => {
 
   test("a style request that fails offers a retry", async ({ page }) => {
     await page.route(BASEMAP_STYLE_URL, (route) => route.abort("failed"));
+    await page.goto("/navigate");
+
+    await expect(page.getByRole("button", { name: "Erneut versuchen" })).toBeVisible();
+  });
+
+  test("a style MapLibre rejects offers a retry", async ({ page }) => {
+    await page.route(BASEMAP_STYLE_URL, (route) => route.fulfill({ json: MAPLIBRE_INVALID_STYLE }));
     await page.goto("/navigate");
 
     await expect(page.getByRole("button", { name: "Erneut versuchen" })).toBeVisible();
@@ -52,5 +62,24 @@ test.describe("Location picker (/propose)", () => {
     await expect(page.getByRole("button", { name: "Erneut versuchen" })).toBeVisible();
 
     await expect(page.getByText("Klick auf die Karte, um die Position zu wählen")).toHaveCount(0);
+  });
+});
+
+test.describe("Location picker in the edit form (room page)", () => {
+  test("shows the map again when opened a second time", async ({ page }) => {
+    await page.goto("/room/5606.EG.011");
+    await expect(async () => {
+      await page.getByRole("button", { name: "Änderung vorschlagen", exact: true }).click();
+      await expect(page.getByText("Raum ist falsch positioniert")).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 15000 });
+    const picker = page.getByRole("dialog", { name: "Standort auswählen" });
+    await page.getByText("Raum ist falsch positioniert").click();
+    await expect(picker.locator(".maplibregl-canvas")).toBeVisible();
+    await picker.getByRole("button", { name: "Abbrechen" }).click();
+    await expect(picker).toHaveCount(0);
+
+    await page.getByText("Raum ist falsch positioniert").click();
+
+    await expect(picker.locator(".maplibregl-canvas")).toBeVisible();
   });
 });

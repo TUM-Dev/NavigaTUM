@@ -470,7 +470,6 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   closeRoomPopup();
-  map.value?.remove();
 });
 </script>
 

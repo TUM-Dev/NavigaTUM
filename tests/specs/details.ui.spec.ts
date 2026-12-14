@@ -104,10 +104,30 @@ test.describe("Details Page - Map style failures", () => {
   test("retrying moves the focus to the map", async ({ page }) => {
     await page.route(BASEMAP_STYLE_URL, (route) => route.abort("failed"));
     await page.goto("/building/mi");
+    await expect(retryButton(page)).toBeVisible();
+    await page.unroute(BASEMAP_STYLE_URL);
 
     await retryButton(page).click();
 
     await expect(page.locator("#interactive-legacy-map")).toBeFocused();
+  });
+
+  test("a retry that fails again moves the focus back to the retry", async ({ page }) => {
+    await page.route(BASEMAP_STYLE_URL, (route) => route.abort("failed"));
+    await page.goto("/building/mi");
+
+    await retryButton(page).click();
+
+    await expect(retryButton(page)).toBeFocused();
+  });
+
+  test("a style MapLibre rejects offers a retry", async ({ page }) => {
+    await page.route(BASEMAP_STYLE_URL, (route) =>
+      route.fulfill({ json: { version: 8, sources: {}, layers: [{ id: "x", type: "nope" }] } })
+    );
+    await page.goto("/building/mi");
+
+    await expect(retryButton(page)).toBeVisible();
   });
 });
 

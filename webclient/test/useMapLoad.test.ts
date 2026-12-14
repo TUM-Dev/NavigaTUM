@@ -14,21 +14,35 @@ const STYLE_FAILURE = new Error("failed to load basemap style: 504 Gateway Timeo
 
 function fakeMap() {
   let onLoad = () => {};
+  const remove = vi.fn();
   const map = {
     once: (_event: string, listener: () => void) => {
       onLoad = listener;
     },
+    remove,
   } as unknown as MapLibreMap;
-  return { map, fireLoad: () => onLoad() };
+  return { map, remove, fireLoad: () => onLoad() };
 }
 
-function mount(container = document.createElement("div")) {
+function mount(element = document.createElement("div")) {
   const scope = effectScope();
-  const { map, fireLoad } = fakeMap();
-  const create = vi.fn(() => map);
-  const mapLoad = scope.run(() => useMapLoad("details", ref(container), create));
+  const maps: ReturnType<typeof fakeMap>[] = [];
+  const create = vi.fn((_container: HTMLElement, _style: StyleSpecification) => {
+    const fake = fakeMap();
+    maps.push(fake);
+    return fake.map;
+  });
+  const container = ref<HTMLElement | undefined>(element);
+  const mapLoad = scope.run(() => useMapLoad("details", container, create));
   if (!mapLoad) throw new Error("the scope did not run");
-  return { ...mapLoad, create, fireLoad, scope, container };
+  return {
+    ...mapLoad,
+    create,
+    fireLoad: () => maps.at(-1)?.fireLoad(),
+    maps,
+    scope,
+    container,
+  };
 }
 
 const flush = async () => {
@@ -38,7 +52,9 @@ const flush = async () => {
 
 describe("useMapLoad", () => {
   beforeEach(() => {
-    vi.stubGlobal("document", { createElement: () => ({ focus: vi.fn() }) });
+    // Numbered, so two containers never compare equal.
+    let elements = 0;
+    vi.stubGlobal("document", { createElement: () => ({ id: `${++elements}`, focus: vi.fn() }) });
     vi.spyOn(console, "error").mockImplementation(() => {});
     loadBasemapStyle.mockResolvedValue(STYLE);
   });
@@ -131,6 +147,74 @@ describe("useMapLoad", () => {
     await flush();
     retry();
 
-    expect(container.focus).toHaveBeenCalledOnce();
+    expect(container.value?.focus).toHaveBeenCalledOnce();
+  });
+
+  it("ignores a retry while the map is still loading", async () => {
+    const { retry, create } = mount();
+    await flush();
+    retry();
+    await flush();
+
+    expect(create).toHaveBeenCalledOnce();
+  });
+
+  it("ignores a retry once the map has loaded", async () => {
+    const { retry, create, fireLoad } = mount();
+    await flush();
+    fireLoad();
+    retry();
+    await flush();
+
+    expect(create).toHaveBeenCalledOnce();
+  });
+
+  it("builds a new map when the container renders again", async () => {
+    const { create, container } = mount();
+    await flush();
+    const rerendered = document.createElement("div");
+    container.value = rerendered;
+    await flush();
+
+    expect(create).toHaveBeenLastCalledWith(rerendered, STYLE);
+  });
+
+  it("removes the old map when the container renders again", async () => {
+    const { maps, container } = mount();
+    await flush();
+    container.value = document.createElement("div");
+    await flush();
+
+    expect(maps[0]?.remove).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the map while the container is gone", async () => {
+    const { maps, container } = mount();
+    await flush();
+    container.value = undefined;
+    await flush();
+
+    expect(maps[0]?.remove).not.toHaveBeenCalled();
+  });
+
+  it("does not build a map in a container that rendered again while the style loaded", async () => {
+    const { promise: style, resolve } = Promise.withResolvers<StyleSpecification>();
+    loadBasemapStyle.mockReturnValue(style);
+    const { create, container } = mount();
+    const first = container.value;
+    container.value = document.createElement("div");
+    await flush();
+    resolve(STYLE);
+    await flush();
+
+    expect(create).not.toHaveBeenCalledWith(first, STYLE);
+  });
+
+  it("removes the map when the component is gone", async () => {
+    const { maps, scope } = mount();
+    await flush();
+    scope.stop();
+
+    expect(maps[0]?.remove).toHaveBeenCalledOnce();
   });
 });
