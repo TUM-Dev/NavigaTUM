@@ -488,7 +488,7 @@ onBeforeUnmount(() => {
           <Spinner class="h-12 w-12 text-blue-500 dark:text-blue-400" />
           <span class="sr-only">{{ t("loading") }}</span>
         </div>
-        <MapLoadFailed v-if="status === 'failed'" @retry="retry" />
+        <MapLoadFailed v-if="status === 'failed'" class="bg-[#efefef] dark:bg-zinc-800" @retry="retry" />
         <div
           id="map-browse"
           ref="mapContainer"
