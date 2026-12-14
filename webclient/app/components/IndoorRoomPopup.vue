@@ -21,7 +21,7 @@ import type { components } from "~/api_types";
 
 type LocationDetailsResponse = components["schemas"]["LocationDetailsResponse"];
 
-const props = defineProps<IndoorRoomPopupProps>();
+const props = defineProps<IndoorRoomPopupProps & { readonly currentId?: string }>();
 
 const { t, locale } = useI18n({ useScope: "local" });
 const runtimeConfig = useRuntimeConfig();
@@ -75,7 +75,9 @@ const osmUrl = computed(
   () =>
     `https://osminedit.pavie.info/#${Math.round(props.zoom)}/${props.lat.toFixed(7)}/${props.lng.toFixed(7)}/${props.level}`
 );
-const roomPath = computed(() => (props.refTum ? `/room/${props.refTum}` : null));
+const roomPath = computed(() =>
+  props.refTum && props.refTum !== props.currentId ? `/room/${props.refTum}` : null
+);
 </script>
 
 <template>
