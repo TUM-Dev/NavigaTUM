@@ -234,26 +234,17 @@ body {
   margin-inline-start: 2px;
 }
 
-/* MapLibre's popup close button is a bare "×" flush in the corner, easy to miss. Size it as a real
-   target; popup titles carry .map-popup-title so a long one cannot run under it. Scoped under
-   .maplibregl-popup to outrank maplibre-gl.css. The popup stays white in both themes, so these
-   colours do too. */
-:root {
+.maplibregl-popup {
   --map-popup-close-size: 28px;
-  --map-popup-close-inset: 10px;
+  --map-popup-close-gap: 4px;
 }
-@media (pointer: coarse) {
-  :root {
-    --map-popup-close-size: 44px;
-    --map-popup-close-inset: 0px;
-  }
-}
+/* The button sits inside the content's 10px side padding, so a title only clears its width. */
 .map-popup-title {
-  padding-inline-end: calc(var(--map-popup-close-size) + var(--map-popup-close-inset) - 6px);
+  padding-inline-end: calc(var(--map-popup-close-size) + var(--map-popup-close-gap));
 }
 .maplibregl-popup .maplibregl-popup-close-button {
-  top: var(--map-popup-close-inset);
-  right: var(--map-popup-close-inset);
+  top: 10px;
+  right: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -264,7 +255,6 @@ body {
   line-height: 1;
   background-color: var(--color-zinc-100);
   color: var(--color-zinc-600);
-  cursor: pointer;
 }
 .maplibregl-popup .maplibregl-popup-close-button:hover {
   background-color: var(--color-zinc-200);
@@ -273,6 +263,14 @@ body {
 .maplibregl-popup .maplibregl-popup-close-button:focus-visible {
   outline: 2px solid var(--color-blue-500);
   outline-offset: -2px;
+}
+/* A 44px tap area without a 44px box that would cover the popup's second line. */
+@media (pointer: coarse) {
+  .maplibregl-popup .maplibregl-popup-close-button::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
 }
 
 /* Scroll cue for bounded panels: a soft shadow appears at an edge only while more content is hidden
