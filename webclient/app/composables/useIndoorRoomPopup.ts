@@ -38,6 +38,22 @@ function truthy(value: unknown): boolean {
   return value === true || value === 1 || value === "true";
 }
 
+const POPUP_TOP_MARGIN_PX = 8;
+
+// MapLibre anchors a popup above its point even when the map is too short for it, which pushes the
+// title and close button under the page header on phones. Pan the map down until the popup fits.
+function keepTopInView(m: MapLibreMap, popup: Popup): void {
+  const element = popup.getElement();
+  const observer = new ResizeObserver(() => {
+    const view = m.getContainer().getBoundingClientRect();
+    const box = element.getBoundingClientRect();
+    const overflow = view.top + POPUP_TOP_MARGIN_PX - box.top;
+    if (overflow > 0 && box.height + POPUP_TOP_MARGIN_PX < view.height) m.panBy([0, -overflow]);
+  });
+  observer.observe(element);
+  popup.on("close", () => observer.disconnect());
+}
+
 /**
  * The shared indoor room/POI popup: clicking a room polygon or toilet/shower node anchors a
  * MapLibre popup whose body is the Vue `IndoorRoomPopup`, teleported into `popupTarget`. A single
@@ -71,6 +87,7 @@ export function useIndoorRoomPopup(
       .setLngLat([state.lng, state.lat])
       .setDOMContent(container)
       .addTo(m);
+    keepTopInView(m, popup);
     // The close button removes the popup imperatively; drop the Vue body so the teleport unmounts.
     popup.on("close", () => {
       roomPopup.value = null;
@@ -83,10 +100,12 @@ export function useIndoorRoomPopup(
     const m = toValue(map);
     if (!m) return;
     closeRoomPopup();
-    popupInstance.value = new Popup({ closeButton: true, closeOnClick: false })
+    const popup = new Popup({ closeButton: true, closeOnClick: false })
       .setLngLat(lngLat)
       .setDOMContent(content)
       .addTo(m);
+    keepTopInView(m, popup);
+    popupInstance.value = popup;
   }
 
   function resolveRoomPopupFromClick(event: MapMouseEvent): void {
