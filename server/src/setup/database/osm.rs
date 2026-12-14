@@ -37,9 +37,9 @@ const LOCALISED_TABLES: [&str; 2] = ["de", "en"];
 /// A room is on the levels of its largest polygon, and every room of a `ref:tum` list such as
 /// `5502.U1.298C;5502.EG.298C` is on all of them. A room on several levels, like a hall tagged
 /// `level=0;-1`, counts at the one of them most single-level rooms of its floor are on, else at
-/// the one its floor's number names, else like an unmapped room. Unmapped rooms take the level most mapped rooms
-/// of their building's floor are on, and buildings the level most of their rooms are on. Ties
-/// go to the lowest level.
+/// the one its floor's short name gives, else like an unmapped room. Unmapped rooms take the
+/// level most mapped rooms of their building's floor are on, and parents the level most of
+/// their rooms are on. Ties go to the lowest level.
 const FLOOR_LEVELS: &str = r"
 WITH osm AS (SELECT ref_tum, level_min, level_max
              FROM (SELECT trim(ref)                                                              AS ref_tum,
@@ -624,6 +624,23 @@ mod tests {
         override_floor_levels(&pg.pool).await;
 
         insta::assert_snapshot!(floor_levels_of(&pg.pool, "5602.01.001").await, @"01 1");
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn a_hall_alone_on_a_renamed_floor_takes_the_level_of_its_short_name() {
+        let pg = PostgresTestContainer::new().await;
+        create_rooms_table(&pg.pool).await;
+        seed_building(&pg.pool, "0509", &["Z1", "02"], &["0509.02.001"]).await;
+        sqlx::query("UPDATE location_floors SET floor = '1' WHERE tumonline = '02'")
+            .execute(&pg.pool)
+            .await
+            .unwrap();
+        insert_osm_room_on_level_list(&pg.pool, "0509.02.001", &[2.0, 1.0]).await;
+
+        override_floor_levels(&pg.pool).await;
+
+        insta::assert_snapshot!(floor_levels_of(&pg.pool, "0509.02.001").await, @"02 1");
     }
 
     #[tokio::test]
