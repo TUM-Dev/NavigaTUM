@@ -59,6 +59,8 @@ const afterLoaded = ref<() => void>(() => {});
 const geolocateControl = ref<GeolocateControl | undefined>(undefined);
 const floorControl = shallowRef<FloorControl | undefined>(undefined);
 const { supported: webglSupport, attach: attachWebglGuard } = useWebglGuard();
+const mapContainer = ref<HTMLElement>();
+const { status, load, retry } = useMapLoad("indoor", mapContainer, loadIndoorMap);
 const { locale } = useI18n({ useScope: "global" });
 
 // Geolocation state
@@ -75,9 +77,7 @@ const selectedFeature = shallowRef<FeatureRef | null>(null);
 const currentLevel = ref<number | null>(null);
 const zoom = computed<number>(() => zoomForLocationType(props.type));
 
-onMounted(async () => {
-  if (!webglSupport.value) return;
-
+async function loadIndoorMap(ready: () => void): Promise<void> {
   const doMapUpdate = async () => {
     // The map might or might not be initialized depending on the type
     // of navigation.
@@ -85,7 +85,7 @@ onMounted(async () => {
       if (document.getElementById("interactive-indoor-map")?.classList.contains("maplibregl-map")) {
         marker.value?.remove();
       } else {
-        map.value = await initMap("interactive-indoor-map");
+        map.value = await initMap("interactive-indoor-map", ready);
 
         document.getElementById("interactive-indoor-map")?.classList.remove("loading");
       }
@@ -102,6 +102,11 @@ onMounted(async () => {
   // The map element should be visible when initializing
   if (document.querySelector("#interactive-indoor-map .maplibregl-canvas")) await doMapUpdate();
   else await nextTick(doMapUpdate);
+}
+
+onMounted(async () => {
+  if (!webglSupport.value) return;
+  await load();
 });
 
 function createMarker(hueRotation = 0): HTMLDivElement {
@@ -118,7 +123,7 @@ function createMarker(hueRotation = 0): HTMLDivElement {
   return markerDiv;
 }
 
-async function initMap(containerId: string): Promise<MapLibreMap> {
+async function initMap(containerId: string, ready: () => void): Promise<MapLibreMap> {
   const uiStrings = mapUiStrings(locale.value);
   const mapInstance = new MapLibreMap({
     container: containerId,
@@ -151,6 +156,7 @@ async function initMap(containerId: string): Promise<MapLibreMap> {
   // enough to know whether just the initial loading has
   // succeeded.
   mapInstance.on("load", () => {
+    ready();
     mapInstance.addControl(new NavigationControl({}), "top-left");
 
     const location = new GeolocateControl({
@@ -786,12 +792,19 @@ defineExpose({
 <template>
   <div
     id="interactive-indoor-map-container"
-    class="!h-full min-h-96 print:!hidden"
+    class="relative !h-full min-h-96 print:!hidden"
     :class="{
       'dark:bg-black bg-white border-zinc-300 dark:border-zinc-600 border': webglSupport,
     }"
   >
-    <div v-if="webglSupport" id="interactive-indoor-map" class="relative !h-full min-h-96 !w-full" />
+    <div
+      v-if="webglSupport"
+      id="interactive-indoor-map"
+      ref="mapContainer"
+      tabindex="-1"
+      class="relative !h-full min-h-96 !w-full"
+    />
+    <MapLoadFailed v-if="webglSupport && status === 'failed'" @retry="retry" />
     <MapGLNotSupported v-else />
   </div>
 </template>

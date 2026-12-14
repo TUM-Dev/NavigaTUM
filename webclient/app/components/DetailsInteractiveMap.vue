@@ -44,12 +44,11 @@ const { popupTarget, roomPopup, closeRoomPopup, resolveRoomPopupFromClick, attac
     getLevel: () => currentLevel.value ?? 0,
   });
 
-const initialLoaded = ref(false);
-const loadFailed = ref(false);
+const { status, load, retry } = useMapLoad("details", mapContainer, loadInteractiveMap);
 
 type LocationDetailsResponse = components["schemas"]["LocationDetailsResponse"];
 
-function loadInteractiveMap() {
+async function loadInteractiveMap(ready: () => void): Promise<void> {
   if (!webglSupport.value) return;
 
   const doMapUpdate = async () => {
@@ -59,10 +58,7 @@ function loadInteractiveMap() {
       if (document.getElementById("interactive-legacy-map")?.classList.contains("maplibregl-map")) {
         marker.value?.remove();
       } else {
-        map.value = await initMap("interactive-legacy-map").catch((error: unknown) => {
-          loadFailed.value = true;
-          throw error;
-        });
+        map.value = await initMap("interactive-legacy-map", ready);
 
         document.getElementById("interactive-legacy-map")?.classList.remove("loading");
       }
@@ -83,8 +79,8 @@ function loadInteractiveMap() {
   };
 
   // The map element should be visible when initializing
-  if (document.querySelector("#interactive-legacy-map .maplibregl-canvas")) doMapUpdate();
-  else nextTick(doMapUpdate);
+  if (!document.querySelector("#interactive-legacy-map .maplibregl-canvas")) await nextTick();
+  await doMapUpdate();
 }
 
 function createMarker(hueRotation = 0) {
@@ -101,7 +97,7 @@ function createMarker(hueRotation = 0) {
   return markerDiv;
 }
 
-async function initMap(containerId: string): Promise<MapLibreMap> {
+async function initMap(containerId: string, ready: () => void): Promise<MapLibreMap> {
   const mapInstance = new MapLibreMap({
     container: containerId,
     locale: uiStrings.maplibre,
@@ -135,7 +131,7 @@ async function initMap(containerId: string): Promise<MapLibreMap> {
   // enough to know whether just the initial loading has
   // succeeded.
   mapInstance.on("load", () => {
-    initialLoaded.value = true;
+    ready();
 
     // controls
     const controls: IControl[] = [];
@@ -181,18 +177,13 @@ async function initMap(containerId: string): Promise<MapLibreMap> {
   return mapInstance;
 }
 
-function retryLoad() {
-  loadFailed.value = false;
-  loadInteractiveMap();
-}
-
 // --- Loading components ---
 onMounted(async () => {
   window.scrollTo({ top: 0, behavior: "auto" });
   // Without WebGL2 the map container is never rendered, so `until` below would wait forever.
   if (!webglSupport.value) return;
   await until(mapContainer).toBeTruthy();
-  loadInteractiveMap();
+  await load();
 });
 
 onBeforeUnmount(() => {
@@ -210,24 +201,18 @@ onBeforeUnmount(() => {
   >
     <!-- The placeholder is the basemap's own land colour, so the map fades in over its own background
          instead of over a white box. -->
-    <div v-if="webglSupport && !initialLoaded && !loadFailed" class="absolute inset-0 z-10 flex items-center justify-center" role="status">
+    <div v-if="webglSupport && status === 'loading'" class="absolute inset-0 z-10 flex items-center justify-center" role="status">
       <Spinner class="h-12 w-12 text-blue-500 dark:text-blue-400" />
       <span class="sr-only">{{ t("loading") }}</span>
     </div>
-    <div v-if="webglSupport && loadFailed" class="absolute inset-0 z-10 flex items-center justify-center p-3">
-      <Toast id="details-map-error" level="error">
-        {{ t("load_failed") }}
-        <button type="button" class="ms-2 font-semibold underline" @click="retryLoad">
-          {{ t("retry") }}
-        </button>
-      </Toast>
-    </div>
+    <MapLoadFailed v-if="webglSupport && status === 'failed'" @retry="retry" />
     <div
       v-if="webglSupport"
       id="interactive-legacy-map"
       ref="mapContainer"
+      tabindex="-1"
       class="absolute !h-full !w-full transition-opacity duration-300"
-      :class="{ 'opacity-0': !initialLoaded }"
+      :class="{ 'opacity-0': status !== 'ready' }"
     />
     <LazyMapGLNotSupported v-else />
 
@@ -377,10 +362,6 @@ onBeforeUnmount(() => {
 <i18n lang="yaml">
 de:
   loading: Karte wird geladen…
-  load_failed: Die Karte konnte nicht geladen werden.
-  retry: Erneut versuchen
 en:
   loading: Loading the map…
-  load_failed: The map could not be loaded.
-  retry: Retry
 </i18n>

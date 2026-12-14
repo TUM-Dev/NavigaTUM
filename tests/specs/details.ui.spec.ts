@@ -1,4 +1,5 @@
-import { expect, test } from "../fixtures";
+import type { Page } from "@playwright/test";
+import { BASEMAP_STYLE_URL, expect, test } from "../fixtures";
 
 test.describe("Details Page - Basic Functionality", () => {
   test("should load location details page with name", async ({ page }) => {
@@ -46,16 +47,25 @@ test.describe("Details Page - Interactive Map", () => {
 });
 
 test.describe("Details Page - Map style failures", () => {
-  const BASEMAP_STYLE_URL = "https://nav.tum.de/martin/style/navigatum-basemap.json";
+  const detailsMap = (page: Page) => page.locator("#interactive-legacy-map-container");
+  const retryButton = (page: Page) =>
+    detailsMap(page).getByRole("button", { name: "Erneut versuchen" });
 
-  test("a style request that fails offers a retry instead of a spinner", async ({ page }) => {
+  test("a style request that fails says so", async ({ page }) => {
     await page.route(BASEMAP_STYLE_URL, (route) => route.abort("failed"));
     await page.goto("/building/mi");
 
-    await expect(page.getByRole("alert")).toHaveText(
-      "Die Karte konnte nicht geladen werden. Erneut versuchen"
+    await expect(detailsMap(page).getByRole("alert")).toContainText(
+      "Die Karte konnte nicht geladen werden."
     );
-    await expect(page.getByRole("status").filter({ hasText: "Karte wird geladen" })).toHaveCount(0);
+  });
+
+  test("a style request that fails stops the spinner", async ({ page }) => {
+    await page.route(BASEMAP_STYLE_URL, (route) => route.abort("failed"));
+    await page.goto("/building/mi");
+    await expect(retryButton(page)).toBeVisible();
+
+    await expect(detailsMap(page).getByRole("status")).toHaveCount(0);
   });
 
   test("a style request answered with a server error offers a retry", async ({ page }) => {
@@ -64,19 +74,40 @@ test.describe("Details Page - Map style failures", () => {
     );
     await page.goto("/building/mi");
 
-    await expect(page.getByRole("button", { name: "Erneut versuchen" })).toBeVisible();
+    await expect(retryButton(page)).toBeVisible();
   });
 
   test("retrying once the style request recovers shows the map", async ({ page }) => {
     await page.route(BASEMAP_STYLE_URL, (route) => route.abort("failed"));
     await page.goto("/building/mi");
-    const retry = page.getByRole("button", { name: "Erneut versuchen" });
-    await expect(retry).toBeVisible();
+    await expect(retryButton(page)).toBeVisible();
     await page.unroute(BASEMAP_STYLE_URL);
 
-    await retry.click();
+    await retryButton(page).click();
 
     await expect(page.getByRole("button", { name: "Vergrößern" })).toBeVisible();
+  });
+
+  test("retrying while the style request still fails offers the retry again", async ({ page }) => {
+    let requests = 0;
+    await page.route(BASEMAP_STYLE_URL, (route) => {
+      requests++;
+      return route.abort("failed");
+    });
+    await page.goto("/building/mi");
+    await retryButton(page).click();
+    await expect.poll(() => requests).toBe(2);
+
+    await expect(retryButton(page)).toBeVisible();
+  });
+
+  test("retrying moves the focus to the map", async ({ page }) => {
+    await page.route(BASEMAP_STYLE_URL, (route) => route.abort("failed"));
+    await page.goto("/building/mi");
+
+    await retryButton(page).click();
+
+    await expect(page.locator("#interactive-legacy-map")).toBeFocused();
   });
 });
 

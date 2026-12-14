@@ -95,8 +95,7 @@ const FLAT_TARGETS = [
 const map = shallowRef<MapLibreMap | undefined>(undefined);
 const mapContainer = ref<HTMLElement | undefined>(undefined);
 const { supported: webglSupport, attach: attachWebglGuard } = useWebglGuard();
-const initialLoaded = ref(false);
-const revealed = ref(false);
+const { status, load, retry } = useMapLoad("browse", mapContainer, initMap);
 const currentZoom = ref(INITIAL_ZOOM);
 // The floor control's active OSM level; `null` while all floors are hidden.
 const currentLevel = ref<number | null>(null);
@@ -171,7 +170,7 @@ useFreeRoomMarkers(
   map,
   () => {
     const panel = freeRoomsPanel.value;
-    if (!initialLoaded.value || !panel) return null;
+    if (status.value !== "ready" || !panel) return null;
     return {
       pins: panel.pins,
       origin: panel.origin,
@@ -378,7 +377,7 @@ function openValidatorPopup(feature: MapGeoJSONFeature, lngLat: LngLat): void {
   openDomPopup([lng, lat], buildValidatorPopupContent(feature, lng, lat));
 }
 
-async function initMap(): Promise<MapLibreMap> {
+async function initMap(ready: () => void): Promise<void> {
   // Not at setup: its constructor touches `document`, absent on the server.
   const uiStrings = mapUiStrings(locale.value);
   const floorControl = new FloorControl(uiStrings.floorControl);
@@ -404,10 +403,9 @@ async function initMap(): Promise<MapLibreMap> {
   // `load` fires once the style is parsed, while tiles are still streaming in; revealing then showed the
   // map assembling itself tile by tile. Reveal on the first `idle` (all visible tiles drawn) instead,
   // capped so a slow tile never keeps the spinner up for long.
-  m.once("idle", () => (revealed.value = true));
+  m.once("idle", ready);
   m.on("load", () => {
-    initialLoaded.value = true;
-    setTimeout(() => (revealed.value = true), 2500);
+    setTimeout(ready, 2500);
     // Seed from the hash-set zoom; `load` can precede the first `zoom` event.
     currentZoom.value = m.getZoom();
     m.addControl(new NavigationControl({ showCompass: false }), "top-right");
@@ -451,7 +449,7 @@ async function initMap(): Promise<MapLibreMap> {
     setQueryParam(LEVEL_QUERY_PARAM, event.level === null ? null : String(event.level));
   });
 
-  return m;
+  map.value = m;
 }
 
 onMounted(async () => {
@@ -468,7 +466,7 @@ onMounted(async () => {
     !activeFilters.value.has(FREE_ROOMS_FILTER_ID);
   // <ClientOnly> mounts its slot after this hook fires, so wait for the container to exist.
   await until(mapContainer).toBeTruthy();
-  map.value = await initMap();
+  await load();
 });
 
 onBeforeUnmount(() => {
@@ -486,16 +484,18 @@ onBeforeUnmount(() => {
     <ClientOnly>
       <template v-if="webglSupport">
         <!-- The basemap's land colour underneath (as on the detail map), then one fade once drawn. -->
-        <div v-if="!revealed" class="absolute inset-0 z-10 flex items-center justify-center bg-[#efefef] dark:bg-zinc-800" role="status">
+        <div v-if="status === 'loading'" class="absolute inset-0 z-10 flex items-center justify-center bg-[#efefef] dark:bg-zinc-800" role="status">
           <Spinner class="h-12 w-12 text-blue-500 dark:text-blue-400" />
           <span class="sr-only">{{ t("loading") }}</span>
         </div>
+        <MapLoadFailed v-if="status === 'failed'" @retry="retry" />
         <div
           id="map-browse"
           ref="mapContainer"
+          tabindex="-1"
           data-faro-user-action-name="main-map"
           class="h-full w-full transition-opacity duration-300"
-          :class="{ 'opacity-0': !revealed }"
+          :class="{ 'opacity-0': status !== 'ready' }"
         />
         <MapLayerPanel
           :filters="FILTER_REGISTRY"

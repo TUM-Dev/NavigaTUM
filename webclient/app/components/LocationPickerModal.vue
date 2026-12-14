@@ -29,8 +29,8 @@ const map = ref<MapLibreMap | undefined>(undefined);
 const marker = ref<Marker | undefined>(undefined);
 const floorControl = ref<FloorControl>(new FloorControl(uiStrings.floorControl));
 const mapContainer = ref<HTMLElement>();
-const isMapLoaded = ref(false);
 const { supported: webglSupport, attach: attachWebglGuard } = useWebglGuard();
+const { status, load, retry } = useMapLoad("location-picker-modal", mapContainer, initMap);
 
 const coordinates = ref({
   lat: props.initialLat,
@@ -51,7 +51,7 @@ function createMarker(hueRotation = 120) {
   return markerDiv;
 }
 
-async function initMap() {
+async function initMap(ready: () => void): Promise<void> {
   const container = mapContainer.value;
   if (!webglSupport.value || !container) return;
 
@@ -73,7 +73,7 @@ async function initMap() {
   addRoadShields(mapInstance);
 
   mapInstance.on("load", () => {
-    isMapLoaded.value = true;
+    ready();
 
     // Add navigation controls
     mapInstance.addControl(new NavigationControl({}), "top-left");
@@ -157,7 +157,7 @@ onMounted(async () => {
   // Without WebGL2 the map container is never rendered, so `until` below would wait forever.
   if (!webglSupport.value) return;
   await until(mapContainer).toBeTruthy();
-  await initMap();
+  await load();
 });
 
 onUnmounted(() => {
@@ -182,8 +182,9 @@ defineExpose({
           'dark:bg-black bg-white': webglSupport,
         }"
       >
-        <div v-if="webglSupport" ref="mapContainer" class="absolute inset-0 h-full w-full" />
+        <div v-if="webglSupport" ref="mapContainer" tabindex="-1" class="absolute inset-0 h-full w-full" />
         <LazyMapGLNotSupported v-else />
+        <MapLoadFailed v-if="webglSupport && status === 'failed'" @retry="retry" />
       </div>
       <div class="text-sm text-center">
         {{ t("clickMap") }}

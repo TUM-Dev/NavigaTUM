@@ -16,33 +16,37 @@ export const mltTransformRequest: RequestTransformFunction = (url) => {
   return { url };
 };
 
-let basemapStyleText: Promise<string> | undefined;
+const BASEMAP_STYLE_URL = "https://nav.tum.de/martin/style/navigatum-basemap.json";
+const BASEMAP_STYLE_TIMEOUT_MS = 10_000;
 
-function fetchBasemapStyle(): Promise<string> {
-  const pending = fetch("https://nav.tum.de/martin/style/navigatum-basemap.json").then(
-    (response) => {
-      if (!response.ok)
-        throw new Error(`failed to load basemap style: ${response.status} ${response.statusText}`);
-      return response.text();
-    },
-    (error: unknown) => {
-      throw new Error(`failed to load basemap style: ${String(error)}`, { cause: error });
-    }
-  );
-  // Drop a failed fetch so the next map retries instead of reusing the rejection.
-  pending.catch(() => {
-    if (basemapStyleText === pending) basemapStyleText = undefined;
-  });
-  return pending;
+let basemapStyle: Promise<StyleSpecification> | undefined;
+
+async function fetchBasemapStyle(): Promise<StyleSpecification> {
+  let response: Response;
+  try {
+    response = await fetch(BASEMAP_STYLE_URL, {
+      signal: AbortSignal.timeout(BASEMAP_STYLE_TIMEOUT_MS),
+    });
+    if (response.ok) return (await response.json()) as StyleSpecification;
+  } catch (error) {
+    throw new Error(`failed to load basemap style: ${String(error)}`, { cause: error });
+  }
+  throw new Error(`failed to load basemap style: ${response.status} ${response.statusText}`);
 }
 
 // Defaults vector sources to encoding:"mlt" so MapLibre decodes the MLT mltTransformRequest asks for,
 // leaving a source that already names its encoding, such as the MLT-stored basemap, untouched.
 // Fresh object per call (MapLibre mutates it).
 export async function loadBasemapStyle(): Promise<StyleSpecification> {
-  basemapStyleText ??= fetchBasemapStyle();
-  const pending = basemapStyleText;
-  const style: StyleSpecification = JSON.parse(await pending);
+  if (!basemapStyle) {
+    const pending = fetchBasemapStyle();
+    // Drop a failed fetch so the next map retries instead of reusing the rejection.
+    pending.catch(() => {
+      if (basemapStyle === pending) basemapStyle = undefined;
+    });
+    basemapStyle = pending;
+  }
+  const style = structuredClone(await basemapStyle);
   for (const source of Object.values(style.sources)) {
     if (source.type === "vector") source.encoding ??= "mlt";
   }

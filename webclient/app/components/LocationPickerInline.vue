@@ -27,6 +27,7 @@ const map = shallowRef<MapLibreMap | undefined>(undefined);
 const marker = shallowRef<Marker | undefined>(undefined);
 const mapContainer = ref<HTMLElement>();
 const { supported: webglSupport, attach: attachWebglGuard } = useWebglGuard();
+const { status, load, retry } = useMapLoad("location-picker", mapContainer, initMap);
 
 function createMarker(hueRotation = 120) {
   const markerDiv = document.createElement("div");
@@ -42,7 +43,7 @@ function createMarker(hueRotation = 120) {
   return markerDiv;
 }
 
-async function initMap() {
+async function initMap(ready: () => void): Promise<void> {
   const container = mapContainer.value;
   if (!webglSupport.value || !container) return;
   const style = await loadBasemapStyle();
@@ -60,6 +61,7 @@ async function initMap() {
   addRoadShields(mapInstance);
 
   mapInstance.on("load", () => {
+    ready();
     mapInstance.addControl(new NavigationControl({}), "top-left");
     mapInstance.addControl(
       new GeolocateControl({
@@ -114,7 +116,7 @@ onMounted(async () => {
   // Without WebGL2 the map container is never rendered, so `until` below would wait forever.
   if (!webglSupport.value) return;
   await until(mapContainer).toBeTruthy();
-  await initMap();
+  await load();
 });
 
 onUnmounted(() => {
@@ -128,8 +130,9 @@ onUnmounted(() => {
       class="border-zinc-300 dark:border-zinc-600 relative overflow-hidden rounded border"
       :class="[containerClass, { 'dark:bg-black bg-white': webglSupport }]"
     >
-      <div v-if="webglSupport" ref="mapContainer" class="absolute inset-0 h-full w-full" />
+      <div v-if="webglSupport" ref="mapContainer" tabindex="-1" class="absolute inset-0 h-full w-full" />
       <LazyMapGLNotSupported v-else />
+      <MapLoadFailed v-if="webglSupport && status === 'failed'" @retry="retry" />
       <div
         v-if="awaitingSelection && webglSupport"
         class="pointer-events-none absolute inset-0 flex items-center justify-center p-3"

@@ -2,7 +2,7 @@ import { test as base } from "@playwright/test";
 
 export { expect } from "@playwright/test";
 
-const BASEMAP_STYLE_URL = "https://nav.tum.de/martin/style/navigatum-basemap.json";
+export const BASEMAP_STYLE_URL = "https://nav.tum.de/martin/style/navigatum-basemap.json";
 const EMPTY_BASEMAP_STYLE = JSON.stringify({ version: 8, sources: {}, layers: [] });
 const LOCAL_HOSTS: ReadonlySet<string> = new Set(["localhost", "127.0.0.1"]);
 
