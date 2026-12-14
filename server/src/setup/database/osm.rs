@@ -34,25 +34,69 @@ WHERE c.key = t.key
 /// The per-language location tables `OVERRIDE_TEMPLATE` is applied to.
 const LOCALISED_TABLES: [&str; 2] = ["de", "en"];
 
-/// Unmapped rooms take the most common level of their building's floor, and rooms spanning
-/// several levels count at the lowest.
+/// A room is on the levels of its largest polygon, and every room of a `ref:tum` list such as
+/// `5502.U1.298C;5502.EG.298C` is on all of them. A room on several levels, like a hall tagged
+/// `level=0;-1`, counts at the one of them most single-level rooms of its floor are on, else at
+/// the one its floor's number names, else like an unmapped room. Unmapped rooms take the level most mapped rooms
+/// of their building's floor are on, and buildings the level most of their rooms are on. Ties
+/// go to the lowest level.
 const FLOOR_LEVELS: &str = r"
-WITH osm AS (SELECT DISTINCT ON (ref_tum) ref_tum, level_min AS level
-             FROM rooms
-             WHERE ref_tum IS NOT NULL AND NOT ST_IsEmpty(geom)
-             ORDER BY ref_tum, ST_Area(geom) DESC),
-     osm_floors AS (SELECT split_part(ref_tum, '.', 1)                AS building,
-                           split_part(ref_tum, '.', 2)                AS floor,
-                           mode() WITHIN GROUP (ORDER BY level) AS level
-                    FROM osm
-                    WHERE ref_tum LIKE '%.%.%'
-                    GROUP BY 1, 2),
-     room_levels AS (SELECT f.key, f.tumonline, COALESCE(o.level, fl.level) AS level
+WITH osm AS (SELECT ref_tum, level_min, level_max
+             FROM (SELECT trim(ref)                                                              AS ref_tum,
+                          level_min,
+                          level_max,
+                          rank() OVER (PARTITION BY trim(ref) ORDER BY ST_Area(geom) DESC) AS area_rank
+                   FROM rooms
+                            CROSS JOIN unnest(string_to_array(ref_tum, ';')) AS ref
+                   WHERE NOT ST_IsEmpty(geom)) polygons
+             WHERE area_rank = 1),
+     one_level AS (SELECT ref_tum, min(level_min) AS level
+                   FROM osm
+                   GROUP BY ref_tum
+                   HAVING min(level_min) = max(level_max)),
+     one_level_floors AS (SELECT DISTINCT ON (building, floor) building, floor, level
+                          FROM (SELECT split_part(ref_tum, '.', 1) AS building,
+                                       split_part(ref_tum, '.', 2) AS floor,
+                                       level,
+                                       count(*)                    AS rooms
+                                FROM one_level
+                                WHERE ref_tum LIKE '%.%.%'
+                                GROUP BY 1, 2, 3) votes
+                          ORDER BY building, floor, rooms DESC, level),
+     room_floors AS (SELECT f.key, f.tumonline, CASE WHEN f.floor ~ '^-?[0-9]+$' THEN f.floor::real END AS number
                      FROM location_floors f
-                              JOIN de ON de.key = f.key AND de.type = 'room'
-                              LEFT JOIN osm o ON o.ref_tum = f.key
+                              JOIN de ON de.key = f.key AND de.type = 'room'),
+     several_levels AS (SELECT o.ref_tum,
+                               CASE
+                                   WHEN bool_or(fl.level BETWEEN o.level_min AND o.level_max) THEN fl.level
+                                   WHEN bool_or(r.number BETWEEN o.level_min AND o.level_max) THEN r.number
+                               END AS level
+                        FROM osm o
+                                 JOIN room_floors r ON r.key = o.ref_tum
+                                 LEFT JOIN one_level_floors fl
+                                           ON fl.building = split_part(r.key, '.', 1) AND fl.floor = r.tumonline
+                        WHERE NOT EXISTS (SELECT FROM one_level s WHERE s.ref_tum = o.ref_tum)
+                        GROUP BY o.ref_tum, fl.level, r.number),
+     osm_levels AS (SELECT ref_tum, level
+                    FROM one_level
+                    UNION ALL
+                    SELECT ref_tum, level
+                    FROM several_levels
+                    WHERE level IS NOT NULL),
+     osm_floors AS (SELECT DISTINCT ON (building, floor) building, floor, level
+                    FROM (SELECT split_part(ref_tum, '.', 1) AS building,
+                                 split_part(ref_tum, '.', 2) AS floor,
+                                 level,
+                                 count(*)                    AS rooms
+                          FROM osm_levels
+                          WHERE ref_tum LIKE '%.%.%'
+                          GROUP BY 1, 2, 3) votes
+                    ORDER BY building, floor, rooms DESC, level),
+     room_levels AS (SELECT r.key, r.tumonline, COALESCE(o.level, fl.level) AS level
+                     FROM room_floors r
+                              LEFT JOIN osm_levels o ON o.ref_tum = r.key
                               LEFT JOIN osm_floors fl
-                                        ON fl.building = split_part(f.key, '.', 1) AND fl.floor = f.tumonline),
+                                        ON fl.building = split_part(r.key, '.', 1) AND fl.floor = r.tumonline),
      covered AS (SELECT key AS owner, tumonline, level
                  FROM room_levels
                  WHERE level IS NOT NULL
@@ -62,11 +106,11 @@ WITH osm AS (SELECT DISTINCT ON (ref_tum) ref_tum, level_min AS level
                           JOIN parents p ON p.key = r.key
                  WHERE r.level IS NOT NULL)
 INSERT INTO location_floor_levels (key, position, level)
-SELECT t.key, t.position, c.level
+SELECT DISTINCT ON (t.key, t.position) t.key, t.position, c.level
 FROM location_floors t
-         JOIN (SELECT owner, tumonline, mode() WITHIN GROUP (ORDER BY level) AS level
-               FROM covered
-               GROUP BY owner, tumonline) c ON c.owner = t.key AND c.tumonline = t.tumonline
+         JOIN covered c ON c.owner = t.key AND c.tumonline = t.tumonline
+GROUP BY t.key, t.position, c.level
+ORDER BY t.key, t.position, count(*) DESC, c.level
 ";
 
 /// POIs have no rooms below them, so they take the levels of their parent.
@@ -305,6 +349,17 @@ mod tests {
         .unwrap();
     }
 
+    /// One row per level of `level=<levels joined by ;>`, in that order, as osm2pgsql writes them.
+    async fn insert_osm_room_on_level_list(
+        pool: &sqlx::Pool<sqlx::Postgres>,
+        ref_tum: &str,
+        levels: &[f32],
+    ) {
+        for &level in levels {
+            insert_osm_room_on_levels(pool, ref_tum, (level, level), 0.001).await;
+        }
+    }
+
     async fn seed_location(
         pool: &sqlx::Pool<sqlx::Postgres>,
         key: &str,
@@ -333,15 +388,62 @@ mod tests {
         for (position, tumonline) in (0_i32..).zip(floors) {
             sqlx::query(
                 "INSERT INTO location_floors(key, position, id, floor, name_de, name_en, tumonline, type) \
-                 VALUES ($1, $2, $2, $3, $3, $3, $3, 'upper')",
+                 VALUES ($1, $2, $2, $3, $4, $4, $4, 'upper')",
             )
             .bind(key)
             .bind(position)
+            .bind(short_name(tumonline))
             .bind(tumonline)
             .execute(pool)
             .await
             .unwrap();
         }
+    }
+
+    /// The short name `data/processors/sections.py` gives an unpatched floor, e.g. `-1` for `U1`.
+    fn short_name(tumonline: &str) -> String {
+        if tumonline == "EG" {
+            "0".to_string()
+        } else if let Some(basement) = tumonline.strip_prefix('U') {
+            format!("-{basement}")
+        } else {
+            tumonline
+                .parse::<u8>()
+                .map_or_else(|_| tumonline.to_string(), |upper| upper.to_string())
+        }
+    }
+
+    /// Seeds `building` with `floors`, and every room of `rooms` on the floor its key names.
+    async fn seed_building(
+        pool: &sqlx::Pool<sqlx::Postgres>,
+        building: &str,
+        floors: &[&str],
+        rooms: &[&str],
+    ) {
+        seed_location(pool, building, "building", &["root"], floors).await;
+        for room in rooms {
+            let floor = room.split('.').nth(1).unwrap();
+            seed_location(pool, room, "room", &["root", building], &[floor]).await;
+        }
+    }
+
+    /// `<tumonline> <level>` of each floor of `key`, `-` for no level.
+    async fn floor_levels_of(pool: &sqlx::Pool<sqlx::Postgres>, key: &str) -> String {
+        let rows: Vec<(String, Option<f32>)> = sqlx::query_as(
+            "SELECT f.tumonline, l.level FROM location_floors f \
+             LEFT JOIN location_floor_levels l USING (key, position) WHERE f.key = $1 ORDER BY f.position",
+        )
+        .bind(key)
+        .fetch_all(pool)
+        .await
+        .unwrap();
+        rows.into_iter()
+            .map(|(tumonline, level)| {
+                let level = level.map_or_else(|| "-".to_string(), |l| l.to_string());
+                format!("{tumonline} {level}")
+            })
+            .collect::<Vec<_>>()
+            .join("\n")
     }
 
     async fn floor_levels(pool: &sqlx::Pool<sqlx::Postgres>) -> String {
@@ -482,5 +584,144 @@ mod tests {
         poi-building 02 2
         poi-room 01 2
         ");
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn a_room_on_two_levels_takes_the_level_of_its_floor() {
+        let pg = PostgresTestContainer::new().await;
+        create_rooms_table(&pg.pool).await;
+        seed_building(&pg.pool, "5601", &["01"], &["5601.01.001", "5601.01.002"]).await;
+        insert_osm_room_on_levels(&pg.pool, "5601.01.001", (1.0, 1.0), 0.001).await;
+        insert_osm_room_on_level_list(&pg.pool, "5601.01.002", &[1.0, 2.0]).await;
+
+        override_floor_levels(&pg.pool).await;
+
+        insta::assert_snapshot!(floor_levels_of(&pg.pool, "5601.01.002").await, @"01 1");
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn a_hall_alone_on_its_floor_takes_the_level_of_its_floor_number() {
+        let pg = PostgresTestContainer::new().await;
+        create_rooms_table(&pg.pool).await;
+        seed_building(&pg.pool, "5602", &["U1", "EG"], &["5602.EG.001"]).await;
+        insert_osm_room_on_level_list(&pg.pool, "5602.EG.001", &[0.0, -1.0]).await;
+
+        override_floor_levels(&pg.pool).await;
+
+        insta::assert_snapshot!(floor_levels_of(&pg.pool, "5602.EG.001").await, @"EG 0");
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn a_hall_on_a_level_range_takes_the_level_of_its_floor_number() {
+        let pg = PostgresTestContainer::new().await;
+        create_rooms_table(&pg.pool).await;
+        seed_building(&pg.pool, "5602", &["EG", "01"], &["5602.01.001"]).await;
+        insert_osm_room_on_levels(&pg.pool, "5602.01.001", (0.0, 1.0), 0.001).await;
+
+        override_floor_levels(&pg.pool).await;
+
+        insta::assert_snapshot!(floor_levels_of(&pg.pool, "5602.01.001").await, @"01 1");
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn a_floor_with_only_a_hall_on_two_levels_keeps_its_own_level() {
+        let pg = PostgresTestContainer::new().await;
+        create_rooms_table(&pg.pool).await;
+        seed_building(
+            &pg.pool,
+            "5508",
+            &["01", "02"],
+            &["5508.01.001", "5508.02.801"],
+        )
+        .await;
+        insert_osm_room_on_levels(&pg.pool, "5508.01.001", (1.0, 1.0), 0.001).await;
+        insert_osm_room_on_level_list(&pg.pool, "5508.02.801", &[1.0, 2.0]).await;
+
+        override_floor_levels(&pg.pool).await;
+
+        insta::assert_snapshot!(floor_levels_of(&pg.pool, "5508").await, @r"
+        01 1
+        02 2
+        ");
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn an_elevator_puts_every_room_of_its_ref_list_on_that_rooms_floor() {
+        let pg = PostgresTestContainer::new().await;
+        create_rooms_table(&pg.pool).await;
+        seed_building(
+            &pg.pool,
+            "5502",
+            &["U1", "EG"],
+            &["5502.U1.201", "5502.U1.298C", "5502.EG.204", "5502.EG.298C"],
+        )
+        .await;
+        insert_osm_room_on_levels(&pg.pool, "5502.EG.204", (0.0, 0.0), 0.001).await;
+        insert_osm_room_on_level_list(&pg.pool, "5502.U1.298C;5502.EG.298C", &[-1.0, 0.0]).await;
+
+        override_floor_levels(&pg.pool).await;
+
+        insta::assert_snapshot!(floor_levels_of(&pg.pool, "5502.U1.201").await, @"U1 -1");
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn a_floor_takes_the_level_of_its_only_mapped_room() {
+        let pg = PostgresTestContainer::new().await;
+        create_rooms_table(&pg.pool).await;
+        seed_building(
+            &pg.pool,
+            "0503",
+            &["03", "04"],
+            &["0503.03.001", "0503.04.301", "0503.04.317"],
+        )
+        .await;
+        insert_osm_room_on_levels(&pg.pool, "0503.03.001", (3.0, 3.0), 0.001).await;
+        insert_osm_room_on_levels(&pg.pool, "0503.04.317", (9.0, 9.0), 0.001).await;
+
+        override_floor_levels(&pg.pool).await;
+
+        insta::assert_snapshot!(floor_levels_of(&pg.pool, "0503.04.301").await, @"04 9");
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn a_room_on_two_levels_follows_its_floor_above_a_mezzanine() {
+        let pg = PostgresTestContainer::new().await;
+        create_rooms_table(&pg.pool).await;
+        seed_building(
+            &pg.pool,
+            "5532",
+            &["EG", "Z1", "01"],
+            &["5532.EG.001", "5532.Z1.001", "5532.01.001", "5532.01.002"],
+        )
+        .await;
+        insert_osm_room_on_levels(&pg.pool, "5532.EG.001", (0.0, 0.0), 0.001).await;
+        insert_osm_room_on_levels(&pg.pool, "5532.Z1.001", (1.0, 1.0), 0.001).await;
+        insert_osm_room_on_levels(&pg.pool, "5532.01.001", (2.0, 2.0), 0.001).await;
+        insert_osm_room_on_level_list(&pg.pool, "5532.01.002", &[1.0, 2.0]).await;
+
+        override_floor_levels(&pg.pool).await;
+
+        insta::assert_snapshot!(floor_levels_of(&pg.pool, "5532.01.002").await, @"01 2");
+    }
+
+    #[tokio::test]
+    #[tracing_test::traced_test]
+    async fn a_room_on_levels_other_than_its_floor_takes_the_level_of_its_floor() {
+        let pg = PostgresTestContainer::new().await;
+        create_rooms_table(&pg.pool).await;
+        seed_building(&pg.pool, "5601", &["01"], &["5601.01.001", "5601.01.002"]).await;
+        insert_osm_room_on_levels(&pg.pool, "5601.01.001", (1.0, 1.0), 0.001).await;
+        insert_osm_room_on_level_list(&pg.pool, "5601.01.002", &[4.0, 5.0]).await;
+
+        override_floor_levels(&pg.pool).await;
+
+        insta::assert_snapshot!(floor_levels_of(&pg.pool, "5601.01.002").await, @"01 1");
     }
 }
