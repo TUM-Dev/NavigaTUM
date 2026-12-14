@@ -132,7 +132,7 @@ describe("loadBasemapStyle", () => {
     const loadBasemapStyle = await freshLoadBasemapStyle();
 
     await expect(loadBasemapStyle()).rejects.toThrow(
-      "failed to load basemap style: the response is not a style"
+      'failed to load basemap style: missing required property "version"'
     );
   });
 
@@ -141,8 +141,15 @@ describe("loadBasemapStyle", () => {
     const loadBasemapStyle = await freshLoadBasemapStyle();
 
     await expect(loadBasemapStyle()).rejects.toThrow(
-      "failed to load basemap style: the response is not a style"
+      "failed to load basemap style: layers: array expected, object found"
     );
+  });
+
+  it("rejects a style MapLibre would not load, such as one with an unknown layer type", async () => {
+    serve(() => Response.json({ version: 8, sources: {}, layers: [{ id: "x", type: "nope" }] }));
+    const loadBasemapStyle = await freshLoadBasemapStyle();
+
+    await expect(loadBasemapStyle()).rejects.toThrow("layers[0].type: expected one of [fill, line");
   });
 
   it("gives up on a request that hangs for 10 seconds", async () => {
@@ -170,6 +177,17 @@ describe("loadBasemapStyle", () => {
   it("fetches again after a response that was not JSON", async () => {
     serve(
       () => new Response("<html>"),
+      () => Response.json(STYLE)
+    );
+    const loadBasemapStyle = await freshLoadBasemapStyle();
+    await loadBasemapStyle().catch(() => {});
+
+    await expect(loadBasemapStyle()).resolves.toMatchObject({ version: 8 });
+  });
+
+  it("fetches again after a style MapLibre would not load", async () => {
+    serve(
+      () => Response.json({ version: 8, sources: {}, layers: [{ id: "x", type: "nope" }] }),
       () => Response.json(STYLE)
     );
     const loadBasemapStyle = await freshLoadBasemapStyle();

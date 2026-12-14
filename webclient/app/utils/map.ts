@@ -21,18 +21,6 @@ const BASEMAP_STYLE_TIMEOUT_MS = 10_000;
 
 let basemapStyleText: Promise<string> | undefined;
 
-function isStyle(value: unknown): value is StyleSpecification {
-  if (typeof value !== "object" || value === null) return false;
-  const { version, sources, layers } = value as Partial<Record<keyof StyleSpecification, unknown>>;
-  return (
-    version === 8 &&
-    typeof sources === "object" &&
-    sources !== null &&
-    !Array.isArray(sources) &&
-    Array.isArray(layers)
-  );
-}
-
 // Keeps the text, not the parsed style, so every map parses its own copy to mutate.
 async function fetchBasemapStyleText(): Promise<string> {
   // `AbortSignal.timeout` needs Safari 16; we still support 15.
@@ -44,8 +32,13 @@ async function fetchBasemapStyleText(): Promise<string> {
   let response: Response;
   let text: string;
   let style: unknown;
+  let validateStyleMin: typeof import("@maplibre/maplibre-gl-style-spec").validateStyleMin;
   try {
-    response = await fetch(BASEMAP_STYLE_URL, { signal: controller.signal });
+    // Loaded on demand: the validator is about 34 kB gzipped, and pages without a map need none of it.
+    [validateStyleMin, response] = await Promise.all([
+      import("@maplibre/maplibre-gl-style-spec").then((spec) => spec.validateStyleMin),
+      fetch(BASEMAP_STYLE_URL, { signal: controller.signal }),
+    ]);
     text = await response.text();
     if (response.ok) style = JSON.parse(text);
   } catch (error) {
@@ -55,7 +48,10 @@ async function fetchBasemapStyleText(): Promise<string> {
   }
   if (!response.ok)
     throw new Error(`failed to load basemap style: ${response.status} ${response.statusText}`);
-  if (!isStyle(style)) throw new Error("failed to load basemap style: the response is not a style");
+  // MapLibre never fires `load` for a style it rejects, so such a style would leave the map loading forever.
+  const errors = validateStyleMin(style as StyleSpecification);
+  if (errors.length > 0)
+    throw new Error(`failed to load basemap style: ${errors.map((e) => e.message).join("; ")}`);
   return text;
 }
 

@@ -18,6 +18,7 @@
 		"@googlemaps/polyline-codec": "1.0.28",
 		"@grafana/faro-web-sdk": "2.16.0",
 		"@headlessui/vue": "1.7.23",
+		"@maplibre/maplibre-gl-style-spec": "27.2.0",
 		"@mdi/js": "^7.4.47",
 		"@nuxt/content": "3.17.0",
 		"@nuxt/image": "2.2.1",

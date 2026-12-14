@@ -185,6 +185,9 @@ importers:
       '@headlessui/vue':
         specifier: 1.7.23
         version: 1.7.23(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
+      '@maplibre/maplibre-gl-style-spec':
+        specifier: 27.2.0
+        version: 27.2.0
       '@mdi/js':
         specifier: ^7.4.47
         version: 7.4.47
