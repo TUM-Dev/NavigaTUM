@@ -45,6 +45,41 @@ test.describe("Details Page - Interactive Map", () => {
   });
 });
 
+test.describe("Details Page - Map style failures", () => {
+  const BASEMAP_STYLE_URL = "https://nav.tum.de/martin/style/navigatum-basemap.json";
+
+  test("a style request that fails offers a retry instead of a spinner", async ({ page }) => {
+    await page.route(BASEMAP_STYLE_URL, (route) => route.abort("failed"));
+    await page.goto("/building/mi");
+
+    await expect(page.getByRole("alert")).toHaveText(
+      "Die Karte konnte nicht geladen werden. Erneut versuchen"
+    );
+    await expect(page.getByRole("status").filter({ hasText: "Karte wird geladen" })).toHaveCount(0);
+  });
+
+  test("a style request answered with a server error offers a retry", async ({ page }) => {
+    await page.route(BASEMAP_STYLE_URL, (route) =>
+      route.fulfill({ status: 504, body: "Gateway Timeout" })
+    );
+    await page.goto("/building/mi");
+
+    await expect(page.getByRole("button", { name: "Erneut versuchen" })).toBeVisible();
+  });
+
+  test("retrying once the style request recovers shows the map", async ({ page }) => {
+    await page.route(BASEMAP_STYLE_URL, (route) => route.abort("failed"));
+    await page.goto("/building/mi");
+    const retry = page.getByRole("button", { name: "Erneut versuchen" });
+    await expect(retry).toBeVisible();
+    await page.unroute(BASEMAP_STYLE_URL);
+
+    await retry.click();
+
+    await expect(page.getByRole("button", { name: "Vergrößern" })).toBeVisible();
+  });
+});
+
 test.describe("Details Page - POI Floor Inheritance", () => {
   // Regression for TUM-Dev/NavigaTUM#1696: POIs used to leave FloorControl empty
   // (every button dimmed), so the indoor overlay never showed. POIs now inherit

@@ -24,6 +24,9 @@ function fetchBasemapStyle(): Promise<string> {
       if (!response.ok)
         throw new Error(`failed to load basemap style: ${response.status} ${response.statusText}`);
       return response.text();
+    },
+    (error: unknown) => {
+      throw new Error(`failed to load basemap style: ${String(error)}`, { cause: error });
     }
   );
   // Drop a failed fetch so the next map retries instead of reusing the rejection.
