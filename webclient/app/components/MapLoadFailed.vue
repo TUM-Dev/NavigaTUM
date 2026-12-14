@@ -8,7 +8,7 @@ const id = useId();
   <div class="absolute inset-0 z-10 flex items-center justify-center">
     <Toast :id="id" level="error" class="mx-2">
       <p class="flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1 text-center">
-        <span>{{ t("load_failed") }}</span>
+        <span>{{ t("load_failed") }}</span>{{ " " }}
         <button
           type="button"
           class="cursor-pointer rounded-sm font-semibold underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"

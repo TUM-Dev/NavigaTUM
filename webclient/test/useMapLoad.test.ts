@@ -1,70 +1,136 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { ref } from "vue";
+import type { Map as MapLibreMap, StyleSpecification } from "maplibre-gl";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { effectScope, nextTick, ref } from "vue";
 
 const pushError = vi.hoisted(() => vi.fn());
+const loadBasemapStyle = vi.hoisted(() => vi.fn<() => Promise<StyleSpecification>>());
 vi.mock("@grafana/faro-web-sdk", () => ({ faro: { api: { pushError } } }));
+vi.mock("~/utils/map", () => ({ loadBasemapStyle }));
 
 const { useMapLoad } = await import("../app/composables/useMapLoad");
 
-const failing = () =>
-  Promise.reject(new Error("failed to load basemap style: 504 Gateway Timeout"));
+const STYLE: StyleSpecification = { version: 8, sources: {}, layers: [] };
+const STYLE_FAILURE = new Error("failed to load basemap style: 504 Gateway Timeout");
+
+function fakeMap() {
+  let onLoad = () => {};
+  const map = {
+    once: (_event: string, listener: () => void) => {
+      onLoad = listener;
+    },
+  } as unknown as MapLibreMap;
+  return { map, fireLoad: () => onLoad() };
+}
+
+function mount(container = document.createElement("div")) {
+  const scope = effectScope();
+  const { map, fireLoad } = fakeMap();
+  const create = vi.fn(() => map);
+  const mapLoad = scope.run(() => useMapLoad("details", ref(container), create));
+  if (!mapLoad) throw new Error("the scope did not run");
+  return { ...mapLoad, create, fireLoad, scope, container };
+}
+
+const flush = async () => {
+  await nextTick();
+  await new Promise((resolve) => setTimeout(resolve));
+};
 
 describe("useMapLoad", () => {
-  afterEach(() => pushError.mockClear());
+  beforeEach(() => {
+    vi.stubGlobal("document", { createElement: () => ({ focus: vi.fn() }) });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    loadBasemapStyle.mockResolvedValue(STYLE);
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    pushError.mockClear();
+    loadBasemapStyle.mockReset();
+  });
 
-  it("is loading until the map says it is ready", async () => {
-    const { status, load } = useMapLoad("details", ref(), async () => {});
-    await load();
+  it("is loading until the map has loaded", async () => {
+    const { status } = mount();
+    await flush();
 
     expect(status.value).toBe("loading");
   });
 
-  it("is ready once the map says so", async () => {
-    const { status, load } = useMapLoad("details", ref(), async (ready) => ready());
-    await load();
+  it("is ready once the map has loaded", async () => {
+    const { status, fireLoad } = mount();
+    await flush();
+    fireLoad();
 
     expect(status.value).toBe("ready");
   });
 
-  it("fails when the map cannot be set up", async () => {
-    const { status, load } = useMapLoad("details", ref(), failing);
-    await load();
+  it("fails when the style cannot be loaded", async () => {
+    loadBasemapStyle.mockRejectedValue(STYLE_FAILURE);
+    const { status } = mount();
+    await flush();
+
+    expect(status.value).toBe("failed");
+  });
+
+  it("fails when the map cannot be built", async () => {
+    const { status, create } = mount();
+    create.mockImplementation(() => {
+      throw STYLE_FAILURE;
+    });
+    await flush();
 
     expect(status.value).toBe("failed");
   });
 
   it("reports a failure with the name of the map", async () => {
-    const { load } = useMapLoad("details", ref(), failing);
-    await load();
+    loadBasemapStyle.mockRejectedValue(STYLE_FAILURE);
+    mount();
+    await flush();
 
-    expect(pushError).toHaveBeenCalledWith(
-      new Error("failed to load basemap style: 504 Gateway Timeout"),
-      { context: { map: "details" } }
-    );
+    expect(pushError).toHaveBeenCalledWith(STYLE_FAILURE, { context: { map: "details" } });
   });
 
-  it("reports a map that keeps failing only once", async () => {
-    const { load } = useMapLoad("details", ref(), failing);
-    await load();
-    await load();
+  it("logs a failure, which is the only trace where no reports are sent", async () => {
+    loadBasemapStyle.mockRejectedValue(STYLE_FAILURE);
+    mount();
+    await flush();
 
-    expect(pushError).toHaveBeenCalledTimes(1);
+    expect(console.error).toHaveBeenCalledWith(STYLE_FAILURE);
   });
 
-  it("loads again on retry", async () => {
-    const init = vi.fn<(ready: () => void) => Promise<void>>().mockRejectedValueOnce(new Error());
-    init.mockImplementationOnce((ready) => Promise.resolve(ready()));
-    const { status, load, retry } = useMapLoad("details", ref(), init);
-    await load();
+  it("does not build a map for a component that is gone", async () => {
+    const { create, scope } = mount();
+    scope.stop();
+    await flush();
+
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("does not report a failure for a component that is gone", async () => {
+    loadBasemapStyle.mockRejectedValue(STYLE_FAILURE);
+    const { scope } = mount();
+    scope.stop();
+    await flush();
+
+    expect(pushError).not.toHaveBeenCalled();
+  });
+
+  it("loads the map again on retry", async () => {
+    loadBasemapStyle.mockRejectedValueOnce(STYLE_FAILURE);
+    const { retry, create } = mount();
+    await flush();
     retry();
-    await vi.waitFor(() => expect(status.value).toBe("ready"));
+    await flush();
+
+    expect(create).toHaveBeenCalledOnce();
   });
 
-  it("moves the focus to the map on retry", () => {
-    const focus = vi.fn();
-    const { retry } = useMapLoad("details", ref({ focus } as unknown as HTMLElement), failing);
+  it("moves the focus to the map on retry", async () => {
+    loadBasemapStyle.mockRejectedValueOnce(STYLE_FAILURE);
+    const { retry, container } = mount();
+    await flush();
     retry();
 
-    expect(focus).toHaveBeenCalledOnce();
+    expect(container.focus).toHaveBeenCalledOnce();
   });
 });

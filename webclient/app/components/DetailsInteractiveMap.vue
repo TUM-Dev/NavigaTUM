@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { until } from "@vueuse/core";
 import {
   GeolocateControl,
   type IControl,
   Map as MapLibreMap,
   Marker,
   NavigationControl,
+  type StyleSpecification,
 } from "maplibre-gl";
 import type { components } from "~/api_types";
 import { FloorControl } from "~/composables/FloorControl";
@@ -44,43 +44,23 @@ const { popupTarget, roomPopup, closeRoomPopup, resolveRoomPopupFromClick, attac
     getLevel: () => currentLevel.value ?? 0,
   });
 
-const { status, load, retry } = useMapLoad("details", mapContainer, loadInteractiveMap);
+const { status, retry } = useMapLoad("details", mapContainer, createMap);
 
 type LocationDetailsResponse = components["schemas"]["LocationDetailsResponse"];
 
-async function loadInteractiveMap(ready: () => void): Promise<void> {
-  if (!webglSupport.value) return;
-
-  const doMapUpdate = async () => {
-    // The map might or might not be initialized depending on the type
-    // of navigation.
-    if (document.getElementById("interactive-legacy-map")) {
-      if (document.getElementById("interactive-legacy-map")?.classList.contains("maplibregl-map")) {
-        marker.value?.remove();
-      } else {
-        map.value = await initMap("interactive-legacy-map", ready);
-
-        document.getElementById("interactive-legacy-map")?.classList.remove("loading");
-      }
-    }
-    if (map.value !== undefined) {
-      const _marker = new Marker({ element: createMarker() });
-      _marker.setLngLat([props.coords.lon, props.coords.lat]);
-      _marker.addTo(map.value);
-      marker.value = _marker;
-    }
-
-    map.value?.flyTo({
-      center: [props.coords.lon, props.coords.lat],
-      zoom: zoom.value,
-      speed: 1,
-      maxDuration: 2000,
-    });
-  };
-
-  // The map element should be visible when initializing
-  if (!document.querySelector("#interactive-legacy-map .maplibregl-canvas")) await nextTick();
-  await doMapUpdate();
+function createMap(container: HTMLElement, style: StyleSpecification): MapLibreMap {
+  const mapInstance = initMap(container, style);
+  map.value = mapInstance;
+  marker.value = new Marker({ element: createMarker() })
+    .setLngLat([props.coords.lon, props.coords.lat])
+    .addTo(mapInstance);
+  mapInstance.flyTo({
+    center: [props.coords.lon, props.coords.lat],
+    zoom: zoom.value,
+    speed: 1,
+    maxDuration: 2000,
+  });
+  return mapInstance;
 }
 
 function createMarker(hueRotation = 0) {
@@ -97,9 +77,9 @@ function createMarker(hueRotation = 0) {
   return markerDiv;
 }
 
-async function initMap(containerId: string, ready: () => void): Promise<MapLibreMap> {
+function initMap(container: HTMLElement, style: StyleSpecification): MapLibreMap {
   const mapInstance = new MapLibreMap({
-    container: containerId,
+    container,
     locale: uiStrings.maplibre,
     // while having the hash in the url is nice, it is overridden on map load anyway => not much use
     hash: false,
@@ -115,7 +95,7 @@ async function initMap(containerId: string, ready: () => void): Promise<MapLibre
       preserveDrawingBuffer: false,
     },
 
-    style: await loadBasemapStyle(),
+    style,
     transformRequest: mltTransformRequest,
 
     center: [11.5748, 48.14], // Approx Munich
@@ -131,8 +111,6 @@ async function initMap(containerId: string, ready: () => void): Promise<MapLibre
   // enough to know whether just the initial loading has
   // succeeded.
   mapInstance.on("load", () => {
-    ready();
-
     // controls
     const controls: IControl[] = [];
     if (!isMobile.value) {
@@ -178,12 +156,8 @@ async function initMap(containerId: string, ready: () => void): Promise<MapLibre
 }
 
 // --- Loading components ---
-onMounted(async () => {
+onMounted(() => {
   window.scrollTo({ top: 0, behavior: "auto" });
-  // Without WebGL2 the map container is never rendered, so `until` below would wait forever.
-  if (!webglSupport.value) return;
-  await until(mapContainer).toBeTruthy();
-  await load();
 });
 
 onBeforeUnmount(() => {
@@ -211,7 +185,7 @@ onBeforeUnmount(() => {
       id="interactive-legacy-map"
       ref="mapContainer"
       tabindex="-1"
-      class="absolute !h-full !w-full transition-opacity duration-300"
+      class="absolute !h-full !w-full transition-opacity duration-300 map-focus-target"
       :class="{ 'opacity-0': status !== 'ready' }"
     />
     <LazyMapGLNotSupported v-else />

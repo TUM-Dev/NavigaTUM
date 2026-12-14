@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { until } from "@vueuse/core";
 import type {
   AllPaintProperties,
   ExpressionSpecification,
   LngLat,
   MapGeoJSONFeature,
   MapMouseEvent,
+  StyleSpecification,
 } from "maplibre-gl";
 import { GeolocateControl, Map as MapLibreMap, NavigationControl } from "maplibre-gl";
 import { FloorControl } from "~/composables/FloorControl";
@@ -95,7 +95,8 @@ const FLAT_TARGETS = [
 const map = shallowRef<MapLibreMap | undefined>(undefined);
 const mapContainer = ref<HTMLElement | undefined>(undefined);
 const { supported: webglSupport, attach: attachWebglGuard } = useWebglGuard();
-const { status, load, retry } = useMapLoad("browse", mapContainer, initMap);
+const { status, retry } = useMapLoad("browse", mapContainer, initMap);
+const revealed = ref(false);
 const currentZoom = ref(INITIAL_ZOOM);
 // The floor control's active OSM level; `null` while all floors are hidden.
 const currentLevel = ref<number | null>(null);
@@ -377,17 +378,17 @@ function openValidatorPopup(feature: MapGeoJSONFeature, lngLat: LngLat): void {
   openDomPopup([lng, lat], buildValidatorPopupContent(feature, lng, lat));
 }
 
-async function initMap(ready: () => void): Promise<void> {
+function initMap(container: HTMLElement, style: StyleSpecification): MapLibreMap {
   // Not at setup: its constructor touches `document`, absent on the server.
   const uiStrings = mapUiStrings(locale.value);
   const floorControl = new FloorControl(uiStrings.floorControl);
   const m = new MapLibreMap({
-    container: mapContainer.value as HTMLElement,
+    container,
     locale: uiStrings.maplibre,
     // Reflect the viewport in the URL hash so the map state is deep-linkable.
     hash: true,
     canvasContextAttributes: { antialias: true, preserveDrawingBuffer: false },
-    style: await loadBasemapStyle(),
+    style,
     transformRequest: mltTransformRequest,
     center: GARCHING_CENTER,
     zoom: INITIAL_ZOOM,
@@ -403,9 +404,9 @@ async function initMap(ready: () => void): Promise<void> {
   // `load` fires once the style is parsed, while tiles are still streaming in; revealing then showed the
   // map assembling itself tile by tile. Reveal on the first `idle` (all visible tiles drawn) instead,
   // capped so a slow tile never keeps the spinner up for long.
-  m.once("idle", ready);
+  m.once("idle", () => (revealed.value = true));
   m.on("load", () => {
-    setTimeout(ready, 2500);
+    setTimeout(() => (revealed.value = true), 2500);
     // Seed from the hash-set zoom; `load` can precede the first `zoom` event.
     currentZoom.value = m.getZoom();
     m.addControl(new NavigationControl({ showCompass: false }), "top-right");
@@ -450,9 +451,10 @@ async function initMap(ready: () => void): Promise<void> {
   });
 
   map.value = m;
+  return m;
 }
 
-onMounted(async () => {
+onMounted(() => {
   if (!webglSupport.value) return;
   activeFilters.value = resolveActiveFilters({
     urlParam: queryString(FILTER_QUERY_PARAM),
@@ -464,9 +466,6 @@ onMounted(async () => {
   panelCollapsed.value =
     localStorage.getItem(PANEL_COLLAPSED_STORAGE_KEY) === "1" &&
     !activeFilters.value.has(FREE_ROOMS_FILTER_ID);
-  // <ClientOnly> mounts its slot after this hook fires, so wait for the container to exist.
-  await until(mapContainer).toBeTruthy();
-  await load();
 });
 
 onBeforeUnmount(() => {
@@ -484,18 +483,18 @@ onBeforeUnmount(() => {
     <ClientOnly>
       <template v-if="webglSupport">
         <!-- The basemap's land colour underneath (as on the detail map), then one fade once drawn. -->
-        <div v-if="status === 'loading'" class="absolute inset-0 z-10 flex items-center justify-center bg-[#efefef] dark:bg-zinc-800" role="status">
+        <div v-if="status !== 'failed' && !revealed" class="absolute inset-0 z-10 flex items-center justify-center bg-[#efefef] dark:bg-zinc-800" role="status">
           <Spinner class="h-12 w-12 text-blue-500 dark:text-blue-400" />
           <span class="sr-only">{{ t("loading") }}</span>
         </div>
-        <MapLoadFailed v-if="status === 'failed'" class="bg-[#efefef] dark:bg-zinc-800" @retry="retry" />
+        <MapLoadFailed v-if="status === 'failed'" class="map-load-failed bg-[#efefef] dark:bg-zinc-800" @retry="retry" />
         <div
           id="map-browse"
           ref="mapContainer"
           tabindex="-1"
           data-faro-user-action-name="main-map"
-          class="h-full w-full transition-opacity duration-300"
-          :class="{ 'opacity-0': status !== 'ready' }"
+          class="h-full w-full transition-opacity duration-300 map-focus-target"
+          :class="{ 'opacity-0': !revealed }"
         />
         <MapLayerPanel
           :filters="FILTER_REGISTRY"
@@ -654,6 +653,12 @@ en:
 @media (max-width: 767.98px) {
   .free-rooms-sheet-open .floor-ctrl {
     display: none;
+  }
+
+  /* The half-open sheet covers the lower 60% of the map, so the error goes into the strip above it. */
+  .free-rooms-sheet-open .map-load-failed {
+    align-items: flex-start;
+    padding-top: calc(20dvh - 3rem);
   }
 }
 </style>

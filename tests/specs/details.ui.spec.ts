@@ -55,8 +55,8 @@ test.describe("Details Page - Map style failures", () => {
     await page.route(BASEMAP_STYLE_URL, (route) => route.abort("failed"));
     await page.goto("/building/mi");
 
-    await expect(detailsMap(page).getByRole("alert")).toContainText(
-      "Die Karte konnte nicht geladen werden."
+    await expect(detailsMap(page).getByRole("alert")).toHaveText(
+      "Die Karte konnte nicht geladen werden. Erneut versuchen"
     );
   });
 

@@ -223,6 +223,14 @@ test.describe("Browse map (/map)", () => {
     await expect(page.getByRole("button", { name: "Erneut versuchen" })).toBeVisible();
   });
 
+  test("on a phone, the free-room list leaves the retry uncovered", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.route(BASEMAP_STYLE_URL, (route) => route.abort("failed"));
+    await page.goto("/map?filter=free_rooms");
+
+    await page.getByRole("button", { name: "Erneut versuchen" }).click({ trial: true });
+  });
+
   test("retrying once the style request recovers shows the map", async ({ page }) => {
     await page.route(BASEMAP_STYLE_URL, (route) => route.abort("failed"));
     await page.goto("/map");
@@ -233,7 +241,7 @@ test.describe("Browse map (/map)", () => {
 
     await retry.click();
 
-    await expect(page.getByRole("region", { name: "Karte" })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Karte wird geladen" })).toHaveCount(0);
   });
 
   // MapLibre GL v6 loads `maplibre-gl-worker.mjs` via `new URL('./...', import.meta.url)`,

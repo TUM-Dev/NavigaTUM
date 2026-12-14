@@ -1,46 +1,76 @@
 import { faro } from "@grafana/faro-web-sdk";
-import { type Ref, readonly, ref } from "vue";
+import type { Map as MapLibreMap, StyleSpecification } from "maplibre-gl";
+import { onScopeDispose, type Ref, readonly, ref, watch } from "vue";
+import { loadBasemapStyle } from "~/utils/map";
+import type { MapName } from "~/utils/qualityReports";
 
 export type MapLoadStatus = "loading" | "failed" | "ready";
 
 export interface MapLoad {
   readonly status: Readonly<Ref<MapLoadStatus>>;
-  load(): Promise<void>;
   retry(): void;
 }
 
 /**
- * Tracks a map from `init` until `init`'s `ready` callback fires. The first failure is reported
- * under `name`, so the reports say which map failed and a user retrying does not add more.
+ * Builds a map with `create` once `container` is rendered, and tracks it until MapLibre's `load` event.
+ * A failure is logged and reported under `name`, so the reports say which map failed.
  */
 export function useMapLoad(
-  name: string,
+  name: MapName,
   container: Readonly<Ref<HTMLElement | undefined>>,
-  init: (ready: () => void) => Promise<void>
+  create: (container: HTMLElement, style: StyleSpecification) => MapLibreMap
 ): MapLoad {
   const status = ref<MapLoadStatus>("loading");
-  let reported = false;
+  let disposed = false;
+  onScopeDispose(() => {
+    disposed = true;
+  });
 
-  async function load(): Promise<void> {
+  function fail(error: unknown): void {
+    status.value = "failed";
+    console.error(error);
+    faro.api.pushError(error instanceof Error ? error : new Error(String(error)), {
+      context: { map: name },
+    });
+  }
+
+  async function load(element: HTMLElement): Promise<void> {
     status.value = "loading";
+    let style: StyleSpecification;
     try {
-      await init(() => {
+      style = await loadBasemapStyle();
+    } catch (error) {
+      if (!disposed) fail(error);
+      return;
+    }
+    if (disposed) return;
+    try {
+      const map = create(element, style);
+      map.once("load", () => {
         status.value = "ready";
       });
     } catch (error) {
-      status.value = "failed";
-      if (reported) return;
-      reported = true;
-      faro.api.pushError(error instanceof Error ? error : new Error(String(error)), {
-        context: { map: name },
-      });
+      fail(error);
     }
   }
 
+  let started = false;
+  watch(
+    container,
+    (element) => {
+      if (!element || started) return;
+      started = true;
+      void load(element);
+    },
+    { immediate: true, flush: "post" }
+  );
+
   function retry(): void {
-    container.value?.focus();
-    void load();
+    const element = container.value;
+    if (!element) return;
+    element.focus();
+    void load(element);
   }
 
-  return { status: readonly(status), load, retry };
+  return { status: readonly(status), retry };
 }
