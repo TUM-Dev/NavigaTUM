@@ -47,8 +47,6 @@ describe("floorLevels", () => {
   });
 });
 
-const NOT_JSON = /^failed to load basemap style: SyntaxError/;
-
 describe("loadBasemapStyle", () => {
   const STYLE = { version: 8, sources: { indoor: { type: "vector", url: "x" } }, layers: [] };
 
@@ -57,16 +55,21 @@ describe("loadBasemapStyle", () => {
     return (await import("../app/utils/map")).loadBasemapStyle;
   }
 
+  function serve(...bodies: (() => Response)[]) {
+    const fetch = vi.fn<() => Promise<Response>>();
+    for (const body of bodies) fetch.mockImplementationOnce(() => Promise.resolve(body()));
+    vi.stubGlobal("fetch", fetch);
+    return fetch;
+  }
+
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
   it("marks vector sources as MLT", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => Response.json(STYLE))
-    );
+    serve(() => Response.json(STYLE));
     const loadBasemapStyle = await freshLoadBasemapStyle();
 
     expect((await loadBasemapStyle()).sources.indoor).toEqual({
@@ -77,8 +80,7 @@ describe("loadBasemapStyle", () => {
   });
 
   it("fetches the style once for every map", async () => {
-    const fetch = vi.fn(async () => Response.json(STYLE));
-    vi.stubGlobal("fetch", fetch);
+    const fetch = serve(() => Response.json(STYLE));
     const loadBasemapStyle = await freshLoadBasemapStyle();
     await loadBasemapStyle();
     await loadBasemapStyle();
@@ -87,14 +89,12 @@ describe("loadBasemapStyle", () => {
   });
 
   it("hands every map its own copy, which MapLibre may mutate", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => Response.json(STYLE))
-    );
+    serve(() => Response.json(STYLE));
     const loadBasemapStyle = await freshLoadBasemapStyle();
     const first = await loadBasemapStyle();
+    delete first.sources.indoor;
 
-    expect(await loadBasemapStyle()).not.toBe(first);
+    expect(Object.keys((await loadBasemapStyle()).sources)).toEqual(["indoor"]);
   });
 
   it("names the style when the network fails, keeping the original error", async () => {
@@ -112,10 +112,7 @@ describe("loadBasemapStyle", () => {
   });
 
   it("names the status of a failed response", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => new Response("", { status: 504, statusText: "Gateway Timeout" }))
-    );
+    serve(() => new Response("", { status: 504, statusText: "Gateway Timeout" }));
     const loadBasemapStyle = await freshLoadBasemapStyle();
 
     await expect(loadBasemapStyle()).rejects.toThrow(
@@ -124,18 +121,32 @@ describe("loadBasemapStyle", () => {
   });
 
   it("names the style when the response is not JSON", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => new Response("<html>"))
-    );
+    serve(() => new Response("<html>"));
     const loadBasemapStyle = await freshLoadBasemapStyle();
 
-    await expect(loadBasemapStyle()).rejects.toThrow(NOT_JSON);
+    await expect(loadBasemapStyle()).rejects.toThrow("failed to load basemap style: SyntaxError");
   });
 
-  it("gives up on a request that hangs", async () => {
-    const timeout = new AbortController();
-    vi.spyOn(AbortSignal, "timeout").mockReturnValue(timeout.signal);
+  it("names the style when the response is JSON but not a style", async () => {
+    serve(() => Response.json({}));
+    const loadBasemapStyle = await freshLoadBasemapStyle();
+
+    await expect(loadBasemapStyle()).rejects.toThrow(
+      "failed to load basemap style: the response is not a style"
+    );
+  });
+
+  it("rejects a style whose layers are not a list", async () => {
+    serve(() => Response.json({ version: 8, sources: {}, layers: {} }));
+    const loadBasemapStyle = await freshLoadBasemapStyle();
+
+    await expect(loadBasemapStyle()).rejects.toThrow(
+      "failed to load basemap style: the response is not a style"
+    );
+  });
+
+  it("gives up on a request that hangs for 10 seconds", async () => {
+    vi.useFakeTimers();
     vi.stubGlobal(
       "fetch",
       vi.fn(
@@ -146,21 +157,32 @@ describe("loadBasemapStyle", () => {
       )
     );
     const loadBasemapStyle = await freshLoadBasemapStyle();
-
     const pending = loadBasemapStyle();
-    timeout.abort(new DOMException("signal timed out", "TimeoutError"));
-
-    await expect(pending).rejects.toThrow(
+    const rejection = expect(pending).rejects.toThrow(
       "failed to load basemap style: TimeoutError: signal timed out"
     );
+
+    await vi.advanceTimersByTimeAsync(10_000);
+
+    await rejection;
   });
 
-  it("fetches again after a failure instead of reusing it", async () => {
-    const fetch = vi
-      .fn<() => Promise<Response>>()
-      .mockResolvedValueOnce(new Response("<html>"))
-      .mockResolvedValueOnce(Response.json(STYLE));
-    vi.stubGlobal("fetch", fetch);
+  it("fetches again after a response that was not JSON", async () => {
+    serve(
+      () => new Response("<html>"),
+      () => Response.json(STYLE)
+    );
+    const loadBasemapStyle = await freshLoadBasemapStyle();
+    await loadBasemapStyle().catch(() => {});
+
+    await expect(loadBasemapStyle()).resolves.toMatchObject({ version: 8 });
+  });
+
+  it("fetches again after a response that was not a style", async () => {
+    serve(
+      () => Response.json({}),
+      () => Response.json(STYLE)
+    );
     const loadBasemapStyle = await freshLoadBasemapStyle();
     await loadBasemapStyle().catch(() => {});
 

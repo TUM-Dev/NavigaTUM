@@ -19,34 +19,58 @@ export const mltTransformRequest: RequestTransformFunction = (url) => {
 const BASEMAP_STYLE_URL = "https://nav.tum.de/martin/style/navigatum-basemap.json";
 const BASEMAP_STYLE_TIMEOUT_MS = 10_000;
 
-let basemapStyle: Promise<StyleSpecification> | undefined;
+let basemapStyleText: Promise<string> | undefined;
 
-async function fetchBasemapStyle(): Promise<StyleSpecification> {
+function isStyle(value: unknown): value is StyleSpecification {
+  if (typeof value !== "object" || value === null) return false;
+  const { version, sources, layers } = value as Partial<Record<keyof StyleSpecification, unknown>>;
+  return (
+    version === 8 &&
+    typeof sources === "object" &&
+    sources !== null &&
+    !Array.isArray(sources) &&
+    Array.isArray(layers)
+  );
+}
+
+// Keeps the text, not the parsed style, so every map parses its own copy to mutate.
+async function fetchBasemapStyleText(): Promise<string> {
+  // `AbortSignal.timeout` needs Safari 16; we still support 15.
+  const controller = new AbortController();
+  const timeout = setTimeout(
+    () => controller.abort(new DOMException("signal timed out", "TimeoutError")),
+    BASEMAP_STYLE_TIMEOUT_MS
+  );
   let response: Response;
+  let text: string;
+  let style: unknown;
   try {
-    response = await fetch(BASEMAP_STYLE_URL, {
-      signal: AbortSignal.timeout(BASEMAP_STYLE_TIMEOUT_MS),
-    });
-    if (response.ok) return (await response.json()) as StyleSpecification;
+    response = await fetch(BASEMAP_STYLE_URL, { signal: controller.signal });
+    text = await response.text();
+    if (response.ok) style = JSON.parse(text);
   } catch (error) {
     throw new Error(`failed to load basemap style: ${String(error)}`, { cause: error });
+  } finally {
+    clearTimeout(timeout);
   }
-  throw new Error(`failed to load basemap style: ${response.status} ${response.statusText}`);
+  if (!response.ok)
+    throw new Error(`failed to load basemap style: ${response.status} ${response.statusText}`);
+  if (!isStyle(style)) throw new Error("failed to load basemap style: the response is not a style");
+  return text;
 }
 
 // Defaults vector sources to encoding:"mlt" so MapLibre decodes the MLT mltTransformRequest asks for,
 // leaving a source that already names its encoding, such as the MLT-stored basemap, untouched.
-// Fresh object per call (MapLibre mutates it).
 export async function loadBasemapStyle(): Promise<StyleSpecification> {
-  if (!basemapStyle) {
-    const pending = fetchBasemapStyle();
+  if (!basemapStyleText) {
+    const pending = fetchBasemapStyleText();
     // Drop a failed fetch so the next map retries instead of reusing the rejection.
     pending.catch(() => {
-      if (basemapStyle === pending) basemapStyle = undefined;
+      if (basemapStyleText === pending) basemapStyleText = undefined;
     });
-    basemapStyle = pending;
+    basemapStyleText = pending;
   }
-  const style = structuredClone(await basemapStyle);
+  const style: StyleSpecification = JSON.parse(await basemapStyleText);
   for (const source of Object.values(style.sources)) {
     if (source.type === "vector") source.encoding ??= "mlt";
   }
