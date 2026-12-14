@@ -16,7 +16,7 @@ export interface IndoorRoomPopupProps {
 </script>
 
 <script setup lang="ts">
-import { mdiOpenInNew } from "@mdi/js";
+import { mdiMapMarker, mdiOpenInNew } from "@mdi/js";
 import type { components } from "~/api_types";
 
 type LocationDetailsResponse = components["schemas"]["LocationDetailsResponse"];
@@ -75,9 +75,8 @@ const osmUrl = computed(
   () =>
     `https://osminedit.pavie.info/#${Math.round(props.zoom)}/${props.lat.toFixed(7)}/${props.lng.toFixed(7)}/${props.level}`
 );
-const roomPath = computed(() =>
-  props.refTum && props.refTum !== props.currentId ? `/room/${props.refTum}` : null
-);
+const isCurrentRoom = computed(() => props.refTum !== null && props.refTum === props.currentId);
+const roomPath = computed(() => (props.refTum ? `/room/${props.refTum}` : null));
 </script>
 
 <template>
@@ -94,7 +93,11 @@ const roomPath = computed(() =>
     </div>
 
     <div class="flex flex-col gap-1.5">
-      <Btn v-if="roomPath" :to="roomPath" variant="primary" class="items-center justify-center">
+      <p v-if="isCurrentRoom" class="flex items-center gap-1 self-start rounded-sm bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-800">
+        <MdiIcon :path="mdiMapMarker" :size="14" />
+        {{ t("this_room") }}
+      </p>
+      <Btn v-else-if="roomPath" :to="roomPath" variant="primary" class="items-center justify-center">
         {{ t("open_room") }}
       </Btn>
       <Btn :to="osmUrl" variant="secondary" class="items-center justify-center">
@@ -108,6 +111,7 @@ const roomPath = computed(() =>
 <i18n lang="yaml">
 de:
   open_room: Raum öffnen
+  this_room: Dieser Raum
   edit_in_osm: In OpenStreetMap bearbeiten
   toilet: Toilette
   shower: Dusche
@@ -119,6 +123,7 @@ de:
     unisex: Geschlechtsneutral
 en:
   open_room: Open room
+  this_room: This room
   edit_in_osm: Edit in OpenStreetMap
   toilet: Toilet
   shower: Shower

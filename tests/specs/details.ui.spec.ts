@@ -1,3 +1,4 @@
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../fixtures";
 
 test.describe("Details Page - Basic Functionality", () => {
@@ -409,6 +410,88 @@ test.describe("Details Page - Browse map bridges", () => {
     await bridge.click();
     await expect(page).toHaveURL(
       (url) => url.pathname === "/map" && /^#17\/48\.\d+\/11\.\d+$/.test(url.hash)
+    );
+  });
+});
+
+test.describe("Details Page - Indoor room popup", () => {
+  const ROOM_ID = "5602.EG.001";
+  const ROOM_LNG = 11.669094;
+  const ROOM_LAT = 48.262445;
+  const OTHER_ROOM_ID = "5602.EG.002";
+  const OTHER_ROOM_OFFSET_PX = 280;
+
+  function box(id: string, west: number, east: number) {
+    const [south, north] = [ROOM_LAT - 0.0003, ROOM_LAT + 0.0003];
+    return {
+      type: "Feature",
+      properties: { ref_tum: id },
+      geometry: {
+        type: "Polygon",
+        coordinates: [[[west, south], [east, south], [east, north], [west, north], [west, south]]],
+      },
+    };
+  }
+
+  const STYLE_WITH_TWO_ROOMS = {
+    version: 8,
+    sources: {
+      "test-rooms": {
+        type: "geojson",
+        data: {
+          type: "FeatureCollection",
+          features: [
+            box(ROOM_ID, ROOM_LNG - 0.0003, ROOM_LNG + 0.0003),
+            box(OTHER_ROOM_ID, ROOM_LNG + 0.0005, ROOM_LNG + 0.001),
+          ],
+        },
+      },
+    },
+    layers: [{ id: "indoor-rooms", type: "fill", source: "test-rooms" }],
+  };
+
+  async function openPopup(page: Page, offsetX: number): Promise<Locator> {
+    await page.route("https://nav.tum.de/martin/style/navigatum-basemap.json", (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(STYLE_WITH_TWO_ROOMS),
+      })
+    );
+    await page.goto(`/room/${ROOM_ID}`);
+
+    // The map flies to the room, so its marker lands on the canvas centre once the flight ends.
+    const canvas = page.locator("#interactive-legacy-map canvas").first();
+    const marker = page.locator("#interactive-legacy-map .maplibregl-marker");
+    await expect
+      .poll(async () => {
+        const [c, m] = [await canvas.boundingBox(), await marker.boundingBox()];
+        return c && m && Math.hypot(c.x + c.width / 2 - m.x, c.y + c.height / 2 - m.y) < 2;
+      })
+      .toBe(true);
+
+    const size = await canvas.boundingBox();
+    await canvas.click({ position: { x: size!.width / 2 + offsetX, y: size!.height / 2 } });
+    const popup = page.locator(".maplibregl-popup-content");
+    await expect(popup).toBeVisible();
+    return popup;
+  }
+
+  test("the popup of the room the page shows says it is this room", async ({ page }) => {
+    const popup = await openPopup(page, 0);
+    await expect(popup.getByText("Dieser Raum")).toBeVisible();
+  });
+
+  test("the popup of the room the page shows offers no link to open it", async ({ page }) => {
+    const popup = await openPopup(page, 0);
+    await expect(popup.getByRole("link", { name: "Raum öffnen" })).toHaveCount(0);
+  });
+
+  test("the popup of another room links to that room", async ({ page }) => {
+    const popup = await openPopup(page, OTHER_ROOM_OFFSET_PX);
+    await expect(popup.getByRole("link", { name: "Raum öffnen" })).toHaveAttribute(
+      "href",
+      `/room/${OTHER_ROOM_ID}`
     );
   });
 });
