@@ -349,7 +349,7 @@ mod tests {
         .unwrap();
     }
 
-    /// One row per level of `level=<levels joined by ;>`, in that order, as osm2pgsql writes them.
+    /// One row per level of `level=<levels joined by ;>` with the same polygon, as osm2pgsql writes them.
     async fn insert_osm_room_on_level_list(
         pool: &sqlx::Pool<sqlx::Postgres>,
         ref_tum: &str,
@@ -593,7 +593,7 @@ mod tests {
         create_rooms_table(&pg.pool).await;
         seed_building(&pg.pool, "5601", &["01"], &["5601.01.001", "5601.01.002"]).await;
         insert_osm_room_on_levels(&pg.pool, "5601.01.001", (1.0, 1.0), 0.001).await;
-        insert_osm_room_on_level_list(&pg.pool, "5601.01.002", &[1.0, 2.0]).await;
+        insert_osm_room_on_level_list(&pg.pool, "5601.01.002", &[2.0, 1.0]).await;
 
         override_floor_levels(&pg.pool).await;
 
@@ -606,7 +606,7 @@ mod tests {
         let pg = PostgresTestContainer::new().await;
         create_rooms_table(&pg.pool).await;
         seed_building(&pg.pool, "5602", &["U1", "EG"], &["5602.EG.001"]).await;
-        insert_osm_room_on_level_list(&pg.pool, "5602.EG.001", &[0.0, -1.0]).await;
+        insert_osm_room_on_level_list(&pg.pool, "5602.EG.001", &[-1.0, 0.0]).await;
 
         override_floor_levels(&pg.pool).await;
 
@@ -662,7 +662,7 @@ mod tests {
         )
         .await;
         insert_osm_room_on_levels(&pg.pool, "5502.EG.204", (0.0, 0.0), 0.001).await;
-        insert_osm_room_on_level_list(&pg.pool, "5502.U1.298C;5502.EG.298C", &[-1.0, 0.0]).await;
+        insert_osm_room_on_level_list(&pg.pool, "5502.U1.298C;5502.EG.298C", &[0.0, -1.0]).await;
 
         override_floor_levels(&pg.pool).await;
 
