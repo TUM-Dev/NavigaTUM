@@ -493,7 +493,7 @@ onBeforeUnmount(() => {
           ref="mapContainer"
           tabindex="-1"
           data-faro-user-action-name="main-map"
-          class="h-full w-full transition-opacity duration-300 map-focus-target"
+          class="relative h-full w-full transition-opacity duration-300 map-focus-target"
           :class="{ 'opacity-0': !revealed }"
         />
         <MapLayerPanel

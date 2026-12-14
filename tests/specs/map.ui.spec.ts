@@ -241,6 +241,7 @@ test.describe("Browse map (/map)", () => {
 
     await retry.click();
 
+    await expect(retry).toHaveCount(0);
     await expect(page.getByRole("status").filter({ hasText: "Karte wird geladen" })).toHaveCount(0);
   });
 
