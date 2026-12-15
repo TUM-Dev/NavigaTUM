@@ -2,7 +2,6 @@ import type { TransportItem } from "@grafana/faro-web-sdk";
 import { describe, expect, it } from "vitest";
 import {
   createSearchOutcomeTracker,
-  IGNORED_ERRORS,
   type SearchOutcome,
   scrubText,
   scrubTransportItem,
