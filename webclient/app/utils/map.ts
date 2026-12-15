@@ -16,33 +16,57 @@ export const mltTransformRequest: RequestTransformFunction = (url) => {
   return { url };
 };
 
+const BASEMAP_STYLE_URL = "https://nav.tum.de/martin/style/navigatum-basemap.json";
+const BASEMAP_STYLE_TIMEOUT_MS = 10_000;
+
 let basemapStyleText: Promise<string> | undefined;
 
-function fetchBasemapStyle(): Promise<string> {
-  const pending = fetch("https://nav.tum.de/martin/style/navigatum-basemap.json").then(
-    (response) => {
-      if (!response.ok)
-        throw new Error(`failed to load basemap style: ${response.status} ${response.statusText}`);
-      return response.text();
-    },
-    (error: unknown) => {
-      throw new Error(`failed to load basemap style: ${String(error)}`, { cause: error });
-    }
+// Keeps the text, not the parsed style, so every map parses its own copy to mutate.
+async function fetchBasemapStyleText(): Promise<string> {
+  // `AbortSignal.timeout` needs Safari 16; we still support 15.
+  const controller = new AbortController();
+  const timeout = setTimeout(
+    () => controller.abort(new DOMException("signal timed out", "TimeoutError")),
+    BASEMAP_STYLE_TIMEOUT_MS
   );
-  // Drop a failed fetch so the next map retries instead of reusing the rejection.
-  pending.catch(() => {
-    if (basemapStyleText === pending) basemapStyleText = undefined;
-  });
-  return pending;
+  let response: Response;
+  let text: string;
+  let style: unknown;
+  let validateStyleMin: typeof import("@maplibre/maplibre-gl-style-spec").validateStyleMin;
+  try {
+    // Loaded on demand: the validator is about 34 kB gzipped, and pages without a map need none of it.
+    [validateStyleMin, response] = await Promise.all([
+      import("@maplibre/maplibre-gl-style-spec").then((spec) => spec.validateStyleMin),
+      fetch(BASEMAP_STYLE_URL, { signal: controller.signal }),
+    ]);
+    text = await response.text();
+    if (response.ok) style = JSON.parse(text);
+  } catch (error) {
+    throw new Error(`failed to load basemap style: ${String(error)}`, { cause: error });
+  } finally {
+    clearTimeout(timeout);
+  }
+  if (!response.ok)
+    throw new Error(`failed to load basemap style: ${response.status} ${response.statusText}`);
+  // MapLibre never fires `load` for a style it rejects, so such a style would leave the map loading forever.
+  const errors = validateStyleMin(style as StyleSpecification);
+  if (errors.length > 0)
+    throw new Error(`failed to load basemap style: ${errors.map((e) => e.message).join("; ")}`);
+  return text;
 }
 
 // Defaults vector sources to encoding:"mlt" so MapLibre decodes the MLT mltTransformRequest asks for,
 // leaving a source that already names its encoding, such as the MLT-stored basemap, untouched.
-// Fresh object per call (MapLibre mutates it).
 export async function loadBasemapStyle(): Promise<StyleSpecification> {
-  basemapStyleText ??= fetchBasemapStyle();
-  const pending = basemapStyleText;
-  const style: StyleSpecification = JSON.parse(await pending);
+  if (!basemapStyleText) {
+    const pending = fetchBasemapStyleText();
+    // Drop a failed fetch so the next map retries instead of reusing the rejection.
+    pending.catch(() => {
+      if (basemapStyleText === pending) basemapStyleText = undefined;
+    });
+    basemapStyleText = pending;
+  }
+  const style: StyleSpecification = JSON.parse(await basemapStyleText);
   for (const source of Object.values(style.sources)) {
     if (source.type === "vector") source.encoding ??= "mlt";
   }

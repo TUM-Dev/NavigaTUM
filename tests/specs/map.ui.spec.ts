@@ -2,6 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import type { Feature, FeatureCollection, Point } from "geojson";
 import geojsonvt from "geojson-vt";
 import vtpbf from "vt-pbf";
+import { BASEMAP_STYLE_URL } from "../fixtures";
 
 // The browse map pulls its style from the production Martin tileserver, whose POI data drifts
 // and is occasionally unavailable. Stub the style so the tests exercise our page (panel, URL
@@ -49,7 +50,7 @@ function styleWithToilet(flags: Record<string, boolean>) {
 const STYLE_WITH_TOILET = styleWithToilet({ is_male_toilet: true, is_wheelchair_toilet: true });
 
 async function stubBasemap(page: Page, style: object): Promise<void> {
-  await page.route("https://nav.tum.de/martin/style/navigatum-basemap.json", (route) =>
+  await page.route(BASEMAP_STYLE_URL, (route) =>
     route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(style) })
   );
 }
@@ -215,6 +216,35 @@ async function clickEventMarker(page: Page, heading: string): Promise<void> {
 }
 
 test.describe("Browse map (/map)", () => {
+  test("a style request that fails offers a retry instead of a blank map", async ({ page }) => {
+    await page.route(BASEMAP_STYLE_URL, (route) => route.abort("failed"));
+    await page.goto("/map");
+
+    await expect(page.getByRole("button", { name: "Erneut versuchen" })).toBeVisible();
+  });
+
+  test("on a phone, the free-room list leaves the retry uncovered", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.route(BASEMAP_STYLE_URL, (route) => route.abort("failed"));
+    await page.goto("/map?filter=free_rooms");
+
+    await page.getByRole("button", { name: "Erneut versuchen" }).click({ trial: true });
+  });
+
+  test("retrying once the style request recovers shows the map", async ({ page }) => {
+    await page.route(BASEMAP_STYLE_URL, (route) => route.abort("failed"));
+    await page.goto("/map");
+    const retry = page.getByRole("button", { name: "Erneut versuchen" });
+    await expect(retry).toBeVisible();
+    await page.unroute(BASEMAP_STYLE_URL);
+    await stubBasemap(page, EMPTY_STYLE);
+
+    await retry.click();
+
+    await expect(retry).toHaveCount(0);
+    await expect(page.getByRole("status").filter({ hasText: "Karte wird geladen" })).toHaveCount(0);
+  });
+
   // MapLibre GL v6 loads `maplibre-gl-worker.mjs` via `new URL('./...', import.meta.url)`,
   // a pattern Vite/Rollup cannot statically detect; without an explicit `setWorkerUrl()` the
   // asset is never emitted and the worker fetch 404s, leaving the map without tiles.

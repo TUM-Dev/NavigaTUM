@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { until } from "@vueuse/core";
 import {
   GeolocateControl,
   type IControl,
   Map as MapLibreMap,
   Marker,
   NavigationControl,
+  type StyleSpecification,
 } from "maplibre-gl";
 import type { components } from "~/api_types";
 import { FloorControl } from "~/composables/FloorControl";
@@ -44,47 +44,23 @@ const { popupTarget, roomPopup, closeRoomPopup, resolveRoomPopupFromClick, attac
     getLevel: () => currentLevel.value ?? 0,
   });
 
-const initialLoaded = ref(false);
-const loadFailed = ref(false);
+const { status, retry } = useMapLoad("details", mapContainer, createMap);
 
 type LocationDetailsResponse = components["schemas"]["LocationDetailsResponse"];
 
-function loadInteractiveMap() {
-  if (!webglSupport.value) return;
-
-  const doMapUpdate = async () => {
-    // The map might or might not be initialized depending on the type
-    // of navigation.
-    if (document.getElementById("interactive-legacy-map")) {
-      if (document.getElementById("interactive-legacy-map")?.classList.contains("maplibregl-map")) {
-        marker.value?.remove();
-      } else {
-        map.value = await initMap("interactive-legacy-map").catch((error: unknown) => {
-          loadFailed.value = true;
-          throw error;
-        });
-
-        document.getElementById("interactive-legacy-map")?.classList.remove("loading");
-      }
-    }
-    if (map.value !== undefined) {
-      const _marker = new Marker({ element: createMarker() });
-      _marker.setLngLat([props.coords.lon, props.coords.lat]);
-      _marker.addTo(map.value);
-      marker.value = _marker;
-    }
-
-    map.value?.flyTo({
-      center: [props.coords.lon, props.coords.lat],
-      zoom: zoom.value,
-      speed: 1,
-      maxDuration: 2000,
-    });
-  };
-
-  // The map element should be visible when initializing
-  if (document.querySelector("#interactive-legacy-map .maplibregl-canvas")) doMapUpdate();
-  else nextTick(doMapUpdate);
+function createMap(container: HTMLElement, style: StyleSpecification): MapLibreMap {
+  const mapInstance = initMap(container, style);
+  map.value = mapInstance;
+  marker.value = new Marker({ element: createMarker() })
+    .setLngLat([props.coords.lon, props.coords.lat])
+    .addTo(mapInstance);
+  mapInstance.flyTo({
+    center: [props.coords.lon, props.coords.lat],
+    zoom: zoom.value,
+    speed: 1,
+    maxDuration: 2000,
+  });
+  return mapInstance;
 }
 
 function createMarker(hueRotation = 0) {
@@ -101,9 +77,9 @@ function createMarker(hueRotation = 0) {
   return markerDiv;
 }
 
-async function initMap(containerId: string): Promise<MapLibreMap> {
+function initMap(container: HTMLElement, style: StyleSpecification): MapLibreMap {
   const mapInstance = new MapLibreMap({
-    container: containerId,
+    container,
     locale: uiStrings.maplibre,
     // while having the hash in the url is nice, it is overridden on map load anyway => not much use
     hash: false,
@@ -119,7 +95,7 @@ async function initMap(containerId: string): Promise<MapLibreMap> {
       preserveDrawingBuffer: false,
     },
 
-    style: await loadBasemapStyle(),
+    style,
     transformRequest: mltTransformRequest,
 
     center: [11.5748, 48.14], // Approx Munich
@@ -135,8 +111,6 @@ async function initMap(containerId: string): Promise<MapLibreMap> {
   // enough to know whether just the initial loading has
   // succeeded.
   mapInstance.on("load", () => {
-    initialLoaded.value = true;
-
     // controls
     const controls: IControl[] = [];
     if (!isMobile.value) {
@@ -181,18 +155,9 @@ async function initMap(containerId: string): Promise<MapLibreMap> {
   return mapInstance;
 }
 
-function retryLoad() {
-  loadFailed.value = false;
-  loadInteractiveMap();
-}
-
 // --- Loading components ---
-onMounted(async () => {
+onMounted(() => {
   window.scrollTo({ top: 0, behavior: "auto" });
-  // Without WebGL2 the map container is never rendered, so `until` below would wait forever.
-  if (!webglSupport.value) return;
-  await until(mapContainer).toBeTruthy();
-  loadInteractiveMap();
 });
 
 onBeforeUnmount(() => {
@@ -210,24 +175,18 @@ onBeforeUnmount(() => {
   >
     <!-- The placeholder is the basemap's own land colour, so the map fades in over its own background
          instead of over a white box. -->
-    <div v-if="webglSupport && !initialLoaded && !loadFailed" class="absolute inset-0 z-10 flex items-center justify-center" role="status">
+    <div v-if="webglSupport && status === 'loading'" class="absolute inset-0 z-10 flex items-center justify-center" role="status">
       <Spinner class="h-12 w-12 text-blue-500 dark:text-blue-400" />
       <span class="sr-only">{{ t("loading") }}</span>
     </div>
-    <div v-if="webglSupport && loadFailed" class="absolute inset-0 z-10 flex items-center justify-center p-3">
-      <Toast id="details-map-error" level="error">
-        {{ t("load_failed") }}
-        <button type="button" class="ms-2 font-semibold underline" @click="retryLoad">
-          {{ t("retry") }}
-        </button>
-      </Toast>
-    </div>
+    <MapLoadFailed v-if="webglSupport && status === 'failed'" @retry="retry" />
     <div
       v-if="webglSupport"
       id="interactive-legacy-map"
       ref="mapContainer"
-      class="absolute !h-full !w-full transition-opacity duration-300"
-      :class="{ 'opacity-0': !initialLoaded }"
+      tabindex="-1"
+      class="absolute !h-full !w-full transition-opacity duration-300 map-focus-target"
+      :class="{ 'opacity-0': status !== 'ready' }"
     />
     <LazyMapGLNotSupported v-else />
 
@@ -377,10 +336,6 @@ onBeforeUnmount(() => {
 <i18n lang="yaml">
 de:
   loading: Karte wird geladen…
-  load_failed: Die Karte konnte nicht geladen werden.
-  retry: Erneut versuchen
 en:
   loading: Loading the map…
-  load_failed: The map could not be loaded.
-  retry: Retry
 </i18n>

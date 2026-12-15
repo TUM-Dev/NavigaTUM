@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { mdiMapMarkerPlus } from "@mdi/js";
-import { until } from "@vueuse/core";
-import { GeolocateControl, Map as MapLibreMap, Marker, NavigationControl } from "maplibre-gl";
+import {
+  GeolocateControl,
+  Map as MapLibreMap,
+  Marker,
+  NavigationControl,
+  type StyleSpecification,
+} from "maplibre-gl";
 import { mapUiStrings } from "~/composables/mapLayers";
 import { useWebglGuard } from "~/composables/webglSupport";
 
@@ -27,6 +32,7 @@ const map = shallowRef<MapLibreMap | undefined>(undefined);
 const marker = shallowRef<Marker | undefined>(undefined);
 const mapContainer = ref<HTMLElement>();
 const { supported: webglSupport, attach: attachWebglGuard } = useWebglGuard();
+const { status, retry } = useMapLoad("location-picker", mapContainer, initMap);
 
 function createMarker(hueRotation = 120) {
   const markerDiv = document.createElement("div");
@@ -42,10 +48,7 @@ function createMarker(hueRotation = 120) {
   return markerDiv;
 }
 
-async function initMap() {
-  const container = mapContainer.value;
-  if (!webglSupport.value || !container) return;
-  const style = await loadBasemapStyle();
+function initMap(container: HTMLElement, style: StyleSpecification): MapLibreMap {
   const mapInstance = new MapLibreMap({
     container,
     locale: mapUiStrings(locale.value).maplibre,
@@ -85,6 +88,7 @@ async function initMap() {
   });
 
   map.value = mapInstance;
+  return mapInstance;
 }
 
 watch(
@@ -109,17 +113,6 @@ watch(
     if (!awaiting && marker.value && map.value) marker.value.addTo(map.value);
   }
 );
-
-onMounted(async () => {
-  // Without WebGL2 the map container is never rendered, so `until` below would wait forever.
-  if (!webglSupport.value) return;
-  await until(mapContainer).toBeTruthy();
-  await initMap();
-});
-
-onUnmounted(() => {
-  if (map.value) map.value.remove();
-});
 </script>
 
 <template>
@@ -128,10 +121,11 @@ onUnmounted(() => {
       class="border-zinc-300 dark:border-zinc-600 relative overflow-hidden rounded border"
       :class="[containerClass, { 'dark:bg-black bg-white': webglSupport }]"
     >
-      <div v-if="webglSupport" ref="mapContainer" class="absolute inset-0 h-full w-full" />
+      <div v-if="webglSupport" ref="mapContainer" tabindex="-1" class="absolute inset-0 h-full w-full map-focus-target" />
       <LazyMapGLNotSupported v-else />
+      <MapLoadFailed v-if="webglSupport && status === 'failed'" @retry="retry" />
       <div
-        v-if="awaitingSelection && webglSupport"
+        v-if="awaitingSelection && webglSupport && status !== 'failed'"
         class="pointer-events-none absolute inset-0 flex items-center justify-center p-3"
       >
         <span

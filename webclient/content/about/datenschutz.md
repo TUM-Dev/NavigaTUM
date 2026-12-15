@@ -148,6 +148,7 @@ Es gibt vier Arten von Berichten:
   Einen Suchtext mit mehr als 8 Wörtern oder 80 Zeichen ersetzt er vollständig durch "\[long text\]".
   Ihr Browser sendet diesen Bericht, sobald Sie einen Treffer auswählen oder die Suche schließen.
 - **Fehler:** die Fehlermeldung und die Stelle im Programmcode der Website, an der der Fehler aufgetreten ist, falls die Website in Ihrem Browser nicht richtig funktioniert.
+  Lädt eine Karte nicht, nennt die Meldung auch die Art der Karte (zum Beispiel die Karte auf einer Detailseite).
   Webadressen in Fehlermeldungen werden vor dem Fragezeichen oder der Raute abgeschnitten, sodass sie keinen Suchtext und keine Koordinaten enthalten.
 - **Ladezeiten:** wie schnell eine Seite lädt, wie stabil ihr Layout ist und wie schnell sie auf Eingaben reagiert.
   Übermittelt werden nur die gemessenen Zeiten, nicht welche Elemente oder Bilder beteiligt waren.

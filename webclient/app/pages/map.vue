@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { until } from "@vueuse/core";
 import type {
   AllPaintProperties,
   ExpressionSpecification,
   LngLat,
   MapGeoJSONFeature,
   MapMouseEvent,
+  StyleSpecification,
 } from "maplibre-gl";
 import { GeolocateControl, Map as MapLibreMap, NavigationControl } from "maplibre-gl";
 import { FloorControl } from "~/composables/FloorControl";
@@ -95,7 +95,7 @@ const FLAT_TARGETS = [
 const map = shallowRef<MapLibreMap | undefined>(undefined);
 const mapContainer = ref<HTMLElement | undefined>(undefined);
 const { supported: webglSupport, attach: attachWebglGuard } = useWebglGuard();
-const initialLoaded = ref(false);
+const { status, retry } = useMapLoad("browse", mapContainer, initMap);
 const revealed = ref(false);
 const currentZoom = ref(INITIAL_ZOOM);
 // The floor control's active OSM level; `null` while all floors are hidden.
@@ -171,7 +171,7 @@ useFreeRoomMarkers(
   map,
   () => {
     const panel = freeRoomsPanel.value;
-    if (!initialLoaded.value || !panel) return null;
+    if (status.value !== "ready" || !panel) return null;
     return {
       pins: panel.pins,
       origin: panel.origin,
@@ -378,17 +378,17 @@ function openValidatorPopup(feature: MapGeoJSONFeature, lngLat: LngLat): void {
   openDomPopup([lng, lat], buildValidatorPopupContent(feature, lng, lat));
 }
 
-async function initMap(): Promise<MapLibreMap> {
+function initMap(container: HTMLElement, style: StyleSpecification): MapLibreMap {
   // Not at setup: its constructor touches `document`, absent on the server.
   const uiStrings = mapUiStrings(locale.value);
   const floorControl = new FloorControl(uiStrings.floorControl);
   const m = new MapLibreMap({
-    container: mapContainer.value as HTMLElement,
+    container,
     locale: uiStrings.maplibre,
     // Reflect the viewport in the URL hash so the map state is deep-linkable.
     hash: true,
     canvasContextAttributes: { antialias: true, preserveDrawingBuffer: false },
-    style: await loadBasemapStyle(),
+    style,
     transformRequest: mltTransformRequest,
     center: GARCHING_CENTER,
     zoom: INITIAL_ZOOM,
@@ -406,7 +406,6 @@ async function initMap(): Promise<MapLibreMap> {
   // capped so a slow tile never keeps the spinner up for long.
   m.once("idle", () => (revealed.value = true));
   m.on("load", () => {
-    initialLoaded.value = true;
     setTimeout(() => (revealed.value = true), 2500);
     // Seed from the hash-set zoom; `load` can precede the first `zoom` event.
     currentZoom.value = m.getZoom();
@@ -451,10 +450,11 @@ async function initMap(): Promise<MapLibreMap> {
     setQueryParam(LEVEL_QUERY_PARAM, event.level === null ? null : String(event.level));
   });
 
+  map.value = m;
   return m;
 }
 
-onMounted(async () => {
+onMounted(() => {
   if (!webglSupport.value) return;
   activeFilters.value = resolveActiveFilters({
     urlParam: queryString(FILTER_QUERY_PARAM),
@@ -466,14 +466,10 @@ onMounted(async () => {
   panelCollapsed.value =
     localStorage.getItem(PANEL_COLLAPSED_STORAGE_KEY) === "1" &&
     !activeFilters.value.has(FREE_ROOMS_FILTER_ID);
-  // <ClientOnly> mounts its slot after this hook fires, so wait for the container to exist.
-  await until(mapContainer).toBeTruthy();
-  map.value = await initMap();
 });
 
 onBeforeUnmount(() => {
   closeRoomPopup();
-  map.value?.remove();
 });
 </script>
 
@@ -486,15 +482,17 @@ onBeforeUnmount(() => {
     <ClientOnly>
       <template v-if="webglSupport">
         <!-- The basemap's land colour underneath (as on the detail map), then one fade once drawn. -->
-        <div v-if="!revealed" class="absolute inset-0 z-10 flex items-center justify-center bg-[#efefef] dark:bg-zinc-800" role="status">
+        <div v-if="status !== 'failed' && !revealed" class="absolute inset-0 z-10 flex items-center justify-center bg-[#efefef] dark:bg-zinc-800" role="status">
           <Spinner class="h-12 w-12 text-blue-500 dark:text-blue-400" />
           <span class="sr-only">{{ t("loading") }}</span>
         </div>
+        <MapLoadFailed v-if="status === 'failed'" class="map-load-failed bg-[#efefef] dark:bg-zinc-800" @retry="retry" />
         <div
           id="map-browse"
           ref="mapContainer"
+          tabindex="-1"
           data-faro-user-action-name="main-map"
-          class="h-full w-full transition-opacity duration-300"
+          class="relative h-full w-full transition-opacity duration-300 map-focus-target"
           :class="{ 'opacity-0': !revealed }"
         />
         <MapLayerPanel
@@ -654,6 +652,12 @@ en:
 @media (max-width: 767.98px) {
   .free-rooms-sheet-open .floor-ctrl {
     display: none;
+  }
+
+  /* The half-open sheet covers the lower 60% of the map, so the error goes into the strip above it. */
+  .free-rooms-sheet-open .map-load-failed {
+    align-items: flex-start;
+    padding-top: calc(20dvh - 3rem);
   }
 }
 </style>

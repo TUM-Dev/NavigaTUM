@@ -252,3 +252,14 @@ body {
 .dark .scroll-shadow-y {
   --scroll-shadow-bg: var(--color-zinc-800);
 }
+
+/* A map's retry moves the focus to the map; its canvas would paint over an outline on the element itself. */
+.map-focus-target:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  outline: 2px solid var(--color-blue-500);
+  outline-offset: -2px;
+}

@@ -58,6 +58,19 @@ const FRUSTRATION_ATTRIBUTES = [
   "clientY",
 ] as const;
 export const WEB_VITALS_MEASUREMENT = "web-vitals";
+export const MAP_NAMES = [
+  "details",
+  "browse",
+  "event-preview",
+  "indoor",
+  "location-picker",
+  "location-picker-modal",
+] as const;
+export type MapName = (typeof MAP_NAMES)[number];
+
+function isMapName(value: string | undefined): value is MapName {
+  return MAP_NAMES.includes(value as MapName);
+}
 
 function pickFields<T extends object>(
   source: T | undefined,
@@ -104,6 +117,7 @@ function scrubException(payload: ExceptionEvent): ExceptionEvent {
         colno: frame.colno,
       })),
     },
+    ...(isMapName(payload.context?.map) && { context: { map: payload.context.map } }),
   };
 }
 

@@ -1,6 +1,11 @@
 <script setup lang="ts">
-import { until } from "@vueuse/core";
-import { GeolocateControl, Map as MapLibreMap, Marker, NavigationControl } from "maplibre-gl";
+import {
+  GeolocateControl,
+  Map as MapLibreMap,
+  Marker,
+  NavigationControl,
+  type StyleSpecification,
+} from "maplibre-gl";
 import { FloorControl } from "~/composables/FloorControl";
 import { mapUiStrings } from "~/composables/mapLayers";
 import { useWebglGuard } from "~/composables/webglSupport";
@@ -29,8 +34,8 @@ const map = ref<MapLibreMap | undefined>(undefined);
 const marker = ref<Marker | undefined>(undefined);
 const floorControl = ref<FloorControl>(new FloorControl(uiStrings.floorControl));
 const mapContainer = ref<HTMLElement>();
-const isMapLoaded = ref(false);
 const { supported: webglSupport, attach: attachWebglGuard } = useWebglGuard();
+const { status, retry } = useMapLoad("location-picker-modal", mapContainer, initMap);
 
 const coordinates = ref({
   lat: props.initialLat,
@@ -51,11 +56,7 @@ function createMarker(hueRotation = 120) {
   return markerDiv;
 }
 
-async function initMap() {
-  const container = mapContainer.value;
-  if (!webglSupport.value || !container) return;
-
-  const style = await loadBasemapStyle();
+function initMap(container: HTMLElement, style: StyleSpecification): MapLibreMap {
   const mapInstance = new MapLibreMap({
     container,
     locale: uiStrings.maplibre,
@@ -73,8 +74,6 @@ async function initMap() {
   addRoadShields(mapInstance);
 
   mapInstance.on("load", () => {
-    isMapLoaded.value = true;
-
     // Add navigation controls
     mapInstance.addControl(new NavigationControl({}), "top-left");
 
@@ -129,6 +128,7 @@ async function initMap() {
   });
 
   map.value = mapInstance;
+  return mapInstance;
 }
 
 // Watch for coordinate changes from parent
@@ -153,19 +153,6 @@ watch(
   { immediate: false }
 );
 
-onMounted(async () => {
-  // Without WebGL2 the map container is never rendered, so `until` below would wait forever.
-  if (!webglSupport.value) return;
-  await until(mapContainer).toBeTruthy();
-  await initMap();
-});
-
-onUnmounted(() => {
-  if (map.value) {
-    map.value.remove();
-  }
-});
-
 // Expose current coordinates
 defineExpose({
   coordinates: readonly(coordinates),
@@ -182,10 +169,11 @@ defineExpose({
           'dark:bg-black bg-white': webglSupport,
         }"
       >
-        <div v-if="webglSupport" ref="mapContainer" class="absolute inset-0 h-full w-full" />
+        <div v-if="webglSupport" ref="mapContainer" tabindex="-1" class="absolute inset-0 h-full w-full map-focus-target" />
         <LazyMapGLNotSupported v-else />
+        <MapLoadFailed v-if="webglSupport && status === 'failed'" @retry="retry" />
       </div>
-      <div class="text-sm text-center">
+      <div class="text-sm text-center" :class="{ invisible: status === 'failed' }">
         {{ t("clickMap") }}
       </div>
     </div>
