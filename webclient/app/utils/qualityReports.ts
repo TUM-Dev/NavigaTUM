@@ -59,17 +59,12 @@ const FRUSTRATION_ATTRIBUTES = [
 ] as const;
 export const WEB_VITALS_MEASUREMENT = "web-vitals";
 
-/**
- * Faro's `ignoreErrors`: neither reported nor counted towards an error click.
- *
- * FullCalendar 7 re-renders inside its ResizeObserver callback, so switching views or months (most
- * often on phones, from the list to the week view) resizes elements it has already measured. The
- * browser reports that as this error and delivers the remaining sizes on the next frame, so the
- * calendar still lays out correctly (https://github.com/fullcalendar/fullcalendar/issues/8082). The
- * message has no stack, so this also hides loops in our own observers, whose notifications the
- * browser likewise defers to the next frame.
- */
 export const IGNORED_ERRORS: readonly RegExp[] = [
+  /**
+ * FullCalendar 7 re-renders inside its ResizeObserver callback, so switching views or months (most often on phones, from the list to the week view) resizes elements it has already measured.
+ * The browser reports that as this error and delivers the remaining sizes on the next frame, so the calendar still lays out correctly (https://github.com/fullcalendar/fullcalendar/issues/8082).
+ * The message has no stack, so this also hides loops in our own observers, whose notifications the browser likewise defers to the next frame.
+ */
   /^ResizeObserver loop completed with undelivered notifications\./,
 ];
 
