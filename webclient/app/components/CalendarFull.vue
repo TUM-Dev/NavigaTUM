@@ -27,7 +27,7 @@ const tumonlineEventUrl =
 const runtimeConfig = useRuntimeConfig();
 const { locale } = useI18n({ useScope: "local" });
 const colorMode = useColorMode();
-// Below `md` the week grid cuts titles to a few letters, and FullCalendar's ResizeObserver loops on every open.
+// Below `md` the week grid cuts titles to a few letters, so phones open on the list.
 const initialView = useMediaQuery("(width < 48rem)").value ? "listWeek" : "timeGridWeek";
 
 // FullCalendar 7 colours events through `color` and `contrastColor` only. It ignores the v6

@@ -10,6 +10,8 @@ export interface Props {
   class?: string;
   // Chromeless modals render no title, so they name the dialog via an element in their slot.
   labelledby?: string;
+  // The dialog is teleported to `<body>`, out of the page's tagged areas, so clicks in it need their own name.
+  userActionName?: string;
 }
 const isOpen = defineModel<boolean>({ required: true });
 
@@ -74,6 +76,7 @@ function close() {
           ref="dialog"
           role="dialog"
           aria-modal="true"
+          :data-faro-user-action-name="props.userActionName"
           :aria-labelledby="props.chromeless ? props.labelledby : props.title ? titleId : undefined"
           tabindex="-1"
           class="fixed inset-0 z-50 flex h-screen w-full items-center justify-center outline-none backdrop-blur-sm backdrop-brightness-95"

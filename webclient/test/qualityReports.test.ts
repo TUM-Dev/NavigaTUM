@@ -2,6 +2,7 @@ import type { TransportItem } from "@grafana/faro-web-sdk";
 import { describe, expect, it } from "vitest";
 import {
   createSearchOutcomeTracker,
+  IGNORED_ERRORS,
   type SearchOutcome,
   scrubText,
   scrubTransportItem,
@@ -412,5 +413,23 @@ describe("scrubTransportItem for errors", () => {
         "value": "failed to load basemap style: 504 Gateway Timeout",
       }
     `);
+  });
+});
+
+describe("IGNORED_ERRORS", () => {
+  // Faro tests the exception API against "message name stack" and the error click against the bare message.
+  const ignored = (text: string) => IGNORED_ERRORS.some((pattern) => pattern.test(text));
+  const loop = "ResizeObserver loop completed with undelivered notifications.";
+
+  it("ignores the ResizeObserver loop as an exception and as the cause of an error click", () => {
+    expect(
+      ignored(`${loop} Error Error: ${loop}\n  at ? (https://nav.tum.de/room/4101.01.129:0:0)`)
+    ).toBe(true);
+    expect(ignored(loop)).toBe(true);
+  });
+
+  it("still reports other errors that mention ResizeObserver", () => {
+    expect(ignored("ResizeObserver is not defined ReferenceError")).toBe(false);
+    expect(ignored(`Cannot read properties of undefined Error at handler (${loop})`)).toBe(false);
   });
 });
