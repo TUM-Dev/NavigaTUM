@@ -20,7 +20,7 @@ watchEffect(() => {
 </script>
 
 <template>
-  <Modal v-model="modalOpen" :title="t('title')" class="!min-w-[90vw]" @close="calendar = []">
+  <Modal v-model="modalOpen" :title="t('title')" class="!min-w-[90vw]" user-action-name="calendar" @close="calendar = []">
     <NuxtErrorBoundary>
       <template #error="{ error }">
         <Toast level="error" id="calendar-error">

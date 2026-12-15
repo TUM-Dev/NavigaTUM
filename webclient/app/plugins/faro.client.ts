@@ -8,6 +8,7 @@ import type { RouteLocationNormalizedGeneric } from "vue-router";
 import { type Metric, onCLS, onFCP, onINP, onLCP, onTTFB } from "web-vitals";
 import {
   createSearchOutcomeTracker,
+  IGNORED_ERRORS,
   SEARCH_OUTCOME_EVENT,
   scrubTransportItem,
   searchOutcomeAttributes,
@@ -30,6 +31,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     app: { name: "navigatum-webclient", version: appVersion },
     instrumentations: [new ErrorsInstrumentation(), new FrustrationInstrumentation()],
     sessionTracking: { enabled: false },
+    ignoreErrors: [...IGNORED_ERRORS],
     beforeSend: scrubTransportItem,
     preventGlobalExposure: true,
   });
