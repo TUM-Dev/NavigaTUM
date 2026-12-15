@@ -368,3 +368,49 @@ describe("createSearchOutcomeTracker", () => {
     `);
   });
 });
+
+describe("scrubTransportItem for errors", () => {
+  const error = (context?: Record<string, string>) =>
+    item("exception", {
+      type: "Error",
+      value: "failed to load basemap style: 504 Gateway Timeout",
+      timestamp: "2026-12-14T00:00:00.000Z",
+      context,
+    });
+
+  it("sends which map failed to load", () => {
+    expect(scrubTransportItem(error({ map: "details" }))?.payload).toMatchInlineSnapshot(`
+      {
+        "context": {
+          "map": "details",
+        },
+        "stacktrace": undefined,
+        "timestamp": "2026-12-14T00:00:00.000Z",
+        "type": "Error",
+        "value": "failed to load basemap style: 504 Gateway Timeout",
+      }
+    `);
+  });
+
+  it("drops a map name that is not on the list", () => {
+    expect(scrubTransportItem(error({ map: "room 5606.EG.011" }))?.payload).toMatchInlineSnapshot(`
+      {
+        "stacktrace": undefined,
+        "timestamp": "2026-12-14T00:00:00.000Z",
+        "type": "Error",
+        "value": "failed to load basemap style: 504 Gateway Timeout",
+      }
+    `);
+  });
+
+  it("drops any other context", () => {
+    expect(scrubTransportItem(error({ query: "klo" }))?.payload).toMatchInlineSnapshot(`
+      {
+        "stacktrace": undefined,
+        "timestamp": "2026-12-14T00:00:00.000Z",
+        "type": "Error",
+        "value": "failed to load basemap style: 504 Gateway Timeout",
+      }
+    `);
+  });
+});

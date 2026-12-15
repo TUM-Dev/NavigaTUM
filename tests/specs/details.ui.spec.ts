@@ -46,6 +46,91 @@ test.describe("Details Page - Interactive Map", () => {
   });
 });
 
+test.describe("Details Page - Map style failures", () => {
+  const detailsMap = (page: Page) => page.locator("#interactive-legacy-map-container");
+  const retryButton = (page: Page) =>
+    detailsMap(page).getByRole("button", { name: "Erneut versuchen" });
+
+  test("a style request that fails says so", async ({ page }) => {
+    await page.route(BASEMAP_STYLE_URL, (route) => route.abort("failed"));
+    await page.goto("/building/mi");
+
+    await expect(detailsMap(page).getByRole("alert")).toHaveText(
+      "Die Karte konnte nicht geladen werden. Erneut versuchen"
+    );
+  });
+
+  test("a style request that fails stops the spinner", async ({ page }) => {
+    await page.route(BASEMAP_STYLE_URL, (route) => route.abort("failed"));
+    await page.goto("/building/mi");
+    await expect(retryButton(page)).toBeVisible();
+
+    await expect(detailsMap(page).getByRole("status")).toHaveCount(0);
+  });
+
+  test("a style request answered with a server error offers a retry", async ({ page }) => {
+    await page.route(BASEMAP_STYLE_URL, (route) =>
+      route.fulfill({ status: 504, body: "Gateway Timeout" })
+    );
+    await page.goto("/building/mi");
+
+    await expect(retryButton(page)).toBeVisible();
+  });
+
+  test("retrying once the style request recovers shows the map", async ({ page }) => {
+    await page.route(BASEMAP_STYLE_URL, (route) => route.abort("failed"));
+    await page.goto("/building/mi");
+    await expect(retryButton(page)).toBeVisible();
+    await page.unroute(BASEMAP_STYLE_URL);
+
+    await retryButton(page).click();
+
+    await expect(page.getByRole("button", { name: "Vergrößern" })).toBeVisible();
+  });
+
+  test("retrying while the style request still fails offers the retry again", async ({ page }) => {
+    let requests = 0;
+    await page.route(BASEMAP_STYLE_URL, (route) => {
+      requests++;
+      return route.abort("failed");
+    });
+    await page.goto("/building/mi");
+    await retryButton(page).click();
+    await expect.poll(() => requests).toBe(2);
+
+    await expect(retryButton(page)).toBeVisible();
+  });
+
+  test("retrying moves the focus to the map", async ({ page }) => {
+    await page.route(BASEMAP_STYLE_URL, (route) => route.abort("failed"));
+    await page.goto("/building/mi");
+    await expect(retryButton(page)).toBeVisible();
+    await page.unroute(BASEMAP_STYLE_URL);
+
+    await retryButton(page).click();
+
+    await expect(page.locator("#interactive-legacy-map")).toBeFocused();
+  });
+
+  test("a retry that fails again moves the focus back to the retry", async ({ page }) => {
+    await page.route(BASEMAP_STYLE_URL, (route) => route.abort("failed"));
+    await page.goto("/building/mi");
+
+    await retryButton(page).click();
+
+    await expect(retryButton(page)).toBeFocused();
+  });
+
+  test("a style MapLibre rejects offers a retry", async ({ page }) => {
+    await page.route(BASEMAP_STYLE_URL, (route) =>
+      route.fulfill({ json: { version: 8, sources: {}, layers: [{ id: "x", type: "nope" }] } })
+    );
+    await page.goto("/building/mi");
+
+    await expect(retryButton(page)).toBeVisible();
+  });
+});
+
 test.describe("Details Page - POI Floor Inheritance", () => {
   // Regression for TUM-Dev/NavigaTUM#1696: POIs used to leave FloorControl empty
   // (every button dimmed), so the indoor overlay never showed. POIs now inherit

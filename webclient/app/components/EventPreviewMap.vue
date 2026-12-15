@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Map as MapLibreMap, Marker } from "maplibre-gl";
+import { Map as MapLibreMap, Marker, type StyleSpecification } from "maplibre-gl";
 import { mapUiStrings } from "~/composables/mapLayers";
 import { useWebglGuard } from "~/composables/webglSupport";
 
@@ -31,9 +31,9 @@ const mapContainer = ref<HTMLElement>();
 const map = shallowRef<MapLibreMap | undefined>(undefined);
 const marker = shallowRef<Marker | undefined>(undefined);
 const markerImg = shallowRef<HTMLImageElement | undefined>(undefined);
-const loaded = ref(false);
 const markerPos = shallowRef<{ x: number; y: number } | null>(null);
 const { supported: webglSupport, attach: attachWebglGuard } = useWebglGuard();
+const { status, retry } = useMapLoad("event-preview", mapContainer, initMap);
 
 function createMarkerElement(): HTMLElement {
   const el = document.createElement("div");
@@ -92,10 +92,7 @@ function applyPadding(): void {
   projectMarker();
 }
 
-onMounted(async () => {
-  const container = mapContainer.value;
-  if (!webglSupport.value || !container) return;
-  const style = await loadBasemapStyle();
+function initMap(container: HTMLElement, style: StyleSpecification): MapLibreMap {
   const instance = new MapLibreMap({
     container,
     locale: mapUiStrings(locale.value).maplibre,
@@ -110,14 +107,14 @@ onMounted(async () => {
   addRoadShields(instance);
   map.value = instance;
   instance.on("load", () => {
-    loaded.value = true;
     applyPadding();
     syncMarker();
     projectMarker();
   });
   instance.on("move", projectMarker);
   instance.on("resize", projectMarker);
-});
+  return instance;
+}
 
 watch(
   () => [props.lat, props.lon] as const,
@@ -139,7 +136,6 @@ watch(
 
 onBeforeUnmount(() => {
   marker.value?.remove();
-  map.value?.remove();
 });
 </script>
 
@@ -148,14 +144,15 @@ onBeforeUnmount(() => {
     class="border-zinc-300 dark:border-zinc-600 relative overflow-hidden rounded border"
     :class="popup ? 'h-[26rem]' : 'h-40'"
   >
-    <div v-if="webglSupport" ref="mapContainer" class="absolute inset-0 h-full w-full" />
+    <div v-if="webglSupport" ref="mapContainer" tabindex="-1" class="absolute inset-0 h-full w-full map-focus-target" />
     <LazyMapGLNotSupported v-else />
-    <div v-if="webglSupport && !loaded" class="absolute inset-0 flex items-center justify-center" role="status">
+    <div v-if="webglSupport && status === 'loading'" class="absolute inset-0 flex items-center justify-center" role="status">
       <Spinner class="h-8 w-8 text-blue-500 dark:text-blue-400" />
       <span class="sr-only">{{ t("loading") }}</span>
     </div>
+    <MapLoadFailed v-if="webglSupport && status === 'failed'" @retry="retry" />
     <div
-      v-if="popup && markerPos && loaded"
+      v-if="popup && markerPos && status === 'ready'"
       class="pointer-events-none absolute z-20"
       :style="{ left: `${markerPos.x}px`, top: `${markerPos.y}px` }"
     >

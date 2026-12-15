@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ExpressionSpecification, GeoJSONSource } from "maplibre-gl";
+import type { ExpressionSpecification, GeoJSONSource, StyleSpecification } from "maplibre-gl";
 import { GeolocateControl, Map as MapLibreMap, Marker, NavigationControl } from "maplibre-gl";
 import type { components } from "~/api_types";
 import { FloorControl } from "~/composables/FloorControl";
@@ -59,6 +59,8 @@ const afterLoaded = ref<() => void>(() => {});
 const geolocateControl = ref<GeolocateControl | undefined>(undefined);
 const floorControl = shallowRef<FloorControl | undefined>(undefined);
 const { supported: webglSupport, attach: attachWebglGuard } = useWebglGuard();
+const mapContainer = ref<HTMLElement>();
+const { status, retry } = useMapLoad("indoor", mapContainer, createMap);
 const { locale } = useI18n({ useScope: "global" });
 
 // Geolocation state
@@ -75,34 +77,14 @@ const selectedFeature = shallowRef<FeatureRef | null>(null);
 const currentLevel = ref<number | null>(null);
 const zoom = computed<number>(() => zoomForLocationType(props.type));
 
-onMounted(async () => {
-  if (!webglSupport.value) return;
-
-  const doMapUpdate = async () => {
-    // The map might or might not be initialized depending on the type
-    // of navigation.
-    if (document.getElementById("interactive-indoor-map")) {
-      if (document.getElementById("interactive-indoor-map")?.classList.contains("maplibregl-map")) {
-        marker.value?.remove();
-      } else {
-        map.value = await initMap("interactive-indoor-map");
-
-        document.getElementById("interactive-indoor-map")?.classList.remove("loading");
-      }
-    }
-
-    if (map.value !== undefined) {
-      const _marker = new Marker({ element: createMarker() });
-      _marker.setLngLat([props.coords.lon, props.coords.lat]);
-      _marker.addTo(map.value);
-      marker.value = _marker;
-    }
-  };
-
-  // The map element should be visible when initializing
-  if (document.querySelector("#interactive-indoor-map .maplibregl-canvas")) await doMapUpdate();
-  else await nextTick(doMapUpdate);
-});
+function createMap(container: HTMLElement, style: StyleSpecification): MapLibreMap {
+  const mapInstance = initMap(container, style);
+  map.value = mapInstance;
+  marker.value = new Marker({ element: createMarker() })
+    .setLngLat([props.coords.lon, props.coords.lat])
+    .addTo(mapInstance);
+  return mapInstance;
+}
 
 function createMarker(hueRotation = 0): HTMLDivElement {
   const markerDiv = document.createElement("div");
@@ -118,10 +100,10 @@ function createMarker(hueRotation = 0): HTMLDivElement {
   return markerDiv;
 }
 
-async function initMap(containerId: string): Promise<MapLibreMap> {
+function initMap(container: HTMLElement, style: StyleSpecification): MapLibreMap {
   const uiStrings = mapUiStrings(locale.value);
   const mapInstance = new MapLibreMap({
-    container: containerId,
+    container,
     locale: uiStrings.maplibre,
     // Reflect the viewport in the URL hash so the map state is deep-linkable.
     hash: true,
@@ -137,7 +119,7 @@ async function initMap(containerId: string): Promise<MapLibreMap> {
       preserveDrawingBuffer: false,
     },
 
-    style: await loadBasemapStyle(),
+    style,
     transformRequest: mltTransformRequest,
 
     center: [11.670099, 48.266921],
@@ -786,13 +768,20 @@ defineExpose({
 <template>
   <div
     id="interactive-indoor-map-container"
-    class="!h-full min-h-96 print:!hidden"
+    class="relative !h-full min-h-96 print:!hidden"
     :class="{
       'dark:bg-black bg-white border-zinc-300 dark:border-zinc-600 border': webglSupport,
     }"
   >
-    <div v-if="webglSupport" id="interactive-indoor-map" class="relative !h-full min-h-96 !w-full" />
+    <div
+      v-if="webglSupport"
+      id="interactive-indoor-map"
+      ref="mapContainer"
+      tabindex="-1"
+      class="relative !h-full min-h-96 !w-full map-focus-target"
+    />
     <MapGLNotSupported v-else />
+    <MapLoadFailed v-if="webglSupport && status === 'failed'" @retry="retry" />
   </div>
 </template>
 

@@ -10,12 +10,16 @@ OUT_DIR="${OUT_DIR:-$HERE/out}"
 MIN_ZOOM="${MIN_ZOOM:-16}"
 MAX_ZOOM="${MAX_ZOOM:-18}"
 : "${DATABASE_URL:?DATABASE_URL must point at the osm2pgsql database}"
-# INDOOR_TILESET_LEVELS of webclient/app/composables/FloorControl.ts, plus every level a `ref:tum` room is on.
+# INDOOR_TILESET_LEVELS of webclient/app/composables/FloorControl.ts, plus every level the server can
+# open a `ref:tum` room on: its lowest, and every whole level it spans.
 LEVELS="${LEVELS:-$(psql "$DATABASE_URL" -AtX -v ON_ERROR_STOP=1 -c "
   SELECT string_agg(level::text, ' ' ORDER BY level)
   FROM (SELECT generate_series(-2, 7)::real AS level
         UNION
-        SELECT level_min FROM rooms WHERE ref_tum IS NOT NULL) levels")}"
+        SELECT level_min FROM rooms WHERE ref_tum IS NOT NULL
+        UNION
+        SELECT generate_series(ceil(level_min)::int, floor(level_max)::int)::real
+        FROM rooms WHERE ref_tum IS NOT NULL) levels")}"
 # Byte-identical to the other sources' attribution: MapLibre only merges identical strings, so any
 # difference shows "© OpenStreetMap contributors" twice on every map.
 ATTRIBUTION='<a href="https://www.openstreetmap.org/copyright" target="_blank">&copy; OpenStreetMap contributors</a>'
