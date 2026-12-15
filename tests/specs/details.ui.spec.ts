@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { BASEMAP_STYLE_URL, expect, test } from "../fixtures";
 
 test.describe("Details Page - Basic Functionality", () => {
@@ -496,5 +496,107 @@ test.describe("Details Page - Browse map bridges", () => {
     await expect(page).toHaveURL(
       (url) => url.pathname === "/map" && /^#17\/48\.\d+\/11\.\d+$/.test(url.hash)
     );
+  });
+});
+
+test.describe("Details Page - Indoor room popup", () => {
+  test.use({ viewport: { width: 1920, height: 1080 } });
+
+  const ROOM_ID = "5602.EG.001";
+  const ROOM_LNG = 11.669094;
+  const ROOM_LAT = 48.262445;
+  const OTHER_ROOM_ID = "5602.EG.002";
+  const OTHER_ROOM_OFFSET_PX = 600;
+
+  const ring = (halfLng: number, halfLat: number) => [
+    [ROOM_LNG - halfLng, ROOM_LAT - halfLat],
+    [ROOM_LNG + halfLng, ROOM_LAT - halfLat],
+    [ROOM_LNG + halfLng, ROOM_LAT + halfLat],
+    [ROOM_LNG - halfLng, ROOM_LAT + halfLat],
+    [ROOM_LNG - halfLng, ROOM_LAT - halfLat],
+  ];
+  const ROOM_RING = ring(0.0007, 0.0005);
+
+  const STYLE_WITH_TWO_ROOMS = {
+    version: 8,
+    sources: {
+      "test-rooms": {
+        type: "geojson",
+        data: {
+          type: "FeatureCollection",
+          features: [
+            {
+              type: "Feature",
+              properties: { ref_tum: ROOM_ID },
+              geometry: { type: "Polygon", coordinates: [ROOM_RING] },
+            },
+            {
+              type: "Feature",
+              properties: { ref_tum: OTHER_ROOM_ID },
+              geometry: { type: "Polygon", coordinates: [ring(0.5, 0.5), ROOM_RING] },
+            },
+          ],
+        },
+      },
+    },
+    layers: [{ id: "indoor-rooms", type: "fill", source: "test-rooms" }],
+  };
+
+  async function openPopup(page: Page, roomId: string, offsetX: number): Promise<Locator> {
+    await page.route(BASEMAP_STYLE_URL, (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify(STYLE_WITH_TWO_ROOMS),
+      })
+    );
+    await page.goto(`/room/${ROOM_ID}`);
+    const marker = page.locator("#interactive-legacy-map .maplibregl-marker");
+    await expect(marker).toBeAttached();
+    await expect(page.locator("#interactive-legacy-map-container").getByRole("status")).toBeHidden();
+
+    const popup = page.locator(".maplibregl-popup-content");
+    await expect(async () => {
+      const at = await marker.boundingBox();
+      if (!at) throw new Error("The room marker is not on the map.");
+      await page.mouse.click(at.x + offsetX, at.y);
+      await expect(popup).toContainText(roomId, { timeout: 1000 });
+    }).toPass();
+    return popup;
+  }
+
+  test("the popup of the room the page shows says it is this room", async ({ page }) => {
+    const popup = await openPopup(page, ROOM_ID, 0);
+    await expect(popup.getByText("Dieser Raum")).toBeVisible();
+  });
+
+  test("the popup of the room the page shows offers no link to open it", async ({ page }) => {
+    const popup = await openPopup(page, ROOM_ID, 0);
+    await expect(popup.getByRole("link", { name: "Raum öffnen" })).toHaveCount(0);
+  });
+
+  test("the popup of another room links to that room", async ({ page }) => {
+    const popup = await openPopup(page, OTHER_ROOM_ID, OTHER_ROOM_OFFSET_PX);
+    await expect(popup.getByRole("link", { name: "Raum öffnen" })).toHaveAttribute(
+      "href",
+      `/room/${OTHER_ROOM_ID}`
+    );
+  });
+
+  test("the close button is a 28 px square", async ({ page }) => {
+    const popup = await openPopup(page, ROOM_ID, 0);
+    const close = popup.getByRole("button", { name: "Popup schließen" });
+    await expect
+      .poll(async () => {
+        const box = await close.boundingBox();
+        return box && [box.width, box.height];
+      })
+      .toEqual([28, 28]);
+  });
+
+  test("the close button dismisses the popup", async ({ page }) => {
+    const popup = await openPopup(page, ROOM_ID, 0);
+    await popup.getByRole("button", { name: "Popup schließen" }).click();
+    await expect(popup).toHaveCount(0);
   });
 });

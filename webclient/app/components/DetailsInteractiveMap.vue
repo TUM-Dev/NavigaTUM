@@ -192,7 +192,7 @@ onBeforeUnmount(() => {
 
     <EventPopupOverlay :event="activeEvent" :screen-pos="markerScreenPos" @close="closeActiveEvent" />
     <Teleport v-if="popupTarget && roomPopup" :to="popupTarget">
-      <IndoorRoomPopup v-bind="roomPopup" />
+      <IndoorRoomPopup v-bind="roomPopup" :current-id="id" />
     </Teleport>
   </div>
 </template>

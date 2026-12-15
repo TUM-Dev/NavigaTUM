@@ -234,6 +234,45 @@ body {
   margin-inline-start: 2px;
 }
 
+.maplibregl-popup {
+  --map-popup-close-size: 28px;
+  --map-popup-close-gap: 4px;
+}
+/* The button sits inside the content's 10px side padding, so a title only clears its width. */
+.map-popup-title {
+  padding-inline-end: calc(var(--map-popup-close-size) + var(--map-popup-close-gap));
+}
+.maplibregl-popup .maplibregl-popup-close-button {
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--map-popup-close-size);
+  height: var(--map-popup-close-size);
+  border-radius: var(--radius-sm);
+  font-size: 22px;
+  line-height: 1;
+  background-color: var(--color-zinc-100);
+  color: var(--color-zinc-600);
+}
+.maplibregl-popup .maplibregl-popup-close-button:hover {
+  background-color: var(--color-zinc-200);
+  color: var(--color-zinc-900);
+}
+.maplibregl-popup .maplibregl-popup-close-button:focus-visible {
+  outline: 2px solid var(--color-blue-500);
+  outline-offset: -2px;
+}
+/* A 44px tap area without a 44px box that would cover the popup's second line. */
+@media (pointer: coarse) {
+  .maplibregl-popup .maplibregl-popup-close-button::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+}
+
 /* Scroll cue for bounded panels: a soft shadow appears at an edge only while more content is hidden
    past it. The two `local` covers scroll with the content and hide the `scroll`-attached shadows
    once an end is reached. Needs an opaque background colour on the element. */

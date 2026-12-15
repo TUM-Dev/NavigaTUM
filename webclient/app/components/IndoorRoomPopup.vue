@@ -16,12 +16,12 @@ export interface IndoorRoomPopupProps {
 </script>
 
 <script setup lang="ts">
-import { mdiOpenInNew } from "@mdi/js";
+import { mdiMapMarker, mdiOpenInNew } from "@mdi/js";
 import type { components } from "~/api_types";
 
 type LocationDetailsResponse = components["schemas"]["LocationDetailsResponse"];
 
-const props = defineProps<IndoorRoomPopupProps>();
+const props = defineProps<IndoorRoomPopupProps & { readonly currentId?: string }>();
 
 const { t, locale } = useI18n({ useScope: "local" });
 const runtimeConfig = useRuntimeConfig();
@@ -75,13 +75,14 @@ const osmUrl = computed(
   () =>
     `https://osminedit.pavie.info/#${Math.round(props.zoom)}/${props.lat.toFixed(7)}/${props.lng.toFixed(7)}/${props.level}`
 );
+const isCurrentRoom = computed(() => props.refTum !== null && props.refTum === props.currentId);
 const roomPath = computed(() => (props.refTum ? `/room/${props.refTum}` : null));
 </script>
 
 <template>
   <div class="flex min-w-[12rem] flex-col gap-2 text-sm">
     <div class="flex flex-col gap-1">
-      <p class="font-semibold leading-tight">{{ title }}</p>
+      <p class="map-popup-title font-semibold leading-tight">{{ title }}</p>
       <div v-if="refTum && loading" class="bg-zinc-200 h-3 w-2/3 animate-pulse motion-reduce:animate-none rounded" />
       <p v-else-if="typeCommonName" class="opacity-70">{{ typeCommonName }}</p>
     </div>
@@ -92,7 +93,11 @@ const roomPath = computed(() => (props.refTum ? `/room/${props.refTum}` : null))
     </div>
 
     <div class="flex flex-col gap-1.5">
-      <Btn v-if="roomPath" :to="roomPath" variant="primary" class="items-center justify-center">
+      <p v-if="isCurrentRoom" class="flex items-center gap-1 self-start rounded-sm bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-800">
+        <MdiIcon :path="mdiMapMarker" :size="14" />
+        {{ t("this_room") }}
+      </p>
+      <Btn v-else-if="roomPath" :to="roomPath" variant="primary" class="items-center justify-center">
         {{ t("open_room") }}
       </Btn>
       <Btn :to="osmUrl" variant="secondary" class="items-center justify-center">
@@ -106,6 +111,7 @@ const roomPath = computed(() => (props.refTum ? `/room/${props.refTum}` : null))
 <i18n lang="yaml">
 de:
   open_room: Raum öffnen
+  this_room: Dieser Raum
   edit_in_osm: In OpenStreetMap bearbeiten
   toilet: Toilette
   shower: Dusche
@@ -117,6 +123,7 @@ de:
     unisex: Geschlechtsneutral
 en:
   open_room: Open room
+  this_room: This room
   edit_in_osm: Edit in OpenStreetMap
   toilet: Toilet
   shower: Shower

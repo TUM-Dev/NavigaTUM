@@ -347,7 +347,7 @@ function buildValidatorPopupContent(
   root.className = "flex flex-col gap-1 text-sm";
 
   const title = document.createElement("p");
-  title.className = "font-semibold";
+  title.className = "map-popup-title font-semibold";
   title.textContent =
     typeof props.name === "string" && props.name ? props.name : t("validator.title");
   root.appendChild(title);
