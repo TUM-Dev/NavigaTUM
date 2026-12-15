@@ -72,10 +72,7 @@ export type CountdownPhase =
   | { kind: "hoursMinutes"; hours: number; minutes: number };
 
 export type BoardingRestriction =
-  | "none"
-  | "no_boarding_alighting"
-  | "alighting_only"
-  | "boarding_only";
+  "none" | "no_boarding_alighting" | "alighting_only" | "boarding_only";
 
 export function countdownPhase(iso: string | null | undefined, nowMs: number): CountdownPhase {
   if (!iso) return { kind: "empty" };
