@@ -37,9 +37,7 @@ export function startsWithRoomCode(name: string): boolean {
 }
 
 export type ProposedName =
-  | { kind: "unchanged" }
-  | { kind: "room_code_prefix" }
-  | { kind: "changed"; name: string };
+  { kind: "unchanged" } | { kind: "room_code_prefix" } | { kind: "changed"; name: string };
 
 /**
  * Classifies what a person typed into the name field of entry `id`.
