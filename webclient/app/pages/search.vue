@@ -83,6 +83,8 @@ const description = computed(() => {
 });
 const title = computed(() => `${t("search_for")} "${route.query.q}"`);
 useSeoMeta({
+  // Result pages are endless query variations of the entity pages; crawlers should follow the results, not index them.
+  robots: "noindex, follow",
   title: title,
   ogTitle: title,
   description: description,
