@@ -95,9 +95,10 @@ const description = computed(() => {
   return text;
 });
 const title = computed(() => data.value?.name || `${route.params.id} - Navigatum`);
+// The API's `redirect_url` has no locale prefix, so unlocalised it would point English pages at the German one.
 const canonicalUrl = computed(() => {
-  if (!data.value?.redirect_url) return `https://nav.tum.de${route.fullPath}`;
-  return `https://nav.tum.de${data.value.redirect_url}`;
+  const path = data.value?.redirect_url ? localePath(data.value.redirect_url) : route.path;
+  return `https://nav.tum.de${path}`;
 });
 useSeoMeta({
   title: title,
