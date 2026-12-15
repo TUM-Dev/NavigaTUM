@@ -94,6 +94,26 @@ test.describe("Search Bar - Interactive Search", () => {
     await expect(page).toHaveURL("/search?q=MI");
   });
 
+  // The form's native GET used to race the client-side navigation. WebKit cancelled the search
+  // page's chunk mid-import, and the chunk-error reload then sent the user back to the home page.
+  test("the search button opens the results without reloading the page", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    let documentLoads = 0;
+    page.on("request", (request) => {
+      if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documentLoads++;
+    });
+
+    await page.getByRole("textbox", { name: "Suchfeld" }).first().fill("MI");
+    await page
+      .getByRole("button", { name: "Suche nach dem im Suchfeld eingetragenen Raum" })
+      .click();
+
+    await expect(page).toHaveURL("/search?q=MI");
+    await page.waitForLoadState("networkidle");
+    await expect(page).toHaveURL("/search?q=MI");
+    expect(documentLoads).toBe(0);
+  });
+
   // #3324: tapping a dropdown result did nothing on Mobile Safari; Chromium focuses the link and can't reproduce it.
   test.describe("dropdown result navigation (#3324)", () => {
     test.skip(({ browserName }) => browserName !== "webkit", "WebKit/iOS-only focus race");
