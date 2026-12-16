@@ -27,13 +27,13 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-  "mypy==2.4.1",
+  "mypy==2.5.0",
   "opening-hours-py==2.1.6",
   "pre-commit==4.7.0",
   "pytest==9.2.0",
   "ruff==0.17.7",
   "types-Pillow==10.2.0.20240822",
-  "types-PyYAML==6.0.12.20261215",
+  "types-PyYAML==6.0.12.20261216",
   "types-requests==2.33.0.20261030",
   "types-termcolor==1.1.6.2",
 ]
