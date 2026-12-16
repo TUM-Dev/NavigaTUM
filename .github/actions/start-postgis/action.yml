@@ -1,0 +1,50 @@
+name: Start PostGIS
+description: Starts the PostGIS image of compose.yml on localhost:5432.
+inputs:
+  user:
+    description: The superuser to create.
+    required: true
+  password:
+    description: The password of the superuser.
+    required: true
+  database:
+    description: The database to create.
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Start PostGIS
+      shell: bash
+      env:
+        POSTGRES_USER: ${{ inputs.user }}
+        POSTGRES_PASSWORD: ${{ inputs.password }}
+        POSTGRES_DB: ${{ inputs.database }}
+      run: |
+        image="$(sed -n 's/^ *image: *\(postgis\/postgis:[^ ]*\).*$/\1/p' compose.yml)"
+        if [ -z "$image" ]; then
+          echo "::error::compose.yml names no postgis/postgis image"
+          exit 1
+        fi
+        attempt=1
+        until docker pull "$image"; do
+          if [ "$attempt" -ge 3 ]; then
+            echo "::error::docker pull $image failed after $attempt attempts"
+            exit 1
+          fi
+          echo "::warning::docker pull $image attempt $attempt failed, retrying in 15s"
+          sleep 15
+          attempt=$((attempt + 1))
+        done
+        docker run --detach --name postgis --publish 5432:5432 \
+          --env POSTGRES_USER --env POSTGRES_PASSWORD --env POSTGRES_DB \
+          --health-cmd "pg_isready -U $POSTGRES_USER -d $POSTGRES_DB" \
+          --health-interval 2s --health-timeout 5s --health-retries 60 \
+          "$image" > /dev/null
+        until [ "$(docker inspect --format '{{.State.Health.Status}}' postgis)" = healthy ]; do
+          if [ "$(docker inspect --format '{{.State.Health.Status}}' postgis)" = unhealthy ]; then
+            docker logs postgis
+            echo "::error::PostGIS did not become healthy"
+            exit 1
+          fi
+          sleep 2
+        done

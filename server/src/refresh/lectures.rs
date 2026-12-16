@@ -140,6 +140,9 @@ async fn aggregate_lectures(pool: &PgPool) -> anyhow::Result<Vec<LectureGroup>> 
     // sets are prefixes of the chronological order, so their union is just the
     // longer prefix: `rn <= 10 OR start_at <= NOW() + 14 days`. `rn = 1` always
     // passes the filter, so the aggregate is never `NULL`.
+    //
+    // Untitled bookings, such as some exams, are no lecture anyone can search for, so they would
+    // only form one nameless group.
     let groups = sqlx::query_as!(
         LectureGroup,
         r#"
@@ -159,7 +162,7 @@ async fn aggregate_lectures(pool: &PgPool) -> anyhow::Result<Vec<LectureGroup>> 
                     ORDER BY start_at, room_code
                 ) AS rn
             FROM calendar
-            WHERE end_at >= NOW()
+            WHERE end_at >= NOW() AND title_de <> ''
         )
         SELECT
             key_title_de                                  AS "key_title_de!",
@@ -412,6 +415,7 @@ impl LectureGroup {
 #[cfg(test)]
 mod test {
     use super::*;
+    use crate::setup::tests::PostgresTestContainer;
 
     /// A group whose identity key is derived from the (case-folded) titles and
     /// `stp_type`, exactly as [`aggregate_lectures`] produces it. The display
@@ -428,6 +432,35 @@ mod test {
             room_codes: vec![],
             upcoming: Json(vec![]),
         }
+    }
+
+    #[tokio::test]
+    async fn untitled_bookings_form_no_lecture() {
+        let pg = PostgresTestContainer::new().await;
+        for sql in [
+            "INSERT INTO de(key, name, type, type_common_name, lat, lon, coordinate_source) \
+             VALUES ('4317.EG.003', '4317.EG.003', 'room', 'Hörsaal', 48.1, 11.5, 'inferred')",
+            "INSERT INTO en(key, name, type, type_common_name, lat, lon, coordinate_source) \
+             VALUES ('4317.EG.003', '4317.EG.003', 'room', 'Hörsaal', 48.1, 11.5, 'inferred')",
+        ] {
+            sqlx::query(sql).execute(&pg.pool).await.unwrap();
+        }
+        for (id, title) in [(1, "Analysis 1"), (2, "")] {
+            sqlx::query(
+                "INSERT INTO calendar(id, room_code, start_at, end_at, title_de, title_en, entry_type, detailed_entry_type) \
+                 VALUES ($1, '4317.EG.003', NOW() + INTERVAL '1 day', NOW() + INTERVAL '1 day 2 hours', $2, $2, 'exam', 'Prüfungstermin')",
+            )
+            .bind(id)
+            .bind(title)
+            .execute(&pg.pool)
+            .await
+            .unwrap();
+        }
+
+        let groups = aggregate_lectures(&pg.pool).await.unwrap();
+
+        let titles: Vec<_> = groups.iter().map(|g| g.title_de.as_str()).collect();
+        assert_eq!(titles, ["Analysis 1"]);
     }
 
     #[test]
