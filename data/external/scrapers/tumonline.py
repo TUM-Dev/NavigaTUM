@@ -1,3 +1,4 @@
+import html
 import logging
 import os
 import re
@@ -17,6 +18,7 @@ _logger = logging.getLogger(__name__)
 
 TUMONLINE_URL = "https://campus.tum.de/tumonline"
 CONNECTUM_URL = f"{TUMONLINE_URL}/co/connectum"
+MAX_LOGGED_PAGE_CHARS = 500
 
 
 class FirewallBlockedError(Exception):
@@ -25,18 +27,20 @@ class FirewallBlockedError(Exception):
 
 def _raise_on_firewall_block(response: requests.Response) -> requests.Response:
     """
-    Turn the firewall's HTML page into an error that carries its support ID.
+    Turn the firewall's HTML page into an error that carries its support ID, or its text if it has none.
 
     Without this, oauthlib reads the page as a token response without a token and raises a `MissingTokenError`.
     """
     if response.status_code != 403 or not response.headers.get("content-type", "").startswith("text/html"):
         return response
-    match = re.search(r"Support-ID:\s*(?:<[^>]*>\s*)*(\d+)", response.text)
-    support_id = match[1] if match else "(none on the page)"
-    raise FirewallBlockedError(
-        f"TUMonline's firewall blocked the token request with HTTP {response.status_code}. "
-        f"Ask TUM IT support to allow it, quoting the support ID {support_id}."
-    )
+    page = re.sub(r"(?is)<(style|script)\b.*?</\1>", " ", response.text)
+    page = " ".join(html.unescape(re.sub(r"<[^>]*>", " ", page)).split())
+    match = re.search(r"support[- ]ID:?\s*(\d+)", page, flags=re.IGNORECASE)
+    if match:
+        hint = f"Ask TUM IT support to allow it, quoting the support ID {match[1]}."
+    else:
+        hint = f"The page has no support ID. It says: {page[:MAX_LOGGED_PAGE_CHARS]}"
+    raise FirewallBlockedError(f"TUMonline's firewall blocked the token request with HTTP 403. {hint}")
 
 
 @backoff.on_exception(backoff.expo, (requests.exceptions.RequestException, OAuth2Error), max_tries=8)
