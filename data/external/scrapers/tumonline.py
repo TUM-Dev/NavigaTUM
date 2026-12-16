@@ -1,5 +1,6 @@
 import logging
 import os
+import re
 import typing
 
 import backoff
@@ -18,6 +19,26 @@ TUMONLINE_URL = "https://campus.tum.de/tumonline"
 CONNECTUM_URL = f"{TUMONLINE_URL}/co/connectum"
 
 
+class FirewallBlockedError(Exception):
+    """TUMonline's firewall answered instead of TUMonline, so retrying does not help."""
+
+
+def _raise_on_firewall_block(response: requests.Response) -> requests.Response:
+    """
+    Turn the firewall's HTML page into an error that carries its support ID.
+
+    Without this, oauthlib reads the page as a token response without a token and raises a `MissingTokenError`.
+    """
+    if response.status_code != 403 or not response.headers.get("content-type", "").startswith("text/html"):
+        return response
+    match = re.search(r"Support-ID:\s*(?:<[^>]*>\s*)*(\d+)", response.text)
+    support_id = match[1] if match else "(none on the page)"
+    raise FirewallBlockedError(
+        f"TUMonline's firewall blocked the token request with HTTP {response.status_code}. "
+        f"Ask TUM IT support to allow it, quoting the support ID {support_id}."
+    )
+
+
 @backoff.on_exception(backoff.expo, (requests.exceptions.RequestException, OAuth2Error), max_tries=8)
 def _generate_oauth_headers() -> dict[str, str]:
     """
@@ -33,6 +54,7 @@ def _generate_oauth_headers() -> dict[str, str]:
 
     oauth_client = BackendApplicationClient(client_id=oauth_client_id)
     oauth_session = OAuth2Session(client=oauth_client)
+    oauth_session.register_compliance_hook("access_token_response", _raise_on_firewall_block)
     token = oauth_session.fetch_token(
         token_url=token_url,
         client_id=oauth_client_id.strip(),
