@@ -1,5 +1,5 @@
-use crate::db::calendar::Event;
-use crate::external::connectum::APIRequestor;
+use crate::db::calendar::{CalendarLocation, Event};
+use crate::external::connectum::{APIRequestor, ListEventsError};
 use crate::limited::vec::LimitedVec;
 use futures::StreamExt as _;
 use futures::stream::FuturesUnordered;
@@ -10,7 +10,7 @@ use std::env;
 use std::fmt::{self, Debug, Formatter};
 use std::time::Duration;
 use tokio::time::sleep;
-use tracing::{debug, error};
+use tracing::{debug, error, info};
 
 const NUMBER_OF_CONCURRENT_SCRAPES: usize = 3;
 
@@ -21,6 +21,8 @@ const FRESHNESS_RECOMPUTE_INTERVAL: Duration = Duration::from_mins(1);
 #[derive(Clone, Copy)]
 enum ScrapeResult {
     Success,
+    /// Connectum has no calendar for the room, so the room is no longer scraped.
+    NoCalendar,
     FetchError,
     DecodeError,
     StoreError,
@@ -30,6 +32,7 @@ impl ScrapeResult {
     fn label(self) -> &'static str {
         match self {
             Self::Success => "success",
+            Self::NoCalendar => "no_calendar",
             Self::FetchError => "fetch_error",
             Self::DecodeError => "decode_error",
             Self::StoreError => "store_error",
@@ -260,19 +263,27 @@ async fn refresh_single(
             );
             events
         }
-        Err(e) => {
-            // TODO: this measure is to temporarily make the log usefully again until CO accepts my fix
-            if e.to_string() == *"error decoding response body" {
-                metrics.record_scrape(ScrapeResult::DecodeError);
-                debug!(
-                    error = "https://gitlab.campusonline.community/tum/connectum/-/issues/118",
-                    "Cannot download calendar"
-                );
-            } else {
-                metrics.record_scrape(ScrapeResult::FetchError);
-                error!(error = ?e, "Could not download calendar");
+        Err(ListEventsError::NoCalendar { reason }) => {
+            info!(
+                reason,
+                "connectum has no calendar for this room, so it is not scraped until the next data load"
+            );
+            if let Err(e) = CalendarLocation::forget_calendar(pool, &id).await {
+                metrics.record_scrape(ScrapeResult::StoreError);
+                error!(error = ?e, "could not forget the calendar of the room");
+                return Err(e.into());
             }
-            return Err(e);
+            metrics.record_scrape(ScrapeResult::NoCalendar);
+            return Ok(());
+        }
+        Err(e) => {
+            let result = match e {
+                ListEventsError::Decode(_) => ScrapeResult::DecodeError,
+                _ => ScrapeResult::FetchError,
+            };
+            metrics.record_scrape(result);
+            error!(error = %e, "Could not download calendar");
+            return Err(e.into());
         }
     };
 

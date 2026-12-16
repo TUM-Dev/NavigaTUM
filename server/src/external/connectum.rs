@@ -8,12 +8,39 @@ use jiff::Timestamp;
 use oauth2::basic::{BasicClient, BasicTokenResponse};
 use oauth2::url::Url;
 use oauth2::{AuthUrl, ClientId, ClientSecret, Scope, TokenResponse as _, TokenUrl};
-use reqwest::redirect;
+use reqwest::{StatusCode, redirect};
 use serde::Deserialize;
 use tokio::time::sleep;
 use tracing::error;
 
 const KEEP_ALIVE: Duration = Duration::from_secs(30);
+/// How much of an unexpected response body [`ListEventsError::UnexpectedStatus`] keeps for the logs.
+const MAX_LOGGED_BODY_CHARS: usize = 500;
+
+/// Why [`APIRequestor::list_events`] could not list the events of a room.
+#[derive(Debug, thiserror::Error)]
+pub enum ListEventsError {
+    /// Connectum has no calendar for the room, either because it does not know the room or because
+    /// the room has no calendar.
+    #[error("connectum has no calendar for this room: {reason}")]
+    NoCalendar { reason: String },
+    /// Connectum answered with an error that says nothing about whether the room has a calendar.
+    #[error("connectum answered {status}: {body}")]
+    UnexpectedStatus { status: StatusCode, body: String },
+    /// Connectum answered successfully, but not with a list of events.
+    #[error("connectum answered with a body that is not a list of events: {0}")]
+    Decode(#[from] serde_json::Error),
+    /// The request failed before Connectum answered completely.
+    #[error(transparent)]
+    Request(#[from] reqwest::Error),
+}
+
+/// The problem details Connectum answers with when it rejects a request.
+#[derive(Deserialize)]
+struct ConnectumProblem {
+    status: u16,
+    title: String,
+}
 
 #[derive(Clone)]
 pub struct APIRequestor {
@@ -49,21 +76,42 @@ impl Default for APIRequestor {
     }
 }
 impl APIRequestor {
-    pub async fn list_events(&mut self, id: &str) -> anyhow::Result<Vec<ConnectumEvent>> {
+    pub async fn list_events(&mut self, id: &str) -> Result<Vec<ConnectumEvent>, ListEventsError> {
         let token = self.oauth_token.get_possibly_refreshed_token().await;
 
         let url = format!("https://campus.tum.de/tumonline/co/connectum/api/rooms/{id}/calendars");
 
-        let events = self
-            .client
-            .get(&url)
-            .bearer_auth(token)
-            .send()
-            .await?
-            .json::<Vec<ConnectumEvent>>()
-            .await?;
-        Ok(events)
+        let response = self.client.get(&url).bearer_auth(token).send().await?;
+        let status = response.status();
+        let body = response.bytes().await?;
+        parse_list_events_response(status, &body)
     }
+}
+
+fn parse_list_events_response(
+    status: StatusCode,
+    body: &[u8],
+) -> Result<Vec<ConnectumEvent>, ListEventsError> {
+    if status.is_success() {
+        return Ok(serde_json::from_slice(body)?);
+    }
+    // Only Connectum's own problem details say that the room has no calendar. A bare 404, for
+    // example from a proxy in front of it after the API moved, says nothing about the room.
+    if status == StatusCode::NOT_FOUND
+        && let Ok(problem) = serde_json::from_slice::<ConnectumProblem>(body)
+        && problem.status == StatusCode::NOT_FOUND.as_u16()
+    {
+        return Err(ListEventsError::NoCalendar {
+            reason: problem.title,
+        });
+    }
+    Err(ListEventsError::UnexpectedStatus {
+        status,
+        body: String::from_utf8_lossy(body)
+            .chars()
+            .take(MAX_LOGGED_BODY_CHARS)
+            .collect(),
+    })
 }
 
 #[derive(Deserialize)]

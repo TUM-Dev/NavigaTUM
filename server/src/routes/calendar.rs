@@ -563,6 +563,54 @@ mod db_tests {
         }
     }
 
+    #[actix_web::test]
+    async fn a_room_connectum_has_no_calendar_for_answers_that_it_has_no_calendar() {
+        let pg = PostgresTestContainer::new().await;
+        let now = Timestamp::from_second(Timestamp::now().as_second())
+            .unwrap()
+            .to_string();
+        load_sample_data(&pg.pool, &now).await;
+        let app = test::init_service(
+            App::new()
+                .app_data(web::Data::new(AppData::from(pg.pool.clone())))
+                .service(calendar_handler),
+        )
+        .await;
+
+        CalendarLocation::forget_calendar(&pg.pool, "5121.EG.003")
+            .await
+            .unwrap();
+
+        let forgotten_room = test::TestRequest::post()
+            .uri("/api/calendar")
+            .set_json(Arguments {
+                start_after: *TIME_Y2K,
+                end_before: *TIME_2020,
+                ids: vec!["5121.EG.003".into()],
+            })
+            .to_request();
+        let (_, resp) = test::call_service(&app, forgotten_room).await.into_parts();
+        let (status, body) = run_testcase(resp).await;
+        assert_eq!(status, 404);
+        assert_eq!(
+            body,
+            Value::String("Room 5121.EG.003/None does not have a calendar".into())
+        );
+
+        let other_room = test::TestRequest::post()
+            .uri("/api/calendar")
+            .set_json(Arguments {
+                start_after: *TIME_Y2K,
+                end_before: *TIME_2020,
+                ids: vec!["5121.EG.001".into()],
+            })
+            .to_request();
+        let (_, resp) = test::call_service(&app, other_room).await.into_parts();
+        let (status, body) = run_testcase(resp).await;
+        assert_eq!(status, 200);
+        assert_eq!(body["5121.EG.001"]["events"].as_array().unwrap().len(), 3);
+    }
+
     async fn run_testcase(resp: HttpResponse) -> (u16, Value) {
         let actual_status = resp.status().as_u16();
         let body_box = resp.into_body();

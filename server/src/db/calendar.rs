@@ -44,6 +44,24 @@ impl CalendarLocation {
         .collect();
         Ok(LimitedVec(res))
     }
+
+    /// Forgets the calendar of a room that Connectum has no calendar for, together with its events.
+    ///
+    /// Without a `calendar_url`, the room is neither scraped nor offered a calendar. This lasts only
+    /// until the next data load restores `calendar_url` from the data, so a room that Connectum
+    /// learns about later is scraped again.
+    #[tracing::instrument(skip(pool))]
+    pub(crate) async fn forget_calendar(pool: &PgPool, key: &str) -> Result<(), sqlx::Error> {
+        let mut tx = pool.begin().await?;
+        sqlx::query!("UPDATE de SET calendar_url = NULL WHERE key = $1", key)
+            .execute(&mut *tx)
+            .await?;
+        sqlx::query!("UPDATE en SET calendar_url = NULL WHERE key = $1", key)
+            .execute(&mut *tx)
+            .await?;
+        Event::delete(&mut tx, key).await?;
+        tx.commit().await
+    }
 }
 #[expect(
     clippy::missing_fields_in_debug,
