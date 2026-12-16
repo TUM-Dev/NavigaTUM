@@ -186,8 +186,8 @@ importers:
         specifier: 1.7.23
         version: 1.7.23(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
       '@maplibre/maplibre-gl-style-spec':
-        specifier: 27.2.0
-        version: 27.2.0
+        specifier: 27.4.0
+        version: 27.4.0
       '@mdi/js':
         specifier: ^7.4.47
         version: 7.4.47
@@ -1025,8 +1025,8 @@ packages:
   '@maplibre/geojson-vt@7.0.1':
     resolution: {integrity: sha512-xq3+TiG4hZtx9lHjq/oZginEBtJLJTJqRVmEIhPDSznlkl231z/p4foorEqASpD233EHO9+GVnnu6GNA4Pl+YQ==}
 
-  '@maplibre/maplibre-gl-style-spec@27.2.0':
-    resolution: {integrity: sha512-TSBYnB2VuT2NLZ9OUYwBPt8y4msL4eO2ZKfa/+Fs9xGUOUBVfwmUH+lBAHUwAV1Xtx6GBk99C6RtP9owuhyPrg==}
+  '@maplibre/maplibre-gl-style-spec@27.4.0':
+    resolution: {integrity: sha512-PrGIutrIVyJBi8wyVM+qBtJrqHDx73HRYV0gJvX1ZcDBXqC2SQtel9KRAOVEy4HcpuUmOP+kcnx0yGKiSmzfQg==}
     hasBin: true
 
   '@maplibre/mlt@1.4.0':
@@ -5842,7 +5842,7 @@ snapshots:
     dependencies:
       kdbush: 4.1.0
 
-  '@maplibre/maplibre-gl-style-spec@27.2.0':
+  '@maplibre/maplibre-gl-style-spec@27.4.0':
     dependencies:
       '@mapbox/jsonlint-lines-primitives': 2.0.3
       '@mapbox/unitbezier': 1.0.0
@@ -8723,7 +8723,7 @@ snapshots:
       '@mapbox/unitbezier': 1.0.0
       '@mapbox/vector-tile': 3.0.0
       '@maplibre/geojson-vt': 7.0.1
-      '@maplibre/maplibre-gl-style-spec': 27.2.0
+      '@maplibre/maplibre-gl-style-spec': 27.4.0
       '@maplibre/mlt': 1.4.0
       '@maplibre/vt-pbf': 4.3.5
       '@types/geojson': 7946.0.16
