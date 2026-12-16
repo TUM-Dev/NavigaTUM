@@ -44,6 +44,24 @@ impl CalendarLocation {
         .collect();
         Ok(LimitedVec(res))
     }
+
+    /// Forgets the calendar of a room that Connectum has no calendar for, together with its events.
+    ///
+    /// Without a `calendar_url`, the room is neither scraped nor offered a calendar. This lasts only
+    /// until the next data load restores `calendar_url` from the data, so a room that Connectum
+    /// learns about later is scraped again.
+    #[tracing::instrument(skip(pool))]
+    pub(crate) async fn forget_calendar(pool: &PgPool, key: &str) -> Result<(), sqlx::Error> {
+        let mut tx = pool.begin().await?;
+        sqlx::query!("UPDATE de SET calendar_url = NULL WHERE key = $1", key)
+            .execute(&mut *tx)
+            .await?;
+        sqlx::query!("UPDATE en SET calendar_url = NULL WHERE key = $1", key)
+            .execute(&mut *tx)
+            .await?;
+        Event::delete(&mut tx, key).await?;
+        tx.commit().await
+    }
 }
 #[expect(
     clippy::missing_fields_in_debug,
@@ -246,5 +264,83 @@ impl From<ConnectumEvent> for Event {
             entry_type: value.entry_type,
             detailed_entry_type: value.detailed_entry_type,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::setup::tests::PostgresTestContainer;
+    use pretty_assertions::assert_eq;
+
+    async fn insert_room_with_an_event(pool: &PgPool, key: &str, event_id: i32) {
+        for sql in [
+            "INSERT INTO de(key, name, type, type_common_name, lat, lon, coordinate_source, calendar_url) \
+             VALUES ($1, $1, 'room', 'Hörsaal', 48.1, 11.5, 'inferred', 'https://campus.tum.de/x')",
+            "INSERT INTO en(key, name, type, type_common_name, lat, lon, coordinate_source, calendar_url) \
+             VALUES ($1, $1, 'room', 'Hörsaal', 48.1, 11.5, 'inferred', 'https://campus.tum.de/x')",
+        ] {
+            sqlx::query(sql).bind(key).execute(pool).await.unwrap();
+        }
+        let event = Event {
+            id: event_id,
+            room_code: key.to_string(),
+            start_at: "2026-12-16T08:00:00Z".parse().unwrap(),
+            end_at: "2026-12-16T10:00:00Z".parse().unwrap(),
+            title_de: "Analysis 1".to_string(),
+            title_en: "Analysis 1".to_string(),
+            stp_type: Some("Vorlesung".to_string()),
+            entry_type: "lecture".to_string(),
+            detailed_entry_type: "Abhaltung".to_string(),
+        };
+        Event::store_all(pool, LimitedVec(vec![event]), key)
+            .await
+            .unwrap();
+    }
+
+    /// The `calendar_url` of `key` in `de` and `en`, and how many events `key` has.
+    async fn calendar_of(pool: &PgPool, key: &str) -> (Option<String>, Option<String>, i64) {
+        sqlx::query_as(
+            "SELECT (SELECT calendar_url FROM de WHERE key = $1), \
+                    (SELECT calendar_url FROM en WHERE key = $1), \
+                    (SELECT COUNT(*) FROM calendar WHERE room_code = $1)",
+        )
+        .bind(key)
+        .fetch_one(pool)
+        .await
+        .unwrap()
+    }
+
+    #[tokio::test]
+    async fn forgetting_a_calendar_clears_its_url_and_events_only_for_that_room() {
+        let pg = PostgresTestContainer::new().await;
+        insert_room_with_an_event(&pg.pool, "2941.EG.010L", 1).await;
+        insert_room_with_an_event(&pg.pool, "5602.EG.001", 2).await;
+
+        CalendarLocation::forget_calendar(&pg.pool, "2941.EG.010L")
+            .await
+            .unwrap();
+
+        assert_eq!(calendar_of(&pg.pool, "2941.EG.010L").await, (None, None, 0));
+        let url = Some("https://campus.tum.de/x".to_string());
+        assert_eq!(
+            calendar_of(&pg.pool, "5602.EG.001").await,
+            (url.clone(), url, 1)
+        );
+    }
+
+    #[tokio::test]
+    async fn forgetting_an_already_forgotten_calendar_succeeds() {
+        let pg = PostgresTestContainer::new().await;
+        insert_room_with_an_event(&pg.pool, "2941.EG.010L", 1).await;
+
+        CalendarLocation::forget_calendar(&pg.pool, "2941.EG.010L")
+            .await
+            .unwrap();
+        CalendarLocation::forget_calendar(&pg.pool, "2941.EG.010L")
+            .await
+            .unwrap();
+
+        assert_eq!(calendar_of(&pg.pool, "2941.EG.010L").await, (None, None, 0));
     }
 }

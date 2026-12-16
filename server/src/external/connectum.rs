@@ -8,12 +8,39 @@ use jiff::Timestamp;
 use oauth2::basic::{BasicClient, BasicTokenResponse};
 use oauth2::url::Url;
 use oauth2::{AuthUrl, ClientId, ClientSecret, Scope, TokenResponse as _, TokenUrl};
-use reqwest::redirect;
+use reqwest::{StatusCode, redirect};
 use serde::Deserialize;
 use tokio::time::sleep;
 use tracing::error;
 
 const KEEP_ALIVE: Duration = Duration::from_secs(30);
+/// How much of an unexpected response body [`ListEventsError::UnexpectedStatus`] keeps for the logs.
+const MAX_LOGGED_BODY_CHARS: usize = 500;
+
+/// Why [`APIRequestor::list_events`] could not list the events of a room.
+#[derive(Debug, thiserror::Error)]
+pub enum ListEventsError {
+    /// Connectum has no calendar for the room, either because it does not know the room or because
+    /// the room has no calendar.
+    #[error("connectum has no calendar for this room: {reason}")]
+    NoCalendar { reason: String },
+    /// Connectum answered with an error that says nothing about whether the room has a calendar.
+    #[error("connectum answered {status}: {body}")]
+    UnexpectedStatus { status: StatusCode, body: String },
+    /// Connectum answered successfully, but not with a list of events.
+    #[error("connectum answered with a body that is not a list of events: {0}")]
+    Decode(#[from] serde_json::Error),
+    /// The request failed before Connectum answered completely.
+    #[error(transparent)]
+    Request(#[from] reqwest::Error),
+}
+
+/// The problem details Connectum answers with when it rejects a request.
+#[derive(Deserialize)]
+struct ConnectumProblem {
+    status: u16,
+    title: String,
+}
 
 #[derive(Clone)]
 pub struct APIRequestor {
@@ -49,21 +76,42 @@ impl Default for APIRequestor {
     }
 }
 impl APIRequestor {
-    pub async fn list_events(&mut self, id: &str) -> anyhow::Result<Vec<ConnectumEvent>> {
+    pub async fn list_events(&mut self, id: &str) -> Result<Vec<ConnectumEvent>, ListEventsError> {
         let token = self.oauth_token.get_possibly_refreshed_token().await;
 
         let url = format!("https://campus.tum.de/tumonline/co/connectum/api/rooms/{id}/calendars");
 
-        let events = self
-            .client
-            .get(&url)
-            .bearer_auth(token)
-            .send()
-            .await?
-            .json::<Vec<ConnectumEvent>>()
-            .await?;
-        Ok(events)
+        let response = self.client.get(&url).bearer_auth(token).send().await?;
+        let status = response.status();
+        let body = response.bytes().await?;
+        parse_list_events_response(status, &body)
     }
+}
+
+fn parse_list_events_response(
+    status: StatusCode,
+    body: &[u8],
+) -> Result<Vec<ConnectumEvent>, ListEventsError> {
+    if status.is_success() {
+        return Ok(serde_json::from_slice(body)?);
+    }
+    // Only Connectum's own problem details say that the room has no calendar. A bare 404, for
+    // example from a proxy in front of it after the API moved, says nothing about the room.
+    if status == StatusCode::NOT_FOUND
+        && let Ok(problem) = serde_json::from_slice::<ConnectumProblem>(body)
+        && problem.status == StatusCode::NOT_FOUND.as_u16()
+    {
+        return Err(ListEventsError::NoCalendar {
+            reason: problem.title,
+        });
+    }
+    Err(ListEventsError::UnexpectedStatus {
+        status,
+        body: String::from_utf8_lossy(body)
+            .chars()
+            .take(MAX_LOGGED_BODY_CHARS)
+            .collect(),
+    })
 }
 
 #[derive(Deserialize)]
@@ -184,5 +232,118 @@ impl Debug for OauthAccessToken {
             base.field("started_ago", &start_elapsed);
         }
         base.finish()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use pretty_assertions::assert_eq;
+
+    /// Parses an answer that must be rejected.
+    fn rejected(status: StatusCode, body: &[u8]) -> ListEventsError {
+        match parse_list_events_response(status, body) {
+            Ok(events) => panic!("expected a rejection, got {} events", events.len()),
+            Err(e) => e,
+        }
+    }
+
+    /// An event as Connectum lists it.
+    const EVENT: &str = r#"{"detailed_entry_type":"kein Ereignistyp","end_at":"2018-09-04T16:00:00+00:00","entry_type":"other","id":886741860,"room_code":"5602.EG.001","start_at":"2018-09-04T06:00:00+00:00","title_de":"Aufnahmen f. Weihnachtsvorlesung der PH","title_en":"Aufnahmen f. Weihnachtsvorlesung der PH"}"#;
+
+    #[test]
+    fn a_successful_answer_lists_its_events() {
+        let events = parse_list_events_response(StatusCode::OK, format!("[{EVENT}]").as_bytes())
+            .expect("a list of events parses");
+        assert_eq!(events.len(), 1);
+        assert_eq!(events[0].id, 886_741_860);
+        assert_eq!(
+            events[0].title_de,
+            "Aufnahmen f. Weihnachtsvorlesung der PH"
+        );
+    }
+
+    #[test]
+    fn an_empty_successful_answer_lists_no_events() {
+        let events =
+            parse_list_events_response(StatusCode::OK, b"[]").expect("an empty list parses");
+        assert!(events.is_empty());
+    }
+
+    /// Connectum answers rooms it does not know, such as `2941.EG.010L`, like this.
+    #[test]
+    fn an_unknown_room_has_no_calendar() {
+        let body = br#"{"status":404,"title":"room not found","type":"exception:jakarta.ws.rs.NotFoundException"}"#;
+        let err = rejected(StatusCode::NOT_FOUND, body);
+        assert!(
+            matches!(&err, ListEventsError::NoCalendar { reason } if reason == "room not found"),
+            "{err:?}"
+        );
+    }
+
+    /// Connectum answers rooms without a calendar, such as `0305.01.531`, like this.
+    #[test]
+    fn a_room_without_a_calendar_has_no_calendar() {
+        let body = br#"{"status":404,"title":"room does not have a calendar","type":"exception:jakarta.ws.rs.NotFoundException"}"#;
+        let err = rejected(StatusCode::NOT_FOUND, body);
+        assert!(
+            matches!(&err, ListEventsError::NoCalendar { reason } if reason == "room does not have a calendar"),
+            "{err:?}"
+        );
+    }
+
+    /// A 404 that is not Connectum's must not mark every room as having no calendar.
+    #[test]
+    fn a_foreign_not_found_says_nothing_about_the_room() {
+        let body = b"<html><body><h1>404 Not Found</h1></body></html>";
+        let err = rejected(StatusCode::NOT_FOUND, body);
+        assert!(
+            matches!(&err, ListEventsError::UnexpectedStatus { status, body } if *status == StatusCode::NOT_FOUND && body.contains("404 Not Found")),
+            "{err:?}"
+        );
+    }
+
+    /// Problem details that disagree with the status are not trusted either.
+    #[test]
+    fn problem_details_must_agree_with_the_status() {
+        let body = br#"{"status":500,"title":"room not found"}"#;
+        let err = rejected(StatusCode::NOT_FOUND, body);
+        assert!(
+            matches!(err, ListEventsError::UnexpectedStatus { .. }),
+            "{err:?}"
+        );
+    }
+
+    /// Connectum answers some rooms, such as `0201.02.002`, like this.
+    #[test]
+    fn a_server_error_is_reported_with_its_status_and_body() {
+        let body = br#"{"detail":"ORA-01878: Angegebenes Feld in Datumzeit oder Intervall nicht gefunden\n\nhttps://docs.oracle.com/error-help/db/ora-01878/","status":500,"title":"Internal Server Error"}"#;
+        let err = rejected(StatusCode::INTERNAL_SERVER_ERROR, body);
+        assert!(
+            matches!(&err, ListEventsError::UnexpectedStatus { status, body } if *status == StatusCode::INTERNAL_SERVER_ERROR && body.contains("ORA-01878")),
+            "{err:?}"
+        );
+        assert!(
+            err.to_string()
+                .starts_with("connectum answered 500 Internal Server Error: ")
+        );
+    }
+
+    #[test]
+    fn a_long_unexpected_body_is_truncated_for_the_logs() {
+        let body = "ä".repeat(MAX_LOGGED_BODY_CHARS * 2);
+        let err = rejected(StatusCode::BAD_GATEWAY, body.as_bytes());
+        let ListEventsError::UnexpectedStatus { body, .. } = err else {
+            panic!("expected an unexpected status, got {err:?}");
+        };
+        assert_eq!(body.chars().count(), MAX_LOGGED_BODY_CHARS);
+    }
+
+    /// The successful answer must be a list; a problem object behind a 200 is a decode error.
+    #[test]
+    fn a_successful_answer_that_is_not_a_list_is_a_decode_error() {
+        let body = br#"{"status":404,"title":"room not found"}"#;
+        let err = rejected(StatusCode::OK, body);
+        assert!(matches!(err, ListEventsError::Decode(_)), "{err:?}");
     }
 }

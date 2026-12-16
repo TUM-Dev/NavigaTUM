@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE de SET calendar_url = NULL WHERE key = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bbde4d4d8c2cb8947bf89a8a644c57fc9313847acd894ce0bbabe8ee1cc2f254"
+}
