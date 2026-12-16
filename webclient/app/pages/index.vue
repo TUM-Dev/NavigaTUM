@@ -125,20 +125,17 @@ const openPanels = ref<(boolean | undefined)[]>([]);
 <template>
   <div class="flex flex-col gap-3 pt-6">
     <AppToasts />
-    <div
-      class="bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-900 flex items-center rounded-lg border px-4 py-3"
+    <!-- The link is the card, so its focus ring traces the card's edge instead of floating inside its padding. -->
+    <NuxtLink
+      :to="localePath('/map')"
+      class="focusable bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-900 text-zinc-800 dark:text-zinc-100 group flex min-w-0 items-center gap-3 rounded-lg border px-4 py-3 !no-underline"
     >
-      <NuxtLink
-        :to="localePath('/map')"
-        class="focusable text-zinc-800 dark:text-zinc-100 group flex min-w-0 grow basis-64 items-center gap-3 rounded-sm !no-underline"
-      >
-        <MdiIcon :path="mdiMapSearchOutline" :size="24" class="text-blue-600 dark:text-blue-300 shrink-0" />
-        <span class="flex min-w-0 flex-col">
-          <span class="font-semibold group-hover:text-blue-700 dark:group-hover:text-blue-300">{{ t("explore_map") }}</span>
-          <span class="text-zinc-600 dark:text-zinc-300 text-sm">{{ t("explore_map_subtitle") }}</span>
-        </span>
-      </NuxtLink>
-    </div>
+      <MdiIcon :path="mdiMapSearchOutline" :size="24" class="text-blue-600 dark:text-blue-300 shrink-0" />
+      <span class="flex min-w-0 flex-col">
+        <span class="font-semibold group-hover:text-blue-700 dark:group-hover:text-blue-300">{{ t("explore_map") }}</span>
+        <span class="text-zinc-600 dark:text-zinc-300 text-sm">{{ t("explore_map_subtitle") }}</span>
+      </span>
+    </NuxtLink>
     <h1 class="text-zinc-600 dark:text-zinc-300 mt-3 !text-lg font-semibold">{{ t("sites") }}</h1>
     <!-- <NuxtLink :to="localePath('#')" class="flex flex-row"><MdiIcon :path="mdiMapMarker" :size="16" /> {{ t("overview_map") }}</NuxtLink> -->
   </div>
