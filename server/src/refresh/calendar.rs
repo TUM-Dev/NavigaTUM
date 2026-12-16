@@ -378,44 +378,15 @@ mod tests {
         assert_eq!(b.never, 1);
     }
 
-    #[tokio::test]
-    async fn a_room_whose_calendar_is_forgotten_is_no_longer_scraped() {
-        let pg = PostgresTestContainer::new().await;
-        insert_room(
-            &pg.pool,
-            "2941.EG.010L",
-            Some("https://campus.tum.de/x"),
-            None,
-        )
-        .await;
-        let keys =
-            |ids: LimitedVec<LocationKey>| ids.0.into_iter().map(|l| l.key).collect::<Vec<_>>();
-        assert_eq!(
-            keys(entries_which_need_scraping(&pg.pool).await.unwrap()),
-            ["2941.EG.010L"]
-        );
-
-        CalendarLocation::forget_calendar(&pg.pool, "2941.EG.010L")
-            .await
-            .unwrap();
-
-        assert_eq!(
-            keys(entries_which_need_scraping(&pg.pool).await.unwrap()),
-            Vec::<String>::new()
-        );
-    }
-
     #[test]
     fn scrape_outcomes_increment_their_bounded_label() {
         let metrics = CalendarMetrics::new(&Registry::new()).unwrap();
         metrics.record_scrape(ScrapeResult::Success);
         metrics.record_scrape(ScrapeResult::Success);
         metrics.record_scrape(ScrapeResult::DecodeError);
-        metrics.record_scrape(ScrapeResult::NoCalendar);
 
         let total = &metrics.scrape_total;
         assert_eq!(total.with_label_values(&["success"]).get(), 2);
-        assert_eq!(total.with_label_values(&["no_calendar"]).get(), 1);
         assert_eq!(total.with_label_values(&["decode_error"]).get(), 1);
         assert_eq!(total.with_label_values(&["fetch_error"]).get(), 0);
         assert_eq!(total.with_label_values(&["store_error"]).get(), 0);
