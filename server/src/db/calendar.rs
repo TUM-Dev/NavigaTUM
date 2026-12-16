@@ -235,16 +235,120 @@ impl Debug for Event {
 }
 impl From<ConnectumEvent> for Event {
     fn from(value: ConnectumEvent) -> Self {
+        // A booking without a title still occupies its room, so it is kept rather than dropped. A
+        // missing title falls back to the other language, and an untitled booking stays untitled.
+        let present = |title: Option<String>| title.filter(|t| !t.trim().is_empty());
+        let (title_de, title_en) = match (present(value.title_de), present(value.title_en)) {
+            (Some(de), Some(en)) => (de, en),
+            (Some(title), None) | (None, Some(title)) => (title.clone(), title),
+            (None, None) => (String::new(), String::new()),
+        };
         Self {
             id: value.id,
             room_code: value.room_code,
             start_at: value.start_at,
             end_at: value.end_at,
-            title_de: value.title_de,
-            title_en: value.title_en,
+            title_de,
+            title_en,
             stp_type: value.stp_type,
             entry_type: value.entry_type,
             detailed_entry_type: value.detailed_entry_type,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use pretty_assertions::assert_eq;
+
+    /// Parses Connectum's answer the way `reqwest`'s `Response::json` does.
+    fn parse(body: &str) -> Vec<ConnectumEvent> {
+        serde_json::from_str(body).expect("connectum's answer parses")
+    }
+
+    fn connectum_event(title_de: Option<&str>, title_en: Option<&str>) -> ConnectumEvent {
+        ConnectumEvent {
+            id: 1,
+            room_code: "4317.EG.003".to_string(),
+            start_at: "2026-12-16T08:00:00Z".parse().unwrap(),
+            end_at: "2026-12-16T10:00:00Z".parse().unwrap(),
+            title_de: title_de.map(str::to_string),
+            title_en: title_en.map(str::to_string),
+            stp_type: None,
+            entry_type: "exam".to_string(),
+            detailed_entry_type: "Prüfungstermin".to_string(),
+        }
+    }
+
+    fn titles(event: ConnectumEvent) -> (String, String) {
+        let event = Event::from(event);
+        (event.title_de, event.title_en)
+    }
+
+    /// Connectum lists this booking of `4317.EG.003` without any title. It made the whole room
+    /// fail with ``missing field `title_de` ``.
+    #[test]
+    fn a_booking_without_titles_parses_and_stays_untitled() {
+        let events = parse(
+            r#"[{"detailed_entry_type":"Prüfungstermin","end_at":"2010-05-04T12:30:00+00:00","entry_type":"exam","id":882625671,"room_code":"4317.EG.003","start_at":"2010-05-04T11:00:00+00:00"},
+                {"detailed_entry_type":"Abhaltung","end_at":"2015-06-11T14:00:00+00:00","entry_type":"lecture","id":886730248,"room_code":"4317.EG.003","start_at":"2015-06-11T12:00:00+00:00","stp_type":"Praktikum","title_de":"Praktikum Lebensmitteltechnologie","title_en":"Foodtechnology - Practical Course"}]"#,
+        );
+        let titles: Vec<_> = events.into_iter().map(titles).collect();
+        assert_eq!(
+            titles,
+            [
+                (String::new(), String::new()),
+                (
+                    "Praktikum Lebensmitteltechnologie".to_string(),
+                    "Foodtechnology - Practical Course".to_string()
+                ),
+            ]
+        );
+    }
+
+    #[test]
+    fn null_titles_parse_like_missing_ones() {
+        let events = parse(
+            r#"[{"detailed_entry_type":"kein Ereignistyp","end_at":"2026-01-01T12:00:00+00:00","entry_type":"other","id":1,"room_code":"3503.02.001","start_at":"2026-01-01T11:00:00+00:00","title_de":null,"title_en":null}]"#,
+        );
+        let titles: Vec<_> = events.into_iter().map(titles).collect();
+        assert_eq!(titles, [(String::new(), String::new())]);
+    }
+
+    #[test]
+    fn both_titles_are_kept() {
+        assert_eq!(
+            titles(connectum_event(Some("Analysis 1"), Some("Calculus 1"))),
+            ("Analysis 1".to_string(), "Calculus 1".to_string())
+        );
+    }
+
+    #[test]
+    fn a_missing_english_title_falls_back_to_the_german_one() {
+        assert_eq!(
+            titles(connectum_event(Some("Analysis 1"), None)),
+            ("Analysis 1".to_string(), "Analysis 1".to_string())
+        );
+    }
+
+    #[test]
+    fn a_missing_german_title_falls_back_to_the_english_one() {
+        assert_eq!(
+            titles(connectum_event(None, Some("Calculus 1"))),
+            ("Calculus 1".to_string(), "Calculus 1".to_string())
+        );
+    }
+
+    #[test]
+    fn a_blank_title_counts_as_missing() {
+        assert_eq!(
+            titles(connectum_event(Some("Analysis 1"), Some("  "))),
+            ("Analysis 1".to_string(), "Analysis 1".to_string())
+        );
+        assert_eq!(
+            titles(connectum_event(Some(""), Some(""))),
+            (String::new(), String::new())
+        );
     }
 }
