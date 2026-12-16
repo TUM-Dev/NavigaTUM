@@ -68,18 +68,6 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-    services:
-      db:
-        image: postgis/postgis:18-3.6 # matches compose.yml
-        env:
-          POSTGRES_USER: navigatum
-          POSTGRES_PASSWORD: navigatum
-          POSTGRES_DB: navigatum
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U navigatum"
-          --health-interval 2s --health-timeout 5s --health-retries 15
     env:
       PGHOST: localhost
       PGPORT: "5432"
@@ -94,8 +82,16 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
+            .github/actions
             map
             server/migrations
+      - uses: $/.github/actions/docker-hub-mirror
+      - name: Setup | Start PostGIS
+        uses: $/.github/actions/start-postgis
+        with:
+          user: navigatum
+          password: navigatum
+          database: navigatum
       - name: Setup | Install tools
         run: sudo apt-get update && sudo apt-get install --no-install-recommends --yes postgresql-client osmium-tool
       # Cache the clip so runs don't re-download the geofabrik extract. Bump the key to refresh
