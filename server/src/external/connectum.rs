@@ -72,8 +72,9 @@ pub struct ConnectumEvent {
     pub room_code: String,
     pub start_at: Timestamp,
     pub end_at: Timestamp,
-    pub title_de: String,
-    pub title_en: String,
+    /// Connectum leaves out both titles of some bookings, such as several exams in `4317.EG.003`.
+    pub title_de: Option<String>,
+    pub title_en: Option<String>,
     pub stp_type: Option<String>,
     pub entry_type: String,
     pub detailed_entry_type: String,
