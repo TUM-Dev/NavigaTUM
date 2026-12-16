@@ -658,6 +658,7 @@ mod test {
         test_typos_keep_exact_matches_on_top(&ms).await;
         test_toilet_words_find_the_toilets(&ms).await;
         test_parking_finds_the_parking_garage(&ms).await;
+        test_room_nicknames_find_their_room(&ms).await;
     }
 
     async fn test_queries_that_found_nothing_in_production(ms: &MeiliSearchTestContainer) {
@@ -724,6 +725,13 @@ mod test {
 
     async fn test_parking_finds_the_parking_garage(ms: &MeiliSearchTestContainer) {
         insta::assert_snapshot!(top_three_ids(ms, "parking garching").await, @"5142, 5142.01.001C, 5142.01.002C");
+    }
+
+    async fn test_room_nicknames_find_their_room(ms: &MeiliSearchTestContainer) {
+        // Students know these rooms only by their nickname, which TUMonline does not carry.
+        insta::assert_snapshot!(top_three_ids(ms, "große Rechnerhalle").await, @"5605.EG.011, 5501.EG.178M, 2605.01.263");
+        insta::assert_snapshot!(top_three_ids(ms, "kleine Rechnerhalle").await, @"5607.EG.023, 0505.EG.534, 0505.EG.540");
+        insta::assert_snapshot!(top_three_ids(ms, "rechnerhalle").await, @"5605.EG.011, 2907.01.117, 5204.EG.033");
     }
 
     async fn top_three_ids(ms: &MeiliSearchTestContainer, query: &str) -> String {
