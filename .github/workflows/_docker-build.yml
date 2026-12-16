@@ -51,7 +51,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/docker-hub-mirror
+      - uses: $/.github/actions/docker-hub-mirror
       - name: Log in to the Container registry
         if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.head.repo.fork }}
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -68,9 +68,9 @@ jobs:
 
       - name: Pre-pull buildkit image with retry
         # setup-buildx-action launches a docker-container builder that pulls
-        # moby/buildkit:buildx-stable-1 once, without retry. When the pull
-        # times out, the whole build fails before we ever invoke cargo.
-        # Pre-pulling with retry, through the mirror set up above, isolates
+        # moby/buildkit:buildx-stable-1 from Docker Hub once, without retry.
+        # When registry-1.docker.io rate-limits or times out, the whole build
+        # fails before we ever invoke cargo. Pre-pulling with retry isolates
         # that transient failure mode from the actual build.
         run: |
           attempt=1
@@ -86,7 +86,6 @@ jobs:
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         id: buildx
         with:
-          # The builder pulls the Dockerfiles' base images itself, without dockerd's mirror.
           buildkitd-config-inline: |
             [registry."docker.io"]
               mirrors = ["mirror.gcr.io"]

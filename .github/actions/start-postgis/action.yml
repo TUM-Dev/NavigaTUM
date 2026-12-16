@@ -1,8 +1,5 @@
 name: Start PostGIS
-description: >-
-  Starts the PostGIS image of compose.yml on localhost:5432 and waits until it accepts connections.
-  Unlike a `services:` container, which starts before any step, this pulls through the registry
-  mirror that the docker-hub-mirror action sets up.
+description: Starts the PostGIS image of compose.yml on localhost:5432.
 inputs:
   user:
     description: The superuser to create.
@@ -23,7 +20,6 @@ runs:
         POSTGRES_PASSWORD: ${{ inputs.password }}
         POSTGRES_DB: ${{ inputs.database }}
       run: |
-        # compose.yml is where Renovate updates the image, so CI tests against what production runs.
         image="$(sed -n 's/^ *image: *\(postgis\/postgis:[^ ]*\).*$/\1/p' compose.yml)"
         if [ -z "$image" ]; then
           echo "::error::compose.yml names no postgis/postgis image"

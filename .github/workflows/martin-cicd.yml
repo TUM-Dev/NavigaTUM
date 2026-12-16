@@ -85,9 +85,9 @@ jobs:
             .github/actions
             map
             server/migrations
-      - uses: ./.github/actions/docker-hub-mirror
+      - uses: $/.github/actions/docker-hub-mirror
       - name: Setup | Start PostGIS
-        uses: ./.github/actions/start-postgis
+        uses: $/.github/actions/start-postgis
         with:
           user: navigatum
           password: navigatum

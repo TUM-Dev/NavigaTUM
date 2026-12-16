@@ -35,7 +35,7 @@ jobs:
       - name: Setup | Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
-      - uses: ./.github/actions/docker-hub-mirror
+      - uses: $/.github/actions/docker-hub-mirror
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
@@ -110,7 +110,7 @@ jobs:
           CARGO_HTTP_MULTIPLEXING: false
       - name: Setup | Start PostGIS for the server
         if: steps.filter.outputs.rust == 'true'
-        uses: ./.github/actions/start-postgis
+        uses: $/.github/actions/start-postgis
         with:
           user: postgres
           password: postgres

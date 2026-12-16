@@ -1,8 +1,5 @@
 name: Pull Docker Hub images through mirror.gcr.io
-description: >-
-  Docker Hub rate-limits the anonymous pulls of GitHub's shared runners, which fails CI before it
-  tests anything. mirror.gcr.io serves the same images by digest without that limit, and Docker
-  falls back to Docker Hub for any image the mirror does not have.
+description: Pulls Docker Hub images through mirror.gcr.io, falling back to Docker Hub.
 runs:
   using: composite
   steps:
@@ -16,7 +13,6 @@ runs:
         fi
         jq '."registry-mirrors" = ((."registry-mirrors" // []) + ["https://mirror.gcr.io"] | unique)' <<< "$current" \
           | sudo tee "$config" > /dev/null
-        # dockerd reloads `registry-mirrors` on SIGHUP, so already running containers keep running.
         sudo systemctl reload docker
         mirrors="$(docker info --format '{{json .RegistryConfig.Mirrors}}')"
         echo "Docker registry mirrors: $mirrors"
