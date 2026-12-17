@@ -2521,6 +2521,9 @@ packages:
   '@vue/language-core@3.4.1':
     resolution: {integrity: sha512-xY85jN20QD7ixRF0vKxm2LsQrD6zNHkP9uQe056lA1hm8JS92prpABJkeBI7NVm28FqlKv+xtvq6zrTMKsVcqw==}
 
+  '@vue/language-core@3.4.2':
+    resolution: {integrity: sha512-2ocHzQNw92bumdNmGtjSkYar1qSWMMSRWq7pY/7nxrKNUJR1Lr3w8G0LCdmHnoN9W2k5yQTzjTUFkFhyeHS9sw==}
+
   '@vue/reactivity@3.5.47':
     resolution: {integrity: sha512-6iuspHOyn9yenqhwELQiOeBa+JX3bpLVadwg8cwNkslqcOJZHuSUsbF7EUw92nV4ifKjZzF78EQnLThHwOnfAA==}
 
@@ -4997,16 +5000,16 @@ packages:
   vue-bundle-renderer@2.5.0:
     resolution: {integrity: sha512-1dFEyECSjbpSXjblL5b7T/JWtxsABoSgmYaCrxih5Khuy67AOjd7YZnaaqQTzggy12glZl85zSjJ2utuJa8/nA==}
 
-  vue-component-meta@3.4.1:
-    resolution: {integrity: sha512-sio/QRygJNrAYshKPhWgvZsG0/BSo+5PkXTIP6xutyZNxBViuQk/kb+3SZ+Tt4KHkPt20XIpYyZYe/GgB2YiQA==}
+  vue-component-meta@3.4.2:
+    resolution: {integrity: sha512-gVPtvCJ9ESA5gSwWH6LYven/mqFRN+TZxdyLdF9Tj/oFjvsv2WkJfqW92pmoiErQQOKG/POOIXOEDdnC3T7GGg==}
     peerDependencies:
       typescript: '*'
     peerDependenciesMeta:
       typescript:
         optional: true
 
-  vue-component-type-helpers@3.4.1:
-    resolution: {integrity: sha512-kQnhP/qB9F6tWk3vzGXXXYFBbLSDn8KGM+V1TkxzCPJCdcXyArxKUpcJwFoUDUzJ6fnBoXlcxX+RYPeNupQeBg==}
+  vue-component-type-helpers@3.4.2:
+    resolution: {integrity: sha512-DP2/UIb/9INV26+rFzy0PBZmxpjfEP84h32bNJIUmxwHqHlx2PoC09TZLUVWnU+jYIrVJViAnGUMIGPUC9srOQ==}
 
   vue-devtools-stub@0.1.0:
     resolution: {integrity: sha512-RutnB7X8c5hjq39NceArgXg28WZtZpGc3+J16ljMiYnFhKvd8hITxSWQSQ5bvldxMDU6gG5mkxl1MTQLXckVSQ==}
@@ -7594,6 +7597,16 @@ snapshots:
       path-browserify: 1.0.1
       picomatch: 4.0.7
 
+  '@vue/language-core@3.4.2':
+    dependencies:
+      '@volar/language-core': 2.4.33
+      '@vue/compiler-dom': 3.5.47
+      '@vue/shared': 3.5.47
+      alien-signals: 3.2.1
+      muggle-string: 0.4.1
+      path-browserify: 1.0.1
+      picomatch: 4.0.7
+
   '@vue/reactivity@3.5.47':
     dependencies:
       '@vue/shared': 3.5.47
@@ -9310,7 +9323,7 @@ snapshots:
       typescript: typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2
       ufo: 1.6.4
       unplugin: 3.8.0(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.71.1)(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      vue-component-meta: 3.4.1(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)
+      vue-component-meta: 3.4.2(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@nuxt/schema'
@@ -9394,7 +9407,7 @@ snapshots:
       verkit: 0.5.0
       vue: 3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)
       vue-bundle-renderer: 2.5.0
-      vue-component-type-helpers: 3.4.1
+      vue-component-type-helpers: 3.4.2
       vue-router: 5.7.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.71.1)(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
     transitivePeerDependencies:
       - '@azure/app-configuration'
@@ -10715,15 +10728,15 @@ snapshots:
     dependencies:
       ufo: 1.6.4
 
-  vue-component-meta@3.4.1(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2):
+  vue-component-meta@3.4.2(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2):
     dependencies:
       '@volar/typescript': 2.4.33(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)
-      '@vue/language-core': 3.4.1
+      '@vue/language-core': 3.4.2
       path-browserify: 1.0.1
     optionalDependencies:
       typescript: typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2
 
-  vue-component-type-helpers@3.4.1: {}
+  vue-component-type-helpers@3.4.2: {}
 
   vue-devtools-stub@0.1.0: {}
 
