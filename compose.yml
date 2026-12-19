@@ -93,7 +93,7 @@ services:
       db:
         condition: service_healthy
   meilisearch:
-    image: getmeili/meilisearch:v1.60.1
+    image: getmeili/meilisearch:v1.60.2
     restart: unless-stopped
     networks:
       - traefik_traefik
