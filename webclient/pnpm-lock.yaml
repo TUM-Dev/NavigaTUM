@@ -167,7 +167,7 @@ overrides:
   engine.io-client>ws: ^8.23.1
   typescript: npm:typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2
   vite: ^8.0.0-beta.8
-  vue-router: 5.7.1
+  vue-router: 5.7.2
 
 importers:
 
@@ -208,7 +208,7 @@ importers:
         version: 15.1.0(d6e7aad8e64510e7d9243b3bcbfb9f5b)
       '@vueuse/router':
         specifier: 15.1.0
-        version: 15.1.0(vue-router@5.7.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.71.1)(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
+        version: 15.1.0(vue-router@5.7.2(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.71.1)(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
       better-sqlite3:
         specifier: 13.2.0
         version: 13.2.0
@@ -237,8 +237,8 @@ importers:
         specifier: 3.5.47
         version: 3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)
       vue-router:
-        specifier: 5.7.1
-        version: 5.7.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.71.1)(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
+        specifier: 5.7.2
+        version: 5.7.2(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.71.1)(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
       vue3-carousel:
         specifier: 0.19.0
         version: 0.19.0(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
@@ -2569,7 +2569,7 @@ packages:
     engines: {node: '>=22'}
     peerDependencies:
       vue: ^3.5.0
-      vue-router: 5.7.1
+      vue-router: 5.7.2
 
   '@vueuse/shared@15.1.0':
     resolution: {integrity: sha512-JAbQLO+vOULt8MPR4oRbvstBuztTTMIX4LOfCGeBvp9JSgj5OppZDing3gKDrmlyUQvYYFSPIX4dxkfJgdsxWQ==}
@@ -5017,14 +5017,14 @@ packages:
     peerDependencies:
       vue: ^3.0.0
 
-  vue-router@5.7.1:
-    resolution: {integrity: sha512-D1kuSYLISxtBVeS+DZUqImvmuNHJdzI8vUCvfbKb5OhzHxmthYyM8ETDTMoHNhKUukUuNlY14nezAsJcDRAnyA==}
+  vue-router@5.7.2:
+    resolution: {integrity: sha512-U4C7Hm0VnweWPk2D+k0CLxtT60oxSsI5ut5nihEQQbrRJEC1pXos29V8LhD7O9Tm+XM3vWwLG7/jmkrznhdBXw==}
     peerDependencies:
       '@pinia/colada': ^2.0.2
-      '@vue/compiler-sfc': ^3.5.34 || ^3.6.0-0 || ^4.0.0
+      '@vue/compiler-sfc': ^3.5.34 || ^3.6.0-0 || ^4.0.0-0
       pinia: ^3.0.4 || ^4.0.2
       vite: ^8.0.0-beta.8
-      vue: ^3.5.34 || ^3.6.0-0 || ^4.0.0
+      vue: ^3.5.34 || ^3.6.0-0 || ^4.0.0-0
     peerDependenciesMeta:
       '@pinia/colada':
         optional: true
@@ -6511,7 +6511,7 @@ snapshots:
       unplugin: 3.8.0(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.71.1)(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       unrouting: 0.3.3
       vue-i18n: 11.5.2(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
-      vue-router: 5.7.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.71.1)(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
+      vue-router: 5.7.2(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.71.1)(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@nuxt/schema'
@@ -7652,11 +7652,11 @@ snapshots:
       - rolldown
       - unplugin
 
-  '@vueuse/router@15.1.0(vue-router@5.7.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.71.1)(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))':
+  '@vueuse/router@15.1.0(vue-router@5.7.2(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.71.1)(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))':
     dependencies:
       '@vueuse/shared': 15.1.0(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
       vue: 3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)
-      vue-router: 5.7.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.71.1)(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
+      vue-router: 5.7.2(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.71.1)(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
 
   '@vueuse/shared@15.1.0(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))':
     dependencies:
@@ -9395,7 +9395,7 @@ snapshots:
       vue: 3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)
       vue-bundle-renderer: 2.5.0
       vue-component-type-helpers: 3.4.2
-      vue-router: 5.7.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.71.1)(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
+      vue-router: 5.7.2(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.71.1)(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
     transitivePeerDependencies:
       - '@azure/app-configuration'
       - '@azure/cosmos'
@@ -10735,7 +10735,7 @@ snapshots:
       '@vue/devtools-api': 6.6.4
       vue: 3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)
 
-  vue-router@5.7.1(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.71.1)(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)):
+  vue-router@5.7.2(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(rolldown@1.5.0)(rollup@4.71.1)(vite@8.4.4(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2)):
     dependencies:
       '@vue-macros/common': 3.1.4(vue@3.5.47(typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2))
       '@vue/devtools-api': 8.2.1
