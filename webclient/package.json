@@ -16,7 +16,7 @@
 	"dependencies": {
 		"@fullcalendar/vue3": "7.1.5",
 		"@googlemaps/polyline-codec": "1.0.28",
-		"@grafana/faro-web-sdk": "2.16.0",
+		"@grafana/faro-web-sdk": "2.16.1",
 		"@headlessui/vue": "1.7.23",
 		"@maplibre/maplibre-gl-style-spec": "27.4.0",
 		"@mdi/js": "^7.4.47",
@@ -50,8 +50,8 @@
 		"tailwindcss": "4.3.5",
 		"typescript": "7.0.2",
 		"vitest": "5.1.2",
-		"vue-i18n": "11.5.0",
-		"vue-tsc": "3.4.1"
+		"vue-i18n": "11.5.2",
+		"vue-tsc": "3.4.2"
 	},
 	"type": "module",
 	"packageManager": "pnpm@12.8.1"
