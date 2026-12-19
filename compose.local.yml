@@ -56,7 +56,7 @@ services:
       db:
         condition: service_healthy
   meilisearch:
-    image: getmeili/meilisearch:v1.60.1
+    image: getmeili/meilisearch:v1.60.2
     restart: unless-stopped
     ports:
       - "127.0.0.1:7700:7700"
