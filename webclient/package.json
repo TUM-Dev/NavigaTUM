@@ -14,7 +14,7 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
-		"@fullcalendar/vue3": "7.1.5",
+		"@fullcalendar/vue3": "7.2.0",
 		"@googlemaps/polyline-codec": "1.0.28",
 		"@grafana/faro-web-sdk": "2.16.1",
 		"@headlessui/vue": "1.7.23",
