@@ -11,6 +11,11 @@ info: highlighting=<em>
       name: 5508.02.801 (Hörsaal)
       subtext: "garching, MW"
       subtext_bold: 1801@5508
+    - id: 5508.01.801A
+      type: room
+      name: 5508.01.801A (Vorbereitung)
+      subtext: "garching, MW"
+      subtext_bold: 1801a@5508
     - id: 5510.02.001
       type: room
       name: 5510.02.001 (<em>MW</em> 2001 Rudolf-Diesel-Hörsaal)
@@ -51,12 +56,7 @@ info: highlighting=<em>
       name: 5501.01.109 (Stud.arbeit)
       subtext: "garching, MW"
       subtext_bold: 1109@5501
-    - id: 5501.01.134
-      type: room
-      name: 5501.01.134 (Seminarraum/Vorbereitung)
-      subtext: "garching, MW"
-      subtext_bold: 1134@5501
-  n_visible: 1
+  n_visible: 2
   estimatedTotalHits: "[estimatedTotalHits]"
 - facet: buildings
   entries:

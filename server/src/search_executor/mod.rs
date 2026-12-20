@@ -429,9 +429,13 @@ pub async fn do_geoentry_search(
 ) -> LimitedVec<ResultsSection> {
     let parsed_input = ParsedQuery::from(q);
 
-    let meili_query = parsed_input.meili_query();
-    let mut request =
-        GeoEntryQuery::from((client, meili_query.clone(), &limits, &formatting_config));
+    let highlight_query = parsed_input.highlight_query();
+    let mut request = GeoEntryQuery::from((
+        client,
+        parsed_input.meili_queries(),
+        &limits,
+        &formatting_config,
+    ));
     for sort in &sorting {
         request.with_sorting(sort);
     }
@@ -447,7 +451,7 @@ pub async fn do_geoentry_search(
         }
     };
     let highlight_ctx = highlight::HighlightContext {
-        query: &meili_query,
+        query: &highlight_query,
         pre: &formatting_config.highlighting.pre,
         post: &formatting_config.highlighting.post,
     };
@@ -659,6 +663,7 @@ mod test {
         test_toilet_words_find_the_toilets(&ms).await;
         test_parking_finds_the_parking_garage(&ms).await;
         test_room_nicknames_find_their_room(&ms).await;
+        test_codes_find_the_rooms_they_begin(&ms).await;
     }
 
     async fn test_queries_that_found_nothing_in_production(ms: &MeiliSearchTestContainer) {
@@ -705,7 +710,7 @@ mod test {
         insta::assert_snapshot!(top_three_ids(ms, "hs1").await, @"2331.01.101, 2331.EG.101, 5602.EG.001");
         insta::assert_snapshot!(top_three_ids(ms, "0514").await, @"0505.EG.514, 5257.03.014");
         insta::assert_snapshot!(top_three_ids(ms, "5602").await, @"5602, 5602.EG.001, 5602.EG.002");
-        insta::assert_snapshot!(top_three_ids(ms, "MW1801").await, @"5508.02.801, 5510.02.001, 5502.01.250");
+        insta::assert_snapshot!(top_three_ids(ms, "MW1801").await, @"5508.02.801, 5508.01.801A, 5510.02.001");
         insta::assert_snapshot!(top_three_ids(ms, "CH22209").await, @"5402.01.220J, 5403.01.320J, 5406.01.620J");
         insta::assert_snapshot!(top_three_ids(ms, "22209").await, @"5402.01.220J, 5403.01.320J, 5502.02.209M");
         insta::assert_snapshot!(top_three_ids(ms, "55020").await, @"5502, 5502.01.250, 5502.EG.250");
@@ -732,6 +737,14 @@ mod test {
         insta::assert_snapshot!(top_three_ids(ms, "große Rechnerhalle").await, @"5605.EG.011, 5501.EG.178M, 2605.01.263");
         insta::assert_snapshot!(top_three_ids(ms, "kleine Rechnerhalle").await, @"5607.EG.023, 0505.EG.534, 0505.EG.540");
         insta::assert_snapshot!(top_three_ids(ms, "rechnerhalle").await, @"5605.EG.011, 2907.01.117, 5204.EG.033");
+    }
+
+    async fn test_codes_find_the_rooms_they_begin(ms: &MeiliSearchTestContainer) {
+        // Users searched these lecture halls by their architect names without the `ZG` suffix,
+        // whose digits are no word of their own, and found a building in Berchtesgaden.
+        insta::assert_snapshot!(top_three_ids(ms, "N1080").await, @"0101.Z1.080, 0101.Z1.070, 0101.Z1.090");
+        insta::assert_snapshot!(top_three_ids(ms, "N1070").await, @"0101.Z1.070, 0101.Z1.080, 0101.Z1.090");
+        insta::assert_snapshot!(top_three_ids(ms, "N1090").await, @"0101.Z1.090, 0101.Z1.090A, 0101.02.190");
     }
 
     async fn top_three_ids(ms: &MeiliSearchTestContainer, query: &str) -> String {
