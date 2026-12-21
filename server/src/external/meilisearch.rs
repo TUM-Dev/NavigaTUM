@@ -1,12 +1,15 @@
 use std::collections::HashMap;
 use std::fmt::{self, Debug, Formatter};
+use std::iter;
 
+use futures::future::join_all;
 use jiff::Timestamp;
 use meilisearch_sdk::client::Client;
 use meilisearch_sdk::errors::Error;
 use meilisearch_sdk::indexes::Index;
 use meilisearch_sdk::search::{
-    FederationOptions, MergeFacets, SearchQuery, SearchResult, Selectors,
+    FederatedMultiSearchQuery, FederationOptions, MatchingStrategies, MergeFacets, SearchQuery,
+    SearchResult, Selectors,
 };
 use serde::{Deserialize, Serialize};
 
@@ -89,6 +92,13 @@ const LECTURE_FEDERATION_WEIGHT: f32 = 0.5;
 /// [`LECTURE_FEDERATION_WEIGHT`]: an event is a non-geo identity that should
 /// lose against equally-strong location matches, not a hard pin below them.
 const EVENT_FEDERATION_WEIGHT: f32 = 0.5;
+
+/// Federation weight of the query as typed next to a split query (see [`MeiliQueries`]).
+/// The federation lets a query that matched all of its words outrank one that dropped some,
+/// so at full weight the query as typed reordered results it matched no better: `hs1` lost
+/// `MI HS 1` from the top three. Below about `0.6`, `N1080` filled its tail with basement
+/// rooms again, above about `0.9` the reordering came back; `0.8` sits in between.
+const AS_TYPED_FEDERATION_WEIGHT: f32 = 0.8;
 
 /// The type of a `NavigaTUM` entity surfaced as a search result.
 ///
@@ -283,23 +293,73 @@ impl Debug for MSHit {
     }
 }
 
+/// The query strings of one search. Each runs against every facet in the same
+/// federation, which returns a document matched by several of them once and counts it
+/// once in the facet distribution.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MeiliQueries {
+    pub as_typed: String,
+    /// The query with codes like `MW1801` written as `MW 1801 MW1801`, if it holds any.
+    pub split: Option<String>,
+}
+
+impl MeiliQueries {
+    /// The split query holds the words of both queries, so highlighting keeps the spans of
+    /// either.
+    #[must_use]
+    pub fn highlight(&self) -> &str {
+        self.split.as_deref().unwrap_or(&self.as_typed)
+    }
+
+    /// Next to a split query, the query as typed has to match every word, and is weighted by
+    /// [`AS_TYPED_FEDERATION_WEIGHT`]. Dropping words would only repeat the split query's
+    /// fallback, and the federation ranks a query that matched all of its fewer words above
+    /// one that missed some: for `MW 2150 B9`, `MW 2150` alone outranked the `5501.02.150B`
+    /// that the split query found.
+    ///
+    /// The split query goes first. A document both match equally comes back from the earlier
+    /// query, with its match positions, so where the query as typed adds nothing, the results
+    /// and their highlighting stay those of the split query.
+    fn iter(&self) -> impl Iterator<Item = (&str, MatchingStrategies, f32)> {
+        let (as_typed_strategy, as_typed_weight) = if self.split.is_some() {
+            (MatchingStrategies::ALL, AS_TYPED_FEDERATION_WEIGHT)
+        } else {
+            (MatchingStrategies::LAST, 1.0)
+        };
+        self.split
+            .as_deref()
+            .map(|split| (split, MatchingStrategies::LAST, 1.0))
+            .into_iter()
+            .chain(iter::once((
+                self.as_typed.as_str(),
+                as_typed_strategy,
+                as_typed_weight,
+            )))
+    }
+}
+
 #[derive(Clone)]
 pub struct GeoEntryQuery {
     client: Client,
-    query: String,
+    queries: MeiliQueries,
     limits: Limits,
     formatting_config: FormattingConfig,
     user_filter: String,
     sorting: Vec<String>,
 }
 
-impl From<(&Client, String, &Limits, &FormattingConfig)> for GeoEntryQuery {
+impl From<(&Client, MeiliQueries, &Limits, &FormattingConfig)> for GeoEntryQuery {
     fn from(
-        (client, query, limits, formatting_config): (&Client, String, &Limits, &FormattingConfig),
+        (client, queries, limits, formatting_config): (
+            &Client,
+            MeiliQueries,
+            &Limits,
+            &FormattingConfig,
+        ),
     ) -> Self {
         Self {
             client: client.clone(),
-            query,
+            queries,
             limits: limits.clone(),
             formatting_config: formatting_config.clone(),
             user_filter: String::new(),
@@ -361,19 +421,32 @@ impl GeoEntryQuery {
         // when Meilisearch merges the per-facet result sets by weighted
         // `_rankingScore`.
         let mut multi = self.client.multi_search();
-        for (facet, filter) in active_facets.iter().zip(&per_facet_filters) {
-            match *facet {
-                LECTURE_FACET => {
-                    let query = self.facet_query(&entries, filter, &sorting);
-                    multi.with_search_query_and_weight(query, LECTURE_FEDERATION_WEIGHT);
-                }
-                EVENT_FACET => {
-                    let query = self.facet_query(&entries, filter, &event_sorting);
-                    multi.with_search_query_and_weight(query, EVENT_FEDERATION_WEIGHT);
-                }
-                _ => {
-                    let query = self.facet_query(&entries, filter, &sorting);
-                    multi.with_search_query(query);
+        for (text, strategy, weight) in self.queries.iter() {
+            for (facet, filter) in active_facets.iter().zip(&per_facet_filters) {
+                match *facet {
+                    LECTURE_FACET => {
+                        let query =
+                            self.facet_query(&entries, text, strategy.clone(), filter, &sorting);
+                        multi.with_search_query_and_weight(
+                            query,
+                            LECTURE_FEDERATION_WEIGHT * weight,
+                        );
+                    }
+                    EVENT_FACET => {
+                        let query = self.facet_query(
+                            &entries,
+                            text,
+                            strategy.clone(),
+                            filter,
+                            &event_sorting,
+                        );
+                        multi.with_search_query_and_weight(query, EVENT_FEDERATION_WEIGHT * weight);
+                    }
+                    _ => {
+                        let query =
+                            self.facet_query(&entries, text, strategy.clone(), filter, &sorting);
+                        multi.with_search_query_and_weight(query, weight);
+                    }
                 }
             }
         }
@@ -392,7 +465,7 @@ impl GeoEntryQuery {
             .await?;
 
         let highlight = HighlightContext {
-            query: &self.query,
+            query: self.queries.highlight(),
             pre: &self.formatting_config.highlighting.pre,
             post: &self.formatting_config.highlighting.post,
         };
@@ -415,40 +488,73 @@ impl GeoEntryQuery {
         if starved.is_empty() {
             return Ok(ranking);
         }
-        let starved_filters: Vec<String> = starved
+        let top_hits = self.top_hits(&entries, &starved, &sorting).await;
+        ranking.top_up(
+            top_hits
+                .into_iter()
+                .map(|hit| into_hit(hit, &highlight))
+                .collect(),
+        );
+        Ok(ranking)
+    }
+
+    /// The top hit of each of `facets`, from one federation per facet, so the query variants
+    /// are ranked against each other as in the main search.
+    async fn top_hits(
+        &self,
+        entries: &Index,
+        facets: &[&str],
+        sorting: &[&str],
+    ) -> Vec<SearchResult<MSHit>> {
+        let filters: Vec<String> = facets
             .iter()
             .map(|f| compose_filter(&facet_eq(f), &self.user_filter))
             .collect();
-        let mut top_up = self.client.multi_search();
-        for filter in &starved_filters {
-            let mut query = self.facet_query(&entries, filter, &sorting);
-            query.with_limit(1);
-            top_up.with_search_query(query);
-        }
-        match top_up.execute::<MSHit>().await {
-            Ok(top_up) => ranking.top_up(
-                top_up
-                    .results
-                    .into_iter()
-                    .flat_map(|r| r.hits)
-                    .map(|hit| into_hit(hit, &highlight))
-                    .collect(),
-            ),
-            Err(e) => {
-                tracing::warn!(error = ?e, ?starved, "could not fetch the top hit of starved facets");
+        let top_ups: Vec<_> = filters
+            .iter()
+            .map(|filter| {
+                let mut top_up = self.client.multi_search();
+                for (text, strategy, weight) in self.queries.iter() {
+                    top_up.with_search_query_and_weight(
+                        self.facet_query(entries, text, strategy, filter, sorting),
+                        weight,
+                    );
+                }
+                top_up.with_federation(FederationOptions {
+                    limit: Some(1),
+                    ..FederationOptions::default()
+                })
+            })
+            .collect();
+        let responses = join_all(
+            top_ups
+                .iter()
+                .map(FederatedMultiSearchQuery::execute::<MSHit>),
+        )
+        .await;
+        let mut hits = Vec::with_capacity(responses.len());
+        for (facet, response) in facets.iter().zip(responses) {
+            match response {
+                Ok(top_up) => hits.extend(top_up.hits),
+                Err(e) => {
+                    tracing::warn!(error = ?e, facet, "could not fetch the top hit of a starved facet");
+                }
             }
         }
-        Ok(ranking)
+        hits
     }
 
     fn facet_query<'a>(
         &'a self,
         entries: &'a Index,
+        text: &'a str,
+        strategy: MatchingStrategies,
         filter: &'a str,
         sorting: &'a [&'a str],
     ) -> SearchQuery<'a, meilisearch_sdk::DefaultHttpClient> {
         SearchQuery::new(entries)
-            .with_query(&self.query)
+            .with_query(text)
+            .with_matching_strategy(strategy)
             .with_filter(filter)
             .with_sort(sorting)
             .with_highlight_pre_tag(&self.formatting_config.highlighting.pre)
@@ -523,7 +629,7 @@ fn compose_filter(facet_filter: &str, user_filter: &str) -> String {
 impl Debug for GeoEntryQuery {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
         let mut base = f.debug_struct("GeoEntryQuery");
-        base.field("query", &self.query)
+        base.field("queries", &self.queries)
             .field("limits", &self.limits)
             .field("highlighting", &self.formatting_config.highlighting);
         if !self.user_filter.is_empty() {

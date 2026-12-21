@@ -160,6 +160,9 @@
   query: praktikum raum N1
   among: 2
   comment: "split compound of 'Praktikumsraum', 'Praktikum' (0101.01.110F) is an equally good answer"
+- target: 0101.Z1.080
+  query: N1080
+  comment: "the architect name is N1080ZG, whose digits are no word of their own"
 - target: 5302.EG.030B
   query: betonprüf raum CBM
   comment: "split compound of 'Betonprüfraum'"

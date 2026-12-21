@@ -3,6 +3,7 @@ use std::fmt::{self, Debug, Formatter};
 use tracing::warn;
 
 use super::lexer::Token;
+use crate::external::meilisearch::MeiliQueries;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TextToken {
@@ -62,11 +63,34 @@ fn is_room_code(token: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '@'))
 }
 
+/// How [`ParsedQuery::render`] writes codes like `MW1801`.
+#[derive(Clone, Copy)]
+enum Codes {
+    AsTyped,
+    SplitThenAsTyped,
+}
+
 impl ParsedQuery {
-    /// Meilisearch drops words from the end of a query until something matches, but never
-    /// the first one. Room codes therefore go first, so the text pasted around them cannot
-    /// hide them.
-    pub fn meili_query(&self) -> String {
+    /// Codes like `MW1801` are searched in two queries: as typed, and split into `MW 1801`
+    /// followed by the code again. Meilisearch drops words from the end until something
+    /// matches, so the split query decays into `MW 1801`, while its trailing code still ranks
+    /// the documents that hold both forms. The split query alone loses codes whose digits are
+    /// no word of their own (`1080` of `N1080ZG`): it decays to the letters before the code is
+    /// ever tried as the prefix it is.
+    pub fn meili_queries(&self) -> MeiliQueries {
+        let has_splittable = self
+            .tokens
+            .iter()
+            .any(|token| matches!(token, TextToken::SplittableText(_)));
+        MeiliQueries {
+            as_typed: self.render(Codes::AsTyped),
+            split: has_splittable.then(|| self.render(Codes::SplitThenAsTyped)),
+        }
+    }
+
+    /// Meilisearch never drops the first word of a query. Room codes therefore go first, so
+    /// the text pasted around them cannot hide them.
+    fn render(&self, codes: Codes) -> String {
         let (room_codes, other_tokens): (Vec<_>, Vec<_>) = self
             .tokens
             .iter()
@@ -74,9 +98,12 @@ impl ParsedQuery {
         room_codes
             .into_iter()
             .chain(other_tokens)
-            .map(|token| match token {
-                TextToken::Text(t) => strip_room_code_leading_zeros(t),
-                TextToken::SplittableText((t1, t2)) => format!("{t1} {t2} {t1}{t2}"),
+            .map(|token| match (token, codes) {
+                (TextToken::Text(t), _) => strip_room_code_leading_zeros(t),
+                (TextToken::SplittableText((t1, t2)), Codes::AsTyped) => format!("{t1}{t2}"),
+                (TextToken::SplittableText((t1, t2)), Codes::SplitThenAsTyped) => {
+                    format!("{t1} {t2} {t1}{t2}")
+                }
             })
             .collect::<Vec<String>>()
             .join(" ")
@@ -142,42 +169,69 @@ mod tests {
 
     #[test]
     fn room_code_alone_is_unchanged() {
-        insta::assert_snapshot!(ParsedQuery::from("5128.EG.003").meili_query(), @"5128.EG.003");
+        insta::assert_snapshot!(ParsedQuery::from("5128.EG.003").meili_queries().as_typed, @"5128.EG.003");
     }
 
     #[test]
     fn pasted_room_code_leads() {
-        insta::assert_snapshot!(ParsedQuery::from("ZQE, Raum 5128.EG.003").meili_query(), @"5128.EG.003 ZQE, Raum");
-        insta::assert_snapshot!(ParsedQuery::from("Raum (5128.EG.003)").meili_query(), @"(5128.EG.003) Raum");
-        insta::assert_snapshot!(ParsedQuery::from("Seminarraum 5128.EG.003 im ZQE").meili_query(), @"5128.EG.003 Seminarraum im ZQE");
+        insta::assert_snapshot!(ParsedQuery::from("ZQE, Raum 5128.EG.003").meili_queries().as_typed, @"5128.EG.003 ZQE, Raum");
+        insta::assert_snapshot!(ParsedQuery::from("Raum (5128.EG.003)").meili_queries().as_typed, @"(5128.EG.003) Raum");
+        insta::assert_snapshot!(ParsedQuery::from("Seminarraum 5128.EG.003 im ZQE").meili_queries().as_typed, @"5128.EG.003 Seminarraum im ZQE");
     }
 
     #[test]
     fn arch_names_lead() {
-        insta::assert_snapshot!(ParsedQuery::from("MI 00.01.001").meili_query(), @"00.01.001 MI");
-        insta::assert_snapshot!(ParsedQuery::from("Raum 3002@5510").meili_query(), @"3002@5510 Raum");
-        insta::assert_snapshot!(ParsedQuery::from("Raum H.003").meili_query(), @"H.3 Raum");
+        insta::assert_snapshot!(ParsedQuery::from("MI 00.01.001").meili_queries().as_typed, @"00.01.001 MI");
+        insta::assert_snapshot!(ParsedQuery::from("Raum 3002@5510").meili_queries().as_typed, @"3002@5510 Raum");
+        insta::assert_snapshot!(ParsedQuery::from("Raum H.003").meili_queries().as_typed, @"H.3 Raum");
     }
 
     #[test]
     fn several_room_codes_keep_their_order() {
-        insta::assert_snapshot!(ParsedQuery::from("Raum 5128.EG.003 oder 5128.EG.010").meili_query(), @"5128.EG.003 5128.EG.010 Raum oder");
+        insta::assert_snapshot!(ParsedQuery::from("Raum 5128.EG.003 oder 5128.EG.010").meili_queries().as_typed, @"5128.EG.003 5128.EG.010 Raum oder");
     }
 
     #[test]
     fn floors_and_times_stay_in_place() {
-        insta::assert_snapshot!(ParsedQuery::from("Augustenstraße 44; Raum 209; 2.OG").meili_query(), @"Augustenstraße 44; Raum 209; 2.OG");
-        insta::assert_snapshot!(ParsedQuery::from("Audimax 14.30").meili_query(), @"Audimax 14.30");
+        insta::assert_snapshot!(ParsedQuery::from("Augustenstraße 44; Raum 209; 2.OG").meili_queries().as_typed, @"Augustenstraße 44; Raum 209; 2.OG");
+        insta::assert_snapshot!(ParsedQuery::from("Audimax 14.30").meili_queries().as_typed, @"Audimax 14.30");
     }
 
     #[test]
-    fn splittable_text_is_expanded() {
-        insta::assert_snapshot!(ParsedQuery::from("physik hs1").meili_query(), @"physik hs 1 hs1");
+    fn splittable_text_is_also_searched_split() {
+        let queries = ParsedQuery::from("physik hs1").meili_queries();
+        insta::assert_snapshot!(queries.as_typed, @"physik hs1");
+        insta::assert_snapshot!(queries.split.unwrap_or_default(), @"physik hs 1 hs1");
+    }
+
+    #[test]
+    fn every_splittable_text_is_split_in_the_same_query() {
+        let queries = ParsedQuery::from("mw1801 hs1").meili_queries();
+        insta::assert_snapshot!(queries.as_typed, @"mw1801 hs1");
+        insta::assert_snapshot!(queries.split.unwrap_or_default(), @"mw 1801 mw1801 hs 1 hs1");
+    }
+
+    #[test]
+    fn text_without_splittable_text_has_no_split_query() {
+        assert_eq!(ParsedQuery::from("interims I").meili_queries().split, None);
+        assert_eq!(ParsedQuery::from("5128.EG.003").meili_queries().split, None);
+    }
+
+    #[test]
+    fn room_codes_lead_the_split_query_too() {
+        let queries = ParsedQuery::from("hs1 5128.EG.003").meili_queries();
+        insta::assert_snapshot!(queries.as_typed, @"5128.EG.003 hs1");
+        insta::assert_snapshot!(queries.split.unwrap_or_default(), @"5128.EG.003 hs 1 hs1");
+    }
+
+    #[test]
+    fn highlighting_knows_the_words_of_both_queries() {
+        insta::assert_snapshot!(ParsedQuery::from("physik hs1").meili_queries().highlight(), @"physik hs 1 hs1");
     }
 
     #[test]
     fn text_without_room_codes_is_unchanged() {
-        insta::assert_snapshot!(ParsedQuery::from("interims I").meili_query(), @"interims I");
+        insta::assert_snapshot!(ParsedQuery::from("interims I").meili_queries().as_typed, @"interims I");
     }
 
     #[test]

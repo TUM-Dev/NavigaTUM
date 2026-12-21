@@ -430,7 +430,7 @@ pub async fn do_geoentry_search(
 
     let mut request = GeoEntryQuery::from((
         client,
-        parsed_input.meili_query(),
+        parsed_input.meili_queries(),
         &limits,
         &formatting_config,
     ));
@@ -602,6 +602,7 @@ mod test {
         test_parking_finds_the_parking_garage(&ms).await;
         test_room_nicknames_find_their_room(&ms).await;
         test_clinic_departments_find_their_building(&ms).await;
+        test_codes_find_the_rooms_they_begin(&ms).await;
     }
 
     async fn test_queries_that_found_nothing_in_production(ms: &MeiliSearchTestContainer) {
@@ -648,7 +649,7 @@ mod test {
         insta::assert_snapshot!(top_three_ids(ms, "hs1").await, @"2331.01.101, 2331.EG.101, 5602.EG.001");
         insta::assert_snapshot!(top_three_ids(ms, "0514").await, @"0505.EG.514, 5257.03.014");
         insta::assert_snapshot!(top_three_ids(ms, "5602").await, @"5602, 5602.EG.001, 5602.EG.002");
-        insta::assert_snapshot!(top_three_ids(ms, "MW1801").await, @"5508.02.801, 5510.02.001, 5502.01.250");
+        insta::assert_snapshot!(top_three_ids(ms, "MW1801").await, @"5508.02.801, 5508.01.801A, 5510.02.001");
         insta::assert_snapshot!(top_three_ids(ms, "CH22209").await, @"5402.01.220J, 5403.01.320J, 5406.01.620J");
         insta::assert_snapshot!(top_three_ids(ms, "22209").await, @"5402.01.220J, 5403.01.320J, 5502.02.209M");
         insta::assert_snapshot!(top_three_ids(ms, "55020").await, @"5502, 5502.01.250, 5502.EG.250");
@@ -684,6 +685,14 @@ mod test {
         insta::assert_snapshot!(top_three_ids(ms, "augenambulanz").await, @"1503, 1503.DG.013, 1503.DG.014");
         insta::assert_snapshot!(top_three_ids(ms, "augenklinik").await, @"1503, 1503.DG.013, 1503.DG.014");
         insta::assert_snapshot!(top_three_ids(ms, "chirurgie bibliothek").await, @"1501, 1501.EG.065, 1501.U1.050");
+    }
+
+    async fn test_codes_find_the_rooms_they_begin(ms: &MeiliSearchTestContainer) {
+        // Users searched these lecture halls by their architect names without the `ZG` suffix,
+        // whose digits are no word of their own, and found a building in Berchtesgaden.
+        insta::assert_snapshot!(top_three_ids(ms, "N1080").await, @"0101.Z1.080, 0101.Z1.070, 0101.Z1.090");
+        insta::assert_snapshot!(top_three_ids(ms, "N1070").await, @"0101.Z1.070, 0101.Z1.080, 0101.Z1.090");
+        insta::assert_snapshot!(top_three_ids(ms, "N1090").await, @"0101.Z1.090, 0101.Z1.090A, 0101.02.190");
     }
 
     async fn top_three_ids(ms: &MeiliSearchTestContainer, query: &str) -> String {
