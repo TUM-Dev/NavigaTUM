@@ -8,12 +8,15 @@ use meilisearch_sdk::client::Client;
 use meilisearch_sdk::errors::Error;
 use meilisearch_sdk::indexes::Index;
 use meilisearch_sdk::search::{
-    FederatedMultiSearchQuery, FederatedMultiSearchResponse, FederationOptions, MatchingStrategies,
-    MergeFacets, SearchQuery, SearchResult, Selectors,
+    FederatedMultiSearchQuery, FederationOptions, MatchingStrategies, MergeFacets, SearchQuery,
+    SearchResult, Selectors,
 };
 use serde::{Deserialize, Serialize};
 
 use crate::routes::search::{FormattingConfig, Limits};
+use crate::search_executor::ResultFacet;
+use crate::search_executor::highlight::{HighlightContext, highlighted_name_for_hit};
+use crate::search_executor::section_policy::{FacetTotals, Hit, Ranking};
 
 pub(crate) const ENTRIES_INDEX: &str = "entries";
 pub(crate) const FACET_FIELD: &str = "facet";
@@ -24,10 +27,10 @@ pub(crate) const POI_FACET: &str = "poi";
 pub(crate) const LECTURE_FACET: &str = "lecture";
 pub(crate) const EVENT_FACET: &str = "event";
 /// Ordered list of facets the search federates over. Order is the priority
-/// used by the merger when distributing the over-fetched federation budget
-/// across facet caps. Lectures trail the geo facets so a course title only
-/// surfaces once the geo entries it competes with have had their say; events
-/// trail last as the only default-disabled facet.
+/// used when distributing the over-fetched federation budget across facet
+/// caps. Lectures trail the geo facets so a course title only surfaces once
+/// the geo entries it competes with have had their say; events trail last as
+/// the only default-disabled facet.
 pub(crate) const FACETS: &[&str] = &[
     SITE_FACET,
     BUILDING_FACET,
@@ -69,7 +72,7 @@ impl FacetFilter {
 }
 
 /// Federation has no per-facet quota - it merges by `_rankingScore` only. We
-/// over-fetch by this factor so the merger downstream can still fill all
+/// over-fetch by this factor so the section policy can still fill all
 /// per-facet caps when one facet dominates the ranking (observed: queries
 /// like `MW1801` returned 14 buildings + 1 room at the natural cap of 15).
 /// Empirical; revisit if facet-starvation shows up in metrics.
@@ -137,9 +140,9 @@ pub enum MSHit {
 }
 
 // The `facet` field is consumed as the enum tag, so it is absent here. Fields
-// beyond those the merger/formatter read document the meilisearch document
-// schema; `#[serde(default)]` keeps them populated and tolerates docs that
-// predate a field.
+// beyond those the section policy/formatter read document the meilisearch
+// document schema; `#[serde(default)]` keeps them populated and tolerates docs
+// that predate a field.
 #[derive(Deserialize, Default, Clone)]
 #[serde(default)]
 pub struct GeoMSHit {
@@ -256,19 +259,6 @@ impl Default for MSHit {
 }
 
 impl MSHit {
-    /// The `facet` value this hit was tagged with.
-    #[must_use]
-    pub fn facet(&self) -> &'static str {
-        match self {
-            Self::Site(_) => SITE_FACET,
-            Self::Building(_) => BUILDING_FACET,
-            Self::Room(_) => ROOM_FACET,
-            Self::Poi(_) => POI_FACET,
-            Self::Lecture(_) => LECTURE_FACET,
-            Self::Event(_) => EVENT_FACET,
-        }
-    }
-
     /// The display name, regardless of variant. Every variant carries a `name`
     /// (lectures mirror `title_de` into it), so highlighting works uniformly.
     #[must_use]
@@ -303,11 +293,6 @@ impl Debug for MSHit {
     }
 }
 
-pub struct GeoEntryResponse {
-    pub federated: FederatedMultiSearchResponse<MSHit>,
-    pub beyond_window: Vec<SearchResult<MSHit>>,
-}
-
 /// The query strings of one search. Each runs against every facet in the same
 /// federation, which returns a document matched by several of them once and counts it
 /// once in the facet distribution.
@@ -319,6 +304,13 @@ pub struct MeiliQueries {
 }
 
 impl MeiliQueries {
+    /// The split query holds the words of both queries, so highlighting keeps the spans of
+    /// either.
+    #[must_use]
+    pub fn highlight(&self) -> &str {
+        self.split.as_deref().unwrap_or(&self.as_typed)
+    }
+
     /// Next to a split query, the query as typed has to match every word, and is weighted by
     /// [`AS_TYPED_FEDERATION_WEIGHT`]. Dropping words would only repeat the split query's
     /// fallback, and the federation ranks a query that matched all of its fewer words above
@@ -392,7 +384,7 @@ impl GeoEntryQuery {
         }
     }
 
-    pub async fn execute(self) -> Result<GeoEntryResponse, Error> {
+    pub(crate) async fn execute(self) -> Result<Ranking, Error> {
         let entries = self.client.index(ENTRIES_INDEX);
         let sorting: Vec<&str> = self.sorting.iter().map(String::as_str).collect();
         // Editions of a recurring event share a name and tie on every text
@@ -472,29 +464,38 @@ impl GeoEntryQuery {
             .execute::<MSHit>()
             .await?;
 
+        let highlight = HighlightContext {
+            query: self.queries.highlight(),
+            pre: &self.formatting_config.highlighting.pre,
+            post: &self.formatting_config.highlighting.post,
+        };
+        let totals = facet_totals(federated.facet_distribution.as_ref());
+        let window = federated
+            .hits
+            .into_iter()
+            .map(|hit| into_hit(hit, &highlight))
+            .collect();
+        let mut ranking = Ranking::new(window, totals);
+
         // Rooms can outrank every hit of another facet by more hits than the
-        // window holds; the merger may keep a slot for each, so fetch their top hit.
-        let starved: Vec<&str> = [
-            (SITE_FACET, self.limits.sites_count),
-            (BUILDING_FACET, self.limits.buildings_count),
-            (POI_FACET, self.limits.pois_count),
-            (LECTURE_FACET, self.limits.lectures_count),
-        ]
-        .into_iter()
-        .filter(|(facet, limit)| *limit > 0 && facet_total(&federated, facet) > 0)
-        .map(|(facet, _)| facet)
-        .filter(|facet| {
-            !federated
-                .hits
-                .iter()
-                .any(|hit| hit.result.facet() == *facet)
-        })
-        .collect();
-        let beyond_window = self.top_hits(&entries, &starved, &sorting).await;
-        Ok(GeoEntryResponse {
-            federated,
-            beyond_window,
-        })
+        // window holds; the section policy may keep a slot for each, so fetch
+        // their top hit.
+        let starved: Vec<&str> = ranking
+            .facets_to_top_up(&self.limits)
+            .into_iter()
+            .filter_map(facet_value)
+            .collect();
+        if starved.is_empty() {
+            return Ok(ranking);
+        }
+        let top_hits = self.top_hits(&entries, &starved, &sorting).await;
+        ranking.top_up(
+            top_hits
+                .into_iter()
+                .map(|hit| into_hit(hit, &highlight))
+                .collect(),
+        );
+        Ok(ranking)
     }
 
     /// The top hit of each of `facets`, from one federation per facet, so the query variants
@@ -564,14 +565,49 @@ impl GeoEntryQuery {
     }
 }
 
-fn facet_total(response: &FederatedMultiSearchResponse<MSHit>, facet: &str) -> usize {
-    response
-        .facet_distribution
+/// Reduces a Meilisearch hit to what the section policy reads.
+fn into_hit(hit: SearchResult<MSHit>, highlight: &HighlightContext<'_>) -> Hit {
+    let highlighted_name = highlighted_name_for_hit(&hit, highlight);
+    let name_matches = hit
+        .matches_position
         .as_ref()
-        .and_then(|d| d.get(FACET_FIELD))
-        .and_then(|counts| counts.get(facet))
-        .copied()
-        .unwrap_or(0)
+        .and_then(|positions| positions.get("name"))
+        .map_or_default(|matches| {
+            matches
+                .iter()
+                .map(|m| m.start..m.start.saturating_add(m.length))
+                .collect()
+        });
+    Hit::new(hit.result, highlighted_name, name_matches)
+}
+
+fn facet_totals(distribution: Option<&HashMap<String, HashMap<String, usize>>>) -> FacetTotals {
+    let Some(counts) = distribution.and_then(|d| d.get(FACET_FIELD)) else {
+        return FacetTotals::default();
+    };
+    let count = |facet: &str| counts.get(facet).copied().unwrap_or(0);
+    FacetTotals {
+        sites: count(SITE_FACET),
+        buildings: count(BUILDING_FACET),
+        rooms: count(ROOM_FACET),
+        pois: count(POI_FACET),
+        lectures: count(LECTURE_FACET),
+        events: count(EVENT_FACET),
+    }
+}
+
+/// The `facet` value of the documents a result section shows.
+fn facet_value(facet: ResultFacet) -> Option<&'static str> {
+    match facet {
+        ResultFacet::Sites => Some(SITE_FACET),
+        ResultFacet::Buildings => Some(BUILDING_FACET),
+        ResultFacet::Rooms => Some(ROOM_FACET),
+        ResultFacet::Pois => Some(POI_FACET),
+        ResultFacet::Lectures => Some(LECTURE_FACET),
+        ResultFacet::Events => Some(EVENT_FACET),
+        // Nominatim, not Meilisearch, finds the addresses.
+        ResultFacet::Addresses => None,
+    }
 }
 
 fn facet_eq(value: &str) -> String {

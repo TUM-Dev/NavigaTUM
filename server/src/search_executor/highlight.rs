@@ -1,16 +1,14 @@
 use meilisearch_sdk::search::{MatchRange, SearchResult};
-use unicode_normalization::UnicodeNormalization as _;
-use unicode_normalization::char::is_combining_mark;
 
 use crate::external::meilisearch::MSHit;
 
-pub(super) struct HighlightContext<'a> {
+pub(crate) struct HighlightContext<'a> {
     pub query: &'a str,
     pub pre: &'a str,
     pub post: &'a str,
 }
 
-pub(super) fn highlighted_name_for_hit(
+pub(crate) fn highlighted_name_for_hit(
     hit: &SearchResult<MSHit>,
     ctx: &HighlightContext<'_>,
 ) -> String {
@@ -28,45 +26,6 @@ pub(super) fn highlighted_name_for_hit(
         ctx.pre,
         ctx.post,
     )
-}
-
-/// Whether every word of `query` is matched without a typo somewhere in the hit's name.
-///
-/// Meilisearch cuts a prefix match to the typed part but spans a typo match over the
-/// whole name word, so a typo never equals the query word while the word being typed does.
-/// Case and diacritics are folded like the index folds them.
-pub(super) fn name_matches_every_word(hit: &SearchResult<MSHit>, query: &str) -> bool {
-    let Some(name_matches) = hit
-        .matches_position
-        .as_ref()
-        .and_then(|positions| positions.get("name"))
-    else {
-        return false;
-    };
-    matches_every_word(hit.result.name(), name_matches, query)
-}
-
-fn matches_every_word(raw_name: &str, matches: &[MatchRange], query: &str) -> bool {
-    let name_words: Vec<String> = matches
-        .iter()
-        .filter_map(|m| raw_name.get(m.start..m.start.saturating_add(m.length)))
-        .flat_map(words_of)
-        .collect();
-    let mut words = words_of(query).peekable();
-    words.peek().is_some() && words.all(|word| name_words.contains(&word))
-}
-
-fn words_of(text: &str) -> impl Iterator<Item = String> {
-    text.split(|c: char| !c.is_alphanumeric())
-        .filter(|word| !word.is_empty())
-        .map(folded)
-}
-
-fn folded(text: &str) -> String {
-    text.nfd()
-        .filter(|c| !is_combining_mark(*c))
-        .collect::<String>()
-        .to_lowercase()
 }
 
 /// Strip highlight tags from spans that Meilisearch only reached via typo
@@ -225,80 +184,5 @@ mod tests {
         }];
         let out = rebuild_highlighted_name(raw, &matches, "5510", "<em>", "</em>");
         assert_eq!(out, "5511");
-    }
-
-    fn span(start: usize, length: usize) -> MatchRange {
-        MatchRange {
-            start,
-            length,
-            indices: None,
-        }
-    }
-
-    #[test]
-    fn every_word_matched_passes_the_gate() {
-        let matches = [span(0, 8), span(9, 10)];
-        assert!(matches_every_word(
-            "Diskrete Strukturen",
-            &matches,
-            "diskrete strukturen"
-        ));
-    }
-
-    #[test]
-    fn the_typed_prefix_of_a_word_passes_the_gate() {
-        let matches = [span(0, 8), span(9, 5)];
-        assert!(matches_every_word(
-            "Diskrete Strukturen",
-            &matches,
-            "diskrete struk"
-        ));
-    }
-
-    #[test]
-    fn a_typo_match_fails_the_gate() {
-        let matches = [span(3, 5)];
-        assert!(!matches_every_word("QP:Mental Health", &matches, "mensa"));
-    }
-
-    #[test]
-    fn a_word_without_a_match_fails_the_gate() {
-        let matches = [span(11, 2)];
-        assert!(!matches_every_word("Fundbüro (MW)", &matches, "MW 1801"));
-    }
-
-    #[test]
-    fn punctuation_in_the_query_separates_words() {
-        let matches = [span(0, 10), span(12, 11)];
-        assert!(matches_every_word(
-            "Grundlagen: Algorithmen",
-            &matches,
-            "grundlagen:algorithmen"
-        ));
-    }
-
-    #[test]
-    fn a_span_over_several_words_matches_each_of_them() {
-        let matches = [span(0, 19)];
-        assert!(matches_every_word(
-            "Kobaltlabor (KB0007)",
-            &matches,
-            "Kobaltlabor KB0007"
-        ));
-    }
-
-    #[test]
-    fn a_word_typed_without_its_umlaut_passes_the_gate() {
-        let matches = [span(0, 9)];
-        assert!(matches_every_word(
-            "Fundbüro (Physik)",
-            &matches,
-            "fundburo"
-        ));
-    }
-
-    #[test]
-    fn a_query_without_words_fails_the_gate() {
-        assert!(!matches_every_word("Analysis 1", &[span(0, 8)], " - "));
     }
 }

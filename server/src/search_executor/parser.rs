@@ -88,12 +88,6 @@ impl ParsedQuery {
         }
     }
 
-    /// Every word that either of the [`Self::meili_queries`] can match, so highlighting
-    /// keeps the spans of both.
-    pub fn highlight_query(&self) -> String {
-        self.render(Codes::SplitThenAsTyped)
-    }
-
     /// Meilisearch never drops the first word of a query. Room codes therefore go first, so
     /// the text pasted around them cannot hide them.
     fn render(&self, codes: Codes) -> String {
@@ -232,7 +226,7 @@ mod tests {
 
     #[test]
     fn highlighting_knows_the_words_of_both_queries() {
-        insta::assert_snapshot!(ParsedQuery::from("physik hs1").highlight_query(), @"physik hs 1 hs1");
+        insta::assert_snapshot!(ParsedQuery::from("physik hs1").meili_queries().highlight(), @"physik hs 1 hs1");
     }
 
     #[test]

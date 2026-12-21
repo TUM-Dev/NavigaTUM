@@ -2,7 +2,6 @@ use jiff::Timestamp;
 use meilisearch_sdk::client::Client;
 use serde::Serialize;
 use std::fmt::{self, Debug, Formatter};
-use strum::EnumCount as _;
 use tracing::error;
 
 use crate::external::meilisearch::{GeoEntryQuery, LocationEntryType, MSHit, UpcomingEvent};
@@ -12,10 +11,10 @@ use crate::routes::search::{FormattingConfig, Limits};
 use crate::search_executor::parser::ParsedQuery;
 
 mod formatter;
-mod highlight;
+pub(crate) mod highlight;
 mod lexer;
-mod merger;
 mod parser;
+pub(crate) mod section_policy;
 
 /// The facet a [`ResultsSection`] groups - its identity in the merge ordering
 /// and the discriminator serialized as the section's `facet` tag. Internal; the
@@ -429,7 +428,6 @@ pub async fn do_geoentry_search(
 ) -> LimitedVec<ResultsSection> {
     let parsed_input = ParsedQuery::from(q);
 
-    let highlight_query = parsed_input.highlight_query();
     let mut request = GeoEntryQuery::from((
         client,
         parsed_input.meili_queries(),
@@ -443,81 +441,19 @@ pub async fn do_geoentry_search(
         request.with_filtering(&filter);
     }
 
-    let response = match request.execute().await {
-        Ok(response) => response,
+    let ranking = match request.execute().await {
+        Ok(ranking) => ranking,
         Err(e) => {
             error!(error = ?e, "Error searching for results");
             return LimitedVec(vec![]);
         }
     };
-    let highlight_ctx = highlight::HighlightContext {
-        query: &highlight_query,
-        pre: &formatting_config.highlighting.pre,
-        post: &formatting_config.highlighting.post,
-    };
-    let merger::MergedSections {
-        sites: section_sites,
-        buildings: section_buildings,
-        rooms: mut section_rooms,
-        pois: section_pois,
-        lectures: section_lectures,
-        events: section_events,
-        facet_order,
-    } = merger::merge_search_results(
-        &limits,
-        q,
-        &response.federated.hits,
-        &response.beyond_window,
-        response.federated.facet_distribution.as_ref(),
-        &highlight_ctx,
-    );
+    let mut sections = ranking.into_sections(&limits, q);
     let visitor = formatter::RoomVisitor::from((parsed_input, formatting_config));
-    section_rooms
-        .entries
-        .iter_mut()
-        .for_each(|r| visitor.visit(r));
-
-    // Order: non-empty facets first, in the order they first appeared in the
-    // ranked Meilisearch hits (so a facet whose top hit is more relevant
-    // ranks above one whose top hit is weaker). Empty sections trail at the
-    // end so the caller can still observe `estimated_total_hits`.
-    let mut sites_opt = Some(ResultsSection::Sites(section_sites));
-    let mut buildings_opt = Some(ResultsSection::Buildings(section_buildings));
-    let mut rooms_opt = Some(ResultsSection::Rooms(section_rooms));
-    let mut pois_opt = Some(ResultsSection::Pois(section_pois));
-    let mut lectures_opt = Some(ResultsSection::Lectures(section_lectures));
-    // Address precedent for a default-disabled facet: the section only exists
-    // when its query ran, so disabled requests keep their pre-facet shape.
-    let mut events_opt =
-        (limits.events_count > 0).then_some(ResultsSection::Events(section_events));
-
-    let mut sections: Vec<ResultsSection> = Vec::with_capacity(ResultFacet::COUNT - 1);
-    for facet in &facet_order {
-        let taken = match facet {
-            ResultFacet::Sites => sites_opt.take(),
-            ResultFacet::Buildings => buildings_opt.take(),
-            ResultFacet::Rooms => rooms_opt.take(),
-            ResultFacet::Pois => pois_opt.take(),
-            ResultFacet::Lectures => lectures_opt.take(),
-            ResultFacet::Events => events_opt.take(),
-            ResultFacet::Addresses => None,
-        };
-        if let Some(s) = taken {
-            sections.push(s);
+    for section in &mut sections {
+        if let ResultsSection::Rooms(rooms) = section {
+            rooms.entries.iter_mut().for_each(|r| visitor.visit(r));
         }
-    }
-    for trailing in [
-        sites_opt,
-        buildings_opt,
-        rooms_opt,
-        pois_opt,
-        lectures_opt,
-        events_opt,
-    ]
-    .into_iter()
-    .flatten()
-    {
-        sections.push(trailing);
     }
     LimitedVec(sections)
 }
@@ -530,6 +466,8 @@ mod test {
         reason = "tests assert inside `Result`-returning functions and reference absolute paths to fixtures"
     )]
     use std::fmt::{self, Display, Formatter};
+
+    use strum::EnumCount as _;
 
     use super::*;
     use crate::routes::search::{CroppingMode, Highlighting, ParsedIdMode};
@@ -663,6 +601,7 @@ mod test {
         test_toilet_words_find_the_toilets(&ms).await;
         test_parking_finds_the_parking_garage(&ms).await;
         test_room_nicknames_find_their_room(&ms).await;
+        test_clinic_departments_find_their_building(&ms).await;
         test_codes_find_the_rooms_they_begin(&ms).await;
     }
 
@@ -737,6 +676,15 @@ mod test {
         insta::assert_snapshot!(top_three_ids(ms, "große Rechnerhalle").await, @"5605.EG.011, 5501.EG.178M, 2605.01.263");
         insta::assert_snapshot!(top_three_ids(ms, "kleine Rechnerhalle").await, @"5607.EG.023, 0505.EG.534, 0505.EG.540");
         insta::assert_snapshot!(top_three_ids(ms, "rechnerhalle").await, @"5605.EG.011, 2907.01.117, 5204.EG.033");
+    }
+
+    async fn test_clinic_departments_find_their_building(ms: &MeiliSearchTestContainer) {
+        // These queries found nothing in production, as the buildings only carry the short forms.
+        insta::assert_snapshot!(top_three_ids(ms, "hals-nasen-ohren").await, @"1503, 1503.DG.013, 1503.DG.014");
+        insta::assert_snapshot!(top_three_ids(ms, "hals nasen ohren klinik").await, @"1503, 1503.DG.013, 1503.DG.014");
+        insta::assert_snapshot!(top_three_ids(ms, "augenambulanz").await, @"1503, 1503.DG.013, 1503.DG.014");
+        insta::assert_snapshot!(top_three_ids(ms, "augenklinik").await, @"1503, 1503.DG.013, 1503.DG.014");
+        insta::assert_snapshot!(top_three_ids(ms, "chirurgie bibliothek").await, @"1501, 1501.EG.065, 1501.U1.050");
     }
 
     async fn test_codes_find_the_rooms_they_begin(ms: &MeiliSearchTestContainer) {
@@ -1294,7 +1242,7 @@ mod test {
     }
 
     /// The full document shape the data pipeline exports for one `events.csv` row.
-    fn garnix_event_document() -> serde_json::Value {
+    pub(super) fn garnix_event_document() -> serde_json::Value {
         serde_json::json!({
             "ms_id": "event_9d02ddd940c43f87",
             "facet": "event",
@@ -2070,7 +2018,7 @@ mod test {
 
     /// Renders each section that has hits as its facet, its hit estimate, the
     /// ids it shows by default, and how many it hides behind "expand".
-    fn render_visibility(results: &[ResultsSection]) -> String {
+    pub(super) fn render_visibility(results: &[ResultsSection]) -> String {
         results
             .iter()
             .filter(|section| section.estimated_total_hits() > 0)
@@ -2089,7 +2037,7 @@ mod test {
             .join("\n")
     }
 
-    fn geo_document(facet: &str, code: &str, name: &str) -> serde_json::Value {
+    pub(super) fn geo_document(facet: &str, code: &str, name: &str) -> serde_json::Value {
         serde_json::json!({
             "ms_id": format!("{facet}_{code}").replace('.', "_"),
             "facet": facet,
@@ -2150,79 +2098,6 @@ mod test {
         Sites     hits=1   visible=[ZS] hidden=0
         Buildings hits=1   visible=[ZB] hidden=0
         ");
-    }
-
-    #[tokio::test]
-    #[tracing_test::traced_test]
-    async fn test_a_building_below_the_room_budget_stays_visible() {
-        let ms = MeiliSearchTestContainer::new().await;
-        let mut documents = vec![geo_document("building", "KB", "Kobaltlabor")];
-        documents.extend((0..15).map(|i| {
-            geo_document(
-                "room",
-                &format!("KR.{i:03}"),
-                &format!("Kobaltlabor Süd {i}"),
-            )
-        }));
-        seed(&ms, &documents).await;
-
-        let results = do_geoentry_search(
-            &ms.client,
-            "Kobaltlabor Süd",
-            Limits::default(),
-            FormattingConfig::default(),
-            String::new(),
-            vec![],
-        )
-        .await;
-        insta::assert_snapshot!(render_visibility(&results.0), @"
-        Rooms     hits=15  visible=[KR.000, KR.001, KR.002, KR.003, KR.004, KR.005, KR.006, KR.007, KR.008] hidden=1
-        Buildings hits=1   visible=[KB] hidden=0
-        ");
-
-        let results = do_geoentry_search(
-            &ms.client,
-            "Kobaltlabor Süd",
-            Limits {
-                buildings_count: 0,
-                ..Limits::default()
-            },
-            FormattingConfig::default(),
-            String::new(),
-            vec![],
-        )
-        .await;
-        insta::assert_snapshot!(render_visibility(&results.0), @"
-        Rooms     hits=15  visible=[KR.000, KR.001, KR.002, KR.003, KR.004, KR.005, KR.006, KR.007, KR.008, KR.009] hidden=0
-        Buildings hits=1   visible=[] hidden=0
-        ");
-    }
-
-    #[tokio::test]
-    #[tracing_test::traced_test]
-    async fn test_rooms_fill_the_budget_when_only_rooms_match() {
-        let ms = MeiliSearchTestContainer::new().await;
-        let documents: Vec<_> = (0..15)
-            .map(|i| {
-                geo_document(
-                    "room",
-                    &format!("KR.{i:03}"),
-                    &format!("Kobaltlabor Süd {i}"),
-                )
-            })
-            .collect();
-        seed(&ms, &documents).await;
-
-        let results = do_geoentry_search(
-            &ms.client,
-            "Kobaltlabor Süd",
-            Limits::default(),
-            FormattingConfig::default(),
-            String::new(),
-            vec![],
-        )
-        .await;
-        insta::assert_snapshot!(render_visibility(&results.0), @"Rooms     hits=15  visible=[KR.000, KR.001, KR.002, KR.003, KR.004, KR.005, KR.006, KR.007, KR.008, KR.009] hidden=0");
     }
 
     #[tokio::test]
@@ -2312,7 +2187,7 @@ mod test {
         ");
     }
 
-    fn lecture_document(id: &str, name: &str) -> serde_json::Value {
+    pub(super) fn lecture_document(id: &str, name: &str) -> serde_json::Value {
         serde_json::json!({
             "ms_id": format!("lecture_{id}"),
             "facet": "lecture",
@@ -2328,7 +2203,7 @@ mod test {
         })
     }
 
-    fn rooms_named(name: &str, count: usize) -> impl Iterator<Item = serde_json::Value> {
+    pub(super) fn rooms_named(name: &str, count: usize) -> impl Iterator<Item = serde_json::Value> {
         (0..count).map(move |i| geo_document("room", &format!("R.{i:03}"), &format!("{name} {i}")))
     }
 
@@ -2343,20 +2218,6 @@ mod test {
         )
         .await;
         render_visibility(&results.0)
-    }
-
-    #[tokio::test]
-    #[tracing_test::traced_test]
-    async fn test_a_lecture_named_by_every_word_stays_visible() {
-        let ms = MeiliSearchTestContainer::new().await;
-        let mut documents = vec![lecture_document("KS", "Kobaltlabor Süd")];
-        documents.extend(rooms_named("Kobaltlabor Süd", 15));
-        seed(&ms, &documents).await;
-
-        insta::assert_snapshot!(visibility_for(&ms, "Kobaltlabor Süd").await, @"
-        Rooms     hits=15  visible=[R.000, R.001, R.002, R.003, R.004, R.005, R.006, R.007, R.008] hidden=1
-        Lectures  hits=1   visible=[lecture_KS] hidden=0
-        ");
     }
 
     #[tokio::test]
@@ -2403,20 +2264,6 @@ mod test {
 
     #[tokio::test]
     #[tracing_test::traced_test]
-    async fn test_a_lecture_missing_a_word_leaves_the_budget_to_rooms() {
-        let ms = MeiliSearchTestContainer::new().await;
-        let mut documents = vec![lecture_document("KP", "Kobaltlabor Praktikum")];
-        documents.extend(rooms_named("Kobaltlabor Süd", 15));
-        seed(&ms, &documents).await;
-
-        insta::assert_snapshot!(visibility_for(&ms, "Kobaltlabor Süd").await, @"
-        Rooms     hits=15  visible=[R.000, R.001, R.002, R.003, R.004, R.005, R.006, R.007, R.008, R.009] hidden=0
-        Lectures  hits=1   visible=[] hidden=0
-        ");
-    }
-
-    #[tokio::test]
-    #[tracing_test::traced_test]
     async fn test_a_lecture_matched_by_a_typo_leaves_the_budget_to_rooms() {
         let ms = MeiliSearchTestContainer::new().await;
         let mut documents = vec![lecture_document("KS", "Kobaltlabar Süd")];
@@ -2440,38 +2287,6 @@ mod test {
         insta::assert_snapshot!(visibility_for(&ms, "N1406").await, @"
         Rooms     hits=15  visible=[R.000, R.001, R.002, R.003, R.004, R.005, R.006, R.007, R.008, R.009] hidden=0
         Lectures  hits=1   visible=[] hidden=0
-        ");
-    }
-
-    #[tokio::test]
-    #[tracing_test::traced_test]
-    async fn test_a_poi_named_by_every_word_stays_visible() {
-        let ms = MeiliSearchTestContainer::new().await;
-        let mut poi = geo_document("poi", "KP", "Kobaltlabor Süd");
-        poi["rank"] = 1.into();
-        let mut documents = vec![poi];
-        documents.extend(rooms_named("Kobaltlabor Süd", 15));
-        seed(&ms, &documents).await;
-
-        insta::assert_snapshot!(visibility_for(&ms, "Kobaltlabor Süd").await, @"
-        Rooms     hits=15  visible=[R.000, R.001, R.002, R.003, R.004, R.005, R.006, R.007, R.008] hidden=1
-        Pois      hits=1   visible=[KP] hidden=0
-        ");
-    }
-
-    #[tokio::test]
-    #[tracing_test::traced_test]
-    async fn test_a_poi_missing_a_word_leaves_the_budget_to_rooms() {
-        let ms = MeiliSearchTestContainer::new().await;
-        let mut poi = geo_document("poi", "KP", "Fundbüro Kobaltlabor");
-        poi["rank"] = 1.into();
-        let mut documents = vec![poi];
-        documents.extend(rooms_named("Kobaltlabor Süd", 15));
-        seed(&ms, &documents).await;
-
-        insta::assert_snapshot!(visibility_for(&ms, "Kobaltlabor Süd").await, @"
-        Rooms     hits=15  visible=[R.000, R.001, R.002, R.003, R.004, R.005, R.006, R.007, R.008, R.009] hidden=0
-        Pois      hits=1   visible=[] hidden=0
         ");
     }
 
