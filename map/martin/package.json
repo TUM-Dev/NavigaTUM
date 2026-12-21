@@ -1,6 +1,6 @@
 {
   "private": true,
   "devDependencies": {
-    "@maplibre/maplibre-gl-style-spec": "27.4.0"
+    "@maplibre/maplibre-gl-style-spec": "27.6.0"
   }
 }
