@@ -14,6 +14,8 @@ convert_to_mlt:
 sprites:
   - /map/sprites/maki
   - /map/sprites/navigatum
+  # Pre-coloured fill patterns, served as a plain sprite: an SDF pattern renders as an untinted black glyph.
+  - /map/sprites/patterns
 fonts:
   - /map/fonts
 styles:

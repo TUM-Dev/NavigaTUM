@@ -1,0 +1,4 @@
+<!-- 45 degree hatch for construction sites, repeating every 10 px. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 10 10">
+  <path d="M-10 10L0 0M0 10L10 0M10 10L20 0" stroke="#7E8794" stroke-opacity="0.55" stroke-width="1.5" stroke-linecap="square"/>
+</svg>

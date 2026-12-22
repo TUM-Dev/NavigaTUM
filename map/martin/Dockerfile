@@ -63,6 +63,7 @@ FROM ghcr.io/maplibre/martin:${MARTIN_VERSION}-full
 COPY --from=assets /map/fonts/ /map/fonts/
 COPY --from=assets /map/sprites/maki/ /map/sprites/maki/
 COPY ./martin/sprites/navigatum/ /map/sprites/navigatum/
+COPY ./martin/sprites/patterns/ /map/sprites/patterns/
 
 # -- data --
 COPY --from=indoor-renderer /out/ /indoor/

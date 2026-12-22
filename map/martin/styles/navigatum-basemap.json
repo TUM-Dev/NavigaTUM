@@ -1,6 +1,15 @@
 {
   "glyphs": "https://nav.tum.de/martin/font/{fontstack}/{range}",
-  "sprite": "https://nav.tum.de/martin/sdf_sprite/maki,navigatum",
+  "sprite": [
+    {
+      "id": "default",
+      "url": "https://nav.tum.de/martin/sdf_sprite/maki,navigatum"
+    },
+    {
+      "id": "patterns",
+      "url": "https://nav.tum.de/martin/sprite/patterns"
+    }
+  ],
   "sources": {
     "card_validators": {
       "url": "https://nav.tum.de/martin/card_validators",
@@ -576,6 +585,37 @@
       }
     },
     {
+      "id": "land_orchard_pattern",
+      "type": "fill",
+      "source": "nav",
+      "source-layer": "land",
+      "minzoom": 13,
+      "filter": [
+        "==",
+        [
+          "get",
+          "kind"
+        ],
+        "orchard"
+      ],
+      "paint": {
+        "fill-pattern": "patterns:orchard",
+        "fill-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          13,
+          0,
+          14,
+          1
+        ]
+      }
+    },
+    {
       "id": "land_glacier",
       "type": "fill",
       "source": "nav",
@@ -865,6 +905,42 @@
             ]
           ]
         }
+      }
+    },
+    {
+      "id": "land_rock_pattern",
+      "type": "fill",
+      "source": "nav",
+      "source-layer": "land",
+      "minzoom": 13,
+      "filter": [
+        "match",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "scree",
+          "shingle"
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-pattern": "patterns:gravel",
+        "fill-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          13,
+          0,
+          14,
+          1
+        ]
       }
     },
     {
@@ -1340,6 +1416,42 @@
             ]
           ]
         }
+      }
+    },
+    {
+      "id": "land_cemetery_pattern",
+      "type": "fill",
+      "source": "nav",
+      "source-layer": "land",
+      "minzoom": 14,
+      "filter": [
+        "match",
+        [
+          "get",
+          "kind"
+        ],
+        [
+          "cemetery",
+          "grave_yard"
+        ],
+        true,
+        false
+      ],
+      "paint": {
+        "fill-pattern": "patterns:cemetery",
+        "fill-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          14,
+          0,
+          15,
+          1
+        ]
       }
     },
     {
@@ -5743,6 +5855,37 @@
           3,
           20,
           8
+        ]
+      }
+    },
+    {
+      "id": "special_construction_pattern",
+      "type": "fill",
+      "source": "nav",
+      "source-layer": "sites",
+      "minzoom": 14.5,
+      "filter": [
+        "==",
+        [
+          "get",
+          "kind"
+        ],
+        "construction"
+      ],
+      "paint": {
+        "fill-pattern": "patterns:construction",
+        "fill-opacity": [
+          "interpolate",
+          [
+            "linear"
+          ],
+          [
+            "zoom"
+          ],
+          14.5,
+          0,
+          15.5,
+          1
         ]
       }
     },
