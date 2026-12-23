@@ -41,9 +41,11 @@ describe("browserLocalStorage", () => {
 describe("useMensaPreferences", () => {
   it("keeps a choice for the page where the browser blocks storage", async () => {
     // VueUse decides whether it runs in a browser when it is first imported, and Vue creates an
-    // element then.
+    // element then. Node only has a `Storage` class with Web Storage enabled; as in a browser,
+    // the page storage is no instance of it.
     vi.stubGlobal("window", blockedWindow());
     vi.stubGlobal("document", { createElement: () => ({}) });
+    vi.stubGlobal("Storage", class {});
     vi.resetModules();
     const { useMensaPreferences } = await import("../app/composables/useMensaPreferences");
 
