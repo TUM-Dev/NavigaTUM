@@ -64,6 +64,48 @@ def test_entries_without_a_short_name_index_null(tmp_path: Path, monkeypatch: py
     assert garching["short_name"] is None
 
 
+def test_visible_id_codes_are_searchable(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A code only held by the visible_id finds the building and, with a room word, its rooms (`z9 audimax`)."""
+    data = _data()
+    data["0509"] = {
+        "id": "0509",
+        "type": "building",
+        "name": TranslatableStr("Neubau Innenhof", "Neubau Innenhof"),
+        "short_name": "Wienandsbau",
+        "visible_id": "z9",
+        "type_common_name": TranslatableStr("Gebäude", "Building"),
+        "parents": ["root", "garching"],
+        "ranking_factors": {"rank_combined": 100},
+    }
+    data["0509.EG.980"] = {
+        "id": "0509.EG.980",
+        "type": "room",
+        "name": TranslatableStr("0509.EG.980 (Audimax)", "0509.EG.980 (Audimax)"),
+        "aliases": ["0980@0509"],
+        "type_common_name": TranslatableStr("Hörsaal", "Lecture hall"),
+        "parents": ["root", "garching", "0509"],
+        "ranking_factors": {"rank_combined": 100},
+    }
+    monkeypatch.setattr(export_mod, "OUTPUT_DIR_PATH", tmp_path)
+    monkeypatch.setattr(export_mod, "load_events", list)
+    monkeypatch.setattr(export_mod, "event_search_documents", lambda *_a, **_k: [])
+    monkeypatch.setattr(ImageSource, "load_all", classmethod(lambda _cls: {}))
+    export_for_search(data)
+    docs = {r["room_code"]: r for r in pl.read_parquet(tmp_path / "search_data.parquet").to_dicts()}
+
+    assert docs["0509"]["aliases"] == ["z9"]
+    assert docs["0509.EG.980"]["aliases"] == ["0980@0509"]
+    assert "z9" in docs["0509.EG.980"]["parent_keywords"]
+
+
+def test_visible_ids_equal_to_the_id_are_not_repeated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Most entries' visible_id is their id, which `room_code` already indexes."""
+    df = _search_docs(tmp_path, monkeypatch)
+    garching = next(r for r in df.to_dicts() if r["room_code"] == "garching")
+
+    assert garching["aliases"] == []
+
+
 @pytest.mark.parametrize(
     ("address", "expected"),
     [
