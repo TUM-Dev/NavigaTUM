@@ -1,6 +1,7 @@
-import { useLocalStorage } from "@vueuse/core";
+import { useStorage } from "@vueuse/core";
 import type { Ref } from "vue";
 import type { components } from "~/api_types";
+import { browserLocalStorage } from "~/utils/browserStorage";
 import { preferredScrollBehavior } from "~/utils/motion";
 
 type TokenResponse = components["schemas"]["TokenResponse"];
@@ -15,7 +16,7 @@ export function useFeedbackToken(t: ReturnType<typeof useI18n>["t"]): {
   error: Ref<{ message: string; blockSend: boolean }>;
   token: { value: TokenResponse | null };
 } {
-  const token = useLocalStorage<TokenResponse | null>("feedback-token", null, {
+  const token = useStorage<TokenResponse | null>("feedback-token", null, browserLocalStorage(), {
     serializer: {
       read: (v) => (v ? JSON.parse(v) : null),
       write: (v) => JSON.stringify(v),

@@ -47,6 +47,7 @@ import {
 import { useEventMarkers } from "~/composables/useEventMarkers";
 import { INDOOR_INTERACTIVE_LAYERS, useIndoorRoomPopup } from "~/composables/useIndoorRoomPopup";
 import { useWebglGuard } from "~/composables/webglSupport";
+import { browserLocalStorage } from "~/utils/browserStorage";
 import type { LatLon } from "~/utils/freeRooms";
 
 definePageMeta({ layout: "browse-map" });
@@ -291,7 +292,7 @@ function toggleFilter(id: string): void {
 
 watch(activeFilters, (filters) => {
   const serialized = serializeFilters(filters);
-  localStorage.setItem(ACTIVE_FILTERS_STORAGE_KEY, serialized);
+  browserLocalStorage()?.setItem(ACTIVE_FILTERS_STORAGE_KEY, serialized);
   // Drop the param when nothing is active (the default), so a bare /map URL stays clean.
   setQueryParam(FILTER_QUERY_PARAM, serialized || null);
   applyFilterDim();
@@ -315,7 +316,7 @@ watch([wcsWheelchair, wcsGender], ([wheelchair, gender]) => {
 });
 
 watch(panelCollapsed, (collapsed) => {
-  localStorage.setItem(PANEL_COLLAPSED_STORAGE_KEY, collapsed ? "1" : "0");
+  browserLocalStorage()?.setItem(PANEL_COLLAPSED_STORAGE_KEY, collapsed ? "1" : "0");
 });
 
 // Card validators own a separate popup; route their clicks here before falling back to the
@@ -458,13 +459,13 @@ onMounted(() => {
   if (!webglSupport.value) return;
   activeFilters.value = resolveActiveFilters({
     urlParam: queryString(FILTER_QUERY_PARAM),
-    stored: localStorage.getItem(ACTIVE_FILTERS_STORAGE_KEY),
+    stored: browserLocalStorage()?.getItem(ACTIVE_FILTERS_STORAGE_KEY) ?? null,
   });
   eventsWindow.value = resolveEventsWindow(queryString(EVENTS_WINDOW_QUERY_PARAM));
   wcsWheelchair.value = parseWcsWheelchair(queryString(WCS_WHEELCHAIR_QUERY_PARAM));
   wcsGender.value = parseWcsGender(queryString(WCS_GENDER_QUERY_PARAM));
   panelCollapsed.value =
-    localStorage.getItem(PANEL_COLLAPSED_STORAGE_KEY) === "1" &&
+    browserLocalStorage()?.getItem(PANEL_COLLAPSED_STORAGE_KEY) === "1" &&
     !activeFilters.value.has(FREE_ROOMS_FILTER_ID);
 });
 
