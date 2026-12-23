@@ -72,7 +72,7 @@ image = { version = "0.25.9", default-features = false, features = ["jpeg", "png
 imageproc = "0.27.0"
 insta = "1.46.3"
 itertools = "0.16.0"
-jiff = { version = "1.0.3", default-features = false, features = ["serde", "std"] }
+jiff = { version = "1.0.3", default-features = false, features = ["serde", "static", "std"] }
 jiff-sqlx = { version = "1.0.0", features = ["postgres"] }
 jsonwebtoken = { version = "12.0.0", default-features = false, features = ["aws_lc_rs"] }
 logos = "0.16.1"

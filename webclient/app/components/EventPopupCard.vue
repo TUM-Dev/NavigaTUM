@@ -1,23 +1,20 @@
 <script setup lang="ts">
-import { mdiOpenInNew } from "@mdi/js";
+import { mdiMapMarkerOutline, mdiOpenInNew } from "@mdi/js";
 
 const props = defineProps<{
   readonly name: string;
   readonly description: string;
-  readonly imagePath?: string;
-  /** Pre-resolved image URL (e.g. a local `blob:`) for previewing a not-yet-uploaded image; overrides `imagePath`. */
-  readonly imageSrcOverride?: string | null;
+  readonly imageUrl: string;
   readonly imageAuthor: string;
   readonly startsAt: string;
   readonly endsAt: string;
-  readonly orgCode: string;
-  readonly orgNameDe: string;
-  readonly orgNameEn: string;
+  readonly location: string;
+  readonly organizer: string;
+  readonly link: string;
   /** Lets a surrounding dialog name itself after the event. */
   readonly headingId?: string;
 }>();
 
-const runtimeConfig = useRuntimeConfig();
 const { locale, t } = useI18n({ useScope: "local" });
 
 const TZ = "Europe/Berlin";
@@ -67,12 +64,6 @@ const badge = computed(() => {
         class: "bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200",
       };
 });
-
-const orgName = computed(() => (locale.value === "de" ? props.orgNameDe : props.orgNameEn));
-
-const imageSrc = computed(
-  () => props.imageSrcOverride ?? `${runtimeConfig.public.cdnURL}${props.imagePath ?? ""}`
-);
 </script>
 
 <template>
@@ -81,7 +72,7 @@ const imageSrc = computed(
   >
     <figure class="bg-zinc-200 dark:bg-zinc-700">
       <img
-        :src="imageSrc"
+        :src="props.imageUrl"
         :alt="t('image_alt', [props.name])"
         loading="lazy"
         class="block aspect-video h-auto w-full object-cover"
@@ -114,17 +105,38 @@ const imageSrc = computed(
       <p class="text-zinc-600 dark:text-zinc-300 mb-2 text-sm">
         <time :datetime="props.startsAt">{{ timeRange }}</time>
       </p>
-      <p class="text-zinc-700 dark:text-zinc-200 mb-3 text-sm whitespace-pre-line">
+      <p
+        v-if="props.location"
+        class="text-zinc-600 dark:text-zinc-300 mb-2 flex items-start gap-1 text-sm"
+      >
+        <MdiIcon :path="mdiMapMarkerOutline" :size="16" class="mt-0.5 shrink-0" />
+        <span class="sr-only">{{ t("location") }}:</span>
+        <span>{{ props.location }}</span>
+      </p>
+      <!-- Campus-Backend descriptions run to several paragraphs; scrolling keeps the card on screen. -->
+      <p
+        class="text-zinc-700 dark:text-zinc-200 max-h-20 overflow-y-auto text-sm whitespace-pre-line"
+      >
         {{ props.description }}
       </p>
-      <NuxtLinkLocale
-        :to="`/view/${props.orgCode}`"
-        class="text-blue-600 dark:text-blue-300 focusable inline-flex items-center gap-1 text-sm hover:underline"
-        :aria-label="t('open_org', [orgName])"
+      <footer
+        v-if="props.organizer || props.link"
+        class="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm"
       >
-        {{ orgName }}
-        <MdiIcon :path="mdiOpenInNew" :size="14" />
-      </NuxtLinkLocale>
+        <span v-if="props.organizer" class="text-zinc-600 dark:text-zinc-300">
+          {{ t("organised_by", [props.organizer]) }}
+        </span>
+        <NuxtLink
+          v-if="props.link"
+          :to="props.link"
+          target="_blank"
+          external
+          class="text-blue-600 dark:text-blue-300 focusable inline-flex items-center gap-1 hover:underline"
+        >
+          {{ t("more_info") }}
+          <MdiIcon :path="mdiOpenInNew" :size="14" />
+        </NuxtLink>
+      </footer>
     </div>
   </article>
 </template>
@@ -132,13 +144,17 @@ const imageSrc = computed(
 <i18n lang="yaml">
 de:
   image_alt: "Bild zur Veranstaltung '{0}'"
-  open_org: "Veranstalter '{0}' auf NavigaTUM öffnen"
+  location: "Ort"
+  organised_by: "Veranstaltet von {0}"
+  more_info: "Mehr erfahren"
   badge_now: "Gerade aktiv"
   badge_soon: "Beginnt bald"
   photo_by: "Foto"
 en:
   image_alt: "Photo for the event '{0}'"
-  open_org: "Open organiser '{0}' on NavigaTUM"
+  location: "Location"
+  organised_by: "Organised by {0}"
+  more_info: "More info"
   badge_now: "Happening now"
   badge_soon: "Starting soon"
   photo_by: "Photo"

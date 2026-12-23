@@ -94,17 +94,18 @@ async function rasteriseCircular(url: string): Promise<ImageData | null> {
 
 // The properties the Martin event feeds advertise (matches map/martin/config.yaml).
 // The popup renders these verbatim, so coercing here keeps the SFC API a plain string bag.
+// Optional properties are absent from a tile when null, so they read as "".
 export interface EventPopupProps {
   readonly id: string;
   readonly name: string;
   readonly description: string;
-  readonly imagePath: string;
+  readonly imageUrl: string;
   readonly imageAuthor: string;
   readonly startsAt: string;
   readonly endsAt: string;
-  readonly orgCode: string;
-  readonly orgNameDe: string;
-  readonly orgNameEn: string;
+  readonly location: string;
+  readonly organizer: string;
+  readonly link: string;
   readonly lngLat: readonly [number, number];
 }
 
@@ -125,13 +126,13 @@ function readPopupProps(feature: GeoJSONFeature): EventPopupProps | null {
     id: String(feature.id ?? ""),
     name: asString(p.name),
     description: asString(p.description),
-    imagePath: asString(p.image),
+    imageUrl: asString(p.image),
     imageAuthor: asString(p.image_author),
     startsAt: asString(p.starts_at),
     endsAt: asString(p.ends_at),
-    orgCode: asString(p.organising_org_code),
-    orgNameDe: asString(p.organising_org_name_de),
-    orgNameEn: asString(p.organising_org_name_en),
+    location: asString(p.location),
+    organizer: asString(p.organizer),
+    link: asString(p.link),
     lngLat: [lng, lat],
   };
 }
@@ -245,7 +246,6 @@ export function useEventMarkers(
    */
   readonly hasEventsInView: Ref<boolean | null>;
 } {
-  const { public: publicConfig } = useRuntimeConfig();
   const { sources } = options;
   const layerIds = sources.map(layerIdFor);
   const hasEventsInView = shallowRef<boolean | null>(null);
@@ -311,20 +311,20 @@ export function useEventMarkers(
       const id = name.slice("event-".length);
       if (!id) return;
       // An id can appear in several feeds (upcoming ⊇ active) with the same photo; first hit wins.
-      let rawImage = "";
+      let thumbnail = "";
       for (const source of sources) {
         const feature = target
           .querySourceFeatures(source, { sourceLayer: source })
           .find((f) => String(f.id) === id);
-        if (feature && typeof feature.properties?.image === "string") {
-          rawImage = feature.properties.image;
+        if (feature && typeof feature.properties?.thumbnail === "string") {
+          thumbnail = feature.properties.thumbnail;
           break;
         }
       }
-      if (!rawImage) return;
+      if (!thumbnail) return;
       pending.add(name);
       try {
-        const imageData = await rasteriseCircular(`${publicConfig.cdnURL}${rawImage}`);
+        const imageData = await rasteriseCircular(thumbnail);
         if (imageData && !target.hasImage(name)) {
           target.addImage(name, imageData);
           registered.add(name);

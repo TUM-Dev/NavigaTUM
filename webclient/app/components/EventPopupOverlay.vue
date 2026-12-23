@@ -43,13 +43,13 @@ onKeyStroke("Escape", () => {
         :heading-id="headingId"
         :name="event.name"
         :description="event.description"
-        :image-path="event.imagePath"
+        :image-url="event.imageUrl"
         :image-author="event.imageAuthor"
         :starts-at="event.startsAt"
         :ends-at="event.endsAt"
-        :org-code="event.orgCode"
-        :org-name-de="event.orgNameDe"
-        :org-name-en="event.orgNameEn"
+        :location="event.location"
+        :organizer="event.organizer"
+        :link="event.link"
       />
     </div>
   </div>

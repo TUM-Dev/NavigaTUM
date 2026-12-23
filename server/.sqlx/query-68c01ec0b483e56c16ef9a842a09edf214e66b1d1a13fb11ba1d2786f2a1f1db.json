@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO events(id, name, description, image, thumbnail, image_author, location, organizer, link, coordinate, starts_at, ends_at, appears_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, POINT($10, $11), $12, $13, $14)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Float8",
+        "Float8",
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "68c01ec0b483e56c16ef9a842a09edf214e66b1d1a13fb11ba1d2786f2a1f1db"
+}

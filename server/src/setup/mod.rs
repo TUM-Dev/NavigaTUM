@@ -4,7 +4,6 @@ mod loader;
 
 pub(crate) use loader::{Loader, run};
 
-pub(crate) mod events;
 pub mod meilisearch;
 #[cfg(test)]
 pub mod tests;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { mdiCalendarStar, mdiDomain, mdiMapMarker, mdiSofa } from "@mdi/js";
+import { mdiDomain, mdiMapMarker, mdiSofa } from "@mdi/js";
 import { refDebounced } from "@vueuse/core";
 import type { components } from "~/api_types";
 import {
@@ -42,7 +42,6 @@ const kindOptions: { value: AdditionKind; icon: string }[] = [
   { value: "room", icon: mdiSofa },
   { value: "building", icon: mdiDomain },
   { value: "poi", icon: mdiMapMarker },
-  { value: "event", icon: mdiCalendarStar },
 ];
 
 const kindRadioOptions = computed(() =>
@@ -60,45 +59,41 @@ function pickKind(k: AdditionKind) {
   if (previous.kind === k) return;
   const fresh = additionRegistry[k].empty();
   fresh.coords = { ...previous.coords };
-  if (previous.kind !== null && previous.kind !== "event" && fresh.kind !== "event") {
+  if (previous.kind !== null) {
     fresh.parent_id = previous.parent_id;
     fresh.parent_name = previous.parent_name;
   }
   editProposal.value.pendingAddition = fresh;
 }
 
-// Event ids are content-hashed client-side and cannot collide, so they skip the collision check.
 const trimmedId = computed(() => editProposal.value.pendingAddition.id.trim());
 const debouncedId = refDebounced(trimmedId, 350);
 const fetchingId = ref(false);
 const idCollidesOnServer = ref(false);
-watch(
-  [debouncedId, () => editProposal.value.pendingAddition.kind],
-  async ([id, kind], _old, onCleanup) => {
-    idCollidesOnServer.value = false;
-    if (!id || kind === "event") {
-      fetchingId.value = false;
-      return;
-    }
-    const controller = new AbortController();
-    onCleanup(() => controller.abort());
-    fetchingId.value = true;
-    try {
-      const res = await fetch(
-        `${runtimeConfig.public.apiURL}/api/locations/${encodeURIComponent(id)}`,
-        { credentials: "omit", signal: controller.signal }
-      );
-      idCollidesOnServer.value = res.ok;
-    } catch {
-      // Network failure or abort: don't block; the server re-validates on submit.
-    } finally {
-      fetchingId.value = false;
-    }
+watch(debouncedId, async (id, _old, onCleanup) => {
+  idCollidesOnServer.value = false;
+  if (!id) {
+    fetchingId.value = false;
+    return;
   }
-);
+  const controller = new AbortController();
+  onCleanup(() => controller.abort());
+  fetchingId.value = true;
+  try {
+    const res = await fetch(
+      `${runtimeConfig.public.apiURL}/api/locations/${encodeURIComponent(id)}`,
+      { credentials: "omit", signal: controller.signal }
+    );
+    idCollidesOnServer.value = res.ok;
+  } catch {
+    // Network failure or abort: don't block; the server re-validates on submit.
+  } finally {
+    fetchingId.value = false;
+  }
+});
 const idCheckPending = computed(() => {
   const id = trimmedId.value;
-  if (!id || editProposal.value.pendingAddition.kind === "event") return false;
+  if (!id) return false;
   return debouncedId.value !== id || fetchingId.value;
 });
 
@@ -114,21 +109,21 @@ const allowedParentTypes = computed<readonly FacetFilter[]>(() => {
 const parentId = computed({
   get: () => {
     const a = editProposal.value.pendingAddition;
-    return a.kind !== null && a.kind !== "event" ? a.parent_id : "";
+    return a.kind === null ? "" : a.parent_id;
   },
   set: (v: string) => {
     const a = editProposal.value.pendingAddition;
-    if (a.kind !== null && a.kind !== "event") a.parent_id = v;
+    if (a.kind !== null) a.parent_id = v;
   },
 });
 const parentName = computed({
   get: () => {
     const a = editProposal.value.pendingAddition;
-    return a.kind !== null && a.kind !== "event" ? a.parent_name : "";
+    return a.kind === null ? "" : a.parent_name;
   },
   set: (v: string) => {
     const a = editProposal.value.pendingAddition;
-    if (a.kind !== null && a.kind !== "event") a.parent_name = v;
+    if (a.kind !== null) a.parent_name = v;
   },
 });
 const roomAltName = computed({
@@ -398,7 +393,7 @@ onBeforeUnmount(() => {
       />
 
       <template v-if="editProposal.pendingAddition.kind">
-        <div v-if="editProposal.pendingAddition.kind !== 'event'">
+        <div>
           <label class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium" :for="parentInputId">
             {{ t("parent_label") }} <span class="text-red-700 dark:text-red-200">*</span>
           </label>
@@ -429,8 +424,7 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- Buildings render the id input inside AddBuildingFields. -->
-        <!-- Events derive their id from the image. -->
-        <div v-if="editProposal.pendingAddition.kind !== 'building' && editProposal.pendingAddition.kind !== 'event'">
+        <div v-if="editProposal.pendingAddition.kind !== 'building'">
           <label :id="idLabelId" class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium" for="add-id">
             {{ t("id_label") }} <span class="text-red-700 dark:text-red-200">*</span>
           </label>
@@ -516,9 +510,8 @@ onBeforeUnmount(() => {
         <AddRoomFields v-if="editProposal.pendingAddition.kind === 'room'" />
         <AddBuildingFields v-if="editProposal.pendingAddition.kind === 'building'" />
         <AddPoiFields v-if="editProposal.pendingAddition.kind === 'poi'" />
-        <AddEventFields v-if="editProposal.pendingAddition.kind === 'event'" />
 
-        <div v-if="editProposal.pendingAddition.kind !== 'event'">
+        <div>
           <label class="text-zinc-600 dark:text-zinc-300 mb-1 block text-xs font-medium">
             {{ t("coords_label") }} <span class="text-red-700 dark:text-red-200">*</span>
           </label>
@@ -539,7 +532,7 @@ onBeforeUnmount(() => {
 
     <div v-if="!props.embedded" class="float-right mt-6 flex flex-row-reverse gap-2">
       <Btn variant="primary" size="md" :disabled="!draftIsReady" @click="commitAddition">{{ t("commit") }}</Btn>
-      <Btn v-if="editProposal.pendingAddition.kind !== 'event'" variant="secondary" size="md" :disabled="!draftIsReady" @click="commitAndAddImage">{{ t("commit_with_image") }}</Btn>
+      <Btn variant="secondary" size="md" :disabled="!draftIsReady" @click="commitAndAddImage">{{ t("commit_with_image") }}</Btn>
       <Btn variant="linkButton" size="md" @click="cancelAddition">{{ t("cancel") }}</Btn>
     </div>
   </div>
@@ -555,7 +548,6 @@ de:
     room: Raum
     building: Gebäude
     poi: POI
-    event: Event
   id_label: ID
   id_hint:
     room_segments: "Setzt sich aus übergeordnetem Gebäude, Stockwerk und Raumnummer zusammen."
@@ -590,7 +582,6 @@ en:
     room: Room
     building: Building
     poi: POI
-    event: Event
   id_label: ID
   id_hint:
     room_segments: "Composed from the parent building, floor and room number."

@@ -71,14 +71,14 @@ function eventFeature(
     properties: {
       name,
       description: "Eine Testveranstaltung.",
-      image: "/cdn/thumb/test.webp",
+      image: "https://api.tum.app/files/events/1/poster.jpg",
+      thumbnail: "https://api.tum.app/files/events/1/thumb-500.jpg",
       image_author: "Test Author",
+      location: "Magistrale, Maschinenwesen",
+      organizer: "Fachschaft Maschinenbau",
+      link: "https://fsmb.de/sommerfest",
       starts_at: new Date(startsAtEpoch * 1000).toISOString(),
       ends_at: new Date(endsAtEpoch * 1000).toISOString(),
-      organising_org_id: 1,
-      organising_org_code: "TUTEST",
-      organising_org_name_de: "Lehrstuhl für Tests",
-      organising_org_name_en: "Chair of Testing",
       starts_at_epoch: startsAtEpoch,
       ends_at_epoch: endsAtEpoch,
     },
@@ -118,16 +118,16 @@ const VECTOR_BASEMAP = {
   layers: [],
 };
 
-// Markers are per-event photo sprites: the composable rasterises the CDN image onto a canvas, so
-// the route must answer with a CORS-clean bitmap or the icon never registers and the symbol has
-// nothing to click. A 1x1 PNG suffices - the icon only needs to place at the feature's point. Match
-// by path: the CDN host is config-driven (nav.tum.de in dev, localhost in the e2e compose).
+// Markers are per-event photo sprites: the composable rasterises the Campus-Backend thumbnail onto a
+// canvas, so the route must answer with a CORS-clean bitmap or the icon never registers and the
+// symbol has nothing to click. A 1x1 PNG suffices - the icon only needs to place at the feature's
+// point - and also stands in for the popup's photo.
 const MARKER_PNG = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
   "base64"
 );
 async function stubEventImage(page: Page): Promise<void> {
-  await page.route(/\/cdn\/thumb\/test\.webp$/, (route) =>
+  await page.route(/^https:\/\/api\.tum\.app\/files\/events\/1\//, (route) =>
     route.fulfill({
       status: 200,
       contentType: "image/png",
@@ -412,9 +412,10 @@ test.describe("Browse map (/map)", () => {
     await expect(page.getByRole("region", { name: "Karte" })).toBeVisible();
     await clickEventMarker(page, "Sommerfest");
 
-    await expect(page.getByText("Lehrstuhl für Tests")).toBeVisible();
-    const orgLink = page.getByRole("link", { name: /Veranstalter 'Lehrstuhl für Tests'/ });
-    await expect(orgLink).toHaveAttribute("href", /\/view\/TUTEST/);
+    await expect(page.getByText("Magistrale, Maschinenwesen")).toBeVisible();
+    await expect(page.getByText("Veranstaltet von Fachschaft Maschinenbau")).toBeVisible();
+    const moreInfo = page.getByRole("link", { name: "Mehr erfahren" });
+    await expect(moreInfo).toHaveAttribute("href", "https://fsmb.de/sommerfest");
 
     await page.getByRole("button", { name: "Veranstaltungsdetails schließen" }).click();
     await expect(page.getByRole("heading", { name: "Sommerfest" })).toBeHidden();

@@ -2796,6 +2796,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b59343d353d716f83000dd6cb7aad197cdb44001e4ada78d71f93d4e57bb851b"
 dependencies = [
  "jiff-core 1.1.1",
+ "jiff-tzdb 1.0.0",
  "proc-macro2",
  "quote",
  "syn 3.0.10",

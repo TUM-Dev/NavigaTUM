@@ -17,8 +17,7 @@ pub struct TumonlineOrgs;
 
 impl Loader for TumonlineOrgs {
     const FILENAME: &'static str = "tumonline_orgs.parquet";
-    // CASCADE because events.organising_org_id REFERENCES tumonline_orgs.org_id.
-    const TRUNCATE_SQL: &'static str = "TRUNCATE TABLE tumonline_orgs RESTART IDENTITY CASCADE";
+    const TRUNCATE_SQL: &'static str = "TRUNCATE TABLE tumonline_orgs RESTART IDENTITY";
     const ANALYZE_SQL: &'static str = "ANALYZE tumonline_orgs";
     type Row = RawOrg;
 

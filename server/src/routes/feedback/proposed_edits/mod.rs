@@ -99,7 +99,7 @@ impl EditRequest {
         repo_pool: &repo_pool::RepoPool,
         branch_name: &str,
         branch_is_new: bool,
-    ) -> Result<description::Description, ApplyError> {
+    ) -> Result<String, ApplyError> {
         let worktree = repo_pool
             .create_worktree(branch_name, branch_is_new)
             .await?;
@@ -142,7 +142,7 @@ impl EditRequest {
         let desc = worktree.apply_and_gen_description(self, branch_name)?;
         worktree.commit(&desc.title).await?;
         worktree.push().await?;
-        Ok(desc)
+        Ok(desc.body)
     }
     fn edits_for<T: AppliableEdit>(&self, extractor: fn(Edit) -> Option<T>) -> HashMap<String, T> {
         self.edits
@@ -158,7 +158,7 @@ impl EditRequest {
     ///
     /// Used to gate auto-merge: maintainers asked for coordinate-only PRs to merge
     /// without review because they're low-risk spot fixes, but any mix-in (image,
-    /// property, `opening_hours`, or a new room/POI/event) brings the PR back into
+    /// property, `opening_hours`, or a new room/building/POI) brings the PR back into
     /// the manual-review bucket.
     pub(super) fn is_pure_coordinate_edit(&self) -> bool {
         if !self.additions.0.is_empty() {
@@ -224,7 +224,7 @@ impl EditRequest {
         labels
     }
 
-    fn extract_subject(&self, updated_event_keys: &BTreeSet<String>) -> String {
+    fn extract_subject(&self) -> String {
         use itertools::Itertools as _;
         let coordinate_edits = self.edits_for(|edit| edit.coordinate);
         let image_edits = self.edits_for(|edit| edit.image);
@@ -276,10 +276,6 @@ impl EditRequest {
 
         let mut keys_by_kind: BTreeMap<&'static str, Vec<&str>> = BTreeMap::new();
         for (key, addition) in &self.additions.0 {
-            // Events render by name (add/update) in a separate pass below.
-            if addition.event_name().is_some() {
-                continue;
-            }
             keys_by_kind
                 .entry(addition.kind_label())
                 .or_default()
@@ -307,41 +303,11 @@ impl EditRequest {
             }
         }
 
-        parts.extend(self.event_subject_parts(updated_event_keys));
-
         if parts.is_empty() {
             "no edits".to_string()
         } else {
             parts.join(" and ")
         }
-    }
-
-    /// Subject fragments for event additions, by name, distinguishing "add" from "update".
-    fn event_subject_parts(&self, updated_event_keys: &BTreeSet<String>) -> Vec<String> {
-        let mut added = Vec::new();
-        let mut updated = Vec::new();
-        for (key, addition) in &self.additions.0 {
-            if let Some(name) = addition.event_name() {
-                if updated_event_keys.contains(key) {
-                    updated.push(name);
-                } else {
-                    added.push(name);
-                }
-            }
-        }
-        let mut parts = Vec::new();
-        for (verb, mut names) in [("add", added), ("update", updated)] {
-            names.sort_unstable();
-            match names.as_slice() {
-                [] => {}
-                [only] => parts.push(format!("{verb} event \"{only}\"")),
-                many if many.len() <= 5 => {
-                    parts.push(format!("{verb} events \"{}\"", many.join("\", \"")));
-                }
-                many => parts.push(format!("{verb} {} events", many.len())),
-            }
-        }
-        parts
     }
 }
 
@@ -466,11 +432,13 @@ pub async fn propose_edits(
         .apply_changes_and_generate_description(&repo_pool, &branch_to_use, branch_is_new)
         .await
     {
-        Ok(desc) => {
+        Ok(description) => {
             if let Some(pr_number) = pr_number_opt {
                 // Update metadata for batch PR (including appending description)
                 if let Err(e) = super::batch_processor::update_batch_pr_metadata(
-                    pr_number, &req_data, &desc.body,
+                    pr_number,
+                    &req_data,
+                    &description,
                 )
                 .await
                 {
@@ -493,14 +461,14 @@ pub async fn propose_edits(
                 labels.push(super::batch_processor::BATCH_LABEL.to_string());
 
                 // Use extract_subject for first PR to provide helpful context
-                let subject = req_data.extract_subject(&desc.updated_event_keys);
+                let subject = req_data.extract_subject();
                 let title = format!("chore(data): {subject}");
 
                 match GitHub::default()
                     .open_pr(
                         branch_to_use,
                         &title,
-                        &format!("<sub>Batched edits</sub>\n\n{}", desc.body),
+                        &format!("<sub>Batched edits</sub>\n\n{description}"),
                         labels,
                     )
                     .await
@@ -548,51 +516,6 @@ mod tests {
         serde_json::json!({"lat": 48.262, "lon": 11.668})
     }
 
-    fn event_addition() -> serde_json::Value {
-        serde_json::json!({
-            "kind": "event",
-            "image": { "content": "AAAA", "metadata": { "author": "Studi", "license": { "text": "CC-BY" } } },
-            "name": "GARNIX Festival",
-            "description": "Open-air student festival.",
-            "starts_at": "2026-06-10T16:00:00+02:00",
-            "ends_at": "2026-06-12T23:00:00+02:00",
-            "coords": coords(),
-            "organising_org_id": 51897
-        })
-    }
-
-    #[test]
-    fn extract_subject_and_labels_for_event() {
-        let req = req_with_additions(serde_json::json!({
-            "token": "x",
-            "additions": { "event_9d02ddd940c43f87": event_addition() },
-            "additional_context": "",
-            "privacy_checked": true
-        }));
-        assert_eq!(
-            req.extract_subject(&BTreeSet::new()),
-            "add event \"GARNIX Festival\""
-        );
-        let labels = req.extract_labels();
-        assert!(labels.contains(&"addition".to_string()));
-        assert!(labels.contains(&"new-event".to_string()));
-    }
-
-    #[test]
-    fn extract_subject_for_event_that_replaced_an_existing_one() {
-        let req = req_with_additions(serde_json::json!({
-            "token": "x",
-            "additions": { "event_9d02ddd940c43f87": event_addition() },
-            "additional_context": "",
-            "privacy_checked": true
-        }));
-        let updated = BTreeSet::from(["event_9d02ddd940c43f87".to_string()]);
-        assert_eq!(
-            req.extract_subject(&updated),
-            "update event \"GARNIX Festival\""
-        );
-    }
-
     #[test]
     fn extract_subject_pure_addition_room() {
         let req = req_with_additions(serde_json::json!({
@@ -610,10 +533,7 @@ mod tests {
             "additional_context": "",
             "privacy_checked": true
         }));
-        assert_eq!(
-            req.extract_subject(&BTreeSet::new()),
-            "add room `5117.EG.103`"
-        );
+        assert_eq!(req.extract_subject(), "add room `5117.EG.103`");
     }
 
     #[test]
@@ -627,7 +547,7 @@ mod tests {
             "additional_context": "",
             "privacy_checked": true
         }));
-        let subj = req.extract_subject(&BTreeSet::new());
+        let subj = req.extract_subject();
         assert!(subj.starts_with("add rooms `"));
         assert!(subj.contains("5117.EG.103"));
         assert!(subj.contains("5117.EG.104"));
@@ -648,7 +568,7 @@ mod tests {
             "additional_context": "",
             "privacy_checked": true
         }));
-        assert_eq!(req.extract_subject(&BTreeSet::new()), "add 10 POIs");
+        assert_eq!(req.extract_subject(), "add 10 POIs");
     }
 
     #[test]
@@ -686,7 +606,7 @@ mod tests {
             "privacy_checked": true
         }));
         assert_eq!(
-            req.extract_subject(&BTreeSet::new()),
+            req.extract_subject(),
             "opening-hours edit for `5304.EG.001`"
         );
         assert!(req.extract_labels().contains(&"opening_hours".to_string()));
@@ -848,7 +768,7 @@ mod tests {
             "additional_context": "",
             "privacy_checked": true
         }));
-        let subj = req.extract_subject(&BTreeSet::new());
+        let subj = req.extract_subject();
         assert!(subj.contains("coordinate edit for `0101`"));
         assert!(subj.contains("add room `5117.EG.103`"));
         assert!(subj.contains(" and "));

@@ -4,9 +4,9 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 
 use super::super::coordinate::Coordinate;
+use super::AppliableAddition;
 use super::areatree::{AreatreeKind, format_line, insert_under};
 use super::validation::{AdditionError, AdditionVariant, CollisionSource, RepoSnapshot};
-use super::{AppliableAddition, AppliedAddition};
 
 const MAX_NAME_LEN: usize = 200;
 
@@ -136,7 +136,7 @@ impl AppliableAddition for NewBuilding {
         Ok(())
     }
 
-    fn apply(&self, _key: &str, base_dir: &Path, _branch: &str) -> anyhow::Result<AppliedAddition> {
+    fn apply(&self, _key: &str, base_dir: &Path, _branch: &str) -> anyhow::Result<String> {
         let areatree_path = base_dir
             .join("data")
             .join("processors")
@@ -167,16 +167,14 @@ impl AppliableAddition for NewBuilding {
             }
         }
 
-        Ok(AppliedAddition::created(
-            self.coords.fenced_geojson_feature(&serde_json::json!({
-                "kind": "new-building",
-                "id": effective_id,
-                "name": self.name,
-                "node_kind": self.kind,
-                "parent_id": self.parent_id,
-                "building_prefixes": self.building_prefixes,
-            })),
-        ))
+        Ok(self.coords.fenced_geojson_feature(&serde_json::json!({
+            "kind": "new-building",
+            "id": effective_id,
+            "name": self.name,
+            "node_kind": self.kind,
+            "parent_id": self.parent_id,
+            "building_prefixes": self.building_prefixes,
+        })))
     }
 
     fn kind_label(&self) -> &'static str {
@@ -190,7 +188,7 @@ mod tests {
         clippy::panic_in_result_fn,
         reason = "tests return `Result` for `?` but still assert via `assert!`/`panic!`"
     )]
-    use std::collections::{HashMap, HashSet};
+    use std::collections::HashSet;
     use std::fs;
 
     use insta::assert_snapshot;
@@ -215,9 +213,6 @@ mod tests {
             user_added_room_codes: HashSet::new(),
             poi_keys: HashSet::new(),
             usage_ids: HashSet::new(),
-            org_ids: HashSet::new(),
-            event_row_counts: HashMap::new(),
-            now: jiff::Timestamp::now(),
         }
     }
 
@@ -302,8 +297,7 @@ mod tests {
 
         let summary = sample_building()
             .apply("0103", dir.path(), "branch")
-            .unwrap()
-            .summary;
+            .unwrap();
         assert_snapshot!(summary, @r#"
         ```geojson
         {

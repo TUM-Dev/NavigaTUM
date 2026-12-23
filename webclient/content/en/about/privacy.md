@@ -224,6 +224,25 @@ Source and contact: [github.com/public-transport/transitous](https://github.com/
 - **Provision:** voluntary.
   As long as you don't expand a stop, no data is sent to Transitous.
 
+#### Event photos on the map (TUM Campus Apps)
+
+Maps show events as markers with a photo.
+Student clubs publish these events in the TUM Campus Apps, whose backend also hosts the photos.
+
+::contact-card
+api.tum.app, the backend of the TUM Campus Apps\
+Source and contact: [github.com/TUM-Dev/Campus-Backend](https://github.com/TUM-Dev/Campus-Backend)
+::
+
+- **When:** Your browser loads an event's photo from [api.tum.app](https://api.tum.app) as soon as its marker is in view on a zoomed-in map, and the full photo once you open the event.
+  This happens on the "Map" page with the events layer turned on, and on detail pages whose map shows an event that is happening now or soon.
+- **Transmitted:** only the information listed above.
+  Each photo has its own address, so api.tum.app can tell which events' photos were loaded.
+- **Legal basis:** Art. 6(1)(f) GDPR (legitimate interest in showing what is happening on campus).
+- **Storage period:** NavigaTUM stores no data from this feature.
+- **Provision:** voluntary.
+  If no event is in view on a zoomed-in map, no data is sent to api.tum.app.
+
 #### Learning room availability (IRIS)
 
 Detail pages of buildings and areas with learning room coverage include a "Learning rooms" section.
