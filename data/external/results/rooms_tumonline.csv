@@ -1092,7 +1092,7 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 0103.Z1.303,München,Theresienstr. 90,80333,1,,,Keine Angabe,1.ZG,59160,27,563,15355,207,"N Z2303, Serverraum",N Z2303@0103,,false
 0103.Z1.304,München,Theresienstr. 90,80333,,,,PVC,1.ZG,59157,27,563,15355,2,"N Z2304, Archiv",N Z2304@0103,,false
 0103.Z1.310,München,Theresienstr. 90,80333,,,,Keine Angabe,1.ZG,59161,27,563,19691,223,"N Z2310, Treppenraum",N Z2310@0103,,false
-0103.Z1.311,München,Theresienstr. 90,80333,,,,Keine Angabe,1.ZG,59155,27,563,26064,4,"N Z1311, Aufzug",N Z1311@0103,,false
+0103.Z1.311,München,Theresienstr. 90,80333,,,,Keine Angabe,1.ZG,59162,27,563,19691,222,"N Z2311, Flur",N Z2311@0103,,false
 0104.01.401,München,Theresienstr. 90,80333,1,,,Spannteppich,1.OG,38632,27,564,53497,12,"N1401, Büro",N1401@0104,,false
 0104.01.402,München,Theresienstr. 90,80333,1,,,Spannteppich,1.OG,38639,27,564,53497,40,"N1402, Sekretariat",N1402@0104,,false
 0104.01.403,München,Theresienstr. 90,80333,3,,,Spannteppich,1.OG,38643,27,564,53497,12,"N1403, Büro",N1403@0104,,false
@@ -11168,18 +11168,24 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 2910.01.173,München,Richard-Wagner-Str. 1,80333,,,,Spannteppich,1.OG,66744,29,1929,52498,222,"H.173, Flur",H.173@2910,,false
 2910.01.190,München,Richard-Wagner-Str. 1,80333,,,,Keine Angabe,1.OG,66753,29,1929,52498,48,"H.190, Fluchtbalkon (Reinig)",H.190@2910,,false
 2910.01.192,München,Richard-Wagner-Str. 1,80333,,,,Keine Angabe,1.OG,66752,29,1929,52498,48,"H.192, Fluchtbalkon (Reinig)",H.192@2910,,false
-2910.02.201,München,Richard-Wagner-Str. 1,80333,16,,,Spannteppich,2.OG,66771,29,1929,50159,196,"H.201, Besprechungsraum",H.201@2910,,false
-2910.02.202,München,Richard-Wagner-Str. 1,80333,27,,,Spannteppich,2.OG,66770,29,1929,50637,41,"H.202a, Seminarraum",H.202a@2910,28015,false
-2910.02.202B,München,Richard-Wagner-Str. 1,80333,,,,Spannteppich,2.OG,78676,29,1929,50637,41,"H.202b, Seminarraum",H.202b@2910,,false
-2910.02.202C,München,Richard-Wagner-Str. 1,80333,,,,Spannteppich,2.OG,78677,29,1929,50637,41,"H.202c, Seminarraum",H.202c@2910,,false
-2910.02.203,München,Richard-Wagner-Str. 1,80333,16,,,Spannteppich,2.OG,66772,29,1929,51357,196,"H.203, Besprechungsraum",H.203@2910,,false
-2910.02.204,München,Richard-Wagner-Str. 1,80333,35,,,Spannteppich,2.OG,66776,29,1929,51217,41,"H.204a, Seminarraum",H.204a@2910,28016,false
-2910.02.204B,München,Richard-Wagner-Str. 1,80333,,,,Spannteppich,2.OG,78675,29,1929,51217,41,"H.204b, Seminarraum",H.204b@2910,,false
-2910.02.204C,München,Richard-Wagner-Str. 1,80333,,,,Spannteppich,2.OG,78674,29,1929,52498,41,"H.204c, Seminarraum (gem. Nutzung 1116020600+11160",H.204c@2910,,false
-2910.02.205,München,Richard-Wagner-Str. 1,80333,16,,,Spannteppich,2.OG,66773,29,1929,51357,196,"H.205, Besprechungsraum",H.205@2910,,false
-2910.02.206,München,Richard-Wagner-Str. 1,80333,27,,,Spannteppich,2.OG,66777,29,1929,52498,41,"H.206, Seminarraum",H.206@2910,28017,false
-2910.02.207,München,Richard-Wagner-Str. 1,80333,16,,,Spannteppich,2.OG,66774,29,1929,51357,196,"H.207, Besprechungsraum",H.207@2910,,false
-2910.02.209,München,Richard-Wagner-Str. 1,80333,12,,,Spannteppich,2.OG,66775,29,1929,51357,196,"H.209, Besprechungsraum",H.209@2910,,false
+2910.02.201,München,Richard-Wagner-Str. 1,80333,16,,,Spannteppich,2.OG,66771,29,1929,50159,12,"H.201, Büro",H.201@2910,,false
+2910.02.202,München,Richard-Wagner-Str. 1,80333,,,,Spannteppich,2.OG,66770,29,1929,50637,12,"H.202a, Büro",H.202a@2910,28015,false
+2910.02.202B,München,Richard-Wagner-Str. 1,80333,,,,Spannteppich,2.OG,78676,29,1929,50637,12,"H.202b, Büro",H.202b@2910,,false
+2910.02.202C,München,Richard-Wagner-Str. 1,80333,,,,Spannteppich,2.OG,78677,29,1929,50637,12,"H.202c, Büro",H.202c@2910,,false
+2910.02.203,München,Richard-Wagner-Str. 1,80333,16,,,Spannteppich,2.OG,66772,29,1929,51357,12,"H.203, Büro",H.203@2910,,false
+2910.02.204,München,Richard-Wagner-Str. 1,80333,35,,,Spannteppich,2.OG,66776,29,1929,51217,12,"H.204a, Büro",H.204a@2910,28016,false
+2910.02.204B,München,Richard-Wagner-Str. 1,80333,,,,Spannteppich,2.OG,78675,29,1929,51217,12,"H.204b, Büro",H.204b@2910,,false
+2910.02.204C,München,Richard-Wagner-Str. 1,80333,,,,Spannteppich,2.OG,78674,29,1929,52498,12,"H.204c, Büro (gem. Nutzung 1116020600+1116020300)",H.204c@2910,,false
+2910.02.205,München,Richard-Wagner-Str. 1,80333,16,,,Spannteppich,2.OG,66773,29,1929,51357,12,"H.205, Büro",H.205@2910,,false
+2910.02.206,München,Richard-Wagner-Str. 1,80333,27,,,Spannteppich,2.OG,66777,29,1929,52498,196,"H.206, Besprechung",H.206@2910,28017,false
+2910.02.207,München,Richard-Wagner-Str. 1,80333,16,,,Spannteppich,2.OG,66774,29,1929,51357,12,"H.207, Büro",H.207@2910,,false
+2910.02.209,München,Richard-Wagner-Str. 1,80333,,,,Spannteppich,2.OG,66775,29,1929,51357,12,"H.209, Büro",H.209@2910,,false
+2910.02.211,München,Richard-Wagner-Str. 1,80333,,,,Spannteppich,2.OG,78947,29,1929,50159,12,"H.211, Büro",H.211@2910,,false
+2910.02.213,München,Richard-Wagner-Str. 1,80333,,,,Spannteppich,2.OG,78948,29,1929,50159,12,"H.213, Büro",H.213@2910,,false
+2910.02.215,München,Richard-Wagner-Str. 1,80333,,,,Spannteppich,2.OG,78949,29,1929,50159,12,"H.215, Büro",H.215@2910,,false
+2910.02.217,München,Richard-Wagner-Str. 1,80333,,,,Spannteppich,2.OG,78950,29,1929,50159,12,"H.217, Büro",H.217@2910,,false
+2910.02.219,München,Richard-Wagner-Str. 1,80333,,,,Spannteppich,2.OG,78951,29,1929,50159,12,"H.219, Büro",H.219@2910,,false
+2910.02.221,München,Richard-Wagner-Str. 1,80333,,,,Spannteppich,2.OG,78953,29,1929,51357,12,"H.221, Büro",H.221@2910,,false
 2910.02.230,München,Richard-Wagner-Str. 1,80333,,,,Spannteppich,2.OG,66754,29,1929,52498,222,"H.230, Flur Treppenhaus N-O",H.230@2910,,false
 2910.02.230A,München,Richard-Wagner-Str. 1,80333,,,,Keine Angabe,2.OG,66761,29,1929,52498,4,"H.230A, Aufzüge N-O",H.230A@2910,,false
 2910.02.231,München,Richard-Wagner-Str. 1,80333,,,,Keine Angabe,2.OG,66763,29,1929,52498,160,"H.231, Elektro",H.231@2910,,false
@@ -11206,7 +11212,7 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 2910.02.264,München,Richard-Wagner-Str. 1,80333,2,,,Spannteppich,2.OG,66796,29,1929,47937,12,"B.264, Büro",B.264@2910,,false
 2910.02.265,München,Richard-Wagner-Str. 1,80333,2,,,Spannteppich,2.OG,66797,29,1929,47837,12,"B.265, Büro",B.265@2910,,false
 2910.02.266,München,Richard-Wagner-Str. 1,80333,,,,Fliesen,2.OG,66798,29,1929,52498,198,"B.266, Teeküche",B.266@2910,,false
-2910.02.267,München,Richard-Wagner-Str. 1,80333,2,,,Spannteppich,2.OG,66799,29,1929,47937,12,"B.267, Büro",B.267@2910,,false
+2910.02.267,München,Richard-Wagner-Str. 1,80333,2,,,Spannteppich,2.OG,66799,29,1929,52498,12,"B.267, Büro (Shared Space)",B.267@2910,,false
 2910.02.268,München,Richard-Wagner-Str. 1,80333,,,,Keine Angabe,2.OG,66800,29,1929,52498,160,"B.268, Technik",B.268@2910,,false
 2910.02.269,München,Richard-Wagner-Str. 1,80333,,,,Fliesen,2.OG,66801,29,1929,52498,116,"B.269, WC-Damen",B.269@2910,,false
 2910.02.270,München,Richard-Wagner-Str. 1,80333,,,,Keine Angabe,2.OG,66755,29,1929,52498,222,"H.270, Durchgang zu Haus B",H.270@2910,,false
@@ -11216,9 +11222,9 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 2910.02.290,München,Richard-Wagner-Str. 1,80333,,,,Keine Angabe,2.OG,66778,29,1929,52498,48,"H.290, Fluchtbalkon (Reinig)",H.290@2910,,false
 2910.02.292,München,Richard-Wagner-Str. 1,80333,,,,Keine Angabe,2.OG,66779,29,1929,52498,48,"H.292, Fluchtbalkon (Reinig)",H.292@2910,,false
 2910.03.301,München,Richard-Wagner-Str. 1,80333,1,,,Spannteppich,3.OG,66803,29,1929,47857,12,"H.301, Büro",H.301@2910,,false
-2910.03.302,München,Richard-Wagner-Str. 1,80333,2,,,Parkett (versiegelt),3.OG,66804,29,1929,52498,12,"H.302, Büro",H.302@2910,,false
+2910.03.302,München,Richard-Wagner-Str. 1,80333,2,,,Parkett (versiegelt),3.OG,66804,29,1929,52498,12,"H.302, Büro (Shared Space)",H.302@2910,,false
 2910.03.303,München,Richard-Wagner-Str. 1,80333,1,,,Spannteppich,3.OG,66805,29,1929,47857,12,"H.303, Büro",H.303@2910,,false
-2910.03.304,München,Richard-Wagner-Str. 1,80333,2,,,Parkett (versiegelt),3.OG,66806,29,1929,52498,12,"H.304, Büro",H.304@2910,,false
+2910.03.304,München,Richard-Wagner-Str. 1,80333,2,,,Parkett (versiegelt),3.OG,66806,29,1929,52498,12,"H.304, Büro (Shared Space)",H.304@2910,,false
 2910.03.305,München,Richard-Wagner-Str. 1,80333,2,,,Spannteppich,3.OG,66807,29,1929,47857,12,"H.305, Büro",H.305@2910,30812,false
 2910.03.306,München,Richard-Wagner-Str. 1,80333,1,,,Spannteppich,3.OG,66808,29,1929,52498,12,"H.306, Büro",H.306@2910,,false
 2910.03.307,München,Richard-Wagner-Str. 1,80333,1,,,Spannteppich,3.OG,66809,29,1929,52498,12,"H.307, Büro",H.307@2910,,false
@@ -11248,8 +11254,9 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 2910.03.342,München,Richard-Wagner-Str. 1,80333,,,,Fliesen,3.OG,66851,29,1929,52498,198,"H.342, Teeküche",H.342@2910,,false
 2910.03.342A,München,Richard-Wagner-Str. 1,80333,,,,Keine Angabe,3.OG,66852,29,1929,52498,160,"H.342A, Elektro",H.342A@2910,,false
 2910.03.343,München,Richard-Wagner-Str. 1,80333,,,,Estrich (Beton),3.OG,66849,29,1929,52498,223,"H.343, Treppenhaus S-W",H.343@2910,,false
+2910.03.350,München,Richard-Wagner-Str. 1,80333,,,,Spannteppich,3.OG,78952,29,1929,52498,12,"B.350, Büro (Shared Space)",B.350@2910,,false
 2910.03.351,München,Richard-Wagner-Str. 1,80333,2,,,Spannteppich,3.OG,66826,29,1929,52498,12,"B.351, Büro",B.351@2910,32492,false
-2910.03.352,München,Richard-Wagner-Str. 1,80333,25,,,Spannteppich,3.OG,66827,29,1929,47720,196,"B.352, Besprechungsraum",B.352@2910,28413,false
+2910.03.352,München,Richard-Wagner-Str. 1,80333,,,,Spannteppich,3.OG,66827,29,1929,47720,196,"B.352, Besprechungsraum",B.352@2910,28413,false
 2910.03.353,München,Richard-Wagner-Str. 1,80333,1,,,Spannteppich,3.OG,66828,29,1929,52498,12,"B.353, Büro",B.353@2910,,false
 2910.03.354,München,Richard-Wagner-Str. 1,80333,2,,,Spannteppich,3.OG,66829,29,1929,47720,12,"B.354, Büro",B.354@2910,,false
 2910.03.355,München,Richard-Wagner-Str. 1,80333,,,,Spannteppich,3.OG,66830,29,1929,57563,30,"B.355, Lager/Kopierer",B.355@2910,,false
@@ -17864,7 +17871,7 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 4277.01.012,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,1,,,Parkett (versiegelt),1.OG,10557,42,668,50241,12,"1.3.1.21, Büro",1.3.1.21@4277,,false
 4277.01.013,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,1,,,Parkett (versiegelt),1.OG,10558,42,668,50241,12,"1.3.1.23, Büro",1.3.1.23@4277,,false
 4277.01.014,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),1.OG,51350,42,668,19691,222,"1.3.1.23.1, Flur",1.3.1.23.1@4277,,false
-4277.01.014A,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Gitterrost,1.OG,70503,42,668,19691,7,"1.3.1.23.2, Treppe",1.3.1.23.2@4277,,false
+4277.01.014A,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Gitterrost,1.OG,70503,42,668,19691,7,"1.3.1.23.2, Treppe im Freien",1.3.1.23.2@4277,,false
 4277.01.015,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,1,,,Parkett (versiegelt),1.OG,51363,42,668,15612,12,"1.3.1.24, Büro",1.3.1.24@4277,,false
 4277.01.016,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,1,,,Parkett (versiegelt),1.OG,51512,42,668,15612,12,"1.3.1.22, Büro",1.3.1.22@4277,,false
 4277.01.017,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,1,,,Parkett (versiegelt),1.OG,51525,42,668,15612,12,"1.3.1.20, Büro",1.3.1.20@4277,,false
@@ -17874,8 +17881,8 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 4277.01.021,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,1,,,Parkett (versiegelt),1.OG,10662,42,668,50737,2,"1.3.1.12, Archiv/Druckraum (gem. Nutzung)",1.3.1.12@4277,,false
 4277.01.022,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),1.OG,51728,42,668,44042,12,"1.3.1.10, Büro",1.3.1.10@4277,,false
 4277.01.023,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),1.OG,52035,42,668,50737,12,"1.3.1.8, Büro",1.3.1.8@4277,,false
-4277.01.024,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),1.OG,52047,42,668,50737,110,"1.3.1.6, Drucker",1.3.1.6@4277,,false
-4277.01.025,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),1.OG,52059,42,668,50737,2,"1.3.1.4, Registratur",1.3.1.4@4277,,false
+4277.01.024,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),1.OG,52047,42,668,50737,110,"1.3.1.6, Zuwachsmessung",1.3.1.6@4277,,false
+4277.01.025,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),1.OG,52059,42,668,50737,110,"1.3.1.4, Druckerraum",1.3.1.4@4277,,false
 4277.01.026,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),1.OG,52071,42,668,50737,12,"1.3.1.2, Kartographie",1.3.1.2@4277,,false
 4277.01.026A,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),1.OG,78934,42,668,50737,50,"1.3.1.2A, Vorraum",1.3.1.2A@4277,,false
 4277.01.026B,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),1.OG,78932,42,668,50737,12,"1.3.1.2B, Büro",1.3.1.2B@4277,,false
@@ -17891,18 +17898,18 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 4277.01.034,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,1.OG,51871,42,668,19691,4,"2.3.1.23.3, Aufzug Finger 3",2.3.1.23.3@4277,,false
 4277.01.035,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,1.OG,51879,42,668,55300,120,"2.3.1.14, Installation",2.3.1.14@4277,,false
 4277.01.036,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,1.OG,51897,42,668,55300,120,"2.3.1.12, Installation",2.3.1.12@4277,,false
-4277.01.037,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.OG,51908,42,668,51258,102,"2.3.1.10, Labor",2.3.1.10@4277,,false
-4277.01.038,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Industrieanstrich,1.OG,52387,42,668,51258,102,"2.3.1.8, Labor",2.3.1.8@4277,18734,false
-4277.01.039,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.OG,52403,42,668,51258,102,"2.3.1.6, Labor",2.3.1.6@4277,,false
+4277.01.037,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.OG,51908,42,668,51258,102,"2.3.1.10, Labor (gem. Nutzung)",2.3.1.10@4277,,false
+4277.01.038,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Industrieanstrich,1.OG,52387,42,668,51258,102,"2.3.1.8, Labor (gem. Nutzung)",2.3.1.8@4277,18734,false
+4277.01.039,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.OG,52403,42,668,51258,102,"2.3.1.6, Labor (gem. Nutzung)",2.3.1.6@4277,,false
 4277.01.040,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Industrieanstrich,1.OG,52416,42,668,15607,102,"2.3.1.4, Labor",2.3.1.4@4277,,false
 4277.01.041,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,PVC,1.OG,50069,42,668,44042,199,"2.3.1.2, Kühlraum für wissenschaftlich-technische",2.3.1.2@4277,,false
 4277.01.041A,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Metall,1.OG,78933,42,668,44042,30,"2.3.1.33, Kühlzelle",2.3.1.33@4277,,false
 4277.01.042,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,1.OG,50080,42,668,55300,120,"2.3.1.17, Installation",2.3.1.17@4277,,false
-4277.01.043,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,2,,,Kunststoff,1.OG,50092,42,668,50241,102,"2.3.1.15, Analytisch präparativchemisches Labor(ge",2.3.1.15@4277,,false
-4277.01.044,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,3,,,Kunststoff,1.OG,50106,42,668,50241,103,"2.3.1.13, Physikalische Messräume einfach (gem. Nu",2.3.1.13@4277,,false
-4277.01.045,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.OG,50231,42,668,50737,102,"2.3.1.11, Labor (gem. Nutzung)",2.3.1.11@4277,,false
+4277.01.043,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,2,,,Kunststoff,1.OG,50092,42,668,50241,102,"2.3.1.15, Analytisch präparativchemisches Labor",2.3.1.15@4277,,false
+4277.01.044,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,3,,,Kunststoff,1.OG,50106,42,668,50241,103,"2.3.1.13, Physikalische Messräume einfach",2.3.1.13@4277,,false
+4277.01.045,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.OG,50231,42,668,50737,102,"2.3.1.11, Labor",2.3.1.11@4277,,false
 4277.01.046,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.OG,50244,42,668,50241,102,"2.3.1.9, Labor (gem. Nutzung)",2.3.1.9@4277,,false
-4277.01.047,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.OG,50256,42,668,50241,30,"2.3.1.7, Lager (gem. Nutzung 1110035300)",2.3.1.7@4277,,false
+4277.01.047,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.OG,50256,42,668,50241,30,"2.3.1.7, Lager (gem. Nutzung)",2.3.1.7@4277,,false
 4277.01.048,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.OG,50393,42,668,50241,209,"2.3.1.5, Spülraum, Ausgussraum (gem. Nutzung)",2.3.1.5@4277,,false
 4277.01.049,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.OG,50405,42,668,50241,30,"2.3.1.3, Lager (gem. Nutzung)",2.3.1.3@4277,,false
 4277.01.050,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,8,,,Kunststoff,1.OG,50418,42,668,44042,41,"2.3.1.1, Seminarraum",2.3.1.1@4277,,false
@@ -17922,9 +17929,9 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 4277.01.062,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,2,,,Parkett (versiegelt),1.OG,51092,42,668,51258,41,"1.2.1.15, Sozial-/Besprechungsraum (gem. Nutzung11",1.2.1.15@4277,24075,false
 4277.01.063,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),1.OG,51107,42,668,56699,12,"1.2.1.17, Büro",1.2.1.17@4277,,false
 4277.01.064,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,1,,,Parkett (versiegelt),1.OG,48627,42,668,56699,12,"1.2.1.19, Büro",1.2.1.19@4277,,false
-4277.01.065,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,1,,,Parkett (versiegelt),1.OG,48636,42,668,15671,12,"1.2.1.21, Büro (AG Molekulare Zoologie)",1.2.1.21@4277,,false
-4277.01.066,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,1,,,Parkett (versiegelt),1.OG,48648,42,668,15671,12,"1.2.1.23, Büro (AG Molekulare Zoologie)",1.2.1.23@4277,,false
-4277.01.067,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,1,,,Parkett (versiegelt),1.OG,48782,42,668,15671,12,"1.2.1.25, Büro (AG Molekulare Zoologie)",1.2.1.25@4277,,false
+4277.01.065,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,1,,,Parkett (versiegelt),1.OG,48636,42,668,15671,12,"1.2.1.21, Büro",1.2.1.21@4277,,false
+4277.01.066,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,1,,,Parkett (versiegelt),1.OG,48648,42,668,15671,12,"1.2.1.23, Büro",1.2.1.23@4277,,false
+4277.01.067,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,1,,,Parkett (versiegelt),1.OG,48782,42,668,15671,12,"1.2.1.25, Büro",1.2.1.25@4277,,false
 4277.01.068,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),1.OG,48793,42,668,19691,222,"1.2.1.27, Flur",1.2.1.27@4277,,false
 4277.01.068A,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Gitterrost,1.OG,70509,42,668,19691,7,"1.2.1.27.2, Treppe",1.2.1.27.2@4277,,false
 4277.01.069,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,1,,,Parkett (versiegelt),1.OG,48806,42,668,56699,12,"1.2.1.26, Büro/ Besprechungsraum",1.2.1.26@4277,34672,false
@@ -18040,9 +18047,9 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 4277.01.173,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.OG,49242,42,668,51258,102,"2.0.1.13, Analytisch präparativchemisches Labor",2.0.1.13@4277,,false
 4277.01.174,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.OG,49375,42,668,51258,102,"2.0.1.15, Analytisch präparativchemisches Labor",2.0.1.15@4277,,false
 4277.01.175,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,1.OG,49384,42,668,55300,120,"2.0.1.17, Installation",2.0.1.17@4277,,false
-4277.01.176,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.OG,49391,42,668,44042,103,"2.1.1.1, Physikalische Messräume einfach",2.1.1.1@4277,,false
-4277.01.177,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.OG,49403,42,668,44042,212,"2.1.1.3, Nasspräparativer Übungsraum",2.1.1.3@4277,23308,false
-4277.01.178,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.OG,49539,42,668,44042,102,"2.1.1.5, Chemisch-technisches Labor",2.1.1.5@4277,,false
+4277.01.176,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.OG,49391,42,668,44042,103,"2.1.1.1, 73%LWF - Physikalische Messräume einfach",2.1.1.1@4277,,false
+4277.01.177,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.OG,49403,42,668,44042,212,"2.1.1.3, 73%LWF - Nasspräparativer Übungsraum",2.1.1.3@4277,23308,false
+4277.01.178,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.OG,49539,42,668,44042,102,"2.1.1.5, 40%LWF - Chemisch-technisches Labor",2.1.1.5@4277,,false
 4277.01.179,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.OG,49548,42,668,44042,102,"2.1.1.7, Analytisch präparativchemisches Labor",2.1.1.7@4277,,false
 4277.01.180,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.OG,49555,42,668,44042,103,"2.1.1.9, Physikalische Messräume einfach",2.1.1.9@4277,,false
 4277.01.181,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.OG,49565,42,668,44042,102,"2.1.1.11, Analytisch präparativchemisches Labor",2.1.1.11@4277,,false
@@ -18091,7 +18098,7 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 4277.02.031,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Linoleum,2.OG,50215,42,668,46778,209,"2.3.2.6, S1 Labor (gem. Nutzung)",2.3.2.6@4277,,false
 4277.02.032,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Linoleum,2.OG,50219,42,668,46778,102,"2.3.2.4, S1 Labor",2.3.2.4@4277,,false
 4277.02.033,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,PVC,2.OG,50347,42,668,46778,199,"2.3.2.2, S1 Kühlraum (gem.Nutz.1110064800,11100704",2.3.2.2@4277,,false
-4277.02.033A,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Metall,2.OG,78870,42,668,46778,199,"2.3.2.2A, Köimakammer (gem. Nutzung)",2.3.2.2A@4277,,false
+4277.02.033A,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Metall,2.OG,78870,42,668,46778,199,"2.3.2.2A, Klimakammer (gem. Nutzung)",2.3.2.2A@4277,,false
 4277.02.034,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,2.OG,50352,42,668,55300,120,"2.3.2.15, Installation",2.3.2.15@4277,,false
 4277.02.035,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Linoleum,2.OG,50356,42,668,15674,136,"2.3.2.13, Analytisches Labor",2.3.2.13@4277,,false
 4277.02.036,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,2.OG,50361,42,668,15674,102,"2.3.2.11, Analytisches Labor",2.3.2.11@4277,,false
@@ -18117,7 +18124,7 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 4277.02.054,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,6,,,Parkett (versiegelt),2.OG,12933,42,668,51258,12,"1.2.2.10, Büro",1.2.2.10@4277,18193,false
 4277.02.055,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,8,,,Parkett (versiegelt),2.OG,50532,42,668,51258,130,"1.2.2.11, Unterrichtsraum 56",1.2.2.11@4277,18675,false
 4277.02.056,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),2.OG,50537,42,668,19691,222,"1.2.2.12, Flur",1.2.2.12@4277,,false
-4277.02.056A,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Gitterrost,2.OG,70530,42,668,19691,7,"1.2.2.12.2, Treppe",1.2.2.12.2@4277,,false
+4277.02.056A,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Estrich (Beton),2.OG,70530,42,668,19691,7,"1.2.2.12.2, Treppe im Freien",1.2.2.12.2@4277,,false
 4277.02.057,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Fliesen,2.OG,47301,42,668,55300,205,"2.2.2.26, Reinigungsmittelraum",2.2.2.26@4277,,false
 4277.02.059,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Fliesen,2.OG,47306,42,668,19691,116,"2.2.2.24, WC-Damen",2.2.2.24@4277,,false
 4277.02.059A,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Fliesen,2.OG,78879,42,668,19691,118,"2.2.2.25, Vorraum WC-Damen",2.2.2.25@4277,,false
@@ -18148,7 +18155,7 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 4277.02.085,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),2.OG,47639,42,668,19691,222,"2.1.2.23, Flur (gelber Finger)",2.1.2.23@4277,,false
 4277.02.085A,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Holz (Schiffboden),2.OG,47645,42,668,19691,223,"2.1.2.23.1, Finger 1 Knoten Treppe",2.1.2.23.1@4277,,false
 4277.02.085B,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,2.OG,47708,42,668,19691,222,"2.1.2.23.2, Flur",2.1.2.23.2@4277,,false
-4277.02.086,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,12,,,Parkett (versiegelt),2.OG,9618,42,668,15607,44,"1.1.2.1, Aufenthalt",1.1.2.1@4277,15317,false
+4277.02.086,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,12,,,Parkett (versiegelt),2.OG,9618,42,668,15607,44,"1.1.2.1, Seminare und Aufenthaltsraum für Mitarbei",1.1.2.1@4277,15317,false
 4277.02.087,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,1,,,Parkett (versiegelt),2.OG,47723,42,668,15607,12,"1.1.2.2, Büro",1.1.2.2@4277,,false
 4277.02.088,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,1,,,Parkett (versiegelt),2.OG,47733,42,668,15607,12,"1.1.2.3, Büro",1.1.2.3@4277,,false
 4277.02.089,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,1,,,Parkett (versiegelt),2.OG,47741,42,668,15607,12,"1.1.2.4, Büro",1.1.2.4@4277,,false
@@ -18277,7 +18284,7 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 4277.EG.031A,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Holz (Schiffboden),EG,52812,42,668,19691,223,"2.3.EG.1, Treppe",2.3.EG.1@4277,,false
 4277.EG.031B,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Fliesen,EG,52823,42,668,19691,222,"2.3.EG.2, Flur",2.3.EG.2@4277,,false
 4277.EG.031C,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Fliesen,EG,70504,42,668,19691,222,"2.3.EG.4, Flur",2.3.EG.4@4277,,false
-4277.EG.032,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Linoleum,EG,52838,42,668,19691,4,"2.3.EG, Aufzug Finger 3",2.3.EG@4277,,false
+4277.EG.032,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Linoleum,EG,52838,42,668,19691,4,"2.3.EG, Personenaufzug (schwarzer Finger)",2.3.EG@4277,,false
 4277.EG.033,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,EG,52847,42,668,55300,120,"2.3.EG8, Installation",2.3.EG8@4277,,false
 4277.EG.034,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,EG,52996,42,668,55300,120,"2.3.EG6, Installation",2.3.EG6@4277,,false
 4277.EG.035,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),EG,53008,42,668,19691,139,"2.3.EG4, 40%LWF - Cafeteria",2.3.EG4@4277,,false
@@ -18287,7 +18294,7 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 4277.EG.039,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),EG,53194,42,668,19691,222,"2.2.EG, Flur",2.2.EG@4277,,false
 4277.EG.039A,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Holz (Schiffboden),EG,53341,42,668,19691,223,"2.2.EG.1, Treppe",2.2.EG.1@4277,,false
 4277.EG.039B,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Fliesen,EG,53355,42,668,19691,222,"2.2.EG.2, Flur",2.2.EG.2@4277,,false
-4277.EG.040,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),EG,53367,42,668,53958,41,"1.2.EG1, Seminar",1.2.EG1@4277,18473,false
+4277.EG.040,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),EG,53367,42,668,53958,41,"1.2.EG1, Seminarraum 55 /Schauaustellungsraum (WZW",1.2.EG1@4277,18473,false
 4277.EG.041,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,1,,,Parkett (versiegelt),EG,53378,42,668,53958,28,"1.2.EG3, Küche",1.2.EG3@4277,,false
 4277.EG.042,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,1,,,Parkett (versiegelt),EG,53523,42,668,53958,12,"1.2.EG5, Wissenschaftliche Mitarbeiter",1.2.EG5@4277,33672,false
 4277.EG.043,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,2,,,Parkett (versiegelt),EG,53533,42,668,53958,12,"1.2.EG7, PhD office & students (PhD-Büro & Student",1.2.EG7@4277,,false
@@ -18318,7 +18325,7 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 4277.EG.067,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Fliesen,EG,51313,42,668,55300,205,"2.2.EG12, Reinigungsmittelraum",2.2.EG12@4277,,false
 4277.EG.069,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Fliesen,EG,51465,42,668,19691,115,"2.2.EG10, WC-Herren",2.2.EG10@4277,,false
 4277.EG.069A,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Fliesen,EG,78926,42,668,19691,118,"2.2.EG11, Vorraum WC-Herren",2.2.EG11@4277,,false
-4277.EG.070,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Linoleum,EG,51480,42,668,19691,4,"2.2.EG.3, Aufzug Finger 2",2.2.EG.3@4277,,false
+4277.EG.070,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Linoleum,EG,51480,42,668,19691,4,"2.2.EG.3, Personenaufzug (grüner Finger)",2.2.EG.3@4277,,false
 4277.EG.071,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,EG,51493,42,668,55300,120,"2.2.EG8, Installation",2.2.EG8@4277,,false
 4277.EG.072,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,EG,51653,42,668,55300,120,"2.2.EG6, Installation",2.2.EG6@4277,,false
 4277.EG.073A,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,26,,,Parkett (versiegelt),EG,10496,42,668,19691,41,"2.2.EG4, Seminarraum 7b (WZWS07b)",2.2.EG4@4277,12527,false
@@ -18363,7 +18370,7 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 4277.EG.101,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Fliesen,EG,52683,42,668,55300,205,"2.1.EG14, Reinigungsmittelraum",2.1.EG14@4277,,false
 4277.EG.103,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Fliesen,EG,52701,42,668,19691,115,"2.1.EG8, WC-Herren",2.1.EG8@4277,,false
 4277.EG.103A,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Fliesen,EG,78925,42,668,19691,118,"2.1.EG8.1, Vorraum WC-Herren",2.1.EG8.1@4277,,false
-4277.EG.104,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Linoleum,EG,52720,42,668,19691,4,"2.1.EG, Aufzug Finger 1",2.1.EG@4277,,false
+4277.EG.104,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Linoleum,EG,52720,42,668,19691,4,"2.1.EG, Personenaufzug (gelber Finger)",2.1.EG@4277,,false
 4277.EG.105,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,EG,52872,42,668,55300,120,"2.1.EG10, Installation",2.1.EG10@4277,,false
 4277.EG.106,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,EG,52889,42,668,55300,120,"2.1.EG8, Installation",2.1.EG8@4277,,false
 4277.EG.107,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,16,,,Parkett (versiegelt),EG,10253,42,668,29111,213,"2.1.EG06, IT-Schulungsraum (WZWIT6)",2.1.EG06@4277,18142,false
@@ -18392,11 +18399,12 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 4277.EG.128,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,88,,,Parkett (versiegelt),EG,10264,42,668,19691,20,"2.0.EG 6 H23, Hörsaal 23 (WZWH23)",2.0.EG 6 H23@4277,12524,false
 4277.EG.129,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,104,,,Parkett (versiegelt),EG,10320,42,668,19691,20,"2.0.EG 4, Hörsaal 22 (WZWH22)",2.0.EG 4@4277,12525,false
 4277.EG.130,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,150,,,Parkett (versiegelt),EG,10322,42,668,19691,20,"2.0.EG 2, Hörsaal 21 (WZWH21)",2.0.EG 2@4277,12522,false
-4277.EG.131,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Fliesen,EG,53390,42,668,19691,222,"2.0.EG1.2, Flur",2.0.EG1.2@4277,,false
+4277.EG.131,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Fliesen,EG,53390,42,668,19691,222,"2.0.EG1.2, Flur Ost",2.0.EG1.2@4277,,false
 4277.EG.132,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Fliesen,EG,53403,42,668,19691,223,"2.0.EG1.3, Treppenraum",2.0.EG1.3@4277,,false
-4277.EG.133,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,EG,53419,42,668,19691,4,"2.0.EG1.4, Lastenaufzug",2.0.EG1.4@4277,,false
+4277.EG.133,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,EG,53419,42,668,19691,4,"2.0.EG1.4, Lastenaufzug Ost",2.0.EG1.4@4277,,false
 4277.EG.135,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,EG,67430,42,668,51258,166,"GWH001, Gewächshaus",GWH001@4277,,false
 4277.EG.136,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,EG,67431,42,668,51258,166,"GWH002, Gewächshaus Vorraum",GWH002@4277,,false
+4277.EG.976,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Fliesen,EG,78946,42,668,19691,223,"3.7 EG, Treppe",3.7 EG@4277,,false
 4277.EG.978,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),EG,78912,42,668,19691,222,"2.1EG1.4, Flur",2.1EG1.4@4277,,false
 4277.EG.979,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Gitterrost,EG,78838,42,668,19691,223,"3.6 EG, Treppe",3.6 EG@4277,,false
 4277.EG.980,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Gitterrost,EG,78916,42,668,19691,223,"3.5 EG, Treppe",3.5 EG@4277,,false
@@ -18484,7 +18492,7 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 4277.U1.053,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,1.UG,44869,42,668,19691,4,"2.2.0.1.3, Aufzug Finger 2",2.2.0.1.3@4277,,false
 4277.U1.054,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,1.UG,45199,42,668,55300,160,"2.2.0.6, Elektrische Versorgung",2.2.0.6@4277,,false
 4277.U1.055,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,1.UG,45217,42,668,55300,120,"2.2.0.4, Installation",2.2.0.4@4277,,false
-4277.U1.056A,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),1.UG,45237,42,668,44042,44,"2.2.0.2.14, Aufenthalt",2.2.0.2.14@4277,,false
+4277.U1.056A,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),1.UG,45237,42,668,44042,44,"2.2.0.2.14, Sozialraum der LWF",2.2.0.2.14@4277,,false
 4277.U1.056B,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),1.UG,45748,42,668,44042,12,"2.2.0.2.12, Büro",2.2.0.2.12@4277,,false
 4277.U1.056C,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),1.UG,45759,42,668,44042,12,"2.2.0.2.10, Büro",2.2.0.2.10@4277,,false
 4277.U1.056D,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Parkett (versiegelt),1.UG,45778,42,668,44042,12,"2.2.0.2.8, Büro",2.2.0.2.8@4277,,false
@@ -18525,7 +18533,7 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 4277.U1.078,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,1.UG,51408,42,668,19691,4,"2.1.0.2.2, Aufzug Finger 1",2.1.0.2.2@4277,,false
 4277.U1.079,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,1.UG,51567,42,668,55300,160,"2.1.0.6, Elektrische Versorgung",2.1.0.6@4277,,false
 4277.U1.080,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,1.UG,51584,42,668,55300,120,"2.1.0.4, Installation",2.1.0.4@4277,,false
-4277.U1.081,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.UG,51598,42,668,19671,10,"2.1.0.2.10, Bibliothek",2.1.0.2.10@4277,,false
+4277.U1.081,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.UG,51598,42,668,19671,10,"2.1.0.2.10, Büchermagazin",2.1.0.2.10@4277,,false
 4277.U1.081A,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Kunststoff,1.UG,51743,42,668,19691,222,"2.1.0.2, Flur",2.1.0.2@4277,,false
 4277.U1.081B,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Estrich (Beton),1.UG,51757,42,668,19691,222,"2.1.0.2.1, Flur",2.1.0.2.1@4277,,false
 4277.U1.082,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,1.UG,51775,42,668,55300,182,"2.1.0.1, Wasserversorgung",2.1.0.1@4277,,false
@@ -18550,7 +18558,7 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 4277.U1.095,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Fliesen,1.UG,52633,42,668,51258,102,"2.0.0.6, Labor",2.0.0.6@4277,,false
 4277.U1.096,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Fliesen,1.UG,52783,42,668,44042,30,"2.0.0.8, Lager / LWF",2.0.0.8@4277,,false
 4277.U1.097,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Fliesen,1.UG,52792,42,668,51258,30,"2.0.0.10, Lager",2.0.0.10@4277,,false
-4277.U1.098,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Fliesen,1.UG,52948,42,668,56699,30,"2.0.0.12, Lager",2.0.0.12@4277,,false
+4277.U1.098,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Fliesen,1.UG,52948,42,668,56699,30,"2.0.0.12, Lager / LWF",2.0.0.12@4277,,false
 4277.U1.099,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,1.UG,52963,42,668,55300,120,"2.0.0.20, Installation",2.0.0.20@4277,,false
 4277.U1.099A,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,1.UG,52979,42,668,55300,120,"2.0.0.22, Druckluftanlage",2.0.0.22@4277,,false
 4277.U1.099B,Freising,Hans-Carl-von-Carlowitz-Platz 2,85354,,,,Keine Angabe,1.UG,53124,42,668,55300,160,"20.0.20.1, Elektrische Versorgung",20.0.20.1@4277,,false
@@ -20741,7 +20749,7 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5101.01.023,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12711,35,785,53257,12,"3023, Arbeitsraum/mit Besp.Grp.",3023@5101,,false
 5101.01.024,Garching b. München,James-Franck-Str. 1,85748,30,,,Linoleum,1.OG,12714,35,785,53257,196,"PH 3024, Besprechungsraum E22/E27",3024@5101,15189,false
 5101.01.024A,Garching b. München,James-Franck-Str. 1,85748,30,,,Linoleum,1.OG,48963,35,785,53257,28,"3024A, Küche",3024A@5101,,false
-5101.01.026,Garching b. München,James-Franck-Str. 1,85748,,,,Spannteppich,1.OG,48983,35,785,54065,207,"3026, EDV-Raum",3026@5101,,false
+5101.01.026,Garching b. München,James-Franck-Str. 1,85748,,,,Spannteppich,1.OG,48983,35,785,57677,207,"3026, EDV-Raum",3026@5101,,false
 5101.01.027,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12788,35,785,54320,12,"3027, Arbeitsraum/mit Besp.Grp.",3027@5101,,false
 5101.01.028,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12793,35,785,53257,12,"3028, Arbeitsraum",3028@5101,,false
 5101.01.029,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12798,35,785,48217,12,"3029, Arbeitsraum/ohn.Besp.Grp.",3029@5101,,false
@@ -20755,7 +20763,7 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5101.01.046,Garching b. München,James-Franck-Str. 1,85748,15,,,Fliesen,1.OG,12925,35,785,16203,196,"3046, Besprechungsraum",3046@5101,18361,false
 5101.01.047,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,12929,35,785,16203,12,"3047, Arbeitsraum/ohn.Besp.Grp.",3047@5101,,false
 5101.01.049,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,12983,35,785,16203,12,"3049, Arbeitsraum/ohn.Besp.Grp.",3049@5101,,false
-5101.01.050,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.OG,76503,35,785,39688,196,"3050, Besprechungsraum",3050@5101,,false
+5101.01.050,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.OG,76503,35,785,16203,196,"3050, Besprechungsraum",3050@5101,,false
 5101.01.051,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,49640,35,785,16203,12,"3051, Arbeitsraum/ohn.Besp.Grp.",3051@5101,,false
 5101.01.052,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,49649,35,785,16203,198,"3052, Teeküche",3052@5101,,false
 5101.01.053,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12991,35,785,16203,12,"3053, Prof.-Büro",3053@5101,,false
@@ -20765,11 +20773,11 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5101.01.065,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,13052,35,785,16203,12,"3065, Prof.-Büro",3065@5101,,false
 5101.01.066,Garching b. München,James-Franck-Str. 1,85748,8,,,Linoleum,1.OG,49944,35,785,16203,12,"3066, Arbeitsraum/ohn.Besp.Grp.",3066@5101,,false
 5101.01.069,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,13058,35,785,16203,12,"3069, Arbeitsraum/ohn.Besp.Grp.",3069@5101,,false
-5101.01.071,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,13118,35,785,48377,12,"3071, Arbeitsraum/ohn.Besp.Grp.",3071@5101,,false
+5101.01.071,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,13118,35,785,54065,12,"3071, Arbeitsraum/ohn.Besp.Grp.",3071@5101,,false
 5101.01.074,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,13132,35,785,21554,12,"3074, Büro (gem. Nutz.)",3074@5101,,false
-5101.01.075,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,1.OG,13133,35,785,48377,12,"3075, Arbeitsraum/ohn.Besp.Grp.",3075@5101,,false
+5101.01.075,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,1.OG,13133,35,785,54065,12,"3075, Arbeitsraum/ohn.Besp.Grp.",3075@5101,,false
 5101.01.076,Garching b. München,James-Franck-Str. 1,85748,30,,,Linoleum,1.OG,50136,35,785,21554,103,"3076, Physiklabor (gem. Nutz.)",3076@5101,19689,false
-5101.01.077,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,1.OG,13207,35,785,48377,12,"3077, Arbeitsraum/ohn.Besp.Grp.",3077@5101,,false
+5101.01.077,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,1.OG,13207,35,785,54065,12,"3077, Arbeitsraum/ohn.Besp.Grp.",3077@5101,,false
 5101.01.078,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,50278,35,785,21554,110,"3078, Kopierraum",3078@5101,,false
 5101.01.079,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,13213,35,785,21554,12,"3079, Arbeitsraum/ohn.Besp.Grp.",3079@5101,,false
 5101.01.081,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,13216,35,785,21554,12,"3081, Arbeitsraum/ohn.Besp.Grp.",3081@5101,,false
@@ -20786,15 +20794,15 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5101.01.096,Garching b. München,James-Franck-Str. 1,85748,,,,Estrich (Beton),1.OG,50776,35,785,55299,160,"3096, Elektroverteiler",3096@5101,,false
 5101.01.096A,Garching b. München,James-Franck-Str. 1,85748,,,,Keine Angabe,1.OG,76500,35,785,55299,120,"3096A, Installationsschacht",3096A@5101,,false
 5101.01.101,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,1.OG,27475,35,785,48100,12,"3101, Arbeitsraum/ohn.Besp.Grp.",3101@5101,,false
-5101.01.102,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.OG,27482,35,785,16203,103,"3102, Labor",3102@5101,,false
+5101.01.102,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.OG,27482,35,785,57677,103,"3102, Labor",3102@5101,,false
 5101.01.111,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,1.OG,50951,35,785,48100,208,"3111, Studentenarbeitsraum",3111@5101,,false
-5101.01.112,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.OG,50977,35,785,16203,103,"3112, Labor",3112@5101,,false
+5101.01.112,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.OG,50977,35,785,57677,103,"3112, Labor",3112@5101,,false
 5101.01.113,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,1.OG,75029,35,785,48100,196,"3113, Büro",3113@5101,,false
 5101.01.118,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,1.OG,27679,35,785,53837,103,"3118, Labor",3118@5101,,false
 5101.01.123,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,1.OG,51139,35,785,53257,208,"3123, Studentenarbeitsraum",3123@5101,,false
 5101.01.127,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,1.OG,48664,35,785,53257,12,"3127, Büro",3127@5101,,false
 5101.01.130,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,1.OG,16680,35,785,53837,103,"3130, Labor",3130@5101,,false
-5101.01.133,Garching b. München,James-Franck-Str. 1,85748,4,,,Spannteppich,1.OG,48836,35,785,16203,12,"3133, Büro",3133@5101,,false
+5101.01.133,Garching b. München,James-Franck-Str. 1,85748,4,,,Spannteppich,1.OG,48836,35,785,57677,12,"3133, Büro",3133@5101,,false
 5101.01.137,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,48846,35,785,53837,12,"3137, Büro",3137@5101,,false
 5101.01.138,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,27896,35,785,53837,103,"3138, Labor",3138@5101,,false
 5101.01.141,Garching b. München,James-Franck-Str. 1,85748,4,,,Spannteppich,1.OG,27992,35,785,53837,12,"3141, Büro",3141@5101,,false
@@ -20806,22 +20814,22 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5101.01.163,Garching b. München,James-Franck-Str. 1,85748,,,,Spannteppich,1.OG,49335,35,785,46215,12,"3163, Büro",3163@5101,,false
 5101.01.165,Garching b. München,James-Franck-Str. 1,85748,,,,Spannteppich,1.OG,76504,35,785,46215,12,"3165, Büro",3165@5101,,false
 5101.01.166,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,1.OG,28187,35,785,48217,12,"3166, Büro",3166@5101,,false
-5101.01.167,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,1.OG,49353,35,785,54065,194,"3167, Labor",3167@5101,,false
-5101.01.172,Garching b. München,James-Franck-Str. 1,85748,3,,,Spannteppich,1.OG,49361,35,785,21615,12,"3172, Büro",3172@5101,,false
+5101.01.167,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,1.OG,49353,35,785,39688,194,"3167, Labor",3167@5101,,false
+5101.01.172,Garching b. München,James-Franck-Str. 1,85748,3,,,Spannteppich,1.OG,49361,35,785,16219,12,"3172, Büro",3172@5101,,false
 5101.01.203,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12839,35,785,46215,12,"3203, Prof.-Büro",3203@5101,19568,false
 5101.01.205,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12841,35,785,46215,12,"3205, Büro",3205@5101,,false
 5101.01.206,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.OG,49533,35,785,19691,118,"3206, WC-Vorraum Herren",3206@5101,,false
 5101.01.206A,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.OG,49664,35,785,19691,113,"3206A, Dusche",3206A@5101,,false
 5101.01.206B,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.OG,76511,35,785,19691,115,"3206B, WC-Herren",3206B@5101,,false
-5101.01.207,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,12851,35,785,16219,12,"3207, Büro",3207@5101,19635,false
+5101.01.207,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,12851,35,785,46215,12,"3207, Büro",3207@5101,19635,false
 5101.01.209,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,12899,35,785,54065,12,"3209, Büro",3209@5101,,false
 5101.01.210,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.OG,49692,35,785,55299,44,"3210, Aufenthaltsraum",3210@5101,,false
 5101.01.211,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12907,35,785,54065,12,"3211, Büro",3211@5101,,false
 5101.01.212,Garching b. München,James-Franck-Str. 1,85748,,,,Estrich (Beton),1.OG,49824,35,785,55299,160,"3212, Elektroverteiler",3212@5101,,false
 5101.01.212A,Garching b. München,James-Franck-Str. 1,85748,,,,Keine Angabe,1.OG,76517,35,785,55299,120,"3212A, Installationsschacht",3212A@5101,,false
-5101.01.213,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,49833,35,785,54065,12,"3213, Arbeitsraum/ohn.Besp.Grp.",3213@5101,,false
+5101.01.213,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,49833,35,785,16219,12,"3213, Arbeitsraum/ohn.Besp.Grp.",3213@5101,,false
 5101.01.214,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,12964,35,785,16219,12,"3214, Arbeitsraum/ohn.Besp.Grp.",3214@5101,,false
-5101.01.215,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,12968,35,785,16219,12,"3215, Arbeitsraum/ohn.Besp.Grp.",3215@5101,,false
+5101.01.215,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,12968,35,785,54065,12,"3215, Arbeitsraum/ohn.Besp.Grp.",3215@5101,,false
 5101.01.216,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,49979,35,785,16219,12,"3216, Arbeitsraum/ohn.Besp.Grp.",3216@5101,,false
 5101.01.217,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,12975,35,785,16219,12,"3217, Prof.-Büro T30",3217@5101,19628,false
 5101.01.218,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12977,35,785,50277,12,"3218, Arbeitsraum/ohn.Besp.Grp.",3218@5101,,false
@@ -20867,20 +20875,20 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5101.01.251,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12354,35,785,16214,12,"3251, Prof.-Büro T30",3251@5101,31332,false
 5101.01.253,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12359,35,785,16214,12,"3253, Arbeitsraum/ohn.Besp.Grp.",3253@5101,,false
 5101.01.255,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12362,35,785,16214,12,"3255, Arbeitsraum/ohn.Besp.Grp.",3255@5101,,false
-5101.01.257,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12364,35,785,16206,12,"3257, Arbeitsraum/ohn.Besp.Grp.",3257@5101,,false
-5101.01.259,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,48868,35,785,16206,12,"3259, Arbeitsraum/mit Exp.Arb.Platz",3259@5101,,false
-5101.01.263,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12368,35,785,16206,12,"3263, Prof.-Büro",3263@5101,19848,false
-5101.01.265,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12372,35,785,16206,12,"3265, Arbeitsraum/ohn.Besp.Grp.",3265@5101,,false
-5101.01.268,Garching b. München,James-Franck-Str. 1,85748,15,,,Fliesen,1.OG,12373,35,785,16206,196,"PH 3268, Besprechungsraum E18",3268@5101,15187,false
+5101.01.257,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12364,35,785,54065,12,"3257, Arbeitsraum/ohn.Besp.Grp.",3257@5101,,false
+5101.01.259,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,48868,35,785,54065,12,"3259, Arbeitsraum/mit Exp.Arb.Platz",3259@5101,,false
+5101.01.263,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12368,35,785,54065,12,"3263, Prof.-Büro",3263@5101,19848,false
+5101.01.265,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12372,35,785,47097,12,"3265, Arbeitsraum/ohn.Besp.Grp.",3265@5101,,false
+5101.01.268,Garching b. München,James-Franck-Str. 1,85748,15,,,Fliesen,1.OG,12373,35,785,47097,196,"PH 3268, Besprechungsraum E18",3268@5101,15187,false
 5101.01.269,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12412,35,785,47097,12,"3269, Arbeitsraum/mit Besp.Grp.",3269@5101,,false
-5101.01.271,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,12416,35,785,16206,12,"3271, Arbeitsraum/ohn.Besp.Grp.",3271@5101,,false
-5101.01.273,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,12418,35,785,16206,12,"3273, Arbeitsraum/ohn.Besp.Grp.",3273@5101,,false
-5101.01.274,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,49060,35,785,16206,12,"3274, Büro",3274@5101,,false
-5101.01.275,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,12422,35,785,16206,12,"3275, Arbeitsraum/ohn.Besp.Grp.",3275@5101,,false
-5101.01.276,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,12469,35,785,16206,12,"3276, Denkerzelle",3276@5101,,false
-5101.01.277,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,12474,35,785,47097,12,"3277, Arbeitsraum/ohn.Besp.Grp.",3277@5101,,false
+5101.01.271,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,12416,35,785,54065,12,"3271, Arbeitsraum/ohn.Besp.Grp.",3271@5101,,false
+5101.01.273,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,12418,35,785,47097,12,"3273, Arbeitsraum/ohn.Besp.Grp.",3273@5101,,false
+5101.01.274,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,49060,35,785,47097,12,"3274, Büro",3274@5101,,false
+5101.01.275,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,12422,35,785,47097,12,"3275, Arbeitsraum/ohn.Besp.Grp.",3275@5101,,false
+5101.01.276,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,12469,35,785,54065,12,"3276, Denkerzelle",3276@5101,,false
+5101.01.277,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,12474,35,785,54065,12,"3277, Arbeitsraum/ohn.Besp.Grp.",3277@5101,,false
 5101.01.278,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12477,35,785,16201,12,"3278, Prof.-Büro",3278@5101,19637,false
-5101.01.279,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,12483,35,785,16206,12,"3279, Arbeitsraum/ohn.Besp.Grp.",3279@5101,,false
+5101.01.279,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,12483,35,785,47097,12,"3279, Arbeitsraum/ohn.Besp.Grp.",3279@5101,,false
 5101.01.282,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,49241,35,785,16201,12,"3282, Arbeitsraum/ohn.Besp.Grp.",3282@5101,,false
 5101.01.283,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,1.OG,12492,35,785,16201,12,"3283, Arbeitsraum/ohn.Besp.Grp.",3283@5101,19808,false
 5101.01.284,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12533,35,785,16201,12,"3284, Arbeitsraum/ohn.Besp.Grp.",3284@5101,,false
@@ -20908,63 +20916,63 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5101.01.310,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12667,35,785,48217,12,"3310, Denkerzelle",3310@5101,,false
 5101.01.311,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,49861,35,785,47278,12,"3311, Denkerzelle",3311@5101,,false
 5101.01.312,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12675,35,785,48217,12,"3312, Denkerzelle",3312@5101,,false
-5101.01.313,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12679,35,785,46617,12,"3313, Denkerzelle",3313@5101,,false
+5101.01.313,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12679,35,785,54320,12,"3313, Denkerzelle",3313@5101,,false
 5101.01.314,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12730,35,785,48217,12,"3314, Denkerzelle",3314@5101,,false
-5101.01.315,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,49886,35,785,46617,12,"3315, Denkerzelle",3315@5101,,false
+5101.01.315,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,49886,35,785,54320,12,"3315, Denkerzelle",3315@5101,,false
 5101.01.316,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12740,35,785,48217,12,"3316, Denkerzelle",3316@5101,,false
-5101.01.317,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12743,35,785,46617,12,"3317, Denkerzelle",3317@5101,,false
+5101.01.317,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12743,35,785,54320,12,"3317, Denkerzelle",3317@5101,,false
 5101.01.318,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,50017,35,785,48217,12,"3318, Denkerzelle",3318@5101,,false
-5101.01.319,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,50023,35,785,46617,12,"3319, Denkerzelle",3319@5101,,false
+5101.01.319,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,50023,35,785,54320,12,"3319, Denkerzelle",3319@5101,,false
 5101.01.320,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12751,35,785,48217,12,"3320, Denkerzelle",3320@5101,,false
-5101.01.321,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12754,35,785,46617,12,"3321, Denkerzelle",3321@5101,,false
+5101.01.321,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12754,35,785,54320,12,"3321, Denkerzelle",3321@5101,,false
 5101.01.322,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12755,35,785,16214,12,"3322, Denkerzelle",3322@5101,,false
-5101.01.323,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,50047,35,785,46617,12,"3323, Denkerzelle",3323@5101,,false
+5101.01.323,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,50047,35,785,54320,12,"3323, Denkerzelle",3323@5101,,false
 5101.01.324,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12812,35,785,16214,12,"3324, Denkerzelle",3324@5101,,false
-5101.01.325,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,50060,35,785,46617,12,"3325, Denkerzelle",3325@5101,,false
+5101.01.325,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,50060,35,785,54320,12,"3325, Denkerzelle",3325@5101,,false
 5101.01.326,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12816,35,785,52538,12,"3326, Denkerzelle",3326@5101,,false
-5101.01.327,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12817,35,785,46617,12,"3327, Denkerzelle",3327@5101,,false
+5101.01.327,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12817,35,785,54320,12,"3327, Denkerzelle",3327@5101,,false
 5101.01.328,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12818,35,785,45471,12,"3328, Denkerzelle",3328@5101,,false
-5101.01.329,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12819,35,785,46617,12,"3329, Denkerzelle",3329@5101,,false
+5101.01.329,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12819,35,785,54320,12,"3329, Denkerzelle",3329@5101,,false
 5101.01.330,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12821,35,785,16214,12,"3330, Denkerzelle",3330@5101,,false
-5101.01.331,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12822,35,785,46617,12,"3331, Denkerzelle",3331@5101,,false
+5101.01.331,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12822,35,785,54320,12,"3331, Denkerzelle",3331@5101,,false
 5101.01.332,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12823,35,785,21604,12,"3332, Denkerzelle",3332@5101,,false
 5101.01.333,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12824,35,785,46617,12,"3333, Prof.-Büro T30",3333@5101,19565,false
 5101.01.334,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12878,35,785,45471,12,"3334, Prof.-Büro T30",3334@5101,,false
 5101.01.337,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12879,35,785,54439,12,"3337, Prof.-Büro T30",3337@5101,,false
 5101.01.338,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.OG,12880,35,785,21604,12,"3338, Prof.-Büro T37",3338@5101,19633,false
-5101.01.342,Garching b. München,James-Franck-Str. 1,85748,10,,,Linoleum,1.OG,50350,35,785,51898,196,"3342, Sitzungs-, Konferenzraum",3342@5101,15514,false
-5101.01.343,Garching b. München,James-Franck-Str. 1,85748,8,,,Linoleum,1.OG,16980,35,785,51898,10,"PH 3343, Handbibliothek Theorie",3343@5101,15228,false
-5101.01.344,Garching b. München,James-Franck-Str. 1,85748,20,,,Spannteppich,1.OG,12882,35,785,51898,41,"PH 3344, Seminarraum Theorie",3344@5101,15190,false
+5101.01.342,Garching b. München,James-Franck-Str. 1,85748,10,,,Linoleum,1.OG,50350,35,785,54071,196,"3342, Sitzungs-, Konferenzraum",3342@5101,15514,false
+5101.01.343,Garching b. München,James-Franck-Str. 1,85748,8,,,Linoleum,1.OG,16980,35,785,54071,10,"PH 3343, Handbibliothek Theorie",3343@5101,15228,false
+5101.01.344,Garching b. München,James-Franck-Str. 1,85748,20,,,Spannteppich,1.OG,12882,35,785,54071,41,"PH 3344, Seminarraum Theorie",3344@5101,15190,false
 5101.01.501,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.OG,50360,35,785,16203,103,"3501, Elektronik-/Physiklabor",3501@5101,,false
 5101.01.502,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,50364,35,785,16203,102,"3502, Bakt., Biol., Biochem. Labor",3502@5101,,false
 5101.01.503,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,50367,35,785,16203,102,"3503, Bakt., Biol., Biochem. Labor",3503@5101,,false
 5101.01.504,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,50370,35,785,16203,102,"3504, Bakt., Biol., Biochem. Labor",3504@5101,,false
-5101.01.504A,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.OG,76515,35,785,19691,105,"3504A, Schleuse",3504A@5101,,false
+5101.01.504A,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.OG,76515,35,785,16203,105,"3504A, Schleuse",3504A@5101,,false
 5101.01.510,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.OG,50383,35,785,16203,207,"3510, Rechnerraum",3510@5101,,false
 5101.01.511,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,1.OG,50387,35,785,16203,103,"3511, E-Labor/PH-Labor",3511@5101,,false
 5101.01.515,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,1.OG,50519,35,785,16203,103,"3519, E-Labor/PH-Labor",3519@5101,,false
 5101.01.518,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,27083,35,785,16203,103,"3518, Physiklabor (K. B., MV)",3518@5101,,false
 5101.01.527,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.OG,50526,35,785,48377,103,"3527, Physiklabor m. lufttechn. Anf.",3527@5101,,false
-5101.01.528,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,17178,35,785,48377,103,"3528, Physiklabor (einfach)",3528@5101,,false
-5101.01.534,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,27167,35,785,51898,103,"3534, Physiklabor (einfach)",3534@5101,,false
-5101.01.541,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,50536,35,785,16206,102,"3541, Reinraum",3541@5101,,false
-5101.01.541A,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.OG,76514,35,785,19691,105,"3541A, Schleuse",3541A@5101,,false
-5101.01.542,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,27174,35,785,51898,103,"3542, Physiklabor (einfach)",3542@5101,,false
-5101.01.548,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,27176,35,785,16206,103,"3548, Physiklabor (einfach)",3548@5101,,false
-5101.01.549,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,50548,35,785,16206,103,"3549, Physiklabor (einfach)",3549@5101,,false
-5101.01.554,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,12940,35,785,16206,12,"3554, Büro m. man./exp. Arbeitsplatz",3554@5101,,false
-5101.01.558,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,27181,35,785,16206,103,"3558, Physiklabor (einfach)",3558@5101,,false
-5101.01.559,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,50686,35,785,16206,102,"3559, Reinraum",3559@5101,,false
-5101.01.559A,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.OG,76507,35,785,16206,102,"3559A, Lab.m.bes.luftt.Anlage",3559A@5101,,false
-5101.01.559B,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.OG,76513,35,785,19691,105,"3559B, Schleuse",3559B@5101,,false
-5101.01.564,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,12995,35,785,16206,12,"3564, Büro m. man./exp. Arbeitsplatz",3564@5101,,false
-5101.01.567,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,50692,35,785,16206,103,"3567, Elektroniklabor",3567@5101,,false
-5101.01.567A,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,50695,35,785,16206,103,"3567A, Labor",3567A@5101,,false
-5101.01.568,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,27190,35,785,16206,103,"3568, Physiklabor (einfach)",3568@5101,,false
-5101.01.573,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,15743,35,785,16206,103,"3573, Physiklabor (einfach)",3573@5101,,false
-5101.01.573A,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,50700,35,785,16206,103,"3573A, Physiklabor (einfach)",3573A@5101,,false
-5101.01.574,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,12996,35,785,16206,12,"3574, Büro m. man./exp. Arbeitsplatz",3574@5101,,false
-5101.01.578,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,1.OG,50703,35,785,16206,12,"3578, Büro m. man./exp. Arbeitsplatz",3578@5101,,false
+5101.01.528,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,17178,35,785,39688,103,"3528, Physiklabor (einfach)",3528@5101,,false
+5101.01.534,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,27167,35,785,39688,103,"3534, Physiklabor (einfach)",3534@5101,,false
+5101.01.541,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,50536,35,785,45028,102,"3541, Reinraum",3541@5101,,false
+5101.01.541A,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.OG,76514,35,785,45028,105,"3541A, Schleuse",3541A@5101,,false
+5101.01.542,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,27174,35,785,39688,103,"3542, Physiklabor (einfach)",3542@5101,,false
+5101.01.548,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,27176,35,785,39688,103,"3548, Physiklabor (einfach)",3548@5101,,false
+5101.01.549,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,50548,35,785,45028,103,"3549, Physiklabor (einfach)",3549@5101,,false
+5101.01.554,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,12940,35,785,39688,12,"3554, Büro m. man./exp. Arbeitsplatz",3554@5101,,false
+5101.01.558,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,27181,35,785,39688,103,"3558, Physiklabor (einfach)",3558@5101,,false
+5101.01.559,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,50686,35,785,45028,102,"3559, Reinraum",3559@5101,,false
+5101.01.559A,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.OG,76507,35,785,45028,102,"3559A, Lab.m.bes.luftt.Anlage",3559A@5101,,false
+5101.01.559B,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.OG,76513,35,785,45028,105,"3559B, Schleuse",3559B@5101,,false
+5101.01.564,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,12995,35,785,39688,12,"3564, Büro m. man./exp. Arbeitsplatz",3564@5101,,false
+5101.01.567,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,50692,35,785,39688,103,"3567, Elektroniklabor",3567@5101,,false
+5101.01.567A,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.OG,50695,35,785,39688,103,"3567A, Labor",3567A@5101,,false
+5101.01.568,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,27190,35,785,39688,103,"3568, Physiklabor (einfach)",3568@5101,,false
+5101.01.573,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,15743,35,785,47097,103,"3573, Physiklabor (einfach)",3573@5101,,false
+5101.01.573A,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,50700,35,785,47097,103,"3573A, Physiklabor (einfach)",3573A@5101,,false
+5101.01.574,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,12996,35,785,39688,12,"3574, Büro m. man./exp. Arbeitsplatz",3574@5101,,false
+5101.01.578,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,1.OG,50703,35,785,39688,12,"3578, Büro m. man./exp. Arbeitsplatz",3578@5101,,false
 5101.01.701,Garching b. München,James-Franck-Str. 1,85748,2,,,Fliesen,1.OG,12998,35,785,21554,12,"3701, Arbeitsraum/mit Exp.Arb.Platz (gem. Nutz.)",3701@5101,,false
 5101.01.702,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.OG,25770,35,785,46657,194,"3702, Vakuumtechnik-Raum",3702@5101,,false
 5101.01.713,Garching b. München,James-Franck-Str. 1,85748,5,,,Linoleum,1.OG,50707,35,785,16201,44,"3713, Aufenthalt/Werkstatt (gem. Nutz.)",3713@5101,,false
@@ -21042,42 +21050,42 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5101.EG.001,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10524,35,785,21512,12,"2003, Prof.-Büro",2003@5101,,false
 5101.EG.001A,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,EG,51383,35,785,55299,160,"2000, Elektroverteiler",2000@5101,,false
 5101.EG.005,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10528,35,785,21512,12,"2005, Arbeitsraum/ohn.Besp.Grp.",2005@5101,,false
-5101.EG.007,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,10532,35,785,45028,12,"2007, Arbeitsraum/ohn.Besp.Grp.",2007@5101,30072,false
+5101.EG.007,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,10532,35,785,21512,12,"2007, Arbeitsraum/ohn.Besp.Grp.",2007@5101,30072,false
 5101.EG.010,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,EG,51575,35,785,19691,116,"2010, WC-Damen",2010@5101,,false
 5101.EG.010A,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,EG,51589,35,785,19691,118,"2010A, WC-Vorraum Herren",2010A@5101,,false
 5101.EG.010B,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,EG,76583,35,785,19691,115,"2010B, WC-Herren",2010B@5101,,false
 5101.EG.012,Garching b. München,James-Franck-Str. 1,85748,,,,Estrich (Beton),EG,51742,35,785,55299,160,"2012, Elektroverteiler",2012@5101,,false
 5101.EG.013,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,10625,35,785,45028,12,"2013, Arbeitsraum/ohn.Besp.Grp.",2013@5101,27832,false
 5101.EG.014,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,51761,35,785,45028,12,"2014, Arbeitsraum/ohn.Besp.Grp.",2014@5101,,false
-5101.EG.015,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,EG,10627,35,785,47477,12,"2015, Arbeitsraum/ohn.Besp.Grp.",2015@5101,,false
+5101.EG.015,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,EG,10627,35,785,21512,12,"2015, Arbeitsraum/ohn.Besp.Grp.",2015@5101,,false
 5101.EG.016,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,51915,35,785,45028,12,"2016, Arbeitsraum/ohn.Besp.Grp.",2016@5101,,false
 5101.EG.017,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,EG,10677,35,785,45028,12,"2017, Arbeitsraum/ohn.Besp.Grp.",2017@5101,,false
 5101.EG.019,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10680,35,785,45028,12,"2019, Arbeitsraum/ohn.Besp.Grp.",2019@5101,,false
-5101.EG.023,Garching b. München,James-Franck-Str. 1,85748,,,,Spannteppich,EG,76577,35,785,48957,12,"2023, Büro",2023@5101,,false
-5101.EG.024,Garching b. München,James-Franck-Str. 1,85748,30,,,Linoleum,EG,10688,35,785,48957,196,"PH 2024, Besprechungsraum E10/E12",2024@5101,15150,false
+5101.EG.023,Garching b. München,James-Franck-Str. 1,85748,,,,Spannteppich,EG,76577,35,785,45028,12,"2023, Büro",2023@5101,,false
+5101.EG.024,Garching b. München,James-Franck-Str. 1,85748,30,,,Linoleum,EG,10688,35,785,21512,196,"PH 2024, Besprechungsraum E10/E12",2024@5101,15150,false
 5101.EG.024A,Garching b. München,James-Franck-Str. 1,85748,30,,,Linoleum,EG,52088,35,785,21512,28,"2024A, Küche",2024A@5101,,false
-5101.EG.025,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10744,35,785,48957,12,"2025, Arbeitsraum/ohn.Besp.Grp.",2025@5101,,false
-5101.EG.027,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10747,35,785,48957,12,"2027, Arbeitsraum/ohn.Besp.Grp.",2027@5101,,false
-5101.EG.029,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10749,35,785,48957,12,"2029, Arbeitsraum/ohn.Besp.Grp.",2029@5101,,false
-5101.EG.031,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,52266,35,785,48957,12,"2031, Arbeitsraum/ohn.Besp.Grp.",2031@5101,,false
-5101.EG.033,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10004,35,785,48957,12,"2033, Arbeitsraum/ohn.Besp.Grp.",2033@5101,,false
-5101.EG.035,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10010,35,785,48957,12,"2035, Arbeitsraum/ohn.Besp.Grp.",2035@5101,,false
-5101.EG.037,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,EG,10015,35,785,48957,12,"2037, Büro",2037@5101,,false
+5101.EG.025,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10744,35,785,45028,12,"2025, Arbeitsraum/ohn.Besp.Grp.",2025@5101,,false
+5101.EG.027,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10747,35,785,45028,12,"2027, Arbeitsraum/ohn.Besp.Grp.",2027@5101,,false
+5101.EG.029,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10749,35,785,45028,12,"2029, Arbeitsraum/ohn.Besp.Grp.",2029@5101,,false
+5101.EG.031,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,52266,35,785,45028,12,"2031, Arbeitsraum/ohn.Besp.Grp.",2031@5101,,false
+5101.EG.033,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10004,35,785,45028,12,"2033, Arbeitsraum/ohn.Besp.Grp.",2033@5101,,false
+5101.EG.035,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10010,35,785,45028,12,"2035, Arbeitsraum/ohn.Besp.Grp.",2035@5101,,false
+5101.EG.037,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,EG,10015,35,785,45028,12,"2037, Büro",2037@5101,,false
 5101.EG.039,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,EG,10018,35,785,48957,12,"2039, Arbeitsraum/ohn.Besp.Grp.",2039@5101,,false
 5101.EG.040,Garching b. München,James-Franck-Str. 1,85748,,,,Estrich (Beton),EG,52461,35,785,55299,160,"2040, Elektroverteiler",2040@5101,,false
-5101.EG.041,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10146,35,785,48957,12,"2041, Büro",2041@5101,,false
+5101.EG.041,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10146,35,785,52082,12,"2041, Büro",2041@5101,,false
 5101.EG.042,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,EG,52610,35,785,19691,117,"2042, WC-Barrierefrei / WC-Unisex",2042@5101,,false
-5101.EG.043,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,EG,10154,35,785,48957,12,"2043, Arbeitsraum/ohn.Besp.Grp.",2043@5101,35573,false
-5101.EG.044,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,52628,35,785,48957,12,"2044, Arbeitsraum m. Exp. Arb. Pl.",2044@5101,,false
-5101.EG.045,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,52777,35,785,48957,12,"2045, Arbeitsraum/ohn.Besp.Grp.",2045@5101,,false
+5101.EG.043,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,EG,10154,35,785,52082,12,"2043, Arbeitsraum/ohn.Besp.Grp.",2043@5101,35573,false
+5101.EG.044,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,52628,35,785,52082,12,"2044, Arbeitsraum m. Exp. Arb. Pl.",2044@5101,,false
+5101.EG.045,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,52777,35,785,52082,12,"2045, Arbeitsraum/ohn.Besp.Grp.",2045@5101,,false
 5101.EG.047,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10209,35,785,54084,12,"2047, Büro",2047@5101,,false
-5101.EG.048,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10214,35,785,54065,12,"2048, Büro",2048@5101,,false
+5101.EG.048,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10214,35,785,52082,12,"2048, Büro",2048@5101,,false
 5101.EG.049,Garching b. München,James-Franck-Str. 1,85748,,,,Keine Angabe,EG,52808,35,785,52082,12,"2049, Büro",2049@5101,,false
 5101.EG.051,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,52955,35,785,52082,12,"2051, Büro",2051@5101,,false
-5101.EG.052,Garching b. München,James-Franck-Str. 1,85748,3,,,Spannteppich,EG,10272,35,785,54065,12,"2052, Büro",2052@5101,,false
-5101.EG.052A,Garching b. München,James-Franck-Str. 1,85748,3,,,Fliesen,EG,52976,35,785,54065,159,"2052A, Abstellraum",2052A@5101,,false
+5101.EG.052,Garching b. München,James-Franck-Str. 1,85748,3,,,Spannteppich,EG,10272,35,785,52082,12,"2052, Büro",2052@5101,,false
+5101.EG.052A,Garching b. München,James-Franck-Str. 1,85748,3,,,Fliesen,EG,52976,35,785,52082,159,"2052A, Abstellraum",2052A@5101,,false
 5101.EG.053,Garching b. München,James-Franck-Str. 1,85748,1,,,Keine Angabe,EG,10279,35,785,52082,12,"2053, Büro",2053@5101,,false
-5101.EG.055,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,EG,53138,35,785,54065,12,"2055, Büro",2055@5101,,false
+5101.EG.055,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,EG,53138,35,785,52082,12,"2055, Büro",2055@5101,,false
 5101.EG.057,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10335,35,785,54065,12,"2057, Büro",2057@5101,,false
 5101.EG.059,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,53163,35,785,49797,12,"2059, Büro",2059@5101,,false
 5101.EG.061,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,53312,35,785,49797,12,"2061, Büro",2061@5101,,false
@@ -21085,31 +21093,31 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5101.EG.071,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,10380,35,785,49797,12,"2071, Büro",2071@5101,,false
 5101.EG.072,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,EG,53482,35,785,19691,16,"2072, Verbindungsgang",2072@5101,,false
 5101.EG.073,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,10426,35,785,49797,12,"2073, Büro",2073@5101,,false
-5101.EG.074,Garching b. München,James-Franck-Str. 1,85748,30,,,Linoleum,EG,10431,35,785,16205,196,"PH 2074, Besprechungsraum",2074@5101,15145,false
-5101.EG.074A,Garching b. München,James-Franck-Str. 1,85748,30,,,Linoleum,EG,53647,35,785,16205,28,"2074A, Küche",2074A@5101,,false
+5101.EG.074,Garching b. München,James-Franck-Str. 1,85748,30,,,Linoleum,EG,10431,35,785,49797,196,"PH 2074, Besprechungsraum",2074@5101,15145,false
+5101.EG.074A,Garching b. München,James-Franck-Str. 1,85748,30,,,Linoleum,EG,53647,35,785,49797,28,"2074A, Küche",2074A@5101,,false
 5101.EG.075,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,10436,35,785,49797,12,"2075, Büro",2075@5101,,false
 5101.EG.077,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,10469,35,785,49797,12,"2077, Prof.-Büro",2077@5101,,false
 5101.EG.081,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,53814,35,785,54065,12,"2081, Büro",2081@5101,,false
 5101.EG.082,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,EG,53827,35,785,48897,12,"2082, Prof.-Büro",2082@5101,28473,false
-5101.EG.083,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,10475,35,785,16205,12,"2083, Arbeitsraum/ohn.Besp.Grp.",2083@5101,,false
-5101.EG.085,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,53843,35,785,16205,12,"2085, Arbeitsraum/ohn.Besp.Grp.",2085@5101,,false
-5101.EG.087,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,10512,35,785,16205,12,"2087, Arbeitsraum/ohn.Besp.Grp.",2087@5101,,false
-5101.EG.089,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,10516,35,785,16205,12,"2089, Arbeitsraum/ohn.Besp.Grp.",2089@5101,,false
-5101.EG.091,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,10521,35,785,16205,12,"2091, Arbeitsraum/ohn.Besp.Grp.",2091@5101,,false
+5101.EG.083,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,10475,35,785,56237,12,"2083, Arbeitsraum/ohn.Besp.Grp.",2083@5101,,false
+5101.EG.085,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,53843,35,785,56237,12,"2085, Arbeitsraum/ohn.Besp.Grp.",2085@5101,,false
+5101.EG.087,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,10512,35,785,56237,12,"2087, Arbeitsraum/ohn.Besp.Grp.",2087@5101,,false
+5101.EG.089,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,10516,35,785,56237,12,"2089, Arbeitsraum/ohn.Besp.Grp.",2089@5101,,false
+5101.EG.091,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,10521,35,785,56237,12,"2091, Arbeitsraum/ohn.Besp.Grp.",2091@5101,,false
 5101.EG.092,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,EG,51278,35,785,19691,115,"2092, WC-Herren",2092@5101,,false
 5101.EG.092C,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,EG,76586,35,785,19691,118,"2092C, WC-Vorraum Damen",2092C@5101,,false
 5101.EG.092D,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,EG,76581,35,785,19691,116,"2092D, WC-Damen",2092D@5101,,false
-5101.EG.093,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,10567,35,785,16205,12,"2093, Prof.-Büro",2093@5101,19672,false
+5101.EG.093,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,10567,35,785,56237,12,"2093, Prof.-Büro",2093@5101,19672,false
 5101.EG.095,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,EG,23316,35,785,55299,110,"2095, Kopierer",2095@5101,,false
 5101.EG.096,Garching b. München,James-Franck-Str. 1,85748,,,,Estrich (Beton),EG,51618,35,785,55299,160,"2096, Elektroverteiler",2096@5101,,false
-5101.EG.101,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,51629,35,785,47477,12,"2101, Büro",2101@5101,,false
-5101.EG.102,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,EG,51645,35,785,47477,102,"2102, Reinstraum",2102@5101,,false
-5101.EG.102A,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,EG,23436,35,785,47477,102,"2102A, Reinstraum",2102A@5101,,false
-5101.EG.110,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,EG,23529,35,785,47477,102,"2110, Reinstraum",2110@5101,,false
-5101.EG.111,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,EG,17645,35,785,47477,103,"2111, Physiklabor (K. B., MV)",2111@5101,,false
-5101.EG.111A,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,EG,51962,35,785,16200,103,"2111A, Physiklabor (K. B., MV)",2111A@5101,,false
+5101.EG.101,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,51629,35,785,21512,12,"2101, Büro",2101@5101,,false
+5101.EG.102,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,EG,51645,35,785,21512,102,"2102, Reinstraum",2102@5101,,false
+5101.EG.102A,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,EG,23436,35,785,21512,102,"2102A, Reinstraum",2102A@5101,,false
+5101.EG.110,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,EG,23529,35,785,21512,102,"2110, Reinstraum",2110@5101,,false
+5101.EG.111,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,EG,17645,35,785,21512,103,"2111, Physiklabor (K. B., MV)",2111@5101,,false
+5101.EG.111A,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,EG,51962,35,785,21512,103,"2111A, Physiklabor (K. B., MV)",2111A@5101,,false
 5101.EG.118,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,EG,23631,35,785,45028,12,"2118, Büro",2118@5101,,false
-5101.EG.119,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,51984,35,785,47477,103,"2119, Physiklabor (einfach)",2119@5101,,false
+5101.EG.119,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,51984,35,785,45028,103,"2119, Physiklabor (einfach)",2119@5101,,false
 5101.EG.124,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,52117,35,785,45028,103,"2124, Physiklabor",2124@5101,,false
 5101.EG.125,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,52126,35,785,45028,103,"2125, Physiklabor",2125@5101,,false
 5101.EG.127,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,EG,76573,35,785,45028,103,"2127, Physiklabor einf./Verfügung",2127@5101,,false
@@ -21119,11 +21127,11 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5101.EG.152,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,EG,10046,35,785,21512,12,"2152, Büro",2152@5101,,false
 5101.EG.162,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,EG,10084,35,785,21512,12,"2162, Büro",2162@5101,,false
 5101.EG.167,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,EG,23868,35,785,21569,103,"2167, Physiklabor (einfach)",2167@5101,,false
-5101.EG.172,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,EG,52490,35,785,45028,12,"2172, Physiklabor (einfach)",2172@5101,,false
+5101.EG.172,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,EG,52490,35,785,21512,12,"2172, Physiklabor (einfach)",2172@5101,,false
 5101.EG.173,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,52502,35,785,21569,103,"2173, Physiklabor",2173@5101,,false
-5101.EG.201,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,EG,10053,35,785,21569,12,"2201, Arbeitsraum/ohn.Besp.Grp.",2201@5101,,false
-5101.EG.203,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,EG,10059,35,785,56997,12,"2203, Arbeitsraum/ohn.Besp.Grp.",2203@5101,,false
-5101.EG.205,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,EG,10061,35,785,21569,12,"2205, Arbeitsraum/ohn.Besp.Grp.",2205@5101,,false
+5101.EG.201,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,EG,10053,35,785,54065,12,"2201, Arbeitsraum/ohn.Besp.Grp.",2201@5101,,false
+5101.EG.203,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,EG,10059,35,785,54065,12,"2203, Arbeitsraum/ohn.Besp.Grp.",2203@5101,,false
+5101.EG.205,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,EG,10061,35,785,54065,12,"2205, Arbeitsraum/ohn.Besp.Grp.",2205@5101,,false
 5101.EG.206,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,EG,52673,35,785,19691,118,"2206, WC-Vorraum Herren",2206@5101,,false
 5101.EG.206A,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,EG,76584,35,785,19691,115,"2206A, WC-Herren",2206A@5101,,false
 5101.EG.209,Garching b. München,James-Franck-Str. 1,85748,,,,Spannteppich,EG,76576,35,785,21569,12,"2209, Büro",2209@5101,,false
@@ -21139,7 +21147,7 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5101.EG.224,Garching b. München,James-Franck-Str. 1,85748,30,,,Linoleum,EG,10174,35,785,54068,196,"PH 2224, Besprechungsraum",2224@5101,15137,false
 5101.EG.224A,Garching b. München,James-Franck-Str. 1,85748,30,,,Linoleum,EG,53196,35,785,54068,28,"2224A, Küche",2224A@5101,,false
 5101.EG.225,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,EG,10181,35,785,54068,12,"2225, Arbeitsraum/ohn.Besp.Grp.",2225@5101,19638,false
-5101.EG.228,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,EG,53206,35,785,21569,44,"2228, Aufenthaltsraum",2228@5101,,false
+5101.EG.228,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,EG,53206,35,785,39688,44,"2228, Aufenthaltsraum",2228@5101,,false
 5101.EG.230,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,EG,53347,35,785,19691,52,"2230, Windfang",2230@5101,,false
 5101.EG.230A,Garching b. München,James-Franck-Str. 1,85748,,,,Estrich (Beton),EG,53360,35,785,55299,120,"2230A, Installation",2230A@5101,,false
 5101.EG.236,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,EG,53368,35,785,19691,116,"2236, WC-Damen",2236@5101,,false
@@ -21150,7 +21158,7 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5101.EG.241,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10313,35,785,54068,12,"2241, Büro",2241@5101,,false
 5101.EG.243,Garching b. München,James-Franck-Str. 1,85748,1,,,Keine Angabe,EG,10353,35,785,54068,12,"2243, Büro",2243@5101,,false
 5101.EG.245,Garching b. München,James-Franck-Str. 1,85748,,,,Spannteppich,EG,16371,35,785,54068,12,"2245, Büro",2245@5101,,false
-5101.EG.246,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,53712,35,785,52917,12,"2246, Arbeitsraum/ohn.Besp.Grp.",2246@5101,,false
+5101.EG.246,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,53712,35,785,54080,12,"2246, Arbeitsraum/ohn.Besp.Grp.",2246@5101,,false
 5101.EG.247,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10361,35,785,54068,12,"2247, Büro",2247@5101,,false
 5101.EG.248,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,53854,35,785,54068,12,"2248, Arbeitsraum/ohn.Besp.Grp.",2248@5101,,false
 5101.EG.250,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,10401,35,785,54065,12,"2250, Arbeitsraum/ohn.Besp.Grp.",2250@5101,,false
@@ -21167,16 +21175,16 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5101.EG.274,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,51671,35,785,54065,12,"2274, Arbeitsraum/ohn.Besp.Grp.",2274@5101,,false
 5101.EG.276,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,10540,35,785,54065,12,"2276, Arbeitsraum/ohn.Besp.Grp.",2276@5101,,false
 5101.EG.277,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,10548,35,785,42666,12,"2277, Arbeitsraum/ohn.Besp.Grp.",2277@5101,,false
-5101.EG.278,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,51837,35,785,21548,12,"2278, Arbeitsraum/ohn.Besp.Grp.",2278@5101,,false
+5101.EG.278,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,51837,35,785,54065,12,"2278, Arbeitsraum/ohn.Besp.Grp.",2278@5101,,false
 5101.EG.279,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,10582,35,785,42666,12,"2279, Arbeitsraum/ohn.Besp.Grp.",2279@5101,,false
-5101.EG.280,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,51992,35,785,21548,198,"2280, Teeküche",2280@5101,,false
+5101.EG.280,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,51992,35,785,54065,198,"2280, Teeküche",2280@5101,,false
 5101.EG.281,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,52005,35,785,42666,12,"2281, Arbeitsraum/ohn.Besp.Grp.",2281@5101,,false
-5101.EG.283,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10630,35,785,16203,12,"2283, Arbeitsraum/ohn.Besp.Grp.",2283@5101,,false
-5101.EG.285,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10635,35,785,16203,12,"2285, Arbeitsraum/ohn.Besp.Grp.",2285@5101,,false
-5101.EG.289,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10637,35,785,16203,12,"2289, Arbeitsraum/ohn.Besp.Grp.",2289@5101,,false
-5101.EG.291,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,10641,35,785,16203,12,"2291, Arbeitsraum/ohn.Besp.Grp.",2291@5101,,false
-5101.EG.293,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,10692,35,785,16203,12,"2293, Arbeitsraum/ohn.Besp.Grp.",2293@5101,,false
-5101.EG.295,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,10695,35,785,16203,12,"2295, Arbeitsraum/ohn.Besp.Grp.",2295@5101,,false
+5101.EG.283,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10630,35,785,42570,12,"2283, Arbeitsraum/ohn.Besp.Grp.",2283@5101,,false
+5101.EG.285,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10635,35,785,42570,12,"2285, Arbeitsraum/ohn.Besp.Grp.",2285@5101,,false
+5101.EG.289,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,EG,10637,35,785,42570,12,"2289, Arbeitsraum/ohn.Besp.Grp.",2289@5101,,false
+5101.EG.291,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,10641,35,785,42570,12,"2291, Arbeitsraum/ohn.Besp.Grp.",2291@5101,,false
+5101.EG.293,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,10692,35,785,42570,12,"2293, Arbeitsraum/ohn.Besp.Grp.",2293@5101,,false
+5101.EG.295,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,10695,35,785,42570,12,"2295, Arbeitsraum/ohn.Besp.Grp.",2295@5101,,false
 5101.EG.296,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,EG,52346,35,785,55299,160,"2296, Elektroverteiler",2296@5101,,false
 5101.EG.298,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,EG,52357,35,785,55299,2,"2298, Archiv",2298@5101,,false
 5101.EG.299,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,EG,52367,35,785,19691,118,"2299, WC-Vorraum Herren",2299@5101,,false
@@ -21186,33 +21194,33 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5101.EG.302A,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,EG,52534,35,785,48957,103,"2302A, Optisches Labor (K. B., MV)",2302A@5101,,false
 5101.EG.302B,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,EG,52551,35,785,48957,103,"2302B, Optisches Labor (K. B., MV)",2302B@5101,,false
 5101.EG.302C,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,EG,52688,35,785,48957,105,"2302C, Schleuse",2302C@5101,,false
-5101.EG.302D,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,EG,76587,35,785,19691,105,"2302D, Schleuse im Laborbereich",2302D@5101,,false
+5101.EG.302D,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,EG,76587,35,785,48957,105,"2302D, Schleuse im Laborbereich",2302D@5101,,false
 5101.EG.312,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,EG,52703,35,785,48957,103,"2312, Physiklabor",2312@5101,,false
 5101.EG.312A,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,EG,76578,35,785,48957,32,"2312A, Klima / Lüftung",2312A@5101,,false
-5101.EG.313,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,52718,35,785,48957,103,"2313, Physiklabor",2313@5101,,false
-5101.EG.321,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,52866,35,785,48957,103,"2321, Physiklabor",2321@5101,,false
-5101.EG.322,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,EG,52879,35,785,48957,30,"2322, Lager m. lufttechn. Anforderungen",2322@5101,,false
-5101.EG.325,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,28750,35,785,48957,51,"2325, Feinmechanische Werkstatt",2325@5101,,false
-5101.EG.326,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,EG,53046,35,785,48957,103,"2326, Physiklabor",2326@5101,,false
-5101.EG.329,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,EG,76579,35,785,48957,198,"2329, Teeküche",2329@5101,,false
+5101.EG.313,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,52718,35,785,39688,103,"2313, Physiklabor",2313@5101,,false
+5101.EG.321,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,52866,35,785,39688,103,"2321, Physiklabor",2321@5101,,false
+5101.EG.322,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,EG,52879,35,785,39688,30,"2322, Lager m. lufttechn. Anforderungen",2322@5101,,false
+5101.EG.325,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,28750,35,785,39688,51,"2325, Feinmechanische Werkstatt",2325@5101,,false
+5101.EG.326,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,EG,53046,35,785,39688,103,"2326, Physiklabor",2326@5101,,false
+5101.EG.329,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,EG,76579,35,785,39688,198,"2329, Teeküche",2329@5101,,false
 5101.EG.334,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,EG,53067,35,785,48957,103,"2334, Messraum",2334@5101,,false
-5101.EG.335,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,53214,35,785,21569,102,"2335, Chemisch-techn. Labor",2335@5101,,false
-5101.EG.341A,Garching b. München,James-Franck-Str. 1,85748,8,,,Linoleum,EG,75027,35,785,21569,12,"2341A, Arbeitsraum/ohn.Besp.Grp.",2341A@5101,,false
-5101.EG.341B,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,EG,76574,35,785,39688,12,"2341B, Büro",2341B@5101,,false
-5101.EG.342,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,EG,53242,35,785,48957,103,"2342, Physiklabor",2342@5101,,false
-5101.EG.352,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,EG,53388,35,785,21569,103,"2352, Physiklabor",2352@5101,,false
-5101.EG.361,Garching b. München,James-Franck-Str. 1,85748,6,,,Linoleum,EG,53407,35,785,21569,103,"2361, Physiklabor",2361@5101,,false
-5101.EG.362,Garching b. München,James-Franck-Str. 1,85748,6,,,Linoleum,EG,53424,35,785,21569,103,"2362, Physiklabor",2362@5101,,false
-5101.EG.367,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,53561,35,785,21569,12,"2367, Arbeitsraum/ohn.Besp.Grp.",2367@5101,,false
-5101.EG.372,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,EG,53577,35,785,48957,103,"2372, Phys. Messraum",2372@5101,,false
+5101.EG.335,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,53214,35,785,39688,102,"2335, Chemisch-techn. Labor",2335@5101,,false
+5101.EG.341A,Garching b. München,James-Franck-Str. 1,85748,8,,,Linoleum,EG,75027,35,785,39688,12,"2341A, Arbeitsraum/ohn.Besp.Grp.",2341A@5101,,false
+5101.EG.341B,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,EG,76574,35,785,47097,12,"2341B, Büro",2341B@5101,,false
+5101.EG.342,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,EG,53242,35,785,39688,103,"2342, Physiklabor",2342@5101,,false
+5101.EG.352,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,EG,53388,35,785,47097,103,"2352, Physiklabor",2352@5101,,false
+5101.EG.361,Garching b. München,James-Franck-Str. 1,85748,6,,,Linoleum,EG,53407,35,785,47097,103,"2361, Physiklabor",2361@5101,,false
+5101.EG.362,Garching b. München,James-Franck-Str. 1,85748,6,,,Linoleum,EG,53424,35,785,47097,103,"2362, Physiklabor",2362@5101,,false
+5101.EG.367,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,53561,35,785,47097,12,"2367, Arbeitsraum/ohn.Besp.Grp.",2367@5101,,false
+5101.EG.372,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,EG,53577,35,785,47097,103,"2372, Phys. Messraum",2372@5101,,false
 5101.EG.372A,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,EG,53591,35,785,48957,103,"2372A, Physiklabor",2372A@5101,,false
-5101.EG.373,Garching b. München,James-Franck-Str. 1,85748,,,,Spannteppich,EG,53597,35,785,21569,12,"2373, Arbeitsraum/ohn.Besp.Grp.",2373@5101,,false
-5101.EG.373A,Garching b. München,James-Franck-Str. 1,85748,6,,,Linoleum,EG,53735,35,785,21569,30,"2373A, Lager",2373A@5101,,false
+5101.EG.373,Garching b. München,James-Franck-Str. 1,85748,,,,Spannteppich,EG,53597,35,785,47097,12,"2373, Arbeitsraum/ohn.Besp.Grp.",2373@5101,,false
+5101.EG.373A,Garching b. München,James-Franck-Str. 1,85748,6,,,Linoleum,EG,53735,35,785,47097,30,"2373A, Lager",2373A@5101,,false
 5101.EG.501,Garching b. München,James-Franck-Str. 1,85748,395,,,Linoleum,EG,10460,35,785,19691,20,"2501, Rudolf-Mößbauer-Hörsaal",2501@5101,12587,false
 5101.EG.501A,Garching b. München,James-Franck-Str. 1,85748,,,,PVC,EG,32194,35,785,19691,23,"2501A, Projektorraum HS PH 1",2501A@5101,,false
 5101.EG.502,Garching b. München,James-Franck-Str. 1,85748,194,,,Linoleum,EG,10464,35,785,19691,20,"2502, Physik Hörsaal 2",2502@5101,12588,false
 5101.EG.503,Garching b. München,James-Franck-Str. 1,85748,74,,,Linoleum,EG,10498,35,785,19691,20,"2503, Physik Hörsaal 3",2503@5101,12589,false
-5101.EG.701,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,53920,35,785,16202,12,"2701, Arbeitsraum/ohn.Besp.Grp.",2701@5101,,false
+5101.EG.701,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,EG,53920,35,785,56237,12,"2701, Arbeitsraum/ohn.Besp.Grp.",2701@5101,,false
 5101.EG.702,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,EG,53933,35,785,48897,12,"2702, Arbeitsraum/ohn.Besp.Grp.",2702@5101,,false
 5101.EG.707,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,10503,35,785,54088,12,"2707, Arbeitsraum/ohn.Besp.Grp.",2707@5101,,false
 5101.EG.710,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,EG,51168,35,785,48897,12,"2710, Arbeitsraum/ohn.Besp.Grp.",2710@5101,,false
@@ -21223,10 +21231,10 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5101.EG.734,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,EG,51342,35,785,54088,103,"2734, Elektroniklabor",2734@5101,,false
 5101.EG.735,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,51349,35,785,16202,103,"2735, Physiklabor",2735@5101,,false
 5101.EG.741,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,51369,35,785,16202,103,"2741, Physiklabor",2741@5101,,false
-5101.EG.744,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,51523,35,785,21548,103,"2744, Pysiklabor",2744@5101,,false
+5101.EG.744,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,51523,35,785,39688,103,"2744, Pysiklabor",2744@5101,,false
 5101.EG.745,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,51538,35,785,16202,103,"2745, Physiklabor",2745@5101,,false
 5101.EG.751,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,51555,35,785,16202,103,"2751, Physiklabor",2751@5101,18371,false
-5101.EG.752,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,51708,35,785,21548,103,"2752, Laserlabor",2752@5101,,false
+5101.EG.752,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,51708,35,785,39688,103,"2752, Laserlabor",2752@5101,,false
 5101.EG.760,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,51722,35,785,16202,103,"2760A, Physiklabor",2760A@5101,,false
 5101.EG.760B,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,EG,76575,35,785,16202,103,"2760B, Physikal.Messräume",2760B@5101,,false
 5101.EG.761,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,EG,52030,35,785,16202,103,"2761, Physiklabor",2761@5101,,false
@@ -21293,14 +21301,14 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5101.EG.942,Garching b. München,James-Franck-Str. 1,85748,,,,Keine Angabe,EG,50912,35,785,55299,4,"2942, Aufzug",2942@5101,,false
 5101.U1.001,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.UG,46843,35,785,54085,159,"1001, Abstellraum",1001@5101,,false
 5101.U1.003,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.UG,46848,35,785,45028,12,"1003, Arbeitsraum/ohn.Besp.Grp.",1003@5101,,false
-5101.U1.005,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.UG,46855,35,785,45028,12,"1005, Arbeitsraum/ohn.Besp.Grp.",1005@5101,,false
+5101.U1.005,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.UG,46855,35,785,21512,12,"1005, Arbeitsraum/ohn.Besp.Grp.",1005@5101,,false
 5101.U1.006,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.UG,46864,35,785,19691,115,"1006, WC-Herren",1006@5101,,false
 5101.U1.007,Garching b. München,James-Franck-Str. 1,85748,5,,,Linoleum,1.UG,46880,35,785,54085,51,"1007, Feinmechanische Werkstatt",1007@5101,,false
 5101.U1.012,Garching b. München,James-Franck-Str. 1,85748,,,,Estrich (Beton),1.UG,47026,35,785,55299,160,"1012, Elektroverteiler",1012@5101,,false
-5101.U1.014,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.UG,47038,35,785,19691,121,"1014, Umkleide",1014@5101,,false
+5101.U1.014,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.UG,47038,35,785,54085,121,"1014, Umkleide",1014@5101,,false
 5101.U1.014A,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.UG,47052,35,785,19691,222,"1014A, Flur",1014A@5101,,false
 5101.U1.014B,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.UG,47063,35,785,19691,116,"1014B, WC-Damen",1014B@5101,,false
-5101.U1.019,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.UG,44337,35,785,54065,12,"1019, Büro",1019@5101,,false
+5101.U1.019,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.UG,44337,35,785,42666,12,"1019, Büro",1019@5101,,false
 5101.U1.020,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.UG,44349,35,785,54085,12,"1020, Arbeitsraum/mit Bespr.Grp.",1020@5101,,false
 5101.U1.021,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.UG,18423,35,785,54068,30,"1021, Lager",1021@5101,,false
 5101.U1.022,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.UG,44369,35,785,54085,12,"1022, Arbeitsraum/ohn.Besp.Grp.",1022@5101,,false
@@ -21334,11 +21342,11 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5101.U1.076,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.UG,45993,35,785,42668,103,"1076, Messraum",1076@5101,,false
 5101.U1.077,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.UG,24328,35,785,42668,102,"1077, Reinlabor",1077@5101,,false
 5101.U1.078,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.UG,46167,35,785,45028,103,"1078, Messraum",1078@5101,,false
-5101.U1.081,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.UG,46185,35,785,47477,103,"1081, Messraum",1081@5101,,false
+5101.U1.081,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.UG,46185,35,785,21512,103,"1081, Messraum",1081@5101,,false
 5101.U1.082,Garching b. München,James-Franck-Str. 1,85748,1,,,Fliesen,1.UG,46335,35,785,54065,103,"1082, Physiklabor",1082@5101,,false
 5101.U1.082A,Garching b. München,James-Franck-Str. 1,85748,1,,,Fliesen,1.UG,46352,35,785,54065,199,"1082A, Kühlraum",1082A@5101,,false
 5101.U1.082B,Garching b. München,James-Franck-Str. 1,85748,1,,,Fliesen,1.UG,46365,35,785,54065,199,"1082B, Kühlraum",1082B@5101,,false
-5101.U1.085,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.UG,46521,35,785,16206,103,"1085, Physiklabor",1085@5101,,false
+5101.U1.085,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.UG,46521,35,785,39688,103,"1085, Physiklabor",1085@5101,,false
 5101.U1.091,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,46536,35,785,21554,103,"1091, Messraum",1091@5101,,false
 5101.U1.092,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.UG,46550,35,785,19691,115,"1092, WC-Herren",1092@5101,,false
 5101.U1.092A,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.UG,46705,35,785,19691,116,"1092A, WC-Damen",1092A@5101,,false
@@ -21348,36 +21356,36 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5101.U1.101,Garching b. München,James-Franck-Str. 1,85748,,,,Estrich (Beton),1.UG,46894,35,785,19691,52,"1101, Windfang",1101@5101,,false
 5101.U1.111,Garching b. München,James-Franck-Str. 1,85748,,,,Estrich (Beton),1.UG,47082,35,785,45028,30,"1111, Arbeitsraum/ohn.Besp.Grp.",1111@5101,,false
 5101.U1.112,Garching b. München,James-Franck-Str. 1,85748,4,,,Spannteppich,1.UG,10825,35,785,16214,12,"1112, Büro",1112@5101,,false
-5101.U1.121,Garching b. München,James-Franck-Str. 1,85748,16,,,Spannteppich,1.UG,44582,35,785,51898,196,"PH 1121, Besprechungsraum Theorie (Minkowski-Raum)",1121@5101,18755,false
+5101.U1.121,Garching b. München,James-Franck-Str. 1,85748,16,,,Spannteppich,1.UG,44582,35,785,54071,196,"PH 1121, Besprechungsraum Theorie (Minkowski-Raum)",1121@5101,18755,false
 5101.U1.122,Garching b. München,James-Franck-Str. 1,85748,6,,,Spannteppich,1.UG,44598,35,785,16214,12,"1122, Büro",1122@5101,,false
 5101.U1.131,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,1.UG,10916,35,785,16214,12,"1131, Arbeitsraum/ohn.Besp.Grp.",1131@5101,,false
 5101.U1.132,Garching b. München,James-Franck-Str. 1,85748,4,,,Spannteppich,1.UG,10918,35,785,16214,12,"1132, Büro",1132@5101,,false
-5101.U1.141,Garching b. München,James-Franck-Str. 1,85748,8,,,Linoleum,1.UG,10920,35,785,51898,12,"PH 1141, Doktorand(inn)en-Büro",1141@5101,15151,false
+5101.U1.141,Garching b. München,James-Franck-Str. 1,85748,8,,,Linoleum,1.UG,10920,35,785,16219,12,"PH 1141, Doktorand(inn)en-Büro",1141@5101,15151,false
 5101.U1.142,Garching b. München,James-Franck-Str. 1,85748,6,,,Spannteppich,1.UG,10948,35,785,54065,12,"1142, Büro",1142@5101,,false
 5101.U1.151,Garching b. München,James-Franck-Str. 1,85748,15,,,Linoleum,1.UG,44935,35,785,54080,213,"1151, Cip-Pool 1",1151@5101,25826,false
-5101.U1.152,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,1.UG,44950,35,785,14228,12,"1152, Büro",1152@5101,,false
+5101.U1.152,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,1.UG,44950,35,785,53837,12,"1152, Büro",1152@5101,,false
 5101.U1.161,Garching b. München,James-Franck-Str. 1,85748,15,,,Linoleum,1.UG,45284,35,785,54080,213,"1161, Cip-Pool 2",1161@5101,18786,false
 5101.U1.162,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.UG,25339,35,785,54439,12,"1162, Büro",1162@5101,15241,false
 5101.U1.172,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.UG,65149,35,785,54080,12,"1172, Büro",1172@5101,,false
 5101.U1.182,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.UG,65150,35,785,54065,12,"1182, Büro",1182@5101,,false
 5101.U1.201,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.UG,45314,35,785,19691,159,"1201, Abstellraum",1201@5101,,false
 5101.U1.202,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.UG,45467,35,785,19691,222,"1202, Eingang",1202@5101,,false
-5101.U1.203,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,45484,35,785,54320,12,"1203, Büro",1203@5101,,false
-5101.U1.205,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,45496,35,785,54320,12,"1205, Büro",1205@5101,,false
+5101.U1.203,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,45484,35,785,48217,12,"1203, Büro",1203@5101,,false
+5101.U1.205,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,45496,35,785,48217,12,"1205, Büro",1205@5101,,false
 5101.U1.206A,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.UG,45648,35,785,19691,118,"1206A, WC-Vorraum Herren",1206A@5101,,false
 5101.U1.206B,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.UG,45665,35,785,19691,115,"1206B, WC-Herren",1206B@5101,,false
 5101.U1.206C,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.UG,45678,35,785,19691,37,"1206C, Sanitärraum H/D",1206C@5101,,false
 5101.U1.206D,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.UG,45689,35,785,19691,115,"1206D, WC-Herren",1206D@5101,,false
-5101.U1.211,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.UG,45840,35,785,54320,12,"1211, Büro",1211@5101,,false
+5101.U1.211,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.UG,45840,35,785,48217,12,"1211, Büro",1211@5101,,false
 5101.U1.212,Garching b. München,James-Franck-Str. 1,85748,,,,Keine Angabe,1.UG,45855,35,785,55299,120,"1212, Elektroverteiler",1212@5101,,false
 5101.U1.213,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,1.UG,45864,35,785,21527,103,"1213, Physiklabor",1213@5101,,false
 5101.U1.214,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.UG,46014,35,785,54085,210,"1214, Waschraum",1214@5101,,false
 5101.U1.218,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.UG,46019,35,785,54085,44,"1218, Aufenthalt/Werkstatt",1218@5101,,false
 5101.U1.220,Garching b. München,James-Franck-Str. 1,85748,15,,,Fliesen,1.UG,46035,35,785,54085,44,"1220, Aufenthalt/Werkstatt",1220@5101,,false
 5101.U1.223,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.UG,46045,35,785,21527,103,"1223, Physiklabor",1223@5101,,false
-5101.U1.227,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.UG,11184,35,785,21548,12,"1227, Büro",1227@5101,,false
-5101.U1.229,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.UG,11189,35,785,21548,12,"1229, Büro",1229@5101,,false
-5101.U1.231,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,1.UG,11192,35,785,21548,12,"1231, Büro",1231@5101,,false
+5101.U1.227,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.UG,11184,35,785,54065,12,"1227, Büro",1227@5101,,false
+5101.U1.229,Garching b. München,James-Franck-Str. 1,85748,1,,,Spannteppich,1.UG,11189,35,785,54065,12,"1229, Büro",1229@5101,,false
+5101.U1.231,Garching b. München,James-Franck-Str. 1,85748,2,,,Spannteppich,1.UG,11192,35,785,54065,12,"1231, Büro",1231@5101,,false
 5101.U1.235,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.UG,46240,35,785,19671,2,"1235, Magazin",1235@5101,,false
 5101.U1.235A,Garching b. München,James-Franck-Str. 1,85748,,,,Spannteppich,1.UG,46394,35,785,19671,222,"1235A, Eingangsflur",1235A@5101,,false
 5101.U1.235B,Garching b. München,James-Franck-Str. 1,85748,2,,,Estrich (Beton),1.UG,46409,35,785,19671,30,"1235B, Lager",1235B@5101,,false
@@ -21389,10 +21397,10 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5101.U1.244,Garching b. München,James-Franck-Str. 1,85748,,,,Keine Angabe,1.UG,46758,35,785,55299,182,"1244, TBG Neutralisation",1244@5101,,false
 5101.U1.244A,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.UG,46771,35,785,54068,30,"1244A, Lager",1244A@5101,,false
 5101.U1.245,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.UG,46787,35,785,54085,51,"1245, Sandstrahlraum",1245@5101,,false
-5101.U1.249,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,1.UG,23174,35,785,21569,103,"1249, Messraum",1249@5101,,false
-5101.U1.251,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.UG,76548,35,785,21569,103,"1251, Physikal.Messräume",1251@5101,,false
+5101.U1.249,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,1.UG,23174,35,785,39688,103,"1249, Messraum",1249@5101,,false
+5101.U1.251,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.UG,76548,35,785,39688,103,"1251, Physikal.Messräume",1251@5101,,false
 5101.U1.254,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.UG,46963,35,785,54068,30,"1254, Lager",1254@5101,,false
-5101.U1.257,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,44428,35,785,46657,103,"1257, Physiklabor",1257@5101,,false
+5101.U1.257,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,44428,35,785,39688,103,"1257, Physiklabor",1257@5101,,false
 5101.U1.259,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.UG,44472,35,785,42666,108,"1259, Feinmechanische Werkstatt",1259@5101,,false
 5101.U1.263,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.UG,44621,35,785,54085,51,"1263, Schweißraum",1263@5101,,false
 5101.U1.265,Garching b. München,James-Franck-Str. 1,85748,,,,Estrich (Beton),1.UG,44644,35,785,19691,182,"1265, Wasser-/Gasanlage",1265@5101,,false
@@ -21400,17 +21408,17 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5101.U1.267,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.UG,44800,35,785,54068,12,"1267, Büro",1267@5101,,false
 5101.U1.268,Garching b. München,James-Franck-Str. 1,85748,,,,Estrich (Beton),1.UG,44810,35,785,55299,160,"1268, Elektroverteiler",1268@5101,,false
 5101.U1.269,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.UG,44966,35,785,45028,103,"1269, Messraum",1269@5101,,false
-5101.U1.270,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.UG,44986,35,785,21548,103,"1270, Messraum",1270@5101,,false
+5101.U1.270,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.UG,44986,35,785,54065,103,"1270, Messraum",1270@5101,,false
 5101.U1.271,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.UG,76686,35,785,45028,103,"1271, Physikal. Messräume",1271@5101,,false
 5101.U1.274,Garching b. München,James-Franck-Str. 1,85748,,,,Estrich (Beton),1.UG,45001,35,785,54085,51,"1274, Schweißraum",1274@5101,,false
 5101.U1.275,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.UG,45151,35,785,54065,30,"1275, Lager m. Strahlenschutz",1275@5101,,false
 5101.U1.277,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.UG,45169,35,785,42666,102,"1277, Isotopenlabor m. Dekontamination",1277@5101,,false
-5101.U1.278,Garching b. München,James-Franck-Str. 1,85748,6,,,Linoleum,1.UG,45188,35,785,21548,103,"1278, Physiklabor",1278@5101,,false
-5101.U1.279,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,45334,35,785,21548,103,"1279, Physiklabor",1279@5101,,false
-5101.U1.281,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.UG,45350,35,785,21548,103,"1281, Physiklabor",1281@5101,,false
-5101.U1.282,Garching b. München,James-Franck-Str. 1,85748,6,,,Linoleum,1.UG,23826,35,785,21548,103,"1282, Physiklabor",1282@5101,,false
-5101.U1.282A,Garching b. München,James-Franck-Str. 1,85748,6,,,Linoleum,1.UG,45372,35,785,21548,103,"1282A, Physiklabor",1282A@5101,,false
-5101.U1.283,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.UG,45521,35,785,21548,103,"1283, Physiklabor",1283@5101,,false
+5101.U1.278,Garching b. München,James-Franck-Str. 1,85748,6,,,Linoleum,1.UG,45188,35,785,54065,103,"1278, Physiklabor",1278@5101,,false
+5101.U1.279,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,45334,35,785,54065,103,"1279, Physiklabor",1279@5101,,false
+5101.U1.281,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.UG,45350,35,785,54065,103,"1281, Physiklabor",1281@5101,,false
+5101.U1.282,Garching b. München,James-Franck-Str. 1,85748,6,,,Linoleum,1.UG,23826,35,785,54065,103,"1282, Physiklabor",1282@5101,,false
+5101.U1.282A,Garching b. München,James-Franck-Str. 1,85748,6,,,Linoleum,1.UG,45372,35,785,54065,103,"1282A, Physiklabor",1282A@5101,,false
+5101.U1.283,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.UG,45521,35,785,54065,103,"1283, Physiklabor",1283@5101,,false
 5101.U1.285,Garching b. München,James-Franck-Str. 1,85748,,,,Estrich (Beton),1.UG,45536,35,785,55299,201,"1285, Heizung",1285@5101,,false
 5101.U1.292,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.UG,45547,35,785,19691,118,"1292, WC-Vorraum Herren",1292@5101,,false
 5101.U1.293,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.UG,76549,35,785,19691,115,"1293, WC-Herren",1293@5101,,false
@@ -21447,29 +21455,29 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5101.U1.511,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.UG,76550,35,785,19691,117,"1511, WC-Barrierefrei",1511@5101,,false
 5101.U1.512,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.UG,76552,35,785,19691,118,"1512, WC-Vorraum Damen",1512@5101,,false
 5101.U1.513,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.UG,76687,35,785,19691,116,"1513, WC-Damen",1513@5101,,false
-5101.U1.701,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.UG,44671,35,785,16203,102,"1701, Radioaktiv-Labor",1701@5101,,false
-5101.U1.702,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,44685,35,785,16205,103,"1702, Physiklabor (K. B., MV)",1702@5101,,false
-5101.U1.709,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,44699,35,785,16205,103,"1709, Physiklabor (K. B., MV)",1709@5101,,false
-5101.U1.710,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,44843,35,785,16205,103,"1710, Physiklabor (K. B., MV)",1710@5101,,false
+5101.U1.701,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.UG,44671,35,785,39688,102,"1701, Radioaktiv-Labor",1701@5101,,false
+5101.U1.702,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,44685,35,785,39688,103,"1702, Physiklabor (K. B., MV)",1702@5101,,false
+5101.U1.709,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,44699,35,785,39688,103,"1709, Physiklabor (K. B., MV)",1709@5101,,false
+5101.U1.710,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,44843,35,785,39688,103,"1710, Physiklabor (K. B., MV)",1710@5101,,false
 5101.U1.715,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.UG,44859,35,785,48377,103,"1715, Messraum",1715@5101,,false
-5101.U1.716,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,44871,35,785,16205,102,"1716, Radioaktiv-Labor",1716@5101,,false
-5101.U1.724,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.UG,45205,35,785,16205,103,"1724, Physiklabor",1724@5101,,false
+5101.U1.716,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,44871,35,785,39688,102,"1716, Radioaktiv-Labor",1716@5101,,false
+5101.U1.724,Garching b. München,James-Franck-Str. 1,85748,1,,,Linoleum,1.UG,45205,35,785,39688,103,"1724, Physiklabor",1724@5101,,false
 5101.U1.725,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,45221,35,785,54071,103,"1725, Vorlesungs-Betrieb",1725@5101,,false
 5101.U1.725A,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,45231,35,785,54071,164,"1725A, Hörsaal Technik",1725A@5101,,false
 5101.U1.725B,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.UG,45745,35,785,19691,222,"1725B, Hörsaal Flur",1725B@5101,,false
 5101.U1.725C,Garching b. München,James-Franck-Str. 1,85748,,,,Fliesen,1.UG,45764,35,785,19691,222,"1725C, Hörsaal Flur",1725C@5101,,false
-5101.U1.732,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,45777,35,785,16205,103,"1732, Physiklabor",1732@5101,,false
-5101.U1.741,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,45379,35,785,21548,103,"1741, Physiklabor",1741@5101,,false
+5101.U1.732,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,45777,35,785,39688,103,"1732, Physiklabor",1732@5101,,false
+5101.U1.741,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,45379,35,785,39688,103,"1741, Physiklabor",1741@5101,,false
 5101.U1.742,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.UG,45394,35,785,21569,103,"1742, Physiklabor",1742@5101,,false
 5101.U1.751,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,45409,35,785,16202,103,"1751, Physiklabor",1751@5101,,false
 5101.U1.752,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.UG,45015,35,785,21569,103,"1752, Physiklabor",1752@5101,,false
-5101.U1.760,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.UG,45026,35,785,47097,103,"1760, Physiklabor",1760@5101,,false
-5101.U1.760A,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.UG,45040,35,785,47097,103,"1760A, Physiklabor",1760A@5101,,false
-5101.U1.760B,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.UG,45051,35,785,47097,103,"1760B, Physiklabor",1760B@5101,,false
-5101.U1.760C,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.UG,45564,35,785,47097,103,"1760C, Physiklabor",1760C@5101,,false
-5101.U1.761,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,45579,35,785,21548,103,"1761, Physiklabor",1761@5101,18563,false
-5101.U1.771,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,45587,35,785,21548,103,"1771, Physiklabor",1771@5101,,false
-5101.U1.774,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,1.UG,52732,35,785,16208,103,"1774, Physiklabor",1774@5101,,false
+5101.U1.760,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.UG,45026,35,785,39688,103,"1760, Physiklabor",1760@5101,,false
+5101.U1.760A,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.UG,45040,35,785,39688,103,"1760A, Physiklabor",1760A@5101,,false
+5101.U1.760B,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.UG,45051,35,785,39688,103,"1760B, Physiklabor",1760B@5101,,false
+5101.U1.760C,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.UG,45564,35,785,39688,103,"1760C, Physiklabor",1760C@5101,,false
+5101.U1.761,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,45579,35,785,39688,103,"1761, Physiklabor",1761@5101,18563,false
+5101.U1.771,Garching b. München,James-Franck-Str. 1,85748,2,,,Linoleum,1.UG,45587,35,785,39688,103,"1771, Physiklabor",1771@5101,,false
+5101.U1.774,Garching b. München,James-Franck-Str. 1,85748,4,,,Linoleum,1.UG,52732,35,785,39688,103,"1774, Physiklabor",1774@5101,,false
 5101.U1.800,Garching b. München,James-Franck-Str. 1,85748,,,,Estrich (Beton),1.UG,76563,35,785,55299,120,Installationsschacht,@5101,,false
 5101.U1.801,Garching b. München,James-Franck-Str. 1,85748,,,,Estrich (Beton),1.UG,76566,35,785,55299,120,Installationsschacht,@5101,,false
 5101.U1.802,Garching b. München,James-Franck-Str. 1,85748,,,,Estrich (Beton),1.UG,76560,35,785,55299,120,Installationsschacht,@5101,,false
@@ -21580,7 +21588,7 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5107.EG.224,Garching b. München,Am Coulombwall 2,85748,,,,PVC,EG,44768,35,789,16208,104,"224, Dunkelkammer",224@5107,,false
 5107.EG.225,Garching b. München,Am Coulombwall 2,85748,4,,,PVC,EG,10947,35,789,16203,211,"225, Praktikum",225@5107,,false
 5107.EG.226,Garching b. München,Am Coulombwall 2,85748,2,,,Spannteppich,EG,10950,35,789,16208,12,"226, Büro",226@5107,,false
-5107.EG.227,Garching b. München,Am Coulombwall 2,85748,20,,,PVC,EG,10952,35,789,51898,41,"PH II 227, Seminarraum E20",227@5107,12553,false
+5107.EG.227,Garching b. München,Am Coulombwall 2,85748,20,,,PVC,EG,10952,35,789,54071,41,"PH II 227, Seminarraum E20",227@5107,12553,false
 5107.EG.228,Garching b. München,Am Coulombwall 2,85748,2,,,Spannteppich,EG,10954,35,789,14228,12,"228, Büro",228@5107,,false
 5107.EG.229,Garching b. München,Am Coulombwall 2,85748,2,,,PVC,EG,44959,35,789,15395,103,"229, Physiklabor",229@5107,,false
 5107.EG.230,Garching b. München,Am Coulombwall 2,85748,2,,,Spannteppich,EG,10992,35,789,14228,12,"230, Büro",230@5107,19566,false
@@ -21636,7 +21644,7 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5107.U1.124,Garching b. München,Am Coulombwall 2,85748,2,,,PVC,1.UG,45810,35,789,16208,103,"124, Optisches Labor",124@5107,,false
 5107.U1.125,Garching b. München,Am Coulombwall 2,85748,5,,,PVC,1.UG,11238,35,789,21554,211,"125, Praktikum gemein. Nutz. 1101020800",125@5107,,false
 5107.U1.126,Garching b. München,Am Coulombwall 2,85748,,,,PVC,1.UG,45978,35,789,14228,103,"126, Werkstatt",126@5107,,false
-5107.U1.127,Garching b. München,Am Coulombwall 2,85748,20,,,Spannteppich,1.UG,11265,35,789,51898,41,"PH II 127, Seminarraum E11",127@5107,15154,false
+5107.U1.127,Garching b. München,Am Coulombwall 2,85748,20,,,Spannteppich,1.UG,11265,35,789,54071,41,"PH II 127, Seminarraum E11",127@5107,15154,false
 5107.U1.128,Garching b. München,Am Coulombwall 2,85748,1,,,Spannteppich,1.UG,46002,35,789,14228,103,"128, Optisches Labor",128@5107,,false
 5107.U1.129,Garching b. München,Am Coulombwall 2,85748,3,,,PVC,1.UG,46159,35,789,47098,103,"129, Optisches Labor",129@5107,,false
 5107.U1.130,Garching b. München,Am Coulombwall 2,85748,16,,,PVC,1.UG,46175,35,789,14228,44,"130, Aufenthaltsraum",130@5107,,false
@@ -21660,14 +21668,14 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5107.U2.003,Garching b. München,Am Coulombwall 2,85748,,,,Keine Angabe,2.UG,44553,35,789,55299,160,"003, Stromversorgung",003@5107,,false
 5107.U2.004,Garching b. München,Am Coulombwall 2,85748,,,,Keine Angabe,2.UG,44703,35,789,55299,222,"004, Keller/Flur",004@5107,,false
 5108.EG.201,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,EG,76454,35,781,39688,222,"00.5108.201, Flur",00.5108.201@5108,,false
-5108.EG.202,Garching b. München,James-Franck-Str. 1,85748,,,,Spannteppich,EG,76462,35,781,39688,12,"00.5108.202, Arbeitsraum",00.5108.202@5108,,false
-5108.EG.203,Garching b. München,James-Franck-Str. 1,85748,,,,Spannteppich,EG,76463,35,781,39688,12,"00.5108.203, Arbeitsraum",00.5108.203@5108,,false
+5108.EG.202,Garching b. München,James-Franck-Str. 1,85748,,,,Spannteppich,EG,76462,35,781,47098,12,"00.5108.202, Arbeitsraum",00.5108.202@5108,,false
+5108.EG.203,Garching b. München,James-Franck-Str. 1,85748,,,,Spannteppich,EG,76463,35,781,47098,12,"00.5108.203, Arbeitsraum",00.5108.203@5108,,false
 5108.EG.204,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,EG,76455,35,781,39688,198,"00.5108.204, Teeküche",00.5108.204@5108,,false
-5108.EG.205,Garching b. München,James-Franck-Str. 1,85748,,,,Spannteppich,EG,76456,35,781,39688,196,"00.5108.205, Besprechungsraum",00.5108.205@5108,,false
-5108.U1.001,Garching b. München,James-Franck-Str. 1,85748,3,,,Parkett (versiegelt),1.UG,46057,35,781,16208,103,"001, Messraum (erschütterungsfrei)",001@5108,,false
-5108.U1.002,Garching b. München,James-Franck-Str. 1,85748,1,,,Parkett (versiegelt),1.UG,46201,35,781,16208,103,"002, Messraum (erschütterungsfrei)",002@5108,,false
+5108.EG.205,Garching b. München,James-Franck-Str. 1,85748,,,,Spannteppich,EG,76456,35,781,47098,196,"00.5108.205, Besprechungsraum",00.5108.205@5108,,false
+5108.U1.001,Garching b. München,James-Franck-Str. 1,85748,3,,,Parkett (versiegelt),1.UG,46057,35,781,47098,103,"001, Messraum (erschütterungsfrei)",001@5108,,false
+5108.U1.002,Garching b. München,James-Franck-Str. 1,85748,1,,,Parkett (versiegelt),1.UG,46201,35,781,47098,103,"002, Messraum (erschütterungsfrei)",002@5108,,false
 5108.U1.003,Garching b. München,James-Franck-Str. 1,85748,1,,,Parkett (versiegelt),1.UG,46208,35,781,47098,103,"003, Messraum (erschütterungsfrei)",003@5108,,false
-5108.U1.004,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.UG,46220,35,781,16208,12,"004, Arbeitsraum mit experimentellen Arbeitsplatz",004@5108,,false
+5108.U1.004,Garching b. München,James-Franck-Str. 1,85748,3,,,Linoleum,1.UG,46220,35,781,47098,12,"004, Arbeitsraum mit experimentellen Arbeitsplatz",004@5108,,false
 5108.U1.006,Garching b. München,James-Franck-Str. 1,85748,,,,Linoleum,1.UG,46236,35,781,19691,114,"006, WC Toilette",006@5108,,false
 5108.U1.101,Garching b. München,James-Franck-Str. 1,85748,,,,Estrich (Beton),1.UG,46382,35,781,55299,120,"101, M-Technik",101@5108,,false
 5108.U1.102,Garching b. München,James-Franck-Str. 1,85748,,,,Keine Angabe,1.UG,46391,35,781,55299,160,"102, NSHV",102@5108,,false
@@ -22451,7 +22459,7 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5117.01.031,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),1.OG,76815,35,3369,19691,222,"3.031, Flur Ost",3.031@5117,,false
 5117.01.032,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Gitterrost,1.OG,76756,35,3369,55299,120,"3.032, Steigzone S-O",3.032@5117,,false
 5117.01.033,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Keine Angabe,1.OG,76754,35,3369,19691,4,"3.033, Lastenaufzug",3.033@5117,,false
-5117.01.034,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),1.OG,76786,35,3369,55299,30,"3.034, Lager",3.034@5117,,false
+5117.01.034,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),1.OG,76786,35,3369,54065,30,"3.034, Lager",3.034@5117,,false
 5117.01.035,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),1.OG,76761,35,3369,19691,223,"3.035, Treppe S-O",3.035@5117,,false
 5117.01.036,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),1.OG,76784,35,3369,54065,110,"3.036, Kopierraum",3.036@5117,,false
 5117.01.037,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Gitterrost,1.OG,76785,35,3369,55299,120,"3.037, Steigz. Medien",3.037@5117,,false
@@ -22549,10 +22557,9 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5117.02.040,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),2.OG,76952,35,3369,19691,222,"4.040, Flur Süd",4.040@5117,,false
 5117.02.101,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),2.OG,76906,35,3369,54065,44,"4.101, Sozialraum S-W",4.101@5117,,false
 5117.02.102,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),2.OG,76975,35,3369,50301,12,"4.102, Büro",4.102@5117,,false
-5117.02.103,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,2.OG,76912,35,3369,16202,103,"4.103, Standardlabor I",4.103@5117,,false
-5117.02.104,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),2.OG,76976,35,3369,55081,12,"4.104, Büro",4.104@5117,,false
+5117.02.104,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),2.OG,76976,35,3369,54065,12,"4.104, Büro",4.104@5117,,false
 5117.02.105,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,2.OG,76913,35,3369,55081,103,"4.105, Standardlabor I",4.105@5117,,false
-5117.02.106,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),2.OG,76977,35,3369,54065,12,"4.106, Büro",4.106@5117,,false
+5117.02.106,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),2.OG,76977,35,3369,55081,12,"4.106, Büro",4.106@5117,,false
 5117.02.107,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,2.OG,76914,35,3369,55081,103,"4.107, Standardlabor I",4.107@5117,,false
 5117.02.108,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),2.OG,76978,35,3369,16201,12,"4.108, Büro",4.108@5117,,false
 5117.02.109,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,2.OG,76915,35,3369,16201,103,"4.109, Standardlabor I",4.109@5117,,false
@@ -22589,7 +22596,6 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5117.02.405,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),2.OG,76946,35,3369,55081,12,"4.405, Büro",4.405@5117,,false
 5117.02.406,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,2.OG,76956,35,3369,55081,103,"4.406, Standardlabor I",4.406@5117,,false
 5117.02.407,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),2.OG,76947,35,3369,55081,12,"4.407, Büro",4.407@5117,,false
-5117.02.408,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,2.OG,76955,35,3369,16202,103,"4.408, Standardlabor I",4.408@5117,,false
 5117.02.409,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),2.OG,76948,35,3369,55081,12,"4.409, Prof.-Büro",4.409@5117,,false
 5117.02.410,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),2.OG,76949,35,3369,54065,40,"4.410, Sekretariat",4.410@5117,,false
 5117.02.411,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),2.OG,76950,35,3369,54065,12,"4.411, Prof.-Büro",4.411@5117,,false
@@ -22645,9 +22651,9 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5117.EG.203,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),EG,76734,35,3369,56458,12,"2.203, Prof.-Büro",2.203@5117,,false
 5117.EG.204,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,EG,76802,35,3369,56458,103,"2.204, Standardlabor I",2.204@5117,,false
 5117.EG.205,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),EG,76735,35,3369,56458,12,"2.205, Sekretariat",2.205@5117,,false
-5117.EG.206,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,EG,76801,35,3369,14228,103,"2.206, Standardlabor I",2.206@5117,,false
+5117.EG.206,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,EG,76801,35,3369,16208,103,"2.206, Standardlabor I",2.206@5117,,false
 5117.EG.207,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),EG,76736,35,3369,16205,12,"2.207, Prof.-Büro",2.207@5117,,false
-5117.EG.208,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,EG,76800,35,3369,16208,103,"2.208, Standardlabor I",2.208@5117,,false
+5117.EG.208,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,EG,76800,35,3369,14228,103,"2.208, Standardlabor I",2.208@5117,,false
 5117.EG.209,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),EG,76738,35,3369,16205,12,"2.209, Büro",2.209@5117,,false
 5117.EG.210,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),EG,76739,35,3369,16205,12,"2.210, Büro",2.210@5117,,false
 5117.EG.211,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Estrich (Beton),EG,76740,35,3369,16205,12,"2.211, Büro",2.211@5117,,false
@@ -22688,7 +22694,7 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5117.U1.003,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Industrieanstrich,1.UG,76655,35,3369,55299,5,"1.003, Maschinenr. PA",1.003@5117,,false
 5117.U1.004,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Keine Angabe,1.UG,76648,35,3369,19691,4,"1.004, Personenaufzug",1.004@5117,,false
 5117.U1.005,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Keine Angabe,1.UG,76647,35,3369,19691,222,"1.005, Flur S-W",1.005@5117,,false
-5117.U1.007,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Industrieanstrich,1.UG,76660,35,3369,55299,182,"1.007, VE-Wasser",1.007@5117,,false
+5117.U1.007,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Industrieanstrich,1.UG,76660,35,3369,54065,182,"1.007, VE-Wasser",1.007@5117,,false
 5117.U1.008,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Gitterrost,1.UG,76659,35,3369,55299,182,"1.008, Pumpensumpf",1.008@5117,,false
 5117.U1.016,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76611,35,3369,19691,223,"1.016, Treppe N-W",1.016@5117,,false
 5117.U1.017,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76613,35,3369,54065,110,"1.017, Kopierraum",1.017@5117,,false
@@ -22728,13 +22734,13 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5117.U1.208,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Industrieanstrich,1.UG,76675,35,3369,14228,194,"1.208, Pumpenraum",1.208@5117,,false
 5117.U1.209,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76669,35,3369,14228,103,"1.209, Messraum Optik",1.209@5117,,false
 5117.U1.210,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76601,35,3369,19691,105,"1.210, Schleuse Nord",1.210@5117,,false
-5117.U1.211,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76600,35,3369,19691,121,"1.211, Umkleide",1.211@5117,,false
-5117.U1.212,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76602,35,3369,54065,136,"1.212, Vorbereitung",1.212@5117,,false
+5117.U1.211,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76600,35,3369,14228,121,"1.211, Umkleide",1.211@5117,,false
+5117.U1.212,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76602,35,3369,14228,136,"1.212, Vorbereitung",1.212@5117,,false
 5117.U1.213,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76615,35,3369,21548,103,"1.213, Messraum",1.213@5117,,false
 5117.U1.214,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76616,35,3369,48897,103,"1.214, Messraum",1.214@5117,,false
 5117.U1.215,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Industrieanstrich,1.UG,76625,35,3369,55299,32,"1.215, Technik RLT",1.215@5117,,false
-5117.U1.216,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Industrieanstrich,1.UG,76677,35,3369,54065,194,"1.216, Pumpenraum",1.216@5117,,false
-5117.U1.217,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76678,35,3369,54065,103,"1.217, Messraum Optik",1.217@5117,,false
+5117.U1.216,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Industrieanstrich,1.UG,76677,35,3369,14228,194,"1.216, Pumpenraum",1.216@5117,,false
+5117.U1.217,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76678,35,3369,14228,103,"1.217, Messraum Optik",1.217@5117,,false
 5117.U1.218,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Industrieanstrich,1.UG,76676,35,3369,14228,194,"1.218, Pumpenraum",1.218@5117,,false
 5117.U1.219,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76670,35,3369,14228,103,"1.219, Messraum Optik",1.219@5117,,false
 5117.U1.220,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76619,35,3369,16208,103,"1.220, Messraum N-O",1.220@5117,,false
@@ -22747,13 +22753,13 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5117.U1.401,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76645,35,3369,48957,103,"1.401, Messraum Kryost.",1.401@5117,,false
 5117.U1.402,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Industrieanstrich,1.UG,76650,35,3369,55299,32,"1.402, Technik RLT",1.402@5117,,false
 5117.U1.403,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Industrieanstrich,1.UG,76652,35,3369,48957,194,"1.403, Pumpenraum",1.403@5117,,false
-5117.U1.404,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Industrieanstrich,1.UG,76667,35,3369,54065,194,"1.404, Pumpenraum",1.404@5117,,false
-5117.U1.405,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76679,35,3369,54065,103,"1.405, Messraum Optik",1.405@5117,,false
+5117.U1.404,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Industrieanstrich,1.UG,76667,35,3369,14228,194,"1.404, Pumpenraum",1.404@5117,,false
+5117.U1.405,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76679,35,3369,14228,103,"1.405, Messraum Optik",1.405@5117,,false
 5117.U1.406,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Industrieanstrich,1.UG,76666,35,3369,14228,194,"1.406, Pumpenraum",1.406@5117,,false
 5117.U1.407,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76673,35,3369,14228,103,"1.407, Messraum Optik",1.407@5117,,false
 5117.U1.408,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76649,35,3369,14228,121,"1.408, Umkleide",1.408@5117,,false
 5117.U1.409,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76668,35,3369,19691,105,"1.409, Schleuse Süd",1.409@5117,,false
-5117.U1.410,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76663,35,3369,14228,136,"1.410, Vorbereitung",1.410@5117,,false
+5117.U1.410,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76663,35,3369,53837,136,"1.410, Vorbereitung",1.410@5117,,false
 5117.U1.411,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76646,35,3369,21569,103,"1.411, Messraum Kryost.",1.411@5117,,false
 5117.U1.412,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Industrieanstrich,1.UG,76653,35,3369,21569,194,"1.412, Pumpenraum",1.412@5117,,false
 5117.U1.413,Garching b. München,Paula-Hahn-Weinheimerstr. 1,85748,,,,Linoleum,1.UG,76654,35,3369,16203,103,"1.413, Messraum Kryost.",1.413@5117,,false
@@ -23463,10 +23469,10 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 5140.01.202,Garching b. München,James-Frank-Str. 1,85748,15,,,PVC,1.OG,62898,35,1365,51898,131,"C.3202, Tutorraum",C.3202@5140,21808,false
 5140.01.203,Garching b. München,James-Frank-Str. 1,85748,15,,,PVC,1.OG,62899,35,1365,51898,131,"C.3203, Tutorraum",C.3203@5140,21809,false
 5140.01.204,Garching b. München,James-Frank-Str. 1,85748,,,,PVC,1.OG,65257,35,1365,45028,213,"C.3204, CIP-Raum",C.3204@5140,,false
-5140.01.205,Garching b. München,James-Frank-Str. 1,85748,,,,PVC,1.OG,65258,35,1365,45028,213,"C.3205, CIP-Raum",C.3205@5140,,false
-5140.01.206,Garching b. München,James-Frank-Str. 1,85748,,,,PVC,1.OG,65259,35,1365,45028,213,"C.3206, CIP-Raum",C.3206@5140,,false
-5140.01.207,Garching b. München,James-Frank-Str. 1,85748,,,,PVC,1.OG,65260,35,1365,45028,213,"C.3207, CIP-Raum",C.3207@5140,,false
-5140.01.208,Garching b. München,James-Frank-Str. 1,85748,,,,PVC,1.OG,65261,35,1365,45028,213,"C.3208, CIP-Raum",C.3208@5140,,false
+5140.01.205,Garching b. München,James-Frank-Str. 1,85748,,,,PVC,1.OG,65258,35,1365,54065,213,"C.3205, CIP-Raum",C.3205@5140,,false
+5140.01.206,Garching b. München,James-Frank-Str. 1,85748,,,,PVC,1.OG,65259,35,1365,54065,213,"C.3206, CIP-Raum",C.3206@5140,,false
+5140.01.207,Garching b. München,James-Frank-Str. 1,85748,,,,PVC,1.OG,65260,35,1365,54065,213,"C.3207, CIP-Raum",C.3207@5140,,false
+5140.01.208,Garching b. München,James-Frank-Str. 1,85748,,,,PVC,1.OG,65261,35,1365,54065,213,"C.3208, CIP-Raum",C.3208@5140,,false
 5140.01.901,Garching b. München,James-Frank-Str. 1,85748,,,,PVC,1.OG,62900,35,1365,51898,222,"C.3901, Flur/Treppe",C.3901@5140,,false
 5140.01.902,Garching b. München,James-Frank-Str. 1,85748,,,,PVC,1.OG,65262,35,1365,51898,222,"C.3902, Flur",C.3902@5140,,false
 5140.EG.201,Garching b. München,James-Frank-Str. 1,85748,,,,PVC,EG,62893,35,1365,51898,213,"C.2201, CIP-Raum",C.2201@5140,21804,false
