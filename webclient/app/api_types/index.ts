@@ -1031,10 +1031,6 @@ export type components = {
         | (components["schemas"]["NewPoi"] & {
             /** @enum {string} */
             readonly kind: "poi";
-          })
-        | (components["schemas"]["NewEvent"] & {
-            /** @enum {string} */
-            readonly kind: "event";
           });
     };
     readonly LimitedHashMap_String_Edit: {
@@ -1749,21 +1745,6 @@ export type components = {
       readonly parent_id: string;
       readonly short_name?: string | null;
       readonly visible_id?: string | null;
-    };
-    /**
-     * @description A proposed campus event, upserted by key into `data/sources/events.csv`: a row whose
-     *     image path derives from the addition key is replaced, otherwise the event is appended.
-     */
-    readonly NewEvent: {
-      readonly coords: components["schemas"]["Coordinate"];
-      readonly description: string;
-      readonly ends_at: string;
-      readonly image: components["schemas"]["Image"];
-      readonly name: string;
-      /** Format: int32 */
-      readonly organising_org_id: number;
-      /** @description RFC3339 string, to match the CSV/parquet contract. */
-      readonly starts_at: string;
     };
     readonly NewPoi: {
       readonly comment?: components["schemas"]["TranslatableStr"] | null;

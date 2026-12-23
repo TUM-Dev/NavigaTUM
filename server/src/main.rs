@@ -213,19 +213,10 @@ async fn run_maintenance_work(
             setup::database::load_data(&pool)
                 .await
                 .expect("postgis initial data load to succeed");
-            // Once `de`/`en` are populated, every remaining loader fans out.
-            // `usages` and transportation are FK-isolated, and tumonline_orgs ->
-            // events is a self-contained sequential pair (events.organising_org_id
-            // REFERENCES tumonline_orgs.org_id).
+            // Once `de`/`en` are populated, the remaining loaders are FK-isolated, so they fan out.
             let mut loaders = JoinSet::new();
             loaders.spawn(setup::transportation::setup(pool.clone()));
-            {
-                let p = pool.clone();
-                loaders.spawn(async move {
-                    setup::tumonline_orgs::setup(p.clone()).await?;
-                    setup::events::setup(p).await
-                });
-            }
+            loaders.spawn(setup::tumonline_orgs::setup(pool.clone()));
             loaders.spawn(setup::usages::setup(pool.clone()));
             while let Some(res) = loaders.join_next().await {
                 res.expect("loader task to complete")
@@ -246,6 +237,8 @@ async fn run_maintenance_work(
     set.spawn(async move {
         refresh::calendar::record_freshness(&freshness_pool, calendar_metrics).await;
     });
+    let events_pool = pool.clone();
+    set.spawn(async move { refresh::events::mirror_campus_backend(&events_pool).await });
     // The lecture facet is derived from the (continuously scraped) calendar, so
     // it only makes sense when Meilisearch is the destination. It builds its own
     // client because the setup client above is scoped to initial loading.

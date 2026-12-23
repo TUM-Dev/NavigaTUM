@@ -36,13 +36,13 @@ const open = computed<boolean>({
         :heading-id="headingId"
         :name="props.event.name"
         :description="props.event.description"
-        :image-path="props.event.imagePath"
+        :image-url="props.event.imageUrl"
         :image-author="props.event.imageAuthor"
         :starts-at="props.event.startsAt"
         :ends-at="props.event.endsAt"
-        :org-code="props.event.orgCode"
-        :org-name-de="props.event.orgNameDe"
-        :org-name-en="props.event.orgNameEn"
+        :location="props.event.location"
+        :organizer="props.event.organizer"
+        :link="props.event.link"
       />
     </div>
   </Modal>

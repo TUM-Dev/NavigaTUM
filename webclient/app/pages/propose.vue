@@ -10,7 +10,6 @@ import {
 import { firstOrDefault } from "~/composables/common";
 import { useFeedbackSubmission } from "~/composables/feedbackSubmission";
 import { submissionBlock } from "~/composables/submissionGate";
-import { useKnownOrgs } from "~/composables/useKnownOrgs";
 
 const { t } = useI18n({ useScope: "local" });
 const localePath = useLocalePath();
@@ -27,29 +26,12 @@ function parseKind(value: string): AdditionKind | null {
   return value in additionRegistry ? (value as AdditionKind) : null;
 }
 
-function parsePositiveInt(value: string): number | null {
-  const n = Number.parseInt(value, 10);
-  return Number.isFinite(n) && n > 0 ? n : null;
-}
-
 function draftFromQuery(): AdditionDraft {
   const kind = parseKind(firstOrDefault(route.query.kind, ""));
-  if (!kind) return emptyAdditionDraft();
-  if (kind === "event") {
-    const draft = additionRegistry.event.empty();
-    const orgId = parsePositiveInt(firstOrDefault(route.query.org, ""));
-    if (orgId !== null) draft.organising_org_id = orgId;
-    return draft;
-  }
-  return additionRegistry[kind].empty();
+  return kind ? additionRegistry[kind].empty() : emptyAdditionDraft();
 }
 
 const initialDraft = draftFromQuery();
-
-// Wait so the Combobox can resolve the pre-set selection on first render.
-if (initialDraft.kind === "event" && initialDraft.organising_org_id !== null) {
-  await useKnownOrgs().ready();
-}
 
 // router.replace inside a watch during unmount races with the outgoing navigation.
 let pageActive = false;
@@ -62,34 +44,18 @@ onBeforeUnmount(() => {
 
 const editProposal = useEditProposal();
 watch(
-  [
-    () => editProposal.value.pendingAddition.kind,
-    () => {
-      const a = editProposal.value.pendingAddition;
-      return a.kind === "event" ? a.organising_org_id : null;
-    },
-  ],
-  ([kind, orgId]) => {
+  () => editProposal.value.pendingAddition.kind,
+  (kind) => {
     if (!pageActive) return;
     const next: LocationQueryRaw = { ...route.query };
     if (kind) next.kind = kind;
     else delete next.kind;
-    if (orgId === null) delete next.org;
-    else next.org = String(orgId);
-    const currentKind = firstOrDefault(route.query.kind, "");
-    const currentOrg = firstOrDefault(route.query.org, "");
-    if ((next.kind ?? "") === currentKind && (next.org ?? "") === currentOrg) return;
+    if ((next.kind ?? "") === firstOrDefault(route.query.kind, "")) return;
     router.replace({ query: next });
   }
 );
 
 const formRef = ref<InstanceType<typeof AddProposalForm> | null>(null);
-
-// Locked "updating existing event" mode swaps the submit copy from proposing to updating.
-const updatingEvent = computed(() => {
-  const a = editProposal.value.pendingAddition;
-  return a.kind === "event" && a.based_on !== null;
-});
 
 const privacyChecked = ref(false);
 
@@ -160,7 +126,6 @@ async function cancel() {
             :submitting="submission.submitting.value"
             :blocked="submission.blockedByToken.value"
             :disabled="!canSubmit"
-            :label="updatingEvent ? t('send_update') : undefined"
             @click="send"
           />
           <Btn variant="linkButton" size="md" @click="cancel">{{ t("cancel") }}</Btn>
@@ -193,10 +158,9 @@ async function cancel() {
 <i18n lang="yaml">
 de:
   title: Neuen Eintrag vorschlagen
-  description: Schlage einen neuen Raum, ein neues Gebäude, einen POI oder eine Veranstaltung für NavigaTUM vor.
+  description: Schlage einen neuen Raum, ein neues Gebäude oder einen POI für NavigaTUM vor.
   blocked_incomplete: Bitte fülle alle hervorgehobenen Pflichtfelder aus, um den Vorschlag zu senden.
   blocked_consent: Bitte akzeptiere die Datenschutzerklärung, um den Vorschlag zu senden.
-  send_update: Aktualisierung vorschlagen
   cancel: Abbrechen
   back_home: Zur Startseite
   thank_you: Vielen Dank!
@@ -205,10 +169,9 @@ de:
   success_this_pr: diesem GitHub Pull Request
 en:
   title: Propose a new entry
-  description: Propose a new room, building, POI, or event for NavigaTUM.
+  description: Propose a new room, building, or POI for NavigaTUM.
   blocked_incomplete: Please complete all highlighted required fields to send the proposal.
   blocked_consent: Please accept the privacy statement to send the proposal.
-  send_update: Propose update
   cancel: Cancel
   back_home: Back to home
   thank_you: Thank you!

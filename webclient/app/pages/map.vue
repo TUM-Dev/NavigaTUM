@@ -546,12 +546,14 @@ onBeforeUnmount(() => {
             <p v-if="showEventsTip" class="text-zinc-600 dark:text-zinc-300 px-2 text-sm" role="status">
               {{ t(`events_empty.${eventsWindow}`) }}
               {{ t("events_empty.organising") }}
-              <NuxtLinkLocale
-                :to="{ path: '/propose', query: { kind: 'event' } }"
+              <NuxtLink
+                to="https://clubs.tum.app"
+                target="_blank"
+                external
                 class="text-blue-600 dark:text-blue-300 underline hover:no-underline"
               >
-                {{ t("events_empty.propose") }}
-              </NuxtLinkLocale>
+                {{ t("events_empty.add") }}
+              </NuxtLink>
             </p>
           </template>
         </MapLayerPanel>
@@ -587,8 +589,8 @@ de:
   events_empty:
     now: Hier findet gerade keine Veranstaltung statt.
     2weeks: Hier gibt es in den nächsten 2 Wochen keine Veranstaltungen.
-    organising: Du organisierst eine?
-    propose: Schlage sie uns vor
+    organising: Du organisierst eine mit deiner studentischen Initiative?
+    add: Trag sie im Club-Portal ein
   wcs_filters:
     legend: Filter für Toiletten & Duschen
     gender_legend: Geschlecht
@@ -616,8 +618,8 @@ en:
   events_empty:
     now: No events here right now.
     2weeks: No events here in the next 2 weeks.
-    organising: Organising one?
-    propose: Propose one
+    organising: Organising one with your student club?
+    add: Add it in the club portal
   wcs_filters:
     legend: Filters for toilets & showers
     gender_legend: Gender

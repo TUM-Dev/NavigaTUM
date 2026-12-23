@@ -224,6 +224,25 @@ Quelle und Kontakt: [github.com/public-transport/transitous](https://github.com/
 - **Bereitstellung:** freiwillig.
   Solange Sie keine Haltestelle aufklappen, werden keine Daten an Transitous übermittelt.
 
+#### Veranstaltungsfotos auf der Karte (TUM Campus Apps)
+
+Karten zeigen Veranstaltungen als Markierungen mit einem Foto.
+Studentische Initiativen veröffentlichen diese Veranstaltungen in den TUM Campus Apps, deren Backend auch die Fotos bereitstellt.
+
+::contact-card
+api.tum.app, das Backend der TUM Campus Apps\
+Quelle und Kontakt: [github.com/TUM-Dev/Campus-Backend](https://github.com/TUM-Dev/Campus-Backend)
+::
+
+- **Wann:** Ihr Browser lädt das Foto einer Veranstaltung von [api.tum.app](https://api.tum.app), sobald ihre Markierung auf einer herangezoomten Karte sichtbar ist, und das ganze Foto, sobald Sie die Veranstaltung öffnen.
+  Das geschieht auf der Seite "Karte" mit eingeschalteter Ebene "Veranstaltungen" und auf Detailseiten, deren Karte eine gerade oder demnächst stattfindende Veranstaltung zeigt.
+- **Übermittelt:** nur die oben genannten Angaben.
+  Jedes Foto hat eine eigene Adresse, daher erfährt api.tum.app, welche Veranstaltungsfotos geladen wurden.
+- **Rechtsgrundlage:** Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse daran, zu zeigen, was auf dem Campus stattfindet).
+- **Speicherdauer:** NavigaTUM speichert keine Daten aus dieser Funktion.
+- **Bereitstellung:** freiwillig.
+  Solange auf keiner herangezoomten Karte eine Veranstaltung sichtbar ist, werden keine Daten an api.tum.app übermittelt.
+
 #### Lernraum-Verfügbarkeit (IRIS)
 
 Detailseiten von Gebäuden und Bereichen mit Lernraum-Abdeckung enthalten den Abschnitt "Lernräume".

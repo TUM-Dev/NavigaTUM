@@ -46,8 +46,7 @@ export function tagSectionEntries(section: ResultsSection): SearchResultEntry[] 
   if (section.facet === "addresses") {
     return section.entries.map((entry) => ({ kind: "address", ...entry }));
   }
-  // Event sections only feed the propose page's AddEventSearch picker, which reads them
-  // directly; the general search UIs keep the default-off facet disabled.
+  // The general search UIs keep the default-off event facet disabled.
   if (section.facet === "events") {
     return [];
   }

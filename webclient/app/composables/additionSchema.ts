@@ -4,10 +4,8 @@
 import type { DeepWritable } from "ts-essentials";
 import { z } from "zod";
 import type { components } from "~/api_types";
-import { rfc3339ToWallTime, wallTimeToRfc3339 } from "~/utils/datetime";
 
 type BuildingKind = components["schemas"]["BuildingKind"];
-type EventEntry = components["schemas"]["EventEntry"];
 // openapi-typescript marks everything readonly, but the builders below produce fresh literals destined for the writable EditRequest map.
 export type Addition = DeepWritable<
   components["schemas"]["LimitedHashMap_String_Addition"][string]
@@ -15,15 +13,10 @@ export type Addition = DeepWritable<
 
 const MAX_NAME_LEN = 200;
 const MAX_POI_KEY_LEN = 64;
-const MIN_IMAGE_DIM = 256;
-const MAX_HORIZON_DAYS = 365;
-const MAX_DURATION_DAYS = 30;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 const ROOM_KEY_RE = /^[A-Za-z0-9.-]+$/;
 const ARCH_NAME_RE = /^[A-Za-z0-9._-]+@\d{4}$/;
 const POI_KEY_RE = /^[a-z0-9][a-z0-9_-]*$/;
-const EVENT_KEY_RE = /^event_[0-9a-f]{1,64}$/;
 const BUILDING_PREFIX_RE = /^\d{4}$/;
 
 const coordsSchema = z.object({
@@ -49,11 +42,6 @@ export const poiKeySchema = z
   .min(1, "error.id_required")
   .max(MAX_POI_KEY_LEN, "error.poi_key_too_long")
   .refine((k) => POI_KEY_RE.test(k), "error.poi_key_format");
-
-export const eventKeySchema = z
-  .string()
-  .min(1, "error.id_required")
-  .refine((k) => EVENT_KEY_RE.test(k), "error.event_key_format");
 
 export const buildingPrefixSchema = z
   .string()
@@ -291,181 +279,8 @@ function buildPoi(draft: PoiDraft): Addition {
   } as Addition;
 }
 
-// The search hit a locked draft is based on: its key is the upsert identity, its name and
-// last-held dates feed the banner, and its crop offsets let the re-fetched image keep its crop.
-export interface EventBasedOn {
-  id: string;
-  name: string;
-  starts_at: string;
-  ends_at: string;
-  thumb_offset: number;
-  header_offset: number;
-}
-
-export interface EventDraft extends DraftBase {
-  kind: "event";
-  name: string;
-  description: string;
-  starts_at: string;
-  ends_at: string;
-  organising_org_id: number | null;
-  image: { base64: string; fileName: string } | null;
-  image_width: number | null;
-  image_height: number | null;
-  image_thumb_offset: number;
-  image_header_offset: number;
-  image_author: string;
-  based_on: EventBasedOn | null;
-}
-
-function emptyEvent(): EventDraft {
-  return {
-    kind: "event",
-    id: "",
-    coords: freshCoords(),
-    name: "",
-    description: "",
-    starts_at: "",
-    ends_at: "",
-    organising_org_id: null,
-    image: null,
-    image_width: null,
-    image_height: null,
-    image_thumb_offset: 0,
-    image_header_offset: 0,
-    image_author: "",
-    based_on: null,
-  };
-}
-
-// Committed event images live in git at data/sources/img/lg/<id>_0.webp. Building on
-// an event re-submits its image, so we want the exact, unchanged bytes of the source -
-// the served /cdn/lg artifact is a processed copy. Mirrors the raw URL the server emits
-// in proposed_edits/image.rs (refs/heads/main, since picked events are already merged).
-export function eventSourceImageUrl(eventId: string): string {
-  return `https://raw.githubusercontent.com/TUM-Dev/NavigaTUM/refs/heads/main/data/sources/img/lg/${eventId}_0.webp`;
-}
-
-// A fresh locked draft from a picked search hit; the image is fetched separately
-// and rides in through the regular upload path.
-export function eventDraftFromEntry(entry: EventEntry, now: number): EventDraft {
-  const draft = emptyEvent();
-  draft.id = entry.id;
-  draft.based_on = {
-    id: entry.id,
-    name: entry.name,
-    starts_at: entry.starts_at,
-    ends_at: entry.ends_at,
-    thumb_offset: entry.image_thumb_offset,
-    header_offset: entry.image_header_offset,
-  };
-  draft.name = entry.name;
-  draft.description = entry.description;
-  draft.organising_org_id = entry.organising_org_id;
-  draft.coords = { lat: entry.lat, lon: entry.lon, picked: true };
-  draft.image_author = entry.image_author;
-  draft.image_thumb_offset = entry.image_thumb_offset;
-  draft.image_header_offset = entry.image_header_offset;
-  // Past dates fail the server's EventEnded validation; only a still-running edition pre-fills them.
-  if (Date.parse(entry.ends_at) > now) {
-    draft.starts_at = rfc3339ToWallTime(entry.starts_at) ?? "";
-    draft.ends_at = rfc3339ToWallTime(entry.ends_at) ?? "";
-  }
-  return draft;
-}
-
-const eventSchema = z
-  .object({
-    kind: z.literal("event"),
-    id: eventKeySchema,
-    name: z
-      .string()
-      .max(MAX_NAME_LEN, "error.name_too_long")
-      .refine((s) => s.trim().length > 0, "error.name_required"),
-    description: z.string().refine((s) => s.trim().length > 0, "error.description_required"),
-    coords: coordsSchema,
-    organising_org_id: z.number({ message: "error.org_required" }).int().positive(),
-    image: z.object({ base64: z.string() }).nullable(),
-    starts_at: z.string(),
-    ends_at: z.string(),
-    image_width: z.number().nullable(),
-    image_height: z.number().nullable(),
-    image_author: z.string(),
-  })
-  .superRefine((draft, ctx) => {
-    const startRfc = wallTimeToRfc3339(draft.starts_at);
-    const endRfc = wallTimeToRfc3339(draft.ends_at);
-    if (startRfc === null) {
-      ctx.addIssue({ code: "custom", path: ["starts_at"], message: "error.starts_at_required" });
-    }
-    if (endRfc === null) {
-      ctx.addIssue({ code: "custom", path: ["ends_at"], message: "error.ends_at_required" });
-    }
-    if (startRfc !== null && endRfc !== null) {
-      const start = Date.parse(startRfc);
-      const end = Date.parse(endRfc);
-      const now = Date.now();
-      if (end < start) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["ends_at"],
-          message: "error.event_ends_before_start",
-        });
-      } else if (end <= now) {
-        ctx.addIssue({ code: "custom", path: ["ends_at"], message: "error.event_ended" });
-      }
-      if (start > now + MAX_HORIZON_DAYS * DAY_MS) {
-        ctx.addIssue({ code: "custom", path: ["starts_at"], message: "error.event_too_far_out" });
-      }
-      if (end - start > MAX_DURATION_DAYS * DAY_MS) {
-        ctx.addIssue({ code: "custom", path: ["ends_at"], message: "error.event_too_long" });
-      }
-    }
-    if (!draft.image?.base64) {
-      ctx.addIssue({ code: "custom", path: ["image"], message: "error.image_required" });
-    } else if (
-      draft.image_width !== null &&
-      draft.image_height !== null &&
-      Math.min(draft.image_width, draft.image_height) < MIN_IMAGE_DIM
-    ) {
-      ctx.addIssue({ code: "custom", path: ["image"], message: "error.image_too_small" });
-    }
-    if (!draft.image_author.trim()) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["image_author"],
-        message: "error.image_author_required",
-      });
-    }
-  });
-
-function buildEvent(draft: EventDraft): Addition {
-  // The schema guarantees `image` and `organising_org_id` are set.
-  const image = draft.image as { base64: string; fileName: string };
-  return {
-    kind: "event",
-    name: draft.name,
-    description: draft.description,
-    starts_at: wallTimeToRfc3339(draft.starts_at) ?? "",
-    ends_at: wallTimeToRfc3339(draft.ends_at) ?? "",
-    coords: { lat: draft.coords.lat, lon: draft.coords.lon },
-    organising_org_id: draft.organising_org_id as number,
-    image: {
-      content: image.base64,
-      metadata: {
-        author: draft.image_author,
-        license: { text: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },
-        offsets:
-          draft.image_thumb_offset === 0 && draft.image_header_offset === 0
-            ? null
-            : { thumb: draft.image_thumb_offset, header: draft.image_header_offset },
-      },
-    },
-  } as Addition;
-}
-
-export type AdditionKind = "room" | "building" | "poi" | "event";
-export type AdditionDraft = NoKindDraft | RoomDraft | BuildingDraft | PoiDraft | EventDraft;
+export type AdditionKind = "room" | "building" | "poi";
+export type AdditionDraft = NoKindDraft | RoomDraft | BuildingDraft | PoiDraft;
 
 interface AdditionRegistryEntry<K extends AdditionKind> {
   empty(): Extract<AdditionDraft, { kind: K }>;
@@ -477,7 +292,6 @@ export const additionRegistry: { readonly [K in AdditionKind]: AdditionRegistryE
   room: { empty: emptyRoom, schema: roomSchema, build: buildRoom },
   building: { empty: emptyBuilding, schema: buildingSchema, build: buildBuilding },
   poi: { empty: emptyPoi, schema: poiSchema, build: buildPoi },
-  event: { empty: emptyEvent, schema: eventSchema, build: buildEvent },
 };
 
 export function emptyAdditionDraft(): NoKindDraft {

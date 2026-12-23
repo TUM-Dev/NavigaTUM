@@ -95,53 +95,14 @@ impl Image {
     fn save_metadata(&self, key: &str, image_dir: &Path) -> anyhow::Result<()> {
         // Sanitize the key to prevent path traversal attacks
         let safe_key = sanitize_key(key)?;
-        Self::update_metadata_file(image_dir, |image_sources| {
-            self.apply_metadata_to(safe_key, image_sources);
-        })
-    }
-    fn update_metadata_file(
-        image_dir: &Path,
-        update: impl FnOnce(&mut BTreeMap<String, BTreeMap<u32, ImageMetadata>>),
-    ) -> anyhow::Result<()> {
+
         let file = File::open(image_dir.join("img-sources.yaml"))?;
         let mut image_sources =
             serde_yaml::from_reader::<_, BTreeMap<String, BTreeMap<u32, ImageMetadata>>>(file)?;
-        update(&mut image_sources);
+        self.apply_metadata_to(safe_key, &mut image_sources);
         let file = File::create(image_dir.join("img-sources.yaml"))?;
         serde_yaml::to_writer(file, &image_sources)?;
         Ok(())
-    }
-    /// Replaces the key's images instead of appending a slot: slot 0 is overwritten, stray
-    /// higher slots are removed, and the key's img-sources entry is reset to the new metadata.
-    pub(super) fn replace(
-        &self,
-        key: &str,
-        base_dir: &Path,
-        branch: &str,
-    ) -> anyhow::Result<String> {
-        let safe_key = sanitize_key(key)?;
-        let image_dir = base_dir.join("data").join("sources").join("img");
-        let lg_dir = image_dir.join("lg");
-        let filename = format!("{safe_key}_0.webp");
-        let slot_prefix = format!("{safe_key}_");
-        for entry in fs::read_dir(&lg_dir)? {
-            let entry = entry?;
-            if let Some(name) = entry.file_name().to_str()
-                && name.starts_with(&slot_prefix)
-                && name != filename
-            {
-                fs::remove_file(entry.path())?;
-            }
-        }
-        self.save_content(&lg_dir.join(&filename))
-            .inspect_err(|e| error!(?self, error = ?e, "Error replacing image"))?;
-        Self::update_metadata_file(&image_dir, |image_sources| {
-            image_sources.insert(
-                safe_key.to_string(),
-                BTreeMap::from([(0, self.metadata.clone())]),
-            );
-        })?;
-        Ok(Self::summary_markdown(key, branch, &filename))
     }
     fn summary_markdown(key: &str, branch: &str, filename: &str) -> String {
         format!(
@@ -153,11 +114,6 @@ impl Image {
         format!(
             "https://raw.githubusercontent.com/TUM-Dev/NavigaTUM/refs/heads/{branch}/data/sources/img/lg/{filename}"
         )
-    }
-    /// Raw URL of the canonical (slot-0) image for `key` on `branch`.
-    pub(super) fn raw_lg_url(key: &str, branch: &str) -> anyhow::Result<String> {
-        let safe_key = sanitize_key(key)?;
-        Ok(Self::raw_url(branch, &format!("{safe_key}_0.webp")))
     }
     fn image_should_be_saved_at(key: &str, image_dir: &Path) -> anyhow::Result<PathBuf> {
         // Sanitize the key to prevent path traversal attacks
@@ -171,16 +127,6 @@ impl Image {
             .filter(|filename| filename.starts_with(&search_prefix))
             .count();
         Ok(image_dir.join(format!("{safe_key}_{next_free_slot}.webp")))
-    }
-    /// Author the submitter named for this image, as it was committed to img-sources.yaml.
-    pub(super) fn author(&self) -> &str {
-        &self.metadata.author
-    }
-    /// Pixel dimensions of the upload, before any resize.
-    pub(super) fn decoded_dimensions(&self) -> anyhow::Result<(u32, u32)> {
-        let bytes = BASE64_STANDARD.decode(&self.content)?;
-        let image = load_from_memory(&bytes)?;
-        Ok((image.width(), image.height()))
     }
     fn save_content(&self, target: &Path) -> anyhow::Result<()> {
         let bytes = BASE64_STANDARD.decode(&self.content)?;

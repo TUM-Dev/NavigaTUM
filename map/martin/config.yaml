@@ -56,13 +56,13 @@ postgres:
         name: text
         description: text
         image: text
+        thumbnail: text
         image_author: text
+        location: text
+        organizer: text
+        link: text
         starts_at: timestamptz
         ends_at: timestamptz
-        organising_org_id: int4
-        organising_org_code: text
-        organising_org_name_de: text
-        organising_org_name_en: text
         # Epoch seconds for the /map time-window filter; the timestamptz columns render
         # as session-timezone text in tiles, which style expressions cannot compare.
         starts_at_epoch: int8
@@ -82,13 +82,13 @@ postgres:
         name: text
         description: text
         image: text
+        thumbnail: text
         image_author: text
+        location: text
+        organizer: text
+        link: text
         starts_at: timestamptz
         ends_at: timestamptz
-        organising_org_id: int4
-        organising_org_code: text
-        organising_org_name_de: text
-        organising_org_name_en: text
         # Epoch seconds for the /map time-window filter; the timestamptz columns render
         # as session-timezone text in tiles, which style expressions cannot compare.
         starts_at_epoch: int8
