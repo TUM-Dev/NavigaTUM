@@ -51,7 +51,7 @@
 		"typescript": "7.1.2",
 		"vitest": "5.1.2",
 		"vue-i18n": "11.5.2",
-		"vue-tsc": "3.4.3"
+		"vue-tsc": "3.4.4"
 	},
 	"type": "module",
 	"packageManager": "pnpm@12.8.1"
