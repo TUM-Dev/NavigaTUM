@@ -264,14 +264,17 @@ def export_for_search(data: dict[str, Entry]) -> None:
                 "short_name": _de(entry.get("short_name")),
                 "arch_name": entry.get("arch_name"),
                 "arch_name_normalised": normalise_id(entry.get("arch_name", "")),
-                "aliases": entry.get("aliases", []),
+                "aliases": [*entry.get("aliases", []), *_visible_ids(data, [_id])],
                 "type": entry["type"],
                 "type_common_name": _de(entry["type_common_name"]),
                 "facet": facet.value,
                 "operator_name": _de(entry.get("props", {}).get("operator", {}).get("name", None)),
                 "parent_building_names": parent_building_names,
                 # For all other parents, only the ids and their keywords (TODO) are searchable
-                "parent_keywords": [maybe_slugify(value) for value in parent_building_names + entry["parents"][1:]],
+                "parent_keywords": [
+                    maybe_slugify(value)
+                    for value in parent_building_names + entry["parents"][1:] + _visible_ids(data, entry["parents"][1:])
+                ],
                 "campus": maybe_slugify(campus_name),
                 "address": address,
                 "address_variants": address_variants(address) if address else [],
@@ -286,6 +289,16 @@ def export_for_search(data: dict[str, Entry]) -> None:
     _make_sure_is_safe(orjson.dumps(export))
     search_df = pl.DataFrame(export, infer_schema_length=None)
     search_df.write_parquet(OUTPUT_DIR_PATH / "search_data.parquet", use_pyarrow=True, compression_level=3)
+
+
+def _visible_ids(data: dict[str, Entry], ids: list[str]) -> list[str]:
+    """
+    Return the visible ids of `ids` that differ from the id itself.
+
+    The areatree gives some buildings a code as their visible id but a name as their
+    short_name (`0509` is `z9` but "Wienandsbau"), so only the visible id holds the code.
+    """
+    return [visible_id for _id in ids if (visible_id := data[_id].get("visible_id")) and visible_id != _id]
 
 
 def extract_parent_building_names(data: dict[str, Entry], parents: list[str], building_parents_index: int) -> list[str]:
