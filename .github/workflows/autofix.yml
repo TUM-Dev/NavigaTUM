@@ -85,7 +85,7 @@ jobs:
         run: cargo install cargo-sort --version 2.1.4 --locked && cargo sort
       - name: Fix | Install cargo-insta
         if: steps.filter.outputs.rust == 'true'
-        uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
+        uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037 # v2.91.10
         with:
           tool: cargo-insta
       - name: Fix | Update server snapshots
