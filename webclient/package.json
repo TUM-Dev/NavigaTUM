@@ -20,7 +20,7 @@
 		"@headlessui/vue": "1.7.23",
 		"@maplibre/maplibre-gl-style-spec": "27.6.0",
 		"@mdi/js": "^7.4.47",
-		"@nuxt/content": "3.17.0",
+		"@nuxt/content": "3.17.1",
 		"@nuxt/image": "2.2.1",
 		"@nuxtjs/color-mode": "4.2.0",
 		"@vueuse/core": "15.1.0",
