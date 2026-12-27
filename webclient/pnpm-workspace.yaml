@@ -24,6 +24,6 @@ overrides:
   engine.io-client>ws: ^8.23.1
   typescript: npm:typescript-native-bridge@6.0.3-tsgo.7.1.2.bridge.2
   vite: ^8.0.0-beta.8
-  vue-router: 5.7.6
+  vue-router: 5.7.7
 minimumReleaseAgeExclude:
   - maplibre-gl@6.0.0-17
