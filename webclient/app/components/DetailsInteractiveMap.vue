@@ -38,11 +38,17 @@ const { activeEvent, markerScreenPos, closeActiveEvent } = useEventMarkers(map, 
 
 // The floor control's active OSM level, fed to the room popup's OSM edit link; `0` while no floor.
 const currentLevel = ref<number | null>(null);
-const { popupTarget, roomPopup, closeRoomPopup, resolveRoomPopupFromClick, attachHoverCursor } =
-  useIndoorRoomPopup(map, {
-    getZoom: () => map.value?.getZoom() ?? zoom.value,
-    getLevel: () => currentLevel.value ?? 0,
-  });
+const {
+  popupTarget,
+  roomPopup,
+  closeRoomPopup,
+  resolveRoomPopupFromClick,
+  attachContextMenu,
+  attachHoverCursor,
+} = useIndoorRoomPopup(map, {
+  getZoom: () => map.value?.getZoom() ?? zoom.value,
+  getLevel: () => currentLevel.value ?? 0,
+});
 
 const { status, retry } = useMapLoad("details", mapContainer, createMap);
 
@@ -139,6 +145,7 @@ function initMap(container: HTMLElement, style: StyleSpecification): MapLibreMap
 
     // Clicking a room polygon or toilet/shower node opens the shared indoor popup.
     mapInstance.on("click", resolveRoomPopupFromClick);
+    attachContextMenu(mapInstance);
     attachHoverCursor(mapInstance, INDOOR_INTERACTIVE_LAYERS);
   });
 
@@ -192,7 +199,7 @@ onBeforeUnmount(() => {
 
     <EventPopupOverlay :event="activeEvent" :screen-pos="markerScreenPos" @close="closeActiveEvent" />
     <Teleport v-if="popupTarget && roomPopup" :to="popupTarget">
-      <IndoorRoomPopup v-bind="roomPopup" :current-id="id" />
+      <IndoorRoomPopup v-bind="roomPopup" :current-entity="{ id, type }" />
     </Teleport>
   </div>
 </template>

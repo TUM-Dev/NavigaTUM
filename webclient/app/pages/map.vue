@@ -124,11 +124,17 @@ const EVENTS_HINT_ZOOM =
 const showEventsTip = computed(
   () => hasEventsInView.value === false && currentZoom.value >= EVENTS_HINT_ZOOM
 );
-const { popupTarget, roomPopup, closeRoomPopup, openDomPopup, resolveRoomPopupFromClick } =
-  useIndoorRoomPopup(map, {
-    getZoom: () => currentZoom.value,
-    getLevel: () => currentLevel.value ?? 0,
-  });
+const {
+  popupTarget,
+  roomPopup,
+  closeRoomPopup,
+  openDomPopup,
+  resolveRoomPopupFromClick,
+  attachContextMenu,
+} = useIndoorRoomPopup(map, {
+  getZoom: () => currentZoom.value,
+  getLevel: () => currentLevel.value ?? 0,
+});
 
 /** What `FreeRoomsPanel` exposes: it owns the free-room data, the map only draws it. */
 interface FreeRoomsPanelHandle {
@@ -436,6 +442,7 @@ function initMap(container: HTMLElement, style: StyleSpecification): MapLibreMap
     applyOverlayVisibility();
 
     m.on("click", onIndoorClick);
+    attachContextMenu(m);
     for (const layer of [...INDOOR_INTERACTIVE_LAYERS, CARD_VALIDATORS_STYLE_LAYER]) {
       m.on("mouseenter", layer, () => {
         m.getCanvas().style.cursor = "pointer";

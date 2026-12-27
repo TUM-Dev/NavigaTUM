@@ -28,8 +28,13 @@ export interface UseIndoorRoomPopup {
   readonly openRoomPopup: (state: IndoorRoomPopupProps) => void;
   /** Reuse the single popup instance for raw-DOM content (e.g. the card-validator popup). */
   readonly openDomPopup: (lngLat: LngLatLike, content: HTMLElement) => void;
-  /** Merge the room and POI under the cursor into one popup; close it when nothing matches. */
+  /**
+   * Merge the room and POI under the cursor into one popup. When nothing matches, a click closes the
+   * popup, while a `contextmenu` (right-click or long-press) opens it for the bare point.
+   */
   readonly resolveRoomPopupFromClick: (event: MapMouseEvent) => void;
+  /** Open the popup on right-click and long-press, on any point of the map. */
+  readonly attachContextMenu: (target: MapLibreMap) => void;
   /** Show a pointer cursor while hovering the given layers. */
   readonly attachHoverCursor: (target: MapLibreMap, layers: readonly string[]) => void;
 }
@@ -123,8 +128,9 @@ export function useIndoorRoomPopup(
     const isToilet = indoor === "toilet";
     const isShower = indoor === "shower";
 
-    // Untagged, non-toilet features identify nothing and have no fix to offer - leave them inert.
-    if (!refTum && !isToilet && !isShower) {
+    // Untagged, non-toilet features identify nothing, so a plain click leaves them inert. Asking for
+    // the context menu is deliberate: any point can start or end a route.
+    if (!refTum && !isToilet && !isShower && event.type !== "contextmenu") {
       closeRoomPopup();
       return;
     }
@@ -142,6 +148,21 @@ export function useIndoorRoomPopup(
       isMale: flag("is_male_toilet"),
       isFemale: flag("is_female_toilet"),
       isWheelchair: flag("is_wheelchair_toilet"),
+    });
+  }
+
+  function attachContextMenu(target: MapLibreMap): void {
+    let openedByTouch = false;
+    target.on("touchstart", () => {
+      openedByTouch = false;
+    });
+    target.on("contextmenu", (event) => {
+      openedByTouch = true;
+      resolveRoomPopupFromClick(event);
+    });
+    // Browsers may follow a long press with a click on lift, which would close the popup again.
+    target.on("touchend", (event) => {
+      if (openedByTouch) event.originalEvent.preventDefault();
     });
   }
 
@@ -163,6 +184,7 @@ export function useIndoorRoomPopup(
     openRoomPopup,
     openDomPopup,
     resolveRoomPopupFromClick,
+    attachContextMenu,
     attachHoverCursor,
   };
 }
