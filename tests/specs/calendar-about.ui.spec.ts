@@ -1,4 +1,45 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
+
+const roomCode = "5602.EG.001";
+const eventTitle = /Testveranstaltung/;
+const eventTime = /\d{2}:\d{2}/;
+
+async function mockCalendarEvents(page: Page) {
+  await page.route("**/api/calendar", async (route) => {
+    const { start_after } = route.request().postDataJSON() as { start_after: string };
+    const start = new Date(start_after);
+    start.setUTCDate(start.getUTCDate() + 1);
+    start.setUTCHours(10, 0, 0, 0);
+    const end = new Date(start.getTime() + 60 * 60 * 1000);
+
+    await route.fulfill({
+      json: {
+        [roomCode]: {
+          events: [
+            {
+              detailed_entry_type: "Abhaltung",
+              end_at: end.toISOString(),
+              entry_type: "lecture",
+              id: 1,
+              room_code: roomCode,
+              start_at: start.toISOString(),
+              title_de: "Testveranstaltung",
+              title_en: "Test lecture",
+            },
+          ],
+          location: {
+            calendar_url: "https://campus.tum.de/tumonline/calendar",
+            key: roomCode,
+            last_calendar_scrape_at: "2026-01-01T00:00:00Z",
+            name: "Test room",
+            type: "room",
+            type_common_name: "Hörsaal",
+          },
+        },
+      },
+    });
+  });
+}
 
 test.describe("Calendar Page - Basic Functionality", () => {
   test.beforeEach(async ({ page }, testInfo) => {
@@ -7,13 +48,14 @@ test.describe("Calendar Page - Basic Functionality", () => {
     test.setTimeout(testInfo.timeout + 60000);
   });
   test("should load calendar page and display events", async ({ page }) => {
+    await mockCalendarEvents(page);
     await page.goto("/calendar/5602.EG.001", { waitUntil: "networkidle" });
     await expect(page).toHaveURL("room/5602.EG.001?calendar[]=5602.EG.001");
 
     const heading = page.getByRole("heading", { name: "Kalender" }).first();
     await expect(heading).toBeVisible({ timeout: 10000 });
 
-    const calendar = page.locator('[class*="calendar"], [role="grid"], table').first();
+    const calendar = page.getByRole("dialog", { name: "Kalender" }).getByRole("table");
     await expect(calendar).toBeVisible({ timeout: 10000 });
   });
 
@@ -30,19 +72,16 @@ test.describe("Calendar Page - Events Display", () => {
     test.setTimeout(testInfo.timeout + 60000);
   });
   test("should display calendar events with times", async ({ page }) => {
+    await mockCalendarEvents(page);
     await page.goto("/calendar/5602.EG.001", { waitUntil: "networkidle" });
     await expect(page).toHaveURL("room/5602.EG.001?calendar[]=5602.EG.001");
 
     const heading = page.getByRole("heading", { name: "Kalender" }).first();
     await expect(heading).toBeVisible({ timeout: 10000 });
 
-    // Look for event elements
-    const events = page.locator('[class*="event"], [class*="booking"], [role="listitem"]');
-    await expect(events.first()).toBeVisible();
-
-    // Look for time information
-    const times = page.getByText(/\d{1,2}:\d{2}/);
-    await expect(times.first()).toBeVisible();
+    const event = page.getByRole("link", { name: eventTitle });
+    await expect(event).toBeVisible();
+    await expect(event).toContainText(eventTime);
   });
 
   test.skip("should show empty state when no events", async ({ page }) => {
