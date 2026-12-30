@@ -36699,76 +36699,76 @@ room_key,address_place,address_street,address_zip_code,seats_sitting,seats_wheel
 9387.EG.021,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,96,,,Terrazzo,EG,77575,29,3551,19691,130,"00.9387.021, OTN Hörsaal 11",00.9387.021@9387,35042,false
 9387.EG.022,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,96,,,Terrazzo,EG,77542,29,3551,19691,194,"00.9387.022, Spacecraft Simulator",00.9387.022@9387,35215,false
 9387.EG.026,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Gitterrost,EG,77555,29,3551,19691,223,"00.9387.026, Außentreppe Hörsaal",00.9387.026@9387,,false
-9388.01.001,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78832,29,3550,38009,222,"01.9388.001, Flur",01.9388.001@9388,,false
-9388.01.002,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78833,29,3550,38009,121,"01.9388.002, Umkleide Damen",01.9388.002@9388,,false
-9388.01.002A,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,1.OG,78834,29,3550,38009,118,"01.9388.002-a, WC-Vorraum",01.9388.002-a@9388,,false
-9388.01.002B,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,1.OG,78835,29,3550,38009,116,"01.9388.002-b, WC-Damen",01.9388.002-b@9388,,false
-9388.01.002C,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,1.OG,78836,29,3550,38009,113,"01.9388.002-c, Dusche-Damen",01.9388.002-c@9388,,false
-9388.01.003,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78837,29,3550,38009,121,"01.9388.002, Umkleide Herren",01.9388.002@9388,,false
-9388.01.003A,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,1.OG,78826,29,3550,38009,118,"01.9388.003-a, WC-Vorraum",01.9388.003-a@9388,,false
-9388.01.003B,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,1.OG,78816,29,3550,38009,115,"01.9388.003-b, WC-Herren",01.9388.003-b@9388,,false
-9388.01.003C,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,1.OG,78817,29,3550,38009,113,"01.9388.003-c, Dusche-Herren",01.9388.003-c@9388,,false
-9388.01.004,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78810,29,3550,38009,44,"01.9388.004, Aufenthalt",01.9388.004@9388,,false
-9388.01.005,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78827,29,3550,38009,12,"01.9388.005, Büro",01.9388.005@9388,,false
-9388.01.006,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78828,29,3550,38009,12,"01.9388.006, Büro",01.9388.006@9388,,false
-9388.01.007,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78813,29,3550,38009,12,"01.9388.007, Büro",01.9388.007@9388,,false
-9388.01.008,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78814,29,3550,38009,196,"01.9388.008, Besprechung",01.9388.008@9388,,false
-9388.01.009,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78811,29,3550,38009,12,"01.9388.009, Büro",01.9388.009@9388,,false
-9388.01.010,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78818,29,3550,38009,222,"01.9388.010, Flur + Warten",01.9388.010@9388,,false
-9388.01.012,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78812,29,3550,38009,205,"01.9388.012, Putzraum",01.9388.012@9388,,false
-9388.01.013,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78819,29,3550,38009,12,"01.9388.013, Großraum Büro",01.9388.013@9388,,false
-9388.01.014,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78820,29,3550,38009,196,"01.9388.014, Besprechung",01.9388.014@9388,,false
-9388.01.015,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,1.OG,78829,29,3550,38009,115,"01.9388.015, WC-Herren",01.9388.015@9388,,false
-9388.01.016,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,1.OG,78830,29,3550,38009,116,"01.9388.016, WC-Damen",01.9388.016@9388,,false
-9388.01.017,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78815,29,3550,38009,12,"01.9388.017, Büro",01.9388.017@9388,,false
-9388.01.018,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78821,29,3550,38009,12,"01.9388.018, Büro",01.9388.018@9388,,false
-9388.01.019,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78822,29,3550,38009,12,"01.9388.019, Büro",01.9388.019@9388,,false
-9388.01.020,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78823,29,3550,38009,12,"01.9388.020, Büro",01.9388.020@9388,,false
-9388.01.021,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78824,29,3550,38009,12,"01.9388.021, Büro",01.9388.021@9388,,false
-9388.01.023,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78831,29,3550,38009,223,"01.9388.023, TR 11",01.9388.023@9388,,false
-9388.01.024,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78825,29,3550,38009,223,"01.9388.024, TR 12",01.9388.024@9388,,false
-9388.EG.001,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Kunststoff,EG,78793,29,3550,38009,147,"00.9388.001, Mensa/Essensausgabe",00.9388.001@9388,,false
-9388.EG.001A,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78794,29,3550,38009,28,"00.9388.001-a, Vorbereitungsküche",00.9388.001-a@9388,,false
-9388.EG.003,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78795,29,3550,38009,30,"00.9388.003, Geschirr",00.9388.003@9388,,false
-9388.EG.004,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78796,29,3550,38009,50,"00.9388.004, Vorraum",00.9388.004@9388,,false
-9388.EG.005,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78775,29,3550,38009,28,"00.9388.005, Spülküche",00.9388.005@9388,,false
-9388.EG.006,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78799,29,3550,38009,28,"00.9388.006, Vorbereitung 2",00.9388.006@9388,,false
-9388.EG.006A,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Metall,EG,78800,29,3550,38009,199,"00.9388.006A, Kühl 2",00.9388.006A@9388,,false
-9388.EG.007,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78802,29,3550,38009,28,"00.9388.007, Vorbereitung 1",00.9388.007@9388,,false
-9388.EG.007A,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Metall,EG,78801,29,3550,38009,199,"00.9388.007A, Kühl 1",00.9388.007A@9388,,false
-9388.EG.008,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Estrich (Beton),EG,78776,29,3550,38009,223,"00.9388.008, TR 1",00.9388.008@9388,,false
-9388.EG.009,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Kunststoff,EG,78777,29,3550,38009,147,"00.9388.009, Mensa",00.9388.009@9388,,false
-9388.EG.011,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78778,29,3550,38009,205,"00.9388.011, Putzraum",00.9388.011@9388,,false
-9388.EG.014,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Estrich (Beton),EG,78803,29,3550,38009,223,"00.9388.014, TR 2",00.9388.014@9388,,false
-9388.EG.015,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78804,29,3550,38009,222,"00.9388.015, Flur 1-a",00.9388.015@9388,,false
-9388.EG.015A,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78779,29,3550,38009,222,"00.9388.015A, Flur 1-b",00.9388.015A@9388,,false
-9388.EG.016,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Metall,EG,78780,29,3550,38009,30,"00.9388.016, Vorkühl",00.9388.016@9388,,false
-9388.EG.016A,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Metall,EG,78781,29,3550,38009,199,"00.9388.016-a, Tiefkühlraum 1",00.9388.016-a@9388,,false
-9388.EG.016B,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Metall,EG,78782,29,3550,38009,199,"00.9388.016-b, Kühlraum 1",00.9388.016-b@9388,,false
-9388.EG.016C,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Metall,EG,78783,29,3550,38009,199,"00.9388.016-c, Kühlraum 2",00.9388.016-c@9388,,false
-9388.EG.017,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78784,29,3550,38009,30,"00.9388.017, Trockenlager",00.9388.017@9388,,false
-9388.EG.018,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78785,29,3550,38009,181,"00.9388.018, Wäsche",00.9388.018@9388,,false
-9388.EG.019,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,EG,78786,29,3550,38009,12,"00.9388.019, Büro Lagerist",00.9388.019@9388,,false
-9388.EG.020,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Estrich (Beton),EG,78805,29,3550,38009,16,"00.9388.020, Anlieferung",00.9388.020@9388,,false
-9388.EG.020A,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78806,29,3550,38009,222,"00.9388.020-a, Flur Anlieferung",00.9388.020-a@9388,,false
-9388.EG.021,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78807,29,3550,38009,30,"00.9388.021, Getränke",00.9388.021@9388,,false
-9388.EG.022,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Metall,EG,78808,29,3550,38009,30,"00.9388.022, Kühl. Getränke",00.9388.022@9388,,false
-9388.EG.023,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Metall,EG,78809,29,3550,38009,199,"00.9388.023, Tiefkühlraum 2",00.9388.023@9388,,false
-9388.EG.024,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Metall,EG,78764,29,3550,38009,199,"00.9388.024, Kühlraum 3",00.9388.024@9388,,false
-9388.EG.025,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,EG,78765,29,3550,38009,223,"00.9388.025, TR 11",00.9388.025@9388,,false
-9388.EG.028,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Estrich (Beton),EG,78766,29,3550,38009,214,"00.9388.028, Müll",00.9388.028@9388,,false
-9388.EG.029,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Estrich (Beton),EG,78767,29,3550,38009,30,"00.9388.029, Betrieb",00.9388.029@9388,,false
-9388.EG.030,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,EG,78768,29,3550,38009,222,"00.9388.030, Flur + Warten",00.9388.030@9388,,false
-9388.EG.030A,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,EG,78769,29,3550,38009,44,"00.9388.030-a, WA",00.9388.030-a@9388,,false
-9388.EG.031,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,EG,78770,29,3550,38009,12,"00.9388.031, Büro 1",00.9388.031@9388,,false
-9388.EG.032,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,EG,78771,29,3550,38009,12,"00.9388.032, Büro 2",00.9388.032@9388,,false
-9388.EG.033,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,EG,78772,29,3550,38009,12,"00.9388.033, Büro 3",00.9388.033@9388,,false
-9388.EG.034,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,EG,78787,29,3550,38009,12,"00.9388.034, Büro 4",00.9388.034@9388,,false
-9388.EG.035,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,EG,78788,29,3550,38009,207,"00.9388.035, Server",00.9388.035@9388,,false
-9388.EG.036,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,EG,78789,29,3550,38009,12,"00.9388.036, Großraumbüro",00.9388.036@9388,,false
-9388.EG.037,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,12,,,Linoleum,EG,78790,29,3550,38009,196,"00.9388.037, Besprechung",00.9388.037@9388,,false
-9388.EG.038,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,EG,78791,29,3550,38009,223,"00.9388.038, TR 12",00.9388.038@9388,,false
-9388.EG.040,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78792,29,3550,38009,205,"00.9388.040, Putzraum",00.9388.040@9388,,false
+9388.01.001,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78832,29,3550,51837,222,"01.9388.001, Flur",01.9388.001@9388,,false
+9388.01.002,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78833,29,3550,51837,121,"01.9388.002, Umkleide Damen",01.9388.002@9388,,false
+9388.01.002A,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,1.OG,78834,29,3550,51837,118,"01.9388.002-a, WC-Vorraum",01.9388.002-a@9388,,false
+9388.01.002B,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,1.OG,78835,29,3550,51837,116,"01.9388.002-b, WC-Damen",01.9388.002-b@9388,,false
+9388.01.002C,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,1.OG,78836,29,3550,51837,113,"01.9388.002-c, Dusche-Damen",01.9388.002-c@9388,,false
+9388.01.003,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78837,29,3550,51837,121,"01.9388.002, Umkleide Herren",01.9388.002@9388,,false
+9388.01.003A,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,1.OG,78826,29,3550,51837,118,"01.9388.003-a, WC-Vorraum",01.9388.003-a@9388,,false
+9388.01.003B,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,1.OG,78816,29,3550,51837,115,"01.9388.003-b, WC-Herren",01.9388.003-b@9388,,false
+9388.01.003C,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,1.OG,78817,29,3550,51837,113,"01.9388.003-c, Dusche-Herren",01.9388.003-c@9388,,false
+9388.01.004,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78810,29,3550,51837,44,"01.9388.004, Aufenthalt",01.9388.004@9388,,false
+9388.01.005,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78827,29,3550,51837,12,"01.9388.005, Büro",01.9388.005@9388,,false
+9388.01.006,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78828,29,3550,51837,12,"01.9388.006, Büro",01.9388.006@9388,,false
+9388.01.007,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78813,29,3550,51837,12,"01.9388.007, Büro",01.9388.007@9388,,false
+9388.01.008,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78814,29,3550,51837,196,"01.9388.008, Besprechung",01.9388.008@9388,,false
+9388.01.009,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78811,29,3550,51837,12,"01.9388.009, Büro",01.9388.009@9388,,false
+9388.01.010,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78818,29,3550,51837,222,"01.9388.010, Flur + Warten",01.9388.010@9388,,false
+9388.01.012,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78812,29,3550,51837,205,"01.9388.012, Putzraum",01.9388.012@9388,,false
+9388.01.013,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78819,29,3550,51837,12,"01.9388.013, Großraum Büro",01.9388.013@9388,,false
+9388.01.014,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78820,29,3550,51837,196,"01.9388.014, Besprechung",01.9388.014@9388,,false
+9388.01.015,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,1.OG,78829,29,3550,51837,115,"01.9388.015, WC-Herren",01.9388.015@9388,,false
+9388.01.016,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,1.OG,78830,29,3550,51837,116,"01.9388.016, WC-Damen",01.9388.016@9388,,false
+9388.01.017,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78815,29,3550,51837,12,"01.9388.017, Büro",01.9388.017@9388,,false
+9388.01.018,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78821,29,3550,51837,12,"01.9388.018, Büro",01.9388.018@9388,,false
+9388.01.019,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78822,29,3550,51837,12,"01.9388.019, Büro",01.9388.019@9388,,false
+9388.01.020,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78823,29,3550,51837,12,"01.9388.020, Büro",01.9388.020@9388,,false
+9388.01.021,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78824,29,3550,51837,12,"01.9388.021, Büro",01.9388.021@9388,,false
+9388.01.023,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78831,29,3550,51837,223,"01.9388.023, TR 11",01.9388.023@9388,,false
+9388.01.024,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,1.OG,78825,29,3550,51837,223,"01.9388.024, TR 12",01.9388.024@9388,,false
+9388.EG.001,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Kunststoff,EG,78793,29,3550,51837,147,"00.9388.001, Mensa/Essensausgabe",00.9388.001@9388,,false
+9388.EG.001A,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78794,29,3550,51837,28,"00.9388.001-a, Vorbereitungsküche",00.9388.001-a@9388,,false
+9388.EG.003,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78795,29,3550,51837,30,"00.9388.003, Geschirr",00.9388.003@9388,,false
+9388.EG.004,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78796,29,3550,51837,50,"00.9388.004, Vorraum",00.9388.004@9388,,false
+9388.EG.005,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78775,29,3550,51837,28,"00.9388.005, Spülküche",00.9388.005@9388,,false
+9388.EG.006,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78799,29,3550,51837,28,"00.9388.006, Vorbereitung 2",00.9388.006@9388,,false
+9388.EG.006A,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Metall,EG,78800,29,3550,51837,199,"00.9388.006A, Kühl 2",00.9388.006A@9388,,false
+9388.EG.007,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78802,29,3550,51837,28,"00.9388.007, Vorbereitung 1",00.9388.007@9388,,false
+9388.EG.007A,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Metall,EG,78801,29,3550,51837,199,"00.9388.007A, Kühl 1",00.9388.007A@9388,,false
+9388.EG.008,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Estrich (Beton),EG,78776,29,3550,51837,223,"00.9388.008, TR 1",00.9388.008@9388,,false
+9388.EG.009,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Kunststoff,EG,78777,29,3550,51837,147,"00.9388.009, Mensa",00.9388.009@9388,,false
+9388.EG.011,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78778,29,3550,51837,205,"00.9388.011, Putzraum",00.9388.011@9388,,false
+9388.EG.014,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Estrich (Beton),EG,78803,29,3550,51837,223,"00.9388.014, TR 2",00.9388.014@9388,,false
+9388.EG.015,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78804,29,3550,51837,222,"00.9388.015, Flur 1-a",00.9388.015@9388,,false
+9388.EG.015A,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78779,29,3550,51837,222,"00.9388.015A, Flur 1-b",00.9388.015A@9388,,false
+9388.EG.016,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Metall,EG,78780,29,3550,51837,30,"00.9388.016, Vorkühl",00.9388.016@9388,,false
+9388.EG.016A,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Metall,EG,78781,29,3550,51837,199,"00.9388.016-a, Tiefkühlraum 1",00.9388.016-a@9388,,false
+9388.EG.016B,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Metall,EG,78782,29,3550,51837,199,"00.9388.016-b, Kühlraum 1",00.9388.016-b@9388,,false
+9388.EG.016C,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Metall,EG,78783,29,3550,51837,199,"00.9388.016-c, Kühlraum 2",00.9388.016-c@9388,,false
+9388.EG.017,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78784,29,3550,51837,30,"00.9388.017, Trockenlager",00.9388.017@9388,,false
+9388.EG.018,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78785,29,3550,51837,181,"00.9388.018, Wäsche",00.9388.018@9388,,false
+9388.EG.019,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,EG,78786,29,3550,51837,12,"00.9388.019, Büro Lagerist",00.9388.019@9388,,false
+9388.EG.020,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Estrich (Beton),EG,78805,29,3550,51837,16,"00.9388.020, Anlieferung",00.9388.020@9388,,false
+9388.EG.020A,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78806,29,3550,51837,222,"00.9388.020-a, Flur Anlieferung",00.9388.020-a@9388,,false
+9388.EG.021,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78807,29,3550,51837,30,"00.9388.021, Getränke",00.9388.021@9388,,false
+9388.EG.022,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Metall,EG,78808,29,3550,51837,30,"00.9388.022, Kühl. Getränke",00.9388.022@9388,,false
+9388.EG.023,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Metall,EG,78809,29,3550,51837,199,"00.9388.023, Tiefkühlraum 2",00.9388.023@9388,,false
+9388.EG.024,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Metall,EG,78764,29,3550,51837,199,"00.9388.024, Kühlraum 3",00.9388.024@9388,,false
+9388.EG.025,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,EG,78765,29,3550,51837,223,"00.9388.025, TR 11",00.9388.025@9388,,false
+9388.EG.028,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Estrich (Beton),EG,78766,29,3550,51837,214,"00.9388.028, Müll",00.9388.028@9388,,false
+9388.EG.029,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Estrich (Beton),EG,78767,29,3550,51837,30,"00.9388.029, Betrieb",00.9388.029@9388,,false
+9388.EG.030,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,EG,78768,29,3550,51837,222,"00.9388.030, Flur + Warten",00.9388.030@9388,,false
+9388.EG.030A,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,EG,78769,29,3550,51837,44,"00.9388.030-a, WA",00.9388.030-a@9388,,false
+9388.EG.031,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,EG,78770,29,3550,51837,12,"00.9388.031, Büro 1",00.9388.031@9388,,false
+9388.EG.032,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,EG,78771,29,3550,51837,12,"00.9388.032, Büro 2",00.9388.032@9388,,false
+9388.EG.033,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,EG,78772,29,3550,51837,12,"00.9388.033, Büro 3",00.9388.033@9388,,false
+9388.EG.034,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,EG,78787,29,3550,51837,12,"00.9388.034, Büro 4",00.9388.034@9388,,false
+9388.EG.035,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,EG,78788,29,3550,51837,207,"00.9388.035, Server",00.9388.035@9388,,false
+9388.EG.036,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,EG,78789,29,3550,51837,12,"00.9388.036, Großraumbüro",00.9388.036@9388,,false
+9388.EG.037,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,12,,,Linoleum,EG,78790,29,3550,51837,196,"00.9388.037, Besprechung",00.9388.037@9388,,false
+9388.EG.038,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Linoleum,EG,78791,29,3550,51837,223,"00.9388.038, TR 12",00.9388.038@9388,,false
+9388.EG.040,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Fliesen,EG,78792,29,3550,51837,205,"00.9388.040, Putzraum",00.9388.040@9388,,false
 9389.01.001,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,16,,,Linoleum,1.OG,77586,29,3549,51837,213,"01.9389.001, Schulungsraum",01.9389.001@9389,,false
 9389.01.001A,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,,Gitterrost,1.OG,77571,29,3549,19691,223,"01.9389.001A, Außentreppe",01.9389.001A@9389,,false
 9389.01.001B,Taufkirchen,Willy-Messerschmitt-Str. 5,82024,,,20,Keine Angabe,1.OG,77572,29,3549,51837,137,"01.9389.001B, Dachterasse",01.9389.001B@9389,,false
