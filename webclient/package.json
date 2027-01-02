@@ -36,7 +36,7 @@
 		"ts-essentials": "^10.1.1",
 		"vue": "3.5.48",
 		"vue-router": "5.7.7",
-		"vue3-carousel": "0.19.0",
+		"vue3-carousel": "0.20.0",
 		"web-vitals": "6.2.3",
 		"zod": "^4.6.7"
 	},
@@ -50,7 +50,7 @@
 		"tailwindcss": "4.3.5",
 		"typescript": "7.1.2",
 		"vitest": "5.1.2",
-		"vue-i18n": "11.6.0",
+		"vue-i18n": "11.7.3",
 		"vue-tsc": "3.4.5"
 	},
 	"type": "module",
