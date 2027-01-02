@@ -43,7 +43,7 @@ services:
       - ./map/data/:/map/data/:rw,z
       - ./map/download.sh:/map/download.sh:ro,z
   osm2pgsql:
-    image: iboates/osm2pgsql:2.3.1@sha256:79c87d06f3a2c3ceede3133dae2a4e1a6b0c39884a50cd516eb9c24c36235c2a
+    image: iboates/osm2pgsql:2.3.1@sha256:8f2bc202a46068753693538fa81505e7112d6fc0fb241f709b6fe011a98f17e0
     environment:
       TZ: Europe/Berlin
       PGPASSWORD: CHANGE_ME
